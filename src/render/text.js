@@ -1,6 +1,6 @@
 import { esc } from './helpers.js';
 import { isObject } from './is.js';
-import { unknownKeyProblems } from './unknown-keys.js';
+import { unknownKeyProblems } from './check/unknown-keys.js';
 import { NAME, TOKEN } from './layout/segments.js';
 import { linkProblem } from './hrefs.js';
 

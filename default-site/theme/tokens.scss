@@ -1,11 +1,11 @@
 // Colours a site's CSS may use (--palette-*, the --color-* roles, the --smart-* colours, the
 // Button modes): ewcms docs/COLORS.md. Prefer roles over palette slots; overriding is the exception.
-// This site's design tokens, its look: fonts, radius and easing. The header's height comes from header.json's grid rows (src/render/header-rows.js).
+// This site's design tokens, its look: fonts, radius and easing. The header's height comes from header.json's grid rows (src/render/shell/header-rows.js).
 // The engine's chrome and widgets read them (the engine's grid, breakpoints and text styles:
 // site-core/_tokens.scss). The site owns this copy: change any value.
 
 // Colours are not here: they are content/theme.json's palette and role colors (Theme › Color;
-// ewcms src/render/colors.js), the roles --color-* and smart colours --smart-* the engine
+// ewcms src/render/theme/colors.js), the roles --color-* and smart colours --smart-* the engine
 // reads. The old names (--fg, --bg, --muted, --brand, …) still work as aliases of those roles in
 // a site's own CSS; don't set them here: they colour nothing of the engine (ewcms check warns).
 // Left here: what is fixed by design.

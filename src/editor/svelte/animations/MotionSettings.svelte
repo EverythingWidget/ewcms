@@ -6,7 +6,7 @@
   import { ui } from '../state/ui.svelte.js';
   import { motionSections } from '../content/page-motion.js';
   import { targetFile } from '../../layout-sync.js';
-  import { ANIMATIONS } from '../../../render/files.js';
+  import { ANIMATIONS } from '../../../render/content/files.js';
   import { DEFAULT_TIMING } from '../../../render/layout/motion.js';
   import InfoHelp from '../controls/InfoHelp.svelte';
 

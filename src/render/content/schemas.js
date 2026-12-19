@@ -1,10 +1,10 @@
 import { IMAGES, contentPath, isSlug, sourceFile } from './files.js';
-import { newId } from './layout/ids.js';
-import { slugify } from './helpers.js';
-import { nearestKey } from './unknown-keys.js';
-import { isObject, isExternal, unsafeImageValue, isThemeColor } from './is.js';
+import { newId } from '../layout/ids.js';
+import { slugify } from '../helpers.js';
+import { nearestKey } from '../check/unknown-keys.js';
+import { isObject, isExternal, unsafeImageValue, isThemeColor } from '../is.js';
 import { SOURCE_PROPERTY_TYPES, blankOf } from './property-types.js';
-import { asLink, linkProblem } from './hrefs.js';
+import { asLink, linkProblem } from '../hrefs.js';
 
 const IMAGE = /^[\w-][\w./-]*\.(?:jpe?g|png|webp|avif|gif)$/i;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;

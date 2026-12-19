@@ -7,20 +7,20 @@ import {
   pagePaletteAttr,
   pagePaletteOf,
   pagePaletteVarList,
-} from '../src/render/colors.js';
+} from '../src/render/theme/colors.js';
 import {
   MAX_HEADER_ROWS,
   checkHeaderRows,
   headerRowsCss,
   headerRowsOf,
-} from '../src/render/header-rows.js';
+} from '../src/render/shell/header-rows.js';
 import { gridRowPx } from '../src/render/layout/contain.js';
-import { checkContent } from '../src/render/validate.js';
+import { checkContent } from '../src/render/check/validate.js';
 import { renderRoute } from '../src/render/render.js';
 import { applyPalette } from '../src/client/palette.js';
 import { applyHeaderRows, applyPagePalette } from '../src/editor/theme-vars.js';
 import { headerKey, needsReload } from '../src/editor/lib/needs-reload.js';
-import { HEADER } from '../src/render/files.js';
+import { HEADER } from '../src/render/content/files.js';
 
 const OWN = [null, '#2A241E', null, null, null];
 

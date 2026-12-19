@@ -4,7 +4,7 @@
   import { ui } from '../state/ui.svelte.js';
   import { imageSrcset, imageUrl, media } from '../state/media.svelte.js';
   import { DESCRIPTION_MAX, TITLE_MAX, fillTitle, seoOf } from '../../../render/seo.js';
-  import { contentFromFiles, siteOf, isTemplate, pageIdOf, pidOfFile } from '../../../render/files.js';
+  import { contentFromFiles, siteOf, isTemplate, pageIdOf, pidOfFile } from '../../../render/content/files.js';
   import { seoFallbacks } from '../../lib/seo-fallback.js';
   import Hint from '../controls/Hint.svelte';
 

@@ -8,11 +8,11 @@ import {
   sourceIds,
   templateFile,
   isTemplateId,
-} from '../../render/files.js';
+} from '../../render/content/files.js';
 import { templateFiles, contentFilePath, writeFileAtomic } from '../../cli/content.mjs';
 import { readContentFiles } from './local-data-layer.mjs';
 import { newSource } from '../lib/source-edit.js';
-import { checkContent, syncedUsers } from '../../render/validate.js';
+import { checkContent, syncedUsers } from '../../render/check/validate.js';
 import { usesOf } from '../../widgets/list/template-uses.js';
 
 export function templatesOp(

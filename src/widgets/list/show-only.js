@@ -1,5 +1,5 @@
 import { isObject } from '../../render/is.js';
-import { PROPERTY_TYPES } from '../../render/property-types.js';
+import { PROPERTY_TYPES } from '../../render/content/property-types.js';
 
 const PICKABLE = Object.keys(PROPERTY_TYPES).filter((t) => PROPERTY_TYPES[t].pickable);
 

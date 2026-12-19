@@ -11,7 +11,7 @@ import { spaceBelowOf } from './space.js';
 import { linkOf, settledAreas } from './links.js';
 import { placeClass, placeVars } from './place.js';
 import { backgroundClass, backgroundVars, renderBackground } from './background.js';
-import { contentPath, FOOTER } from '../files.js';
+import { contentPath, FOOTER } from '../content/files.js';
 import {
   dividerClass,
   dividersOf,
@@ -19,7 +19,7 @@ import {
   followsDivider,
   lastShownSection,
 } from './divider.js';
-import { withRoleColors } from '../colors.js';
+import { withRoleColors } from '../theme/colors.js';
 
 export {
   COLS,

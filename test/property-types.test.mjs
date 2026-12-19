@@ -10,8 +10,8 @@ import {
   controlOf,
   parseInput,
   storedAs,
-} from '../src/render/property-types.js';
-import { checkSchema, newItemOf } from '../src/render/schemas.js';
+} from '../src/render/content/property-types.js';
+import { checkSchema, newItemOf } from '../src/render/content/schemas.js';
 import { WIDGET_TYPES } from '../src/widgets/index.js';
 
 test('property types: one list; schemas and widget settings use its names', () => {

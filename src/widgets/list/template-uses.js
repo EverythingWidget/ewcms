@@ -1,4 +1,4 @@
-import { isTemplateId } from '../../render/files.js';
+import { isTemplateId } from '../../render/content/files.js';
 import { isObject } from '../../render/is.js';
 
 function collect(value, out) {

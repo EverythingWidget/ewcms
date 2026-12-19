@@ -7,7 +7,7 @@ import { readBody, renderEditing, styleAfterReplace } from '../src/editor/rich.j
 import { typeOver } from '../src/render/text.js';
 import { pagesOp } from '../src/editor/server/editor-server.mjs';
 import { titleOf } from '../src/editor/lib/pages.js';
-import { checkContent } from '../src/render/validate.js';
+import { checkContent } from '../src/render/check/validate.js';
 import { tempDir } from './helpers/temp-dir.mjs';
 
 const heading = [

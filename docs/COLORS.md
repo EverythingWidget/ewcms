@@ -4,7 +4,7 @@ A site's colors are `content/theme.json`: one **palette** of 5 colors and 5 **ro
 (Lightest, Light, Accent, Dark, Darkest) that give them jobs, the **roles**. A section, the footer
 and the header pick one of the role colors (class `rc-<name>`); the rest of the page is the site's
 (`roleColorsName`). The engine writes it all into one `<style id="role-colors">`
-(`src/render/colors.js`, the one source of every name below).
+(`src/render/theme/colors.js`, the one source of every name below).
 
 A site's own CSS (`theme/*.scss`, a widget's style) may read three kinds of variables.
 

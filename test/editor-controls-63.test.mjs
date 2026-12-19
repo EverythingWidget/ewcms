@@ -1,6 +1,6 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { getRoutes } from '../src/render/routes.js';
+import { getRoutes } from '../src/render/content/routes.js';
 import { pageEntries } from '../src/editor/lib/page-entries.js';
 import { routed } from './helpers/routed.mjs';
 import { cleanup, document, load, loadModule } from './helpers/dom.mjs';
@@ -67,7 +67,7 @@ function pagesList() {
   flushSync();
   return { target, done: () => (unmount(app), target.remove()) };
 }
-import { contentFromFiles as contentOf } from '../src/render/files.js';
+import { contentFromFiles as contentOf } from '../src/render/content/files.js';
 
 
 for (const [title, sel] of [

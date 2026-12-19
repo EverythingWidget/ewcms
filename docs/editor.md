@@ -276,7 +276,7 @@ type: `widget.ed('headline')`), which renders
 `ed(file, path, 'multiline')` for multi-line text (`\n` ⇄ `<br>`), `'number'` for numbers and
 `'words'` for text rendered one `<span>` per word.
 
-The editor only writes existing JSON files in the content folders (`src/render/files.js`); only
+The editor only writes existing JSON files in the content folders (`src/render/content/files.js`); only
 the pages list (and Slug) creates or deletes page files and changes routes.json, and the template and synced
 section operations their own files. The editor markers (`data-edit`, `data-edit-type`,
 `data-edit-inline`, `data-sec`, `data-widget`, `data-curtain-edit`) are rendered only by the
@@ -341,7 +341,7 @@ picker, the Media picker).
 
 ## Save and Publish
 
-- **Content checks** (`src/render/validate.js`): broken JSON stops the build and the dev server
+- **Content checks** (`src/render/check/validate.js`): broken JSON stops the build and the dev server
   with the file, line and column. Save checks the shape of every file first and writes nothing
   when one is wrong; files are written to a temporary file and renamed.
 - **Save** (**Ctrl/⌘+S**) writes the changed files to disk. That's a draft: nothing leaves your

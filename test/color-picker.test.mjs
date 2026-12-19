@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createStore } from '../src/editor/store.js';
-import { PALETTE_SLOT_NAMES } from '../src/render/colors.js';
+import { PALETTE_SLOT_NAMES } from '../src/render/theme/colors.js';
 import {
   channelsOf,
   exactChannels,

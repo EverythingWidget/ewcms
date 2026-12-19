@@ -6,7 +6,7 @@
   import EntranceFade from './EntranceFade.svelte';
   import MotionSettings from './MotionSettings.svelte';
   import SegmentedControl from '../controls/SegmentedControl.svelte';
-  import { ANIMATIONS } from '../../../render/files.js';
+  import { ANIMATIONS } from '../../../render/content/files.js';
   import { PAGE_MODES, pageMode } from '../../../client/anim/curtain.js';
   import { ui } from '../state/ui.svelte.js';
 

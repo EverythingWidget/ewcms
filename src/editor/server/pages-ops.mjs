@@ -21,10 +21,10 @@ import {
   schemaFile,
   sourceFile,
   contentFromFiles,
-} from '../../render/files.js';
-import { schemaOf } from '../../render/schemas.js';
-import { tableOf, withRoutes } from '../../render/route-table.js';
-import { NAMED_VIEWS, getRoutes, pathOfId, titleCase } from '../../render/routes.js';
+} from '../../render/content/files.js';
+import { schemaOf } from '../../render/content/schemas.js';
+import { tableOf, withRoutes } from '../../render/content/route-table.js';
+import { NAMED_VIEWS, getRoutes, pathOfId, titleCase } from '../../render/content/routes.js';
 import {
   readContentDir,
   contentFilePath,
@@ -42,12 +42,12 @@ import {
   redirectsOf,
   renameParam,
   sitePaths,
-} from '../../render/redirects.js';
-import { omitDefaults } from '../../render/defaults.js';
+} from '../../render/content/redirects.js';
+import { omitDefaults } from '../../render/theme/defaults.js';
 import { newWidget, newSection } from '../../render/layout/index.js';
 import { eachWidget, newId } from '../../render/layout/ids.js';
 import { sourceOf } from '../../render/layout/source.js';
-import { defaultWhere, rulesOf } from '../../render/query.js';
+import { defaultWhere, rulesOf } from '../../render/content/query.js';
 import { contentDirOf, otherLabelsGone } from './local-data-layer.mjs';
 import { languageRoutes, otherLanguagePaths } from '../../cli/content.mjs';
 import { loadSiteConfig } from '../../cli/site-config.mjs';

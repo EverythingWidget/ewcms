@@ -3,7 +3,7 @@
   import Field from './Field.svelte';
   import Hint from '../controls/Hint.svelte';
   import { grow } from '../../lib/grow.js';
-  import { isTemplate, sourceIds } from '../../../render/files.js';
+  import { isTemplate, sourceIds } from '../../../render/content/files.js';
   import { editorName } from '../../lib/editor-name.js';
 
   let {

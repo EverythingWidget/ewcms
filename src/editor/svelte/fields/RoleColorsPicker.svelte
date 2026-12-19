@@ -1,8 +1,8 @@
 <script>
   import Field from './Field.svelte';
   import RoleBadge from './RoleBadge.svelte';
-  import { ROLE_COLORS } from '../../../render/colors.js';
-  import { THEME } from '../../../render/files.js';
+  import { ROLE_COLORS } from '../../../render/theme/colors.js';
+  import { THEME } from '../../../render/content/files.js';
   import {
     followEdit,
     followShown,

@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readContentDir } from '../src/cli/content.mjs';
-import { buildRoutes } from '../src/render/routes.js';
-import { contentFromFiles, isPattern } from '../src/render/files.js';
-import { checkContent, routeChecks } from '../src/render/validate.js';
+import { buildRoutes } from '../src/render/content/routes.js';
+import { contentFromFiles, isPattern } from '../src/render/content/files.js';
+import { checkContent, routeChecks } from '../src/render/check/validate.js';
 import { paramPage } from '../scripts/test-layout.mjs';
 import { SITE_A } from './fixtures/index.mjs';
 

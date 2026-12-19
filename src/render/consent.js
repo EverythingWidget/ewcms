@@ -1,6 +1,6 @@
 import { esc, jsonInScript } from './helpers.js';
 import { consentCode, hasGoogleTag, needsConsentCode } from './custom-code.js';
-import { t, CORE_STRINGS } from './strings.js';
+import { t, CORE_STRINGS } from './content/strings.js';
 
 export const CONSENT_KEY = 'ewcms:consent';
 

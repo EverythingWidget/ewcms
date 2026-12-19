@@ -26,7 +26,7 @@ type, linking to their spot on the item's page (`/projects/#<id>`) or, with `lin
 their own site. The menu button labels are in `strings.json` (`header`).
 `src/render/shell/header.js` renders it; `checkContent` validates its shape.
 
-**Header height** (`src/render/header-rows.js`): `"rows": 8` on desktop and `"rowsPhone": 11`
+**Header height** (`src/render/shell/header-rows.js`): `"rows": 8` on desktop and `"rowsPhone": 11`
 on phones (below 760px), whole numbers 1–30 (Header's **Style** tab), saved in
 `content/theme.json` `header` ([theme](theme.md#header-look-themejson-header)). A row is a contained
 section's square cell (`--grid-row`), so the header grows with the window. An unset
@@ -35,12 +35,12 @@ section's square cell (`--grid-row`), so the header grows with the window. An un
 `--header-h` is the height.
 
 **Where the menu sits** (`"menu": { "col": 21, "span": 60, "row": 2, "rows": 4 }`;
-`src/render/header-menu.js`): its area on the header's own grid, 120 columns of `--grid-row`
+`src/render/shell/header-menu.js`): its area on the header's own grid, 120 columns of `--grid-row`
 and as many rows as the header has; the items are centred in it. In the editor the menu is
 moved and resized in the preview like a widget. Every key is optional (col 1, span 120, row 1,
 no `rows`: down to the header's bottom edge). Desktop only: a phone has the Menu button.
 
-**Header items on the grid** (`src/render/header-menu.js`): the Logo, Menu, CTA and Social icons
+**Header items on the grid** (`src/render/shell/header-menu.js`): the Logo, Menu, CTA and Social icons
 are separate items of the header grid in the editor, each moved and resized like the menu.
 Their areas are the optional `"logoArea"`, `"menu"`, `"ctaArea"` and `"socialArea"`, each
 `{ "col", "span", "row", "rows" }`. Left out, the Logo sits left, the Menu in the centre, and

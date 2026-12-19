@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { jsonError } from '../src/render/json-error.js';
+import { jsonError } from '../src/render/check/json-error.js';
 
 const at = (text) => {
   const e = jsonError(text);

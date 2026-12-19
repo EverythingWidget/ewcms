@@ -2,7 +2,7 @@ import { editsLanded, ui } from './svelte/state/ui.svelte.js';
 import { toast } from './svelte/state/toasts.svelte.js';
 import { media } from './svelte/state/media.svelte.js';
 import { plural } from './lib/format.js';
-import { ROUTES, SITE, sourceIdOf } from '../render/files.js';
+import { ROUTES, SITE, sourceIdOf } from '../render/content/files.js';
 import {
   itemMoves,
   moveLinks,
@@ -10,7 +10,7 @@ import {
   pruneRedirects,
   redirectsOf,
   sitePaths,
-} from '../render/redirects.js';
+} from '../render/content/redirects.js';
 import { compile } from './lib/pointer.js';
 import { conflictToast } from './lib/conflict-toast.js';
 import { flushPendingCommits } from './lib/commit-delay.js';

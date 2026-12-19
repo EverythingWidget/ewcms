@@ -5,8 +5,8 @@ import path from 'node:path';
 import { pagesOp as realPagesOp } from '../src/editor/server/editor-server.mjs';
 import { bySlug } from './helpers/page-ids.mjs';
 import { readContentDir } from '../src/cli/content.mjs';
-import { getRoutes } from '../src/render/routes.js';
-import { contentFromFiles, isPattern, isRootFile, pageFile } from '../src/render/files.js';
+import { getRoutes } from '../src/render/content/routes.js';
+import { contentFromFiles, isPattern, isRootFile, pageFile } from '../src/render/content/files.js';
 import {
   buildRedirects,
   itemMoves,
@@ -14,8 +14,8 @@ import {
   pruneRedirects,
   redirectsText,
   sitePaths,
-} from '../src/render/redirects.js';
-import { checkContent } from '../src/render/validate.js';
+} from '../src/render/content/redirects.js';
+import { checkContent } from '../src/render/check/validate.js';
 import { read, paramPage } from '../scripts/test-layout.mjs';
 import { tempDir } from './helpers/temp-dir.mjs';
 import { routed } from './helpers/routed.mjs';

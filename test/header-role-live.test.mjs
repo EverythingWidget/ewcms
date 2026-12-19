@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { parseHTML } from 'linkedom';
 import { applyHeaderRoleColors } from '../src/editor/theme-vars.js';
 import { headerKey } from '../src/editor/lib/needs-reload.js';
-import { HEADER } from '../src/render/files.js';
+import { HEADER } from '../src/render/content/files.js';
 
 const files = (h) => ({ [HEADER]: h });
 

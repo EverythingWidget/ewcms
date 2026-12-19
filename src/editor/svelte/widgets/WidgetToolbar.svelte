@@ -1,5 +1,5 @@
 <script>
-  import { PROPERTY_FITS } from '../../../render/property-types.js';
+  import { PROPERTY_FITS } from '../../../render/content/property-types.js';
   import Hint from '../controls/Hint.svelte';
   import Button from '../controls/Button.svelte';
   import ListItemRow from '../controls/ListItemRow.svelte';
@@ -9,10 +9,10 @@
   import { ui, previewClicks } from '../state/ui.svelte.js';
   import { targetFile } from '../../layout-sync.js';
   import { WIDGET_TYPES } from '../../../widgets/index.js';
-  import { sourceFile, templateIdOf } from '../../../render/files.js';
+  import { sourceFile, templateIdOf } from '../../../render/content/files.js';
   import { sampleSource } from '../../../widgets/list/template-preview.js';
   import { innerTemplates } from '../../../widgets/list/nested.js';
-  import { itemTitle, schemaOf } from '../../../render/schemas.js';
+  import { itemTitle, schemaOf } from '../../../render/content/schemas.js';
   import { tick, untrack } from 'svelte';
   import { NEW_ROWS, setWidget } from '../../layout-ops.js';
   import { DRAFT_HREF, isDraftHref } from '../../../render/hrefs.js';

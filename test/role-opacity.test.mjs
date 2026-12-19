@@ -11,7 +11,7 @@ import {
   contrastWarnings,
   opacityOf,
   roleCss,
-} from '../src/render/colors.js';
+} from '../src/render/theme/colors.js';
 import {
   contrastIndex,
   contrastRow,

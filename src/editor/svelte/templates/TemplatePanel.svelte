@@ -3,8 +3,8 @@
   import SectionCard from '../sections/SectionCard.svelte';
   import SectionToolbar from '../sections/SectionToolbar.svelte';
   import { openWidgets } from '../dialogs/dialogs.svelte.js';
-  import { templateFile } from '../../../render/files.js';
-  import { schemaOf } from '../../../render/schemas.js';
+  import { templateFile } from '../../../render/content/files.js';
+  import { schemaOf } from '../../../render/content/schemas.js';
   import { sampleSource } from '../../../widgets/list/template-preview.js';
   import { ITEM_WIDGETS, itemSection } from '../../../widgets/list/item-grid.js';
   import { innerTemplates } from '../../../widgets/list/nested.js';

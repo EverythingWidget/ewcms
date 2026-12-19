@@ -9,7 +9,7 @@
   import { SEO_SETTINGS, SITE_SETTINGS } from '../fields/content-groups.js';
   import { languageLabel, languageOptions, langHint } from '../../lib/languages.js';
   import { TARGETS } from '../../../widgets/form/index.js';
-  import { SITE, siteFileOf } from '../../../render/files.js';
+  import { SITE, siteFileOf } from '../../../render/content/files.js';
   import Hint from '../controls/Hint.svelte';
   import CustomCodeSlots from './CustomCodeSlots.svelte';
   import { DEFAULT_BANNER_TEXT, BANNER_LOOK, bannerLook } from '../../../render/consent.js';

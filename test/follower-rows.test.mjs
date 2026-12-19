@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { createStore } from '../src/editor/store.js';
 import { linkWidget, placeWidget, removeWidgets } from '../src/editor/layout-ops.js';
 import { rowsOf, settledAreas, widgetVars } from '../src/render/layout/index.js';
-import { checkContent } from '../src/render/validate.js';
+import { checkContent } from '../src/render/check/validate.js';
 
 const F = 'pages/pag-tfol.json';
 const text = (id, base, phone) => ({

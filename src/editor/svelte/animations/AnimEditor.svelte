@@ -5,7 +5,7 @@
   import Select from '../controls/Select.svelte';
   import { ui, clearAnim } from '../state/ui.svelte.js';
   import { GENERIC_TYPES, animModel, keepFor, layerPtr } from './motion.js';
-  import { ANIMATIONS } from '../../../render/files.js';
+  import { ANIMATIONS } from '../../../render/content/files.js';
   import SegmentedControl from '../controls/SegmentedControl.svelte';
   import Hint from '../controls/Hint.svelte';
 

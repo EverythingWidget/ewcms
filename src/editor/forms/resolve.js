@@ -1,6 +1,6 @@
 import { widgetFormSchema, sourceItemFormSchema } from './schema.js';
-import { schemaFile } from '../../render/files.js';
-import { schemaOf } from '../../render/schemas.js';
+import { schemaFile } from '../../render/content/files.js';
+import { schemaOf } from '../../render/content/schemas.js';
 import { WIDGET_TABS, GAP_TAB } from '../widget-layout.js';
 import { SECTION_TABS } from '../section-style.js';
 import siteSettings from './site-settings.form.schema.json';

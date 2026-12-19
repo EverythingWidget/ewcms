@@ -3,9 +3,9 @@
   import BackHead from '../shell/BackHead.svelte';
   import { openPreviewDialog, openPageSettings } from '../dialogs/dialogs.svelte.js';
   import Button from '../controls/Button.svelte';
-  import { pathOfId } from '../../../render/routes.js';
+  import { pathOfId } from '../../../render/content/routes.js';
   import { titleOf } from '../../lib/pages.js';
-  import { tableOf } from '../../../render/route-table.js';
+  import { tableOf } from '../../../render/content/route-table.js';
   import { EDIT_PANEL, TEMPLATES_PANEL, areaOf } from '../../areas.js';
   import {
     pageFileOf,
@@ -13,7 +13,7 @@
     slugOfPage,
     syncedFile,
     templateFile,
-  } from '../../../render/files.js';
+  } from '../../../render/content/files.js';
   import { syncedUsesLabel } from '../../lib/page-entries.js';
   import { mainProblem } from '../../../render/layout/source.js';
   import { backLabelOf, listUses, originCrumbs, usesLabel } from '../../lib/template-origin.js';

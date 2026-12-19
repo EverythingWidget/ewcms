@@ -9,9 +9,9 @@
     parentId,
     pidOfFile,
     slugOfPage,
-  } from '../../../render/files.js';
-  import { routeByKey } from '../../../render/route-table.js';
-  import { pathOfId } from '../../../render/routes.js';
+  } from '../../../render/content/files.js';
+  import { routeByKey } from '../../../render/content/route-table.js';
+  import { pathOfId } from '../../../render/content/routes.js';
   import { FIXED, pageIds, pageSlugProblem } from '../../lib/pages.js';
 
   let { live, file, actions } = $props();

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { button } from '../src/widgets/button/index.js';
-import { checkContent } from '../src/render/validate.js';
+import { checkContent } from '../src/render/check/validate.js';
 import { newWidget, newSection } from '../src/render/layout/index.js';
 import { widgetFormSchema } from '../src/editor/forms/schema.js';
 

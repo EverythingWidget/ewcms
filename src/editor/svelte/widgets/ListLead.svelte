@@ -1,7 +1,7 @@
 <script>
   import WidgetSource from './WidgetSource.svelte';
   import Field from '../fields/Field.svelte';
-  import { sourceFile } from '../../../render/files.js';
+  import { sourceFile } from '../../../render/content/files.js';
   import TemplateActions from '../templates/TemplateActions.svelte';
   import { PRESETS, templatePickerGroups } from '../../../widgets/list/presets.js';
   import Select from '../controls/Select.svelte';

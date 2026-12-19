@@ -1,10 +1,10 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadContent } from '../src/cli/content.mjs';
-import { buildRoutes } from '../src/render/routes.js';
+import { buildRoutes } from '../src/render/content/routes.js';
 import { newWidget, newSection, renderSections } from '../src/render/layout/index.js';
 import { hasItems } from '../src/render/layout/source.js';
-import { checkContent } from '../src/render/validate.js';
+import { checkContent } from '../src/render/check/validate.js';
 
 import { SITE_A } from './fixtures/index.mjs';
 import { cleanup, document, load, window } from './helpers/dom.mjs';

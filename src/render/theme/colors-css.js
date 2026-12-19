@@ -1,5 +1,5 @@
-import { isObject } from './is.js';
-import { cssInStyle } from './helpers.js';
+import { isObject } from '../is.js';
+import { cssInStyle } from '../helpers.js';
 import {
   DEFAULT_PALETTE,
   ROLE_COLORS_NAMES,

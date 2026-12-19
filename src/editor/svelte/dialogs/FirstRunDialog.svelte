@@ -5,7 +5,7 @@
   import Button from '../controls/Button.svelte';
   import Field from '../fields/Field.svelte';
   import Select from '../controls/Select.svelte';
-  import { SITE, siteFileOf } from '../../../render/files.js';
+  import { SITE, siteFileOf } from '../../../render/content/files.js';
   import { languageOptions, langHint } from '../../lib/languages.js';
   import Hint from '../controls/Hint.svelte';
 

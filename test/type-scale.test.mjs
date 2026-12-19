@@ -21,11 +21,11 @@ import {
   typeSpecimen,
 } from '../src/render/layout/type-specimen.js';
 import { LINE_STYLES } from '../src/render/text.js';
-import { checkContent } from '../src/render/validate.js';
-import { checkTheme } from '../src/render/theme.js';
+import { checkContent } from '../src/render/check/validate.js';
+import { checkTheme } from '../src/render/theme/theme.js';
 import { IN_PLACE, needsReload, siteKey } from '../src/editor/lib/needs-reload.js';
 import { applyThemeVars, themeStyleText } from '../src/editor/theme-vars.js';
-import { HEADER, SITE, THEME, pageFile } from '../src/render/files.js';
+import { HEADER, SITE, THEME, pageFile } from '../src/render/content/files.js';
 import { editorRender } from './helpers/editor-render.mjs';
 import * as render from '../src/render/render.js';
 import { SITE_A } from './fixtures/index.mjs';

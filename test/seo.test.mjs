@@ -1,12 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { paramPage } from '../scripts/test-layout.mjs';
-import { buildRoutes, sitemapXml } from '../src/render/routes.js';
+import { buildRoutes, sitemapXml } from '../src/render/content/routes.js';
 import { renderRoute } from '../src/render/render.js';
-import { contentFromFiles } from '../src/render/files.js';
+import { contentFromFiles } from '../src/render/content/files.js';
 import { routed } from './helpers/routed.mjs';
 import { seoOf, seoWarnings, socialImage } from '../src/render/seo.js';
-import { checkContent } from '../src/render/validate.js';
+import { checkContent } from '../src/render/check/validate.js';
 
 const site = {
   name: 'Site',

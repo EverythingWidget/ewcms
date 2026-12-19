@@ -7,8 +7,8 @@ import { createLocalDataLayer } from '../src/editor/server/local-data-layer.mjs'
 import { previewContent } from '../src/editor/lib/preview-content.js';
 import { previewSections } from '../src/render/preview-sections.js';
 import { renderRoute } from '../src/render/render.js';
-import { getRoutes } from '../src/render/routes.js';
-import { docOf, pageFile } from '../src/render/files.js';
+import { getRoutes } from '../src/render/content/routes.js';
+import { docOf, pageFile } from '../src/render/content/files.js';
 import { newSection, newWidget } from '../src/render/layout/index.js';
 import { BUILTIN_WIDGETS } from '../src/widgets/index.js';
 import { SITE_A, SITE_B } from './fixtures/index.mjs';

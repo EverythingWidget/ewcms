@@ -1,10 +1,10 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadContent } from '../src/cli/content.mjs';
-import { buildRoutes } from '../src/render/routes.js';
+import { buildRoutes } from '../src/render/content/routes.js';
 import { newWidget, newSection, renderSections } from '../src/render/layout/index.js';
-import { isSlug } from '../src/render/files.js';
-import { checkItems, itemIdProblem, newItemId } from '../src/render/schemas.js';
+import { isSlug } from '../src/render/content/files.js';
+import { checkItems, itemIdProblem, newItemId } from '../src/render/content/schemas.js';
 import { newSourceId } from '../src/editor/lib/source-edit.js';
 import { knownName, parseTyped, typedText } from '../src/render/layout/segments.js';
 import { typedProperty } from '../src/render/text.js';

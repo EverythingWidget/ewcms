@@ -10,7 +10,7 @@ import {
 } from './files.js';
 import { tableOf } from './route-table.js';
 import { getRoutes, pathOfId } from './routes.js';
-import { isExternal } from './helpers.js';
+import { isExternal } from '../helpers.js';
 
 const itemPattern = (id) => pathOfId(id);
 export const fits = (pattern, p) =>

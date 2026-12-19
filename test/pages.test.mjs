@@ -1,4 +1,4 @@
-import { isRootFile, pageFile } from '../src/render/files.js';
+import { isRootFile, pageFile } from '../src/render/content/files.js';
 import { readContentDir } from '../src/cli/content.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -8,9 +8,9 @@ import { pagesOp as realPagesOp } from '../src/editor/server/editor-server.mjs';
 import { bySlug } from './helpers/page-ids.mjs';
 import { editableFiles } from '../src/editor/server/local-data-layer.mjs';
 import { rowsOf } from '../src/render/layout/index.js';
-import { checkContent, routeChecks } from '../src/render/validate.js';
+import { checkContent, routeChecks } from '../src/render/check/validate.js';
 import { loadContent } from '../src/cli/content.mjs';
-import { getRoutes } from '../src/render/routes.js';
+import { getRoutes } from '../src/render/content/routes.js';
 import { renderRoute } from '../src/render/render.js';
 import { read, paramPage } from '../scripts/test-layout.mjs';
 import { tempDir } from './helpers/temp-dir.mjs';

@@ -1,8 +1,8 @@
 import { esc, editable } from '../helpers.js';
 import { cookieBannerOn } from '../consent.js';
-import { FOOTER } from '../files.js';
-import { withRoleColors } from '../colors.js';
-import { t } from '../strings.js';
+import { FOOTER } from '../content/files.js';
+import { withRoleColors } from '../theme/colors.js';
+import { t } from '../content/strings.js';
 import { followsDivider, lastShownSection, renderSections } from '../layout/index.js';
 
 export function footer(ctx, route) {

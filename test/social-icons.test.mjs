@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { parseHTML } from 'linkedom';
 import { loadContent } from '../src/cli/content.mjs';
 import { checkContentOf } from '../src/cli/cli.mjs';
-import { buildRoutes } from '../src/render/routes.js';
+import { buildRoutes } from '../src/render/content/routes.js';
 import { header, phoneMenu } from '../src/render/shell/header.js';
 import { SITE_A } from './fixtures/index.mjs';
 import { tempDir } from './helpers/temp-dir.mjs';

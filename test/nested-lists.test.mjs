@@ -5,9 +5,9 @@ import { gridStyle } from '../src/widgets/list/item-grid.js';
 import { parseHTML } from 'linkedom';
 import { warnings } from '../scripts/test-layout.mjs';
 import { loadContent } from '../src/cli/content.mjs';
-import { buildRoutes } from '../src/render/routes.js';
+import { buildRoutes } from '../src/render/content/routes.js';
 import { newWidget, newSection, renderSections } from '../src/render/layout/index.js';
-import { checkContent } from '../src/render/validate.js';
+import { checkContent } from '../src/render/check/validate.js';
 import { bindingProblems } from '../src/render/layout/bindings.js';
 import { WIDGET_TYPES, templateFields } from '../src/widgets/index.js';
 import {

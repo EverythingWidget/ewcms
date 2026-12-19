@@ -2,9 +2,9 @@
   import Field from '../fields/Field.svelte';
   import ListField from '../fields/ListField.svelte';
   import { undoToast } from '../state/toasts.svelte.js';
-  import { ROUTES } from '../../../render/files.js';
+  import { ROUTES } from '../../../render/content/files.js';
   import { isExternal } from '../../../render/helpers.js';
-  import { buildRedirects, redirectsOf, sitePaths } from '../../../render/redirects.js';
+  import { buildRedirects, redirectsOf, sitePaths } from '../../../render/content/redirects.js';
   import Hint from '../controls/Hint.svelte';
   import { ui } from '../state/ui.svelte.js';
 

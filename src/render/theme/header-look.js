@@ -1,4 +1,4 @@
-import { isObject } from './is.js';
+import { isObject } from '../is.js';
 
 export const HEADER_BORDERS = Object.freeze(['none', 'thin', 'medium', 'thick']);
 export const HEADER_BORDER_COLORS = Object.freeze(['line', 'text', 'accent']);

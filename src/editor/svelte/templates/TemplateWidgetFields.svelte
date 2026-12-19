@@ -2,8 +2,8 @@
   import Field from '../fields/Field.svelte';
   import MissingField from '../fields/MissingField.svelte';
   import TemplateActions from './TemplateActions.svelte';
-  import { sourceIds as sourceIdsOf, templateIdOf } from '../../../render/files.js';
-  import { schemaOf } from '../../../render/schemas.js';
+  import { sourceIds as sourceIdsOf, templateIdOf } from '../../../render/content/files.js';
+  import { schemaOf } from '../../../render/content/schemas.js';
   import { sampleSource } from '../../../widgets/list/template-preview.js';
   import { ITEM_WIDGETS, itemSection } from '../../../widgets/list/item-grid.js';
   import { templatePickerGroups } from '../../../widgets/list/presets.js';

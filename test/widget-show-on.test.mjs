@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseHTML } from 'linkedom';
 import { widgetClass } from '../src/render/layout/index.js';
-import { gridProblems } from '../src/render/check-helpers.js';
+import { gridProblems } from '../src/render/check/check-helpers.js';
 import { overlaps } from '../src/render/layout/overlap.js';
 import { flowSections } from '../src/client/modules/flow-sections.js';
 

@@ -22,8 +22,8 @@
   import { isSource } from '../fields/content-groups.js';
   import { editorName, itemCount } from '../../lib/editor-name.js';
   import { pointer } from '../../../render/helpers.js';
-  import { sourceFile, sourceIdOf } from '../../../render/files.js';
-  import { itemIdProblem } from '../../../render/schemas.js';
+  import { sourceFile, sourceIdOf } from '../../../render/content/files.js';
+  import { itemIdProblem } from '../../../render/content/schemas.js';
   import { renameItemId } from '../../lib/source-edit.js';
   import { toast } from '../state/toasts.svelte.js';
   import {

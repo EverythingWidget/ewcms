@@ -3,7 +3,7 @@ import { REMOVED_STYLE_KEYS, styleProblems } from './item-style.js';
 import { linkProblems } from '../../render/layout/links.js';
 import { MAX_MIN_ROWS } from '../../render/layout/index.js';
 import { isId, idWant } from '../../render/layout/ids.js';
-import { isTemplateRef, PRESET_FROM } from '../../render/files.js';
+import { isTemplateRef, PRESET_FROM } from '../../render/content/files.js';
 import { widgetType } from '../index.js';
 import { isSegments } from '../../render/layout/segments.js';
 import { linkProblem } from '../../render/hrefs.js';
@@ -15,7 +15,7 @@ import {
   whole,
   warnings,
   widgetKeyProblems,
-} from '../../render/check-helpers.js';
+} from '../../render/check/check-helpers.js';
 
 const ROLE = /^[a-z][a-z0-9-]*$/;
 

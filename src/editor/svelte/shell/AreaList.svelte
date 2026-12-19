@@ -4,7 +4,7 @@
   import { applyPlace, parseAt } from '../state/at.js';
   import { ui } from '../state/ui.svelte.js';
   import { media, isR2 } from '../state/media.svelte.js';
-  import { sourceIdOf } from '../../../render/files.js';
+  import { sourceIdOf } from '../../../render/content/files.js';
   import { pageIds } from '../../lib/pages.js';
   import { upd, highlighted } from '../state/update.svelte.js';
 

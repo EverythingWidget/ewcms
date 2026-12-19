@@ -21,7 +21,7 @@ import {
   samePathProblems,
   sitemapXml,
 } from '../src/render/render.js';
-import { sitePaths } from '../src/render/redirects.js';
+import { sitePaths } from '../src/render/content/redirects.js';
 import { pagesOp } from '../src/editor/server/pages-ops.mjs';
 import {
   FOOTER,
@@ -29,7 +29,7 @@ import {
   LANG_SITE,
   contentFromFiles,
   slugOfPage,
-} from '../src/render/files.js';
+} from '../src/render/content/files.js';
 import staticSite from '../src/cli/vite-plugin-static-site.mjs';
 
 after(cleanup);

@@ -4,7 +4,7 @@ import { loadContent } from '../src/cli/content.mjs';
 import { hrefOf } from '../src/render/hrefs.js';
 import { contextOf } from '../src/render/preview-sections.js';
 import { renderSection } from '../src/render/layout/index.js';
-import { getRoutes } from '../src/render/routes.js';
+import { getRoutes } from '../src/render/content/routes.js';
 import { fileURLToPath } from 'node:url';
 
 const content = loadContent(fileURLToPath(new URL('./fixtures/site-b', import.meta.url)));

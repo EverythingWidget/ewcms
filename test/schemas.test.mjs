@@ -10,10 +10,10 @@ import {
   inferSchema,
   newItemOf,
   schemaOf,
-} from '../src/render/schemas.js';
-import { buildRoutes } from '../src/render/routes.js';
-import { contentFromFiles, isContentFile, schemaIdOf, sourceIdOf } from '../src/render/files.js';
-import { checkContent } from '../src/render/validate.js';
+} from '../src/render/content/schemas.js';
+import { buildRoutes } from '../src/render/content/routes.js';
+import { contentFromFiles, isContentFile, schemaIdOf, sourceIdOf } from '../src/render/content/files.js';
+import { checkContent } from '../src/render/check/validate.js';
 import { save } from '../src/editor/server/local-data-layer.mjs';
 import { tempDir } from './helpers/temp-dir.mjs';
 import { routed } from './helpers/routed.mjs';

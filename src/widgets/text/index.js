@@ -3,7 +3,7 @@ import { PLACEHOLDER, checkBody, lineText, renderBody } from '../../render/text.
 import { knownName, segmentLabel, segmentText } from '../../render/layout/segments.js';
 import { keysOf } from '../../render/layout/bindings.js';
 import { hrefOf } from '../../render/hrefs.js';
-import { ROLES, roleOf } from '../../render/colors-model.js';
+import { ROLES, roleOf } from '../../render/theme/colors-model.js';
 import { STYLE_KEYS } from '../list/item-style.js';
 
 const HEX = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i;

@@ -9,12 +9,12 @@ import {
   tagOf,
   unlinkPage,
 } from '../src/editor/lib/pages.js';
-import { buildRoutes } from '../src/render/routes.js';
+import { buildRoutes } from '../src/render/content/routes.js';
 import { hrefOf } from '../src/render/hrefs.js';
-import { contentFromFiles, slugOfPage } from '../src/render/files.js';
-import { checkContent, routeChecks } from '../src/render/validate.js';
+import { contentFromFiles, slugOfPage } from '../src/render/content/files.js';
+import { checkContent, routeChecks } from '../src/render/check/validate.js';
 import { routed } from './helpers/routed.mjs';
-import { ownPageRedirects } from '../src/render/redirects.js';
+import { ownPageRedirects } from '../src/render/content/redirects.js';
 
 const page = (id, title, more = {}) => ({
   version: 1,

@@ -1,10 +1,10 @@
 import { withEditable } from './helpers.js';
 import { lastShownSection, renderSection } from './layout/index.js';
 import { dividersOf } from './layout/divider.js';
-import { docKindOf, docOf, FOOTER, pageFile } from './files.js';
+import { docKindOf, docOf, FOOTER, pageFile } from './content/files.js';
 import { BACKDROP, renderBackdrop } from './backdrop.js';
-import { curtainOverrides, getRoutes } from './routes.js';
-import { checkContent } from './validate.js';
+import { curtainOverrides, getRoutes } from './content/routes.js';
+import { checkContent } from './check/validate.js';
 import { syncedOfPath, syncedPreview } from './synced-preview.js';
 import { isTypeSpecimen, typeSpecimen } from './layout/type-specimen.js';
 import { templateOfPath, templatePreview } from '../widgets/list/template-preview.js';

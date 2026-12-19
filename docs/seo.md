@@ -33,7 +33,7 @@ not the shared `content/site.json`.
 
 **Translations.** A fixed page that exists in two or more languages gets
 `<link rel="alternate" hreflang="…">` for itself and each translation, plus `x-default` at the
-default language's own URL (`src/render/translations.js` pairs them by file name and puts
+default language's own URL (`src/render/content/translations.js` pairs them by file name and puts
 `alternates` on the route; `seo.js` writes the tags). An untranslated page and a `noindex` page
 get none. `canonical` stays the page's own URL: a translation is not canonical for another.
 

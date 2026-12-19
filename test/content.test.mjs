@@ -1,11 +1,11 @@
-import { isRootFile, langFileName } from '../src/render/files.js';
+import { isRootFile, langFileName } from '../src/render/content/files.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { loadContent, writeFileAtomic } from '../src/cli/content.mjs';
 import { readContentFiles, save } from '../src/editor/server/local-data-layer.mjs';
-import { checkContent, parseContent } from '../src/render/validate.js';
+import { checkContent, parseContent } from '../src/render/check/validate.js';
 import { SITE_A } from './fixtures/index.mjs';
 import { tempDir } from './helpers/temp-dir.mjs';
 
@@ -218,7 +218,7 @@ test('writeFileAtomic: replaces the file in one step; a failed write keeps the o
 });
 
 test('site.json with only name and url builds every page', async () => {
-  const { buildRoutes } = await import('../src/render/routes.js');
+  const { buildRoutes } = await import('../src/render/content/routes.js');
   const { renderRoute } = await import('../src/render/render.js');
   const files = {
     'pages/pag-t048.json': { version: 1, kind: 'page', id: 'pag-t048' },
@@ -286,7 +286,7 @@ test('formatJSON (what Save writes) is Prettier-clean for every content file', a
 });
 
 test('editor markers: only when rendering for the editor (dev), never in the build', async () => {
-  const { buildRoutes } = await import('../src/render/routes.js');
+  const { buildRoutes } = await import('../src/render/content/routes.js');
   const { renderRoute } = await import('../src/render/render.js');
   const content = loadContent(SITE_A);
   const home = buildRoutes(content).routes.find((r) => r.path === '/');

@@ -15,7 +15,7 @@
     propFields,
   } from './motion.js';
   import { compile } from '../../lib/pointer.js';
-  import { ANIMATIONS } from '../../../render/files.js';
+  import { ANIMATIONS } from '../../../render/content/files.js';
   import Switch from '../controls/Switch.svelte';
 
   let { live, gsap, m, scope, ptr, file = ANIMATIONS, key = 'motion' } = $props();

@@ -5,8 +5,8 @@ import path from 'node:path';
 import { readContentDir, loadContent } from '../src/cli/content.mjs';
 import { checkContentOf } from '../src/cli/cli.mjs';
 import * as render from '../src/render/render.js';
-import { contentFromFiles, syncedFile, pageFile } from '../src/render/files.js';
-import { checkContent, syncedRefProblems, syncedUsers } from '../src/render/validate.js';
+import { contentFromFiles, syncedFile, pageFile } from '../src/render/content/files.js';
+import { checkContent, syncedRefProblems, syncedUsers } from '../src/render/check/validate.js';
 import { newSection, newWidget } from '../src/render/layout/index.js';
 import { SITE_A } from './fixtures/index.mjs';
 
@@ -152,7 +152,7 @@ test('only files.js resolveSynced expands references (nothing else reads a synce
   const src = path.join(import.meta.dirname, '..', 'src');
   const offenders = [];
   for (const f of fs.readdirSync(src, { recursive: true })) {
-    if (!/\.(m?js|svelte)$/.test(f) || f === path.join('render', 'files.js')) continue;
+    if (!/\.(m?js|svelte)$/.test(f) || f === path.join('render', 'content', 'files.js')) continue;
     const text = fs.readFileSync(path.join(src, f), 'utf8');
     if (/\bsynced\s*\??\.?\[[^\]]*\.synced\b/.test(text)) offenders.push(f);
   }

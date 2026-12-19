@@ -1,5 +1,5 @@
 import { html, esc, editable } from '../../render/helpers.js';
-import { t } from '../../render/strings.js';
+import { t } from '../../render/content/strings.js';
 import { parseEmbed, embedValue } from './parse.js';
 
 const ALLOW =

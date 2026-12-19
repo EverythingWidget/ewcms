@@ -1,7 +1,7 @@
 import { pointer } from '../../../render/helpers.js';
-import { itemsOf, schemaFile, sourceIdOf } from '../../../render/files.js';
-import { itemTitle, newItemOf, schemaOf } from '../../../render/schemas.js';
-import { controlOf } from '../../../render/property-types.js';
+import { itemsOf, schemaFile, sourceIdOf } from '../../../render/content/files.js';
+import { itemTitle, newItemOf, schemaOf } from '../../../render/content/schemas.js';
+import { controlOf } from '../../../render/content/property-types.js';
 import { asLink } from '../../../render/hrefs.js';
 
 export const linkText = (v) => {

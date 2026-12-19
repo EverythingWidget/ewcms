@@ -2,7 +2,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { isBlank, linkOfText, modeOf, typedText } from '../src/editor/lib/link-mode.js';
 import { isSafeHref } from '../src/render/hrefs.js';
-import { controlOf } from '../src/render/property-types.js';
+import { controlOf } from '../src/render/content/property-types.js';
 import { cleanup, document, load, loadModule, window } from './helpers/dom.mjs';
 
 

@@ -1,5 +1,5 @@
-import { isObject } from './is.js';
-import { isTemplateRef } from './files.js';
+import { isObject } from '../is.js';
+import { isTemplateRef } from '../content/files.js';
 import {
   PALETTE_SIZE,
   ROLE_COLORS_NAMES,

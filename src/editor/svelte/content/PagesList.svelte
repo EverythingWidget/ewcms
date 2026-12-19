@@ -15,11 +15,11 @@
     slugOfPage,
     syncedFile,
     templateFile,
-  } from '../../../render/files.js';
+  } from '../../../render/content/files.js';
   import { syncedUsesLabel } from '../../lib/page-entries.js';
   import { syncedCopyOf } from '../../layout-ops.js';
   import { entryFor, entryShows, linksTo, pageRows, tagOf } from '../../lib/pages.js';
-  import { pathOfId } from '../../../render/routes.js';
+  import { pathOfId } from '../../../render/content/routes.js';
   import { plural } from '../../lib/format.js';
   import { syncedOp, templatesOp } from '../../source.js';
   import { usesOf } from '../../../widgets/list/template-uses.js';

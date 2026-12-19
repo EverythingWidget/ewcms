@@ -1,6 +1,6 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { cleanSlug, slugProblem } from '../src/render/files.js';
+import { cleanSlug, slugProblem } from '../src/render/content/files.js';
 import { cleanup, document, load, window } from './helpers/dom.mjs';
 import { pageSlugProblem } from '../src/editor/lib/pages.js';
 

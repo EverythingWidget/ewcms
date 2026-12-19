@@ -22,7 +22,7 @@ import {
   siteRoleColorsOf,
   templateRolesOf,
   textStyleRolesOf,
-} from '../../render/colors.js';
+} from '../../render/theme/colors.js';
 import { TEXT_STYLES } from '../../render/layout/text-styles.js';
 import { LINE_STYLES } from '../../render/text.js';
 import { isObject } from '../../render/is.js';

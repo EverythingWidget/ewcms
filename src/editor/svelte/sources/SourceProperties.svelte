@@ -8,7 +8,7 @@
   import ListItemRow from '../controls/ListItemRow.svelte';
   import { listDrag, rowsOf } from '../controls/list-drag.svelte.js';
   import { moveAt, movedIndex } from '../../lib/reorder.js';
-  import { schemaFile, sourceIdOf } from '../../../render/files.js';
+  import { schemaFile, sourceIdOf } from '../../../render/content/files.js';
   import {
     PROPERTY_TYPE_NAMES,
     propertyKeyOf,

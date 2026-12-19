@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
-import { checkContent, contentWarnings } from '../src/render/validate.js';
+import { checkContent, contentWarnings } from '../src/render/check/validate.js';
 import { template } from '../scripts/grid-helper.mjs';
 
 const at = { layout: { base: { col: 1, span: 60, row: 1 } } };

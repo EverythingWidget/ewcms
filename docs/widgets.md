@@ -61,17 +61,17 @@ registry; `widgetProblems()` there checks a definition). Paths below are from `s
 | `templateOf(widget)` | optional: the item template it shows its items with |
 | `hint` | optional: a line the editor shows first in its Content tab |
 | `defaults` | a new widget of this type (Add widget) |
-| `pageTitle(widget)` | optional: the page's title from this widget (`{ title }`), or null to ask the next widget (`render/routes.js`) |
+| `pageTitle(widget)` | optional: the page's title from this widget (`{ title }`), or null to ask the next widget (`render/content/routes.js`) |
 | `list`, `item` | a list widget shows all its source's items (All / From URL / None); `item`: it needs an item, without one it is skipped (`render/layout/source.js`) |
 | `noNesting`, `onePerTemplate`, `clearsClickable` | optional true: not offered in an item template inside another List; only one per item template; adding it turns off Whole item clickable |
 | `render(data, ctx, widget)` | its HTML, one root element. `data`: its values with bound settings filled in; `widget`: `{ id, file, ed, source, items, item, index, indexOf }` |
 
 **A setting** (`settings` row): `type` is `'text'` (default), `'multiline'`, `'words'`,
-`'number'` or `'image'` (`render/property-types.js`). `width: 'half'` shares a row with the next
+`'number'` or `'image'` (`render/content/property-types.js`). `width: 'half'` shares a row with the next
 half setting. `list` makes it a list: a type for values, or `{ subkey: type }` for objects (a
 subkey can be `'source'`, `'boolean'` or `{ type, label, width?, options? }`); `item` is a new
 item of it. `check(value):` optional, problems beyond the type. `itemDefaults: { name, values }` are
-an item's values never stored (left out when equal to the default, `render/defaults.js`).
+an item's values never stored (left out when equal to the default, `render/theme/defaults.js`).
 `fallback: 'site.name'` is what the render shows while the setting is left out. `blank: 'keep'`:
 emptied, its element stays, so the editor writes an emptied value in place too. `inPlace: { after(el, value) }` runs in the preview after a typed value was written into the element. A
 text, multi-line, words or number setting typed is written into its elements in place
@@ -168,10 +168,10 @@ Which items a widget shows is its `source` (`src/render/layout/source.js`); no `
   property }`); a param with no rule is **Any**. `id` is the item's id (its one key, the URL part); any other property
   its value slugified (`Noor Vermeer` → `noor-vermeer`); a property holding the id of the
   param's item matches too. A new row defaults to the property of the same name, else `id`.
-- **One query:** `query(list, where, params)` in `src/render/query.js`, used by the build, the
+- **One query:** `query(list, where, params)` in `src/render/content/query.js`, used by the build, the
   preview and the editor. Rules can be groups (`{ op: "and" | "or", rules }`).
 - **The main widget** of a `[param]` page (`"main": "<widget id>"`) decides which pages are
-  built (`src/render/routes.js`): one page per value of its own param's property among the
+  built (`src/render/content/routes.js`): one page per value of its own param's property among the
   matching items of the route's source. It must be From URL with a property for every param. If it can't decide, the
   page still saves, builds no pages and the build warns
   (`No pages are built: [year] matches no property`); the editor shows the same line.
@@ -200,7 +200,7 @@ can show **properties** of a **source item** as **segments** (`src/render/layout
   path, a link, a list of image paths) shows when the item's property is empty. A Text
   widget's lines hold the same `{ property }` runs.
 - **One property alone** is the item's whole value. Its type must fit the setting's
-  (`PROPERTY_FITS` in `src/render/property-types.js`). Only text settings mix text and properties.
+  (`PROPERTY_FITS` in `src/render/content/property-types.js`). Only text settings mix text and properties.
 - **A name** is a bare field of the item (`{title}`; a Text has no source: its item is the one its
   page shows, and a List's item widgets read the current list item), or starts with a data set (a
   source's id) and has a dot: `{people.@count}` is how many items it has ("12"; `@` marks an engine

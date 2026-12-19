@@ -1,6 +1,6 @@
-import { contentFromFiles, sourceIds } from '../../../render/files.js';
+import { contentFromFiles, sourceIds } from '../../../render/content/files.js';
 import { schemaFor } from '../sources/source-items.js';
-import { getRoutes } from '../../../render/routes.js';
+import { getRoutes } from '../../../render/content/routes.js';
 
 const copy = (value) => (value === undefined ? undefined : JSON.parse(JSON.stringify(value)));
 

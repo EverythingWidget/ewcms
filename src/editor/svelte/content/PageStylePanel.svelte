@@ -1,7 +1,7 @@
 <script>
   import ColorSlot from '../fields/ColorSlot.svelte';
-  import { PALETTE_SIZE, PALETTE_SLOT_NAMES } from '../../../render/colors.js';
-  import { THEME } from '../../../render/files.js';
+  import { PALETTE_SIZE, PALETTE_SLOT_NAMES } from '../../../render/theme/colors.js';
+  import { THEME } from '../../../render/content/files.js';
   import { pagePaletteEdit, pagePaletteShown, paletteShown } from '../../lib/role-colors.js';
   import Hint from '../controls/Hint.svelte';
 

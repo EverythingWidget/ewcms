@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { handleContact } from '../src/functions/contact.js';
 import { formTarget, form } from '../src/widgets/form/index.js';
 import { newWidget } from '../src/render/layout/index.js';
-import { checkContent } from '../src/render/validate.js';
+import { checkContent } from '../src/render/check/validate.js';
 import { contactForms } from '../src/client/modules/form.js';
 import fs from 'node:fs';
 import { parseHTML } from 'linkedom';

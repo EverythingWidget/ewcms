@@ -1,13 +1,13 @@
 import { accentOf, withEditable, warnOnce } from './helpers.js';
-import { schemeOf, themeColorOf } from './theme.js';
+import { schemeOf, themeColorOf } from './theme/theme.js';
 import { head, body } from './shell/layout.js';
 import { slotValue } from './custom-code.js';
 import { renderSections, sectionAnchor } from './layout/index.js';
 import { contextOf } from './preview-sections.js';
-import { contentPath, isTemplate, pageFile } from './files.js';
+import { contentPath, isTemplate, pageFile } from './content/files.js';
 import { collectProblems } from './warn.js';
 import { mainProblem } from './layout/source.js';
-import { buildRedirects, pathsOf } from './redirects.js';
+import { buildRedirects, pathsOf } from './content/redirects.js';
 import { bindingProblems } from './layout/bindings.js';
 import { motionProblems } from './layout/motion.js';
 import { WIDGET_TYPES } from '../widgets/index.js';
@@ -18,10 +18,10 @@ import {
   languagePathProblems,
   samePathProblems,
   sitemapXml,
-} from './routes.js';
+} from './content/routes.js';
 
 export { getRoutes, buildRoutes, languagePathProblems, samePathProblems, sitemapXml };
-export { attachAlternates } from './translations.js';
+export { attachAlternates } from './content/translations.js';
 export { templatePreview, templateOfPath } from '../widgets/list/template-preview.js';
 export { syncedPreview, syncedOfPath } from './synced-preview.js';
 export { typeSpecimen, isTypeSpecimen } from './layout/type-specimen.js';
@@ -32,7 +32,7 @@ export {
   pathsOf,
   redirectPage,
   redirectsText,
-} from './redirects.js';
+} from './content/redirects.js';
 
 export const bindingChecks = (content) => bindingProblems(content, { types: WIDGET_TYPES });
 

@@ -6,12 +6,12 @@ import {
   syncedIdOf,
   templateFile,
   templateIdOf,
-} from '../../render/files.js';
+} from '../../render/content/files.js';
 import { syncedPreviewPath } from '../../render/synced-preview.js';
-import { syncedUsers } from '../../render/validate.js';
+import { syncedUsers } from '../../render/check/validate.js';
 import { pageSourceOf } from '../../render/layout/source.js';
-import { templateSection } from '../../render/routes.js';
-import { tableOf } from '../../render/route-table.js';
+import { templateSection } from '../../render/content/routes.js';
+import { tableOf } from '../../render/content/route-table.js';
 import { templatePreviewPath } from '../../widgets/list/template-preview.js';
 
 export function pageEntries(files, routes) {

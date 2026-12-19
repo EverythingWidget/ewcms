@@ -5,10 +5,10 @@ import path from 'node:path';
 import { createStore } from '../src/editor/store.js';
 import { sourcesOp } from '../src/editor/server/editor-server.mjs';
 import { loadContent, readContentDir } from '../src/cli/content.mjs';
-import { checkContent } from '../src/render/validate.js';
-import { itemIdProblem, newItemId, newItemOf } from '../src/render/schemas.js';
+import { checkContent } from '../src/render/check/validate.js';
+import { itemIdProblem, newItemId, newItemOf } from '../src/render/content/schemas.js';
 import { pointer } from '../src/render/helpers.js';
-import { sourceIds } from '../src/render/files.js';
+import { sourceIds } from '../src/render/content/files.js';
 import {
   newSource,
   propertyKeyOf,

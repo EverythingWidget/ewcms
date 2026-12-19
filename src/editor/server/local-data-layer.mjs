@@ -23,8 +23,8 @@ import {
   FOLDERS,
   VERSION,
   langFileName,
-} from '../../render/files.js';
-import { checkItems, imageChecker, schemaOf } from '../../render/schemas.js';
+} from '../../render/content/files.js';
+import { checkItems, imageChecker, schemaOf } from '../../render/content/schemas.js';
 import { r2Config } from '../../cli/r2.mjs';
 import {
   assertNoSettingsFolder,
@@ -37,8 +37,8 @@ import {
   walkJson,
   writeFileAtomic,
 } from '../../cli/content.mjs';
-import { checkContent, routeChecks } from '../../render/validate.js';
-import { omitDefaults } from '../../render/defaults.js';
+import { checkContent, routeChecks } from '../../render/check/validate.js';
+import { omitDefaults } from '../../render/theme/defaults.js';
 import { bindingProblems } from '../../render/layout/bindings.js';
 import { motionProblems } from '../../render/layout/motion.js';
 import { WIDGET_TYPES } from '../../widgets/index.js';

@@ -8,12 +8,12 @@ import { warnings } from '../scripts/test-layout.mjs';
 import { loadContent, readContentDir } from '../src/cli/content.mjs';
 import { templatesOp } from '../src/editor/server/editor-server.mjs';
 import { editableFiles } from '../src/editor/server/local-data-layer.mjs';
-import { buildRoutes } from '../src/render/routes.js';
+import { buildRoutes } from '../src/render/content/routes.js';
 import { newWidget, newSection, renderSections } from '../src/render/layout/index.js';
 import { WIDGET_TYPES } from '../src/widgets/index.js';
-import { checkContent, checkOnlyProblems } from '../src/render/validate.js';
+import { checkContent, checkOnlyProblems } from '../src/render/check/validate.js';
 import { cloneTemplate, presetWidgets, templatePickerGroups } from '../src/widgets/list/presets.js';
-import { contentPath, isContentFile, templateFile, templateIdOf } from '../src/render/files.js';
+import { contentPath, isContentFile, templateFile, templateIdOf } from '../src/render/content/files.js';
 import { SITE_A, withImage } from './fixtures/index.mjs';
 import { tempDir } from './helpers/temp-dir.mjs';
 

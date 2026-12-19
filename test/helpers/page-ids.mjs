@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { tableOf } from '../../src/render/route-table.js';
+import { tableOf } from '../../src/render/content/route-table.js';
 
 export function pidAt(root, slug) {
   const data = JSON.parse(fs.readFileSync(path.join(root, 'content/routes.json'), 'utf8'));

@@ -1,8 +1,8 @@
 import { html, esc, img, lines, words, firstImages, sizes } from '../../render/helpers.js';
-import { t } from '../../render/strings.js';
+import { t } from '../../render/content/strings.js';
 import { isObject } from '../../render/is.js';
 import { hrefOf } from '../../render/hrefs.js';
-import { unknownKeyProblems } from '../../render/unknown-keys.js';
+import { unknownKeyProblems } from '../../render/check/unknown-keys.js';
 
 const heroImage = (ctx, widget, p, i) => {
   const shownOnPhone = p.phone !== null;

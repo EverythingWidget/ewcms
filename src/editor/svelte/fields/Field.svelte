@@ -2,7 +2,7 @@
   import Input from '../controls/Input.svelte';
   import ResetArrow from '../controls/ResetArrow.svelte';
   import { onDestroy } from 'svelte';
-  import { parseInput as parseValue } from '../../../render/property-types.js';
+  import { parseInput as parseValue } from '../../../render/content/property-types.js';
   import { isSegments, isWhole } from '../../../render/layout/segments.js';
   import SegmentsInput from './SegmentsInput.svelte';
   import { segmentOfName } from './segments-input.js';

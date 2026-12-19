@@ -10,8 +10,8 @@ import { markRendered } from '../src/editor/layout-sync.js';
 import { ui } from '../src/editor/svelte/state/ui.svelte.js';
 import { toasts } from '../src/editor/svelte/state/toasts.svelte.js';
 import { media } from '../src/editor/svelte/state/media.svelte.js';
-import { HEADER, IMAGES, SITE, THEME, contentFromFiles, pageFileOf } from '../src/render/files.js';
-import { getRoutes } from '../src/render/routes.js';
+import { HEADER, IMAGES, SITE, THEME, contentFromFiles, pageFileOf } from '../src/render/content/files.js';
+import { getRoutes } from '../src/render/content/routes.js';
 import { routed } from './helpers/routed.mjs';
 import {
   fakeBridge,

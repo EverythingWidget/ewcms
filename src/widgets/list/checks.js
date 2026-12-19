@@ -1,9 +1,9 @@
-import { isTemplateId, isTemplateRef } from '../../render/files.js';
+import { isTemplateId, isTemplateRef } from '../../render/content/files.js';
 import { CAROUSEL_KEYS, VISIBLE_KEYS, carouselProblems } from './carousel.js';
 import { detailsOf } from './details.js';
 import { presetOf } from './presets.js';
 import { flatWidgets, holdsCarousel, innerSourceProblems } from './nested.js';
-import { schemaOf } from '../../render/schemas.js';
+import { schemaOf } from '../../render/content/schemas.js';
 import { isObject } from '../../render/is.js';
 import { showOnlyItems, showOnlyOf, showOnlyValues } from './show-only.js';
 

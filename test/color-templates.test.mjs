@@ -6,7 +6,7 @@ import {
   templateRoleCopies,
   templateClass,
   templateRolesOf,
-} from '../src/render/colors.js';
+} from '../src/render/theme/colors.js';
 import { styleMarkup } from '../src/widgets/list/item-style.js';
 import { createStore } from '../src/editor/store.js';
 
@@ -129,9 +129,9 @@ test("contrast: a template's text against its own Background", () => {
 });
 
 test('one source: the text styles are layout/text-styles.js\'s, a template id a preset or "tpl-…" (files.js)', async () => {
-  const { checkColors, TEXT_STYLE_PARENT } = await import('../src/render/colors.js');
+  const { checkColors, TEXT_STYLE_PARENT } = await import('../src/render/theme/colors.js');
   const { TEXT_STYLES } = await import('../src/render/layout/text-styles.js');
-  const { PRESET_FROM } = await import('../src/render/files.js');
+  const { PRESET_FROM } = await import('../src/render/content/files.js');
   assert.deepEqual(Object.keys(TEXT_STYLE_PARENT), Object.keys(TEXT_STYLES));
   const tpl = (id) => checkColors({ roleColors: { dark: { templates: { [id]: { text: 2 } } } } });
   for (const id of [...PRESET_FROM, 'tpl-ab12']) assert.deepEqual(tpl(id), [], id);

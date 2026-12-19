@@ -1,5 +1,5 @@
 import { splitEdit, words } from '../render/helpers.js';
-import { templateIdOf } from '../render/files.js';
+import { templateIdOf } from '../render/content/files.js';
 import { isShortcut } from './keys.js';
 import {
   isCaret,
@@ -29,8 +29,8 @@ import {
   typeOver,
 } from '../render/text.js';
 import { isDraftHref, isSafeHref } from '../render/hrefs.js';
-import { contentFromFiles } from '../render/files.js';
-import { getRoutes } from '../render/routes.js';
+import { contentFromFiles } from '../render/content/files.js';
+import { getRoutes } from '../render/content/routes.js';
 import { keysOf } from '../render/layout/bindings.js';
 import {
   SAMPLE_ITEM,

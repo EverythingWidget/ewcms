@@ -1,7 +1,7 @@
 import { test, mock } from 'bun:test';
 import assert from 'node:assert/strict';
 import { loadContent } from '../src/cli/content.mjs';
-import { buildRoutes } from '../src/render/routes.js';
+import { buildRoutes } from '../src/render/content/routes.js';
 import { SITE_A } from './fixtures/index.mjs';
 
 let lookups = 0;

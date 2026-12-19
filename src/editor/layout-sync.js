@@ -15,7 +15,7 @@ import {
   followsDivider,
   lastShownSection,
 } from '../render/layout/divider.js';
-import { FOOTER, isSyncedRef, syncedFile, templateFile } from '../render/files.js';
+import { FOOTER, isSyncedRef, syncedFile, templateFile } from '../render/content/files.js';
 import { get, set } from './lib/pointer.js';
 import { applyConfig, configStep, settingOf } from './widget-fields.js';
 

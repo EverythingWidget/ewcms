@@ -4,9 +4,9 @@ import { readFileSync } from 'node:fs';
 import { createStore } from '../src/editor/store.js';
 import { parseHTML } from 'linkedom';
 import { applyColorScheme, applyRoleColors, applyThemeVars } from '../src/editor/theme-vars.js';
-import { checkContent } from '../src/render/validate.js';
+import { checkContent } from '../src/render/check/validate.js';
 import { head } from '../src/render/shell/layout.js';
-import { brandOf, checkTheme, schemeOf, themeColorOf, themeVarList, themeVars, THEME_VARS } from '../src/render/theme.js';
+import { brandOf, checkTheme, schemeOf, themeColorOf, themeVarList, themeVars, THEME_VARS } from '../src/render/theme/theme.js';
 
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 
@@ -157,7 +157,7 @@ test('color.scheme: no field any more (step 5), still put on the preview in plac
 
 test('M4: the editor puts theme.json\'s role colors on the preview in place (the #role-colors style)', async () => {
   const { parseHTML } = await import('linkedom');
-  const { roleColorsCss } = await import('../src/render/colors.js');
+  const { roleColorsCss } = await import('../src/render/theme/colors.js');
   const theme = { roleColors: { dark: { link: '#c9a27a' } } };
   const { document } = parseHTML(
     `<!doctype html><html><head><style id="role-colors">\n      ${roleColorsCss({})}\n    </style></head><body></body></html>`,

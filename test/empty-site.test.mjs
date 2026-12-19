@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { getRoutes, buildRoutes } from '../src/render/routes.js';
+import { getRoutes, buildRoutes } from '../src/render/content/routes.js';
 import { renderRoute, EMPTY_ROUTE } from '../src/render/render.js';
 
 const empty = (site) => ({

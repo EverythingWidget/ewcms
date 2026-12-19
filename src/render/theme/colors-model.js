@@ -1,6 +1,6 @@
-import { isObject } from './is.js';
-import { TEXT_STYLES } from './layout/text-styles.js';
-import { pointer } from './helpers.js';
+import { isObject } from '../is.js';
+import { TEXT_STYLES } from '../layout/text-styles.js';
+import { pointer } from '../helpers.js';
 
 export const PALETTE_SIZE = 5;
 

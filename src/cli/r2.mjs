@@ -4,7 +4,7 @@ import { AwsClient } from 'aws4fetch';
 import { FORMAT, loadSharp, makeVariants, uprightSize, widthsFor } from './image-variants.mjs';
 import { formatJSON } from '../editor/lib/json-format.js';
 import { writeFileAtomic } from './content.mjs';
-import { VERSION } from '../render/files.js';
+import { VERSION } from '../render/content/files.js';
 import { slugify } from '../render/helpers.js';
 
 export const IMAGE_TYPES = new Set([

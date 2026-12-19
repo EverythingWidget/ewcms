@@ -1,9 +1,9 @@
-import { schemaOf } from '../schemas.js';
-import { contentPath, pageFile, templateIdOf } from '../files.js';
+import { schemaOf } from '../content/schemas.js';
+import { contentPath, pageFile, templateIdOf } from '../content/files.js';
 import { isObject } from '../is.js';
 import { eachWidget } from './ids.js';
 import { MODES, fromOf, pageSourceOf, sourceOf } from './source.js';
-import { PROPERTY_FITS, TEXT_TYPES } from '../property-types.js';
+import { PROPERTY_FITS, TEXT_TYPES } from '../content/property-types.js';
 import { flatWidgets, nestingProblems } from '../../widgets/list/nested.js';
 import { detailsWarnings } from '../../widgets/list/details.js';
 import {

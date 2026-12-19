@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { BUTTON_MODES, ROLE_COLORS_DEFAULTS, ROLE_COLORS_NAMES, buttonModeOf, checkColors, roleColorsCss, contrastWarnings, rolesOf } from '../src/render/colors.js';
+import { BUTTON_MODES, ROLE_COLORS_DEFAULTS, ROLE_COLORS_NAMES, buttonModeOf, checkColors, roleColorsCss, contrastWarnings, rolesOf } from '../src/render/theme/colors.js';
 
 const rule = (css, selector) => css.split('\n').find((l) => l.startsWith(`${selector} {`)) || '';
 const PALETTE = ['#000000', '#111111', '#777777', '#cccccc', '#ffffff'];

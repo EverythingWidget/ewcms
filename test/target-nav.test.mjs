@@ -12,10 +12,10 @@ import {
 } from '../src/editor/svelte/state/ui.svelte.js';
 import { toasts } from '../src/editor/svelte/state/toasts.svelte.js';
 import { TYPE_SPECIMEN } from '../src/render/layout/type-specimen.js';
-import { templateFile } from '../src/render/files.js';
+import { templateFile } from '../src/render/content/files.js';
 import { parseHTML } from 'linkedom';
-import { getRoutes } from '../src/render/routes.js';
-import { contentFromFiles } from '../src/render/files.js';
+import { getRoutes } from '../src/render/content/routes.js';
+import { contentFromFiles } from '../src/render/content/files.js';
 import { routed } from './helpers/routed.mjs';
 import {
   fakeBridge,

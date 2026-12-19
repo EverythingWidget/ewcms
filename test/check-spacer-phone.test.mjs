@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { checkContent, contentWarnings } from '../src/render/validate.js';
+import { checkContent, contentWarnings } from '../src/render/check/validate.js';
 
 const at = { layout: { base: { col: 1, span: 60, row: 1 } } };
 const lines = (...texts) => texts.map((t) => ({ style: 'paragraph', text: t }));

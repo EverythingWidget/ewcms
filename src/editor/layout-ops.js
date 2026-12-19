@@ -1,4 +1,4 @@
-import { DEFAULTS } from '../render/defaults.js';
+import { DEFAULTS } from '../render/theme/defaults.js';
 import { tidyBackground } from '../render/layout/background.js';
 import { DIVIDER_DEFAULTS, DIVIDER_SHAPES } from '../render/layout/divider.js';
 import {
@@ -43,7 +43,7 @@ import {
   paramsOf,
   syncedFile,
   templateIdOf,
-} from '../render/files.js';
+} from '../render/content/files.js';
 
 const listOf = (store, file) => {
   const list = store.get(file, '/sections');

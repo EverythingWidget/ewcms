@@ -1,6 +1,6 @@
 import { gridStyle, itemSection, stackToGrid } from './item-grid.js';
 import { newId } from '../../render/layout/ids.js';
-import { schemaOf } from '../../render/schemas.js';
+import { schemaOf } from '../../render/content/schemas.js';
 import { isObject } from '../../render/is.js';
 import { presetStyle } from './item-style.js';
 

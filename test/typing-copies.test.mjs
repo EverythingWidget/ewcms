@@ -4,8 +4,8 @@ import { parseHTML } from 'linkedom';
 import { createStore } from '../src/editor/store.js';
 
 let routesBuilt = 0;
-const realRoutes = { ...(await import('../src/render/routes.js')) };
-mock.module('../src/render/routes.js', () => ({
+const realRoutes = { ...(await import('../src/render/content/routes.js')) };
+mock.module('../src/render/content/routes.js', () => ({
   ...realRoutes,
   getRoutes: (...a) => (routesBuilt++, realRoutes.getRoutes(...a)),
 }));

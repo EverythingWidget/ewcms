@@ -1,8 +1,8 @@
 // A hint only shows a message, never blocks typing. The check and Save stay the authority,
 // so a hint carries the same limit the definition gives the check.
-import { FORM_FIELD_TYPES } from '../../render/property-types.js';
+import { FORM_FIELD_TYPES } from '../../render/content/property-types.js';
 import { pointer } from '../../render/helpers.js';
-import { labelOf } from '../../render/schemas.js';
+import { labelOf } from '../../render/content/schemas.js';
 import { widgetType } from '../../widgets/index.js';
 import { WIDGET_TABS, GAP_TAB, layoutOptions } from '../widget-layout.js';
 import { registryFields, contentSettings } from '../svelte/fields/content-groups.js';

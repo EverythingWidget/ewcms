@@ -1,5 +1,5 @@
 import { isObject } from '../is.js';
-import { unknownKeyProblems } from '../unknown-keys.js';
+import { unknownKeyProblems } from '../check/unknown-keys.js';
 
 export const DIVIDER_SHAPES = [
   'wave',

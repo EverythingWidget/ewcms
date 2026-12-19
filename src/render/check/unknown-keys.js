@@ -1,4 +1,4 @@
-import { isObject } from './is.js';
+import { isObject } from '../is.js';
 
 export function unknownKeyProblems(obj, known, what) {
   if (!isObject(obj)) return [];

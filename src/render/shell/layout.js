@@ -1,11 +1,11 @@
 import { html, esc, editable, jsonInScript, cssInStyle } from '../helpers.js';
 import { seoOf } from '../seo.js';
 import { header, phoneMenu } from './header.js';
-import { themeVars } from '../theme.js';
-import { roleColorsCss, pagePaletteAttr, pagePaletteVarList } from '../colors.js';
-import { headerRowsCss } from '../header-rows.js';
+import { themeVars } from '../theme/theme.js';
+import { roleColorsCss, pagePaletteAttr, pagePaletteVarList } from '../theme/colors.js';
+import { headerRowsCss } from './header-rows.js';
 import { footer } from './footer.js';
-import { t } from '../strings.js';
+import { t } from '../content/strings.js';
 import { consentMarkup, consentModeScript } from '../consent.js';
 import { slotValue } from '../custom-code.js';
 

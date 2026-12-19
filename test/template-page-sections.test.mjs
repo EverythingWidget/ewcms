@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { parseHTML } from 'linkedom';
 import { loadContent } from '../src/cli/content.mjs';
 import { renderRoute, getRoutes } from '../src/render/render.js';
-import { pageFile } from '../src/render/files.js';
+import { pageFile } from '../src/render/content/files.js';
 import { targetFile } from '../src/editor/layout-sync.js';
 import { contentGroups } from '../src/editor/svelte/fields/content-groups.js';
 import { createStore } from '../src/editor/store.js';

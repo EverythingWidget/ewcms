@@ -35,12 +35,12 @@ page is home, is a one-line edit of routes.json, and links (by page id) follow.
   `_redirects` file writes `:param`, the form its hosts read).
 - **Slugs:** a page's slug is its path without the outer slashes (`about`, `people/anna`,
   `people/[person]`). Each page has its own: changing one moves no other page, even one whose
-  slug starts with it. `slugProblem` (`src/render/files.js`) is the one check, for the editor and
+  slug starts with it. `slugProblem` (`src/render/content/files.js`) is the one check, for the editor and
   its server: parts are a-z, 0-9 and dashes or a `[param]`, no `[param]` first, a param once, only
   `[param]` parts after one, not a reserved first part (`RESERVED`), not taken.
 - **Code's page keys:** code names a page by its slug: `home`, `people`, `people/[person]`
-  (`keyOfPath` in `src/render/route-table.js`). `pageFile(key, files)` / `pageIdOf(file, files)`
-  in `src/render/files.js` go between a key and its page file through routes.json.
+  (`keyOfPath` in `src/render/content/route-table.js`). `pageFile(key, files)` / `pageIdOf(file, files)`
+  in `src/render/content/files.js` go between a key and its page file through routes.json.
 - **Pattern routes** (a `[param]` in the slug, a-z first, then a-z, 0-9, dashes) are templates
   for item pages; typing one as a page's slug makes it one, its source picked next to the slug:
   `{ "page", "source" }`, the source its pages come from and the list every From URL widget on

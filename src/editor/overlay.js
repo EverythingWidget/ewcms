@@ -18,7 +18,7 @@ import { T } from './ui-tokens.js';
 import { hotWidget, peekSection, selectLink, setAnchor } from './svelte/state/ui.svelte.js';
 import { shownPlace, tagHtml } from './widget-tag.js';
 import { editorWhere } from './lib/editor-name.js';
-import { HEADER } from '../render/files.js';
+import { HEADER } from '../render/content/files.js';
 import { HEADER_ITEM_IDS, headerIdOf, headerItemElOf, headerItemOf, headerItemWidget, headerOpen, layerOf } from './header-menu.js';
 
 const PHONE_W = PHONE_MAX;

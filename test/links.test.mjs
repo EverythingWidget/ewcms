@@ -11,7 +11,7 @@ import {
 } from '../src/render/layout/index.js';
 import { checkScale } from '../src/render/layout/type.js';
 import { flat, lay } from '../scripts/test-layout.mjs';
-import { checkContent } from '../src/render/validate.js';
+import { checkContent } from '../src/render/check/validate.js';
 import { createStore } from '../src/editor/store.js';
 import {
   addWidget,

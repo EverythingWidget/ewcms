@@ -11,8 +11,8 @@
   import { openMedia } from '../state/media.svelte.js';
   import { pairedHalves } from '../sources/source-items.js';
   import SourceField from '../sources/SourceField.svelte';
-  import { sourceFile, THEME } from '../../../render/files.js';
-  import { siteRoleColorsOf } from '../../../render/colors.js';
+  import { sourceFile, THEME } from '../../../render/content/files.js';
+  import { siteRoleColorsOf } from '../../../render/theme/colors.js';
   import { roleColorsShown, roleSwatch } from '../../lib/role-colors.js';
   import { isSegments } from '../../../render/layout/segments.js';
   import { presetOf } from '../../../widgets/list/presets.js';

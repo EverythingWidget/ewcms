@@ -1,5 +1,5 @@
 import { altOf, atPlace, isExternal, mediaUrl, imageOf } from './helpers.js';
-import { SITE, contentPath } from './files.js';
+import { SITE, contentPath } from './content/files.js';
 
 export const TITLE_MAX = 60;
 export const DESCRIPTION_MAX = 160;

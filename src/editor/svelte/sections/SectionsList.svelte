@@ -4,7 +4,7 @@
   import Card from '../controls/Card.svelte';
   import SectionCard from './SectionCard.svelte';
   import { motionSections } from '../content/page-motion.js';
-  import { ANIMATIONS, docKindOf, syncedFile } from '../../../render/files.js';
+  import { ANIMATIONS, docKindOf, syncedFile } from '../../../render/content/files.js';
   import { ui, selectSection, selectSections, peekSection } from '../state/ui.svelte.js';
   import { addSection, addSyncedSection, detachSynced } from '../../layout-ops.js';
   import { openWidgets } from '../dialogs/dialogs.svelte.js';

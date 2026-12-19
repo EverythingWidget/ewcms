@@ -1,5 +1,5 @@
 import { esc, editable } from '../helpers.js';
-import { t } from '../strings.js';
+import { t } from '../content/strings.js';
 import { propertySegmentsOf } from './bindings.js';
 import { isPropertySegment, segmentEmpty, segmentValue } from './segments.js';
 import { isObject } from '../is.js';

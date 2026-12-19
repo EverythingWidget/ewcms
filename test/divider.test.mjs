@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { BUILTIN_WIDGETS, widgetType } from '../src/widgets/index.js';
 import { divider } from '../src/widgets/divider/index.js';
-import { checkContent } from '../src/render/validate.js';
+import { checkContent } from '../src/render/check/validate.js';
 import { newWidget, newSection } from '../src/render/layout/index.js';
 import { roleSwatch } from '../src/editor/lib/role-colors.js';
 

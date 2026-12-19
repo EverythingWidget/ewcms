@@ -10,12 +10,12 @@ import {
   ruleOf,
   unmatched,
   valueOf,
-} from '../src/render/query.js';
+} from '../src/render/content/query.js';
 import { widgetItems, mainAt, mainProblem, sourceOf } from '../src/render/layout/source.js';
-import { buildRoutes } from '../src/render/routes.js';
-import { contentFromFiles } from '../src/render/files.js';
+import { buildRoutes } from '../src/render/content/routes.js';
+import { contentFromFiles } from '../src/render/content/files.js';
 import { routed } from './helpers/routed.mjs';
-import { checkContent } from '../src/render/validate.js';
+import { checkContent } from '../src/render/check/validate.js';
 import { itemHref } from '../src/render/helpers.js';
 
 const schema = {

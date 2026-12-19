@@ -1,6 +1,6 @@
 <script>
   import Button from '../controls/Button.svelte';
-  import { ANIMATIONS, contentPath } from '../../../render/files.js';
+  import { ANIMATIONS, contentPath } from '../../../render/content/files.js';
   import { tick } from 'svelte';
   import MotionGroups from './MotionGroups.svelte';
   import { ui } from '../state/ui.svelte.js';

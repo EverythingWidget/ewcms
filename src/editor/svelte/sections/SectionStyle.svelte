@@ -4,8 +4,8 @@
   import { setSectionBackground } from '../../layout-ops.js';
   import { SIZE_OPTIONS, SHADE_RANGE, TILE_RANGE, backgroundFields } from '../../section-style.js';
   import { PLACES } from '../../../render/layout/place.js';
-  import { siteRoleColorsOf } from '../../../render/colors.js';
-  import { THEME } from '../../../render/files.js';
+  import { siteRoleColorsOf } from '../../../render/theme/colors.js';
+  import { THEME } from '../../../render/content/files.js';
 
   let { live, file, at, sections } = $props();
 

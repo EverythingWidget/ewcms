@@ -11,9 +11,9 @@ import {
   sectionRenderKey,
 } from '../src/render/layout/background.js';
 import { renderSections, sectionClass, sectionVars } from '../src/render/layout/index.js';
-import { omitDefaults, storedDefaults } from '../src/render/defaults.js';
+import { omitDefaults, storedDefaults } from '../src/render/theme/defaults.js';
 import { createStore } from '../src/editor/store.js';
-import { checkContent } from '../src/render/validate.js';
+import { checkContent } from '../src/render/check/validate.js';
 import { setSectionBackground } from '../src/editor/layout-ops.js';
 import {
   SIZE_OPTIONS,

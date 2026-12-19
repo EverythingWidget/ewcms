@@ -20,7 +20,7 @@ import { createPointer } from './preview-pointer.js';
 import { createKeys, watchMod } from './keys.js';
 import { restoreUi } from './svelte/state/persist.js';
 import editorConfig from 'virtual:editor-config';
-import { setContentDir } from '../render/files.js';
+import { setContentDir } from '../render/content/files.js';
 import { keepUnsaved, restoreUnsaved } from './keep-unsaved.js';
 import { conflictToast } from './lib/conflict-toast.js';
 import { createSaveFlow } from './save-flow.js';

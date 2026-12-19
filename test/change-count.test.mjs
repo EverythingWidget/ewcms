@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createStore } from '../src/editor/store.js';
 import { formatJSON } from '../src/editor/lib/json-format.js';
-import { omitDefaults } from '../src/render/defaults.js';
+import { omitDefaults } from '../src/render/theme/defaults.js';
 
 const { createLive } = await import('../src/editor/svelte/state/live.svelte.js');
 

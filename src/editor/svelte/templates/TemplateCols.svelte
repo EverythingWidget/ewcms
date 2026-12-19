@@ -1,7 +1,7 @@
 <script>
   import Field from '../fields/Field.svelte';
   import { ui } from '../state/ui.svelte.js';
-  import { templateFile } from '../../../render/files.js';
+  import { templateFile } from '../../../render/content/files.js';
   import {
     previewColumns,
     previewWithColumns,

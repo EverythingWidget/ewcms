@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { checkContent } from '../src/render/validate.js';
-import { omitDefaults } from '../src/render/defaults.js';
+import { checkContent } from '../src/render/check/validate.js';
+import { omitDefaults } from '../src/render/theme/defaults.js';
 
 const T = 'templates/tpl-ab12.json';
 const tpl = (widget = {}, section = {}) => ({

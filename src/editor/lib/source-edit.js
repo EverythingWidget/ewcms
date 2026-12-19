@@ -1,5 +1,5 @@
-import { itemsOf, schemaFile, sourceFile } from '../../render/files.js';
-import { PROPERTY_TYPES, blankOf } from '../../render/property-types.js';
+import { itemsOf, schemaFile, sourceFile } from '../../render/content/files.js';
+import { PROPERTY_TYPES, blankOf } from '../../render/content/property-types.js';
 import { isObject } from '../../render/is.js';
 import { slugify } from '../../render/helpers.js';
 

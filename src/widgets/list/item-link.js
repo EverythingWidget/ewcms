@@ -1,4 +1,4 @@
-import { schemaOf } from '../../render/schemas.js';
+import { schemaOf } from '../../render/content/schemas.js';
 import { isSegments } from '../../render/layout/segments.js';
 import { isObject } from '../../render/is.js';
 import { itemWidgets } from './item-grid.js';
