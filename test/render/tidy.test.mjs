@@ -1,0 +1,82 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { omitDefaults, storedDefaults } from '../../src/render/theme/defaults.js';
+import { checkContent, routeChecks } from '../../src/render/check/validate.js';
+
+const F = 'pages/pag-xpage.json';
+
+test('save tidies a page: no empty config or meta, an area without its defaults', () => {
+  const page = {
+    version: 1,
+    kind: 'page',
+    id: 'pag-t100',
+    meta: {},
+    sections: [
+      {
+        id: 'sec-t100',
+        widgets: [
+          {
+            id: 'wdg-t101',
+            type: 'heading',
+            config: {},
+            layout: { base: { col: 1, span: 120, row: 1 } },
+          },
+          { id: 'wdg-t102', type: 'heading', layout: { base: { col: 13, span: 108, row: 4 } } },
+          {
+            id: 'wdg-t103',
+            type: 'heading',
+            layout: { base: { col: 1, span: 60, row: 1 }, phone: null },
+          },
+        ],
+      },
+    ],
+  };
+  const out = omitDefaults(F, page);
+  assert.equal(out.meta, undefined);
+  const [a, b, c] = out.sections[0].widgets;
+  assert.deepEqual(a, { id: 'wdg-t101', type: 'heading' });
+  assert.deepEqual(b.layout, { base: { col: 13, row: 4 } });
+  assert.deepEqual(c.layout, { base: { span: 60 }, phone: null });
+  assert.deepEqual(checkContent(F, out), []);
+  assert.deepEqual(storedDefaults(F, page), []);
+});
+
+test('a [param] page: its main widget decides its pages; "grid" is left out', () => {
+  const T = 'pages/pag-peopleperson.json';
+  const base = { version: 1, kind: 'page', id: 'pag-t110', sections: [] };
+  const ok = { ...base, main: 'wdg-t111' };
+  assert.deepEqual(checkContent(T, ok), []);
+  assert.deepEqual(checkContent(T, { ...ok, grid: 120 }), [
+    '"grid" must be left out: the page grid is always 120',
+  ]);
+  const files = (key) => ({
+    'routes.json': { version: 1, routes: { [key]: 'pag-t112' } },
+    'pages/pag-t112.json': { ...ok, id: 'pag-t112' },
+  });
+  assert.deepEqual(routeChecks(files('/people/')).problems, [
+    'content/en/pages/pag-t112.json: "main" is only for a [param] route\'s page',
+  ]);
+});
+
+test('changes: a layout value at its default is no change (a widget moved back)', async () => {
+  const { createStore } = await import('../../src/editor/store.js');
+  const store = createStore();
+  const F2 = 'pages/pag-ypage.json';
+  store.load({
+    [F2]: {
+      version: 1,
+      kind: 'page',
+      id: 'pag-t120',
+      sections: [{ id: 'sec-t120', widgets: [{ id: 'wdg-t121', type: 'heading' }] }],
+    },
+  });
+  const ptr = '/sections/0/widgets/0/layout';
+  store.set(F2, ptr, { base: { col: 13, span: 108, row: 4 } });
+  assert.deepEqual(store.dirtyFiles(), [F2]);
+  assert.ok(store.changedAt(F2, `${ptr}/base/col`));
+  store.set(F2, ptr, { base: { col: 1, span: 120, row: 1 } });
+  assert.deepEqual(store.dirtyFiles(), []);
+  assert.deepEqual(store.changes(F2), []);
+  assert.ok(!store.changedAt(F2, `${ptr}/base/col`));
+  assert.ok(!store.changedAt(F2, ptr));
+});

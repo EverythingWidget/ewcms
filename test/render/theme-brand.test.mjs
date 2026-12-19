@@ -1,0 +1,178 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createStore } from '../../src/editor/store.js';
+import { parseHTML } from 'linkedom';
+import { applyColorScheme, applyRoleColors, applyThemeVars } from '../../src/editor/theme-vars.js';
+import { checkContent } from '../../src/render/check/validate.js';
+import { head } from '../../src/render/shell/layout.js';
+import { brandOf, checkTheme, schemeOf, themeColorOf, themeVarList, themeVars, THEME_VARS } from '../../src/render/theme/theme.js';
+
+const read = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8');
+
+test('colours are the palette (content/theme.json), not tokens; theme.js tweens --accent only', () => {
+  assert.deepEqual(JSON.parse(read('default-site/content/theme.json')).palette, [
+    '#050505',
+    '#101010',
+    '#212121',
+    '#cfc8b8',
+    '#f2efe9',
+  ]);
+});
+
+test('theme.json: color (#rrggbb only), typography, layout; nothing else', () => {
+  const ok = {
+    version: 1,
+    color: { brand: '#CC2020', themeColor: '#050505', scheme: 'dark' },
+    typography: { heading: { min: 30, max: 90, line: 1 } },
+    layout: { containedCols: 96, sectionSpace: 2 },
+  };
+  assert.deepEqual(checkContent('theme.json', ok), []);
+  assert.deepEqual(checkContent('theme.json', { version: 1 }), []);
+  const { version: _v, ...d } = ok; // eslint-disable-line no-unused-vars
+  for (const brand of ['red', '#ggg000', '#fff', '#cfc8b8cc', '#fff; }', 'var(--x)', 12])
+    assert.match(
+      checkTheme({ ...d, color: { brand } }).join(),
+      /"color\.brand" must be a hex color #rrggbb/,
+      String(brand),
+    );
+  assert.match(
+    checkTheme({ color: { themeColor: 'black' } }).join(),
+    /"color\.themeColor" must be/,
+  );
+  assert.match(
+    checkTheme({ color: { accent: '#ffffff' } }).join(),
+    /"color\.accent" is not a color setting/,
+  );
+  assert.match(checkTheme({ color: '#ffffff' }).join(), /"color" must be an object/);
+  assert.match(checkTheme({ type: {} }).join(), /"type" is not a theme setting/);
+  assert.match(checkTheme({ fonts: {} }).join(), /"fonts" is not a theme setting/);
+  assert.match(
+    checkTheme({ typography: { heading: { min: 0 } } }).join(),
+    /typography\.heading\.min must be more than 0/,
+  );
+  assert.match(checkTheme({ layout: { containedCols: 200 } }).join(), /layout\.containedCols/);
+  assert.match(
+    checkTheme({ color: { scheme: 'blue' } }).join(),
+    /"color\.scheme" must be/,
+  );
+  assert.deepEqual(checkTheme({ color: { scheme: 'Light Dark' } }), []);
+  assert.equal(brandOf(ok), '#cc2020');
+  assert.equal(brandOf({ color: { brand: 'red' } }), '');
+  assert.equal(themeColorOf(ok), '#050505');
+  assert.equal(themeColorOf({}), '');
+  assert.equal(schemeOf(ok), 'dark');
+  assert.equal(schemeOf({ color: { scheme: 'Light Dark' } }), 'light dark');
+  assert.equal(schemeOf({}), '');
+  assert.equal(schemeOf({ color: { scheme: 'blue' } }), '');
+  assert.equal(themeVars({}), '');
+  assert.match(
+    themeVars(ok),
+    /^--brand: #cc2020; --palette-4: #cc2020; --type-heading-min: 30px; .*--contain: 96; --section-space: 2$/,
+  );
+  assert.ok(THEME_VARS.includes('--brand') && THEME_VARS.includes('--contain'));
+});
+
+test('the page head: theme.json brand, typography and layout in :root:root (beats tokens.scss)', () => {
+  const site = { name: 'X', url: 'https://example.com', accent: '#123456', themeColor: '#000000' };
+  const theme = {
+    color: { brand: '#cc2020' },
+    typography: { title: { max: 200 } },
+    layout: { containedCols: 100 },
+  };
+  const h = head({ site, theme, route: {} }, { page: 'home' }, '');
+  assert.match(
+    h,
+    /:root:root \{\s*--brand: #cc2020; --palette-4: #cc2020; --type-title-max: 200px; --contain: 100;\s*\}/,
+  );
+  assert.match(h, /<style id="theme-vars">/);
+  assert.doesNotMatch(h, /accent-init/);
+  const none = head(
+    {
+      site: { ...site, type: { title: { max: 9 } }, layout: { containedCols: 99 } },
+      theme: {},
+      route: {},
+    },
+    { page: 'home' },
+    '',
+  );
+  assert.doesNotMatch(none.replace(/<style id="role-colors">[\s\S]*?<\/style>/, ''), /theme-vars|--brand|--type-|--contain/);
+});
+
+test('the page head sets --accent only for an album colour, never --site-accent (F91)', () => {
+  const ctx = { site: { name: 'X', url: 'https://example.com', accent: '#cfc8b8' }, route: {} };
+  const album = head(ctx, { page: 'home' }, '#c9a27a');
+  assert.match(album, /--accent: #c9a27a/);
+  assert.doesNotMatch(album, /--site-accent/);
+  const plain = head(ctx, { page: 'home' }, '').replace(/<style id="role-colors">[\s\S]*?<\/style>/, '');
+  assert.doesNotMatch(plain, /--accent:/);
+  assert.doesNotMatch(plain, /--site-accent/);
+});
+
+test('Theme › Color: the palette replaces the Brand color field; color.brand still reads as slot 4 until a palette', () => {
+  const t = themeVarList({ color: { brand: '#CC2020' } });
+  assert.deepEqual(t, [['--brand', '#cc2020'], ['--palette-4', '#cc2020']]);
+});
+
+test('a color picker dragged: one undo step, no page pass, the style written only when it differs', () => {
+  const store = createStore();
+  store.load({ 'theme.json': { version: 1 } });
+  const seen = [];
+  store.on((e) => seen.push(e.files));
+  for (let i = 0; i < 40; i++) {
+    const v = `#${(0x200000 + i * 0x030201).toString(16).padStart(6, '0')}`;
+    store.set('theme.json', '/color/brand', v, { key: 'text:theme.json#/color/brand', source: 'panel' });
+  }
+  assert.equal(seen.length, 40);
+  assert.ok(store.undo());
+  assert.equal(store.current['theme.json'].color?.brand, undefined);
+  assert.equal(store.canUndo(), false);
+  let writes = 0;
+  let text = '';
+  const el = { id: 'theme-vars', get textContent() { return text; }, set textContent(v) { writes++; text = v; } };
+  const doc = { head: { prepend() {} }, getElementById: () => el };
+  applyThemeVars(doc, { color: { brand: '#cc2020' } });
+  applyThemeVars(doc, { color: { brand: '#cc2020' } });
+  applyThemeVars(doc, { color: { brand: '#cc2020' }, typography: {} });
+  assert.equal(writes, 1);
+  applyThemeVars(doc, { color: { brand: '#2050cc' } });
+  assert.equal(writes, 2);
+});
+
+test('color.scheme: no field any more (step 5), still put on the preview in place, no reload', () => {
+  const { document } = parseHTML(
+    '<!doctype html><html><head><meta name="theme-color" content="#050505" /></head><body></body></html>',
+  );
+  applyColorScheme(document, { color: { scheme: 'dark' } });
+  const el = document.querySelector('meta[name="color-scheme"]');
+  assert.equal(el.getAttribute('content'), 'dark');
+  assert.equal(el.previousElementSibling?.getAttribute('name'), 'theme-color');
+  applyColorScheme(document, { color: { scheme: 'dark' } });
+  assert.equal(document.querySelectorAll('meta[name="color-scheme"]').length, 1);
+  applyColorScheme(document, { color: { scheme: 'Light' } });
+  assert.equal(document.querySelector('meta[name="color-scheme"]').getAttribute('content'), 'light');
+  applyColorScheme(document, {});
+  assert.equal(document.querySelector('meta[name="color-scheme"]'), null);
+});
+
+test('M4: the editor puts theme.json\'s role colors on the preview in place (the #role-colors style)', async () => {
+  const { parseHTML } = await import('linkedom');
+  const { roleColorsCss } = await import('../../src/render/theme/colors.js');
+  const theme = { roleColors: { dark: { link: '#c9a27a' } } };
+  const { document } = parseHTML(
+    `<!doctype html><html><head><style id="role-colors">\n      ${roleColorsCss({})}\n    </style></head><body></body></html>`,
+  );
+  const el = document.getElementById('role-colors');
+  const before = el.textContent;
+  applyRoleColors(document, {});
+  assert.equal(el.textContent, before);
+  applyRoleColors(document, theme);
+  assert.match(el.textContent, /\.rc-dark \{[^}]*--color-link: #c9a27a/);
+  theme.roleColors.dark.link = '#333333';
+  applyRoleColors(document, theme);
+  assert.match(el.textContent, /\.rc-dark \{[^}]*--color-link: #333333/);
+  assert.equal(document.querySelectorAll('#role-colors').length, 1);
+  const bare = parseHTML('<!doctype html><html><head></head><body></body></html>').document;
+  applyRoleColors(bare, theme);
+  assert.match(bare.getElementById('role-colors').textContent, /--palette-1/);
+});
