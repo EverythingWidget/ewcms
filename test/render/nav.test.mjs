@@ -80,12 +80,9 @@ test('render: the header and phone menu follow header.json', () => {
     h,
     /aria-controls="dd-photography" data-dropdown-toggle data-nav-section="\/photography\/,\/photography\/people\/"/,
   );
-  assert.match(
-    h,
-    /<a class="dropdown__head" href="\/photography\/people\/"><span>Faces<\/span> <sup>04<\/sup><\/a>/,
-  );
-  assert.match(h, /class="dd-link" href="\/photography\/people\/noor-vermeer\/"/);
-  assert.match(h, /class="dd-link dd-link--text" href="\/projects\/#/);
+  assert.match(h, /<a class="dropdown__row" href="\/photography\/people\/"><span>Faces<\/span><\/a>/);
+  assert.match(h, /class="dropdown__row dropdown__row--sub" href="\/photography\/people\/noor-vermeer\/"/);
+  assert.match(h, /class="dropdown__row" href="\/projects\/#/);
   assert.match(h, /<a class="dropdown__all" href="\/projects\/"><span>Every build<\/span>/);
   assert.match(
     h,
@@ -102,9 +99,9 @@ test('render: the header and phone menu follow header.json', () => {
   const m = phoneMenu(ctx);
   assert.match(
     m,
-    /<a class="mmenu__head" href="\/photography\/people\/"><span>Faces<\/span><\/a><a href="\/photography\/people\/noor-vermeer\/">/,
+    /<a class="mmenu__sublink" href="\/photography\/people\/"><span>Faces<\/span><\/a><a href="\/photography\/people\/noor-vermeer\/">/,
   );
-  assert.match(m, /mmenu__sub--single/);
+  assert.match(m, /data-mmenu-toggle/);
   assert.match(m, /<a class="mmenu__big" href="\/about\/" data-nav="\/about\/" data-mm-item>/);
 });
 
@@ -113,7 +110,7 @@ test('linkOut: the project row links to its url link property; none: its spot', 
   const row = (url) => {
     const projects = base.sources.projects.map((p, i) => (i === 0 ? { ...p, url } : p));
     const ctx = { ...ctxWith(nav), sources: { ...base.sources, projects } };
-    return header(ctx).match(/dd-link--text" href="([^"]*)"/)?.[1];
+    return header(ctx).match(/dropdown__row" href="([^"]*)"/)?.[1];
   };
   assert.equal(row({ href: 'https://x.example/' }), 'https://x.example/');
   assert.match(row(''), /^\/projects\/#/);

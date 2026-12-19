@@ -23,13 +23,15 @@ import { isObject } from '../is.js';
 import { withRoleColors } from '../theme/colors.js';
 import { HEADER_AREAS, areaOf, areaStyle, ctaStyleOf } from './header-menu.js';
 import { logoSizeStyle } from './logo-size.js';
-import { headerSurfaceAttrs } from '../theme/header-look.js';
+import { headerSubmenuStyleOf, headerSurfaceAttrs } from '../theme/header-look.js';
 import { networkOf, socialIcon } from '../social-icons.js';
 
 const themed = (ctx, base) => withRoleColors(base, ctx.header?.roleColorsName);
 
 const caret =
   '<svg class="caret" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>';
+const mmCaret =
+  '<svg class="mmenu__caret" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const arrowNE = '<span class="arrow-ne" aria-hidden="true">↗</span>';
 
 export function linkOf(ctx, item) {
@@ -94,6 +96,19 @@ const ddLinks = (ctx, items) =>
   </li>`;
       });
 
+const cardLinks = (ctx, items, nested = false) => {
+  const cls = nested ? 'dropdown__row dropdown__row--sub' : 'dropdown__row';
+  return items.pages
+    ? items.list.map(
+        (a) =>
+          html`<li><a class="${cls}" href="${esc(rowHref(ctx, items, a))}"${extAttrs(rowHref(ctx, items, a))}>${esc(itemTitle(a, items.schema) ?? '')}</a></li>`,
+      )
+    : items.list.map((p) => {
+        const href = spotHref(ctx, items, p);
+        return html`<li><a class="${cls}" href="${esc(href)}"${extAttrs(href)}>${esc(itemTitle(p, items.schema) ?? '')}${isExternal(href) ? ` ${arrowNE}` : ''}</a></li>`;
+      });
+};
+
 const mmLinks = (ctx, items) =>
   items.pages
     ? items.list.map(
@@ -127,12 +142,14 @@ function navItem(ctx, item, i) {
     .map((c) => navPath(ctx, c))
     .filter(Boolean)
     .join(',');
-  const all = item.all
-    ? html`<a class="dropdown__all" ${hrefAttrs(href, item)}>${label(item, item.all, true)} <span aria-hidden="true">→</span></a>
+  const style = headerSubmenuStyleOf(ctx.header?.submenuStyle);
+  if (style === 'mega') {
+    const all = item.all
+      ? html`<a class="dropdown__all" ${hrefAttrs(href, item)}>${label(item, item.all, true)} <span aria-hidden="true">→</span></a>
             `
-    : '';
-  const body = children.length
-    ? html`<div class="dropdown glass" id="${id}" data-dropdown hidden>
+      : '';
+    const body = children.length
+      ? html`<div class="dropdown glass" id="${id}" data-dropdown hidden>
             ${all}<div class="dropdown__cols">
               ${children
                 .map((c) => {
@@ -145,12 +162,33 @@ function navItem(ctx, item, i) {
                 .join('\n              ')}
             </div>
           </div>`
-    : html`<div class="dropdown dropdown--narrow glass" id="${id}" data-dropdown hidden>
+      : html`<div class="dropdown dropdown--narrow glass" id="${id}" data-dropdown hidden>
             ${all}<ul class="dropdown__list">${ddLinks(ctx, items)}</ul>
           </div>`;
-  return html`<div class="nav__group">
+    return html`<div class="nav__group">
           <button class="nav__item" type="button" aria-expanded="false" aria-controls="${id}" data-dropdown-toggle data-nav-section="${esc(section)}">${label(item, item.label)} ${caret}</button>
           ${body}
+        </div>`;
+  }
+  const rows = children.length
+    ? children
+        .map((c) => {
+          const sub = itemsOf(ctx, c);
+          const subList = sub ? html`<ul class="dropdown__sublist">${cardLinks(ctx, sub, true)}</ul>` : '';
+          return html`<li><a class="dropdown__row" ${hrefAttrs(linkOf(ctx, c), c)}>${label(c, c.label)}</a>${subList}</li>`;
+        })
+        .join('\n              ')
+    : cardLinks(ctx, items).join('\n              ');
+  const all = item.all
+    ? html`\n            <hr class="dropdown__divider"><a class="dropdown__all" ${hrefAttrs(href, item)}>${label(item, item.all, true)} <span aria-hidden="true">→</span></a>`
+    : '';
+  return html`<div class="nav__group nav__group--card">
+          <button class="nav__item" type="button" aria-expanded="false" aria-controls="${id}" data-dropdown-toggle data-nav-section="${esc(section)}">${label(item, item.label)} ${caret}</button>
+          <div class="dropdown dropdown--card" id="${id}" data-dropdown hidden>
+            <ul class="dropdown__list">
+              ${rows}
+            </ul>${all}
+          </div>
         </div>`;
 }
 
@@ -313,7 +351,7 @@ export function header(ctx) {
   </header>`;
 }
 
-function mmItem(ctx, item) {
+function mmItem(ctx, item, i, style) {
   const href = linkOf(ctx, item);
   const own = navPath(ctx, item) ? ` data-nav="${esc(navPath(ctx, item))}"` : '';
   const children = item.children || [];
@@ -321,8 +359,9 @@ function mmItem(ctx, item) {
   const big = (attrs) =>
     html`<a class="mmenu__big" ${hrefAttrs(href, item)}${own}${attrs}>${label(item, item.label)}</a>`;
   if (!children.length && !items) return big(' data-mm-item');
-  const sub = children.length
-    ? html`<div class="mmenu__sub">
+  if (style === 'mega') {
+    const sub = children.length
+      ? html`<div class="mmenu__sub">
             ${children
               .map((c) => {
                 const list = itemsOf(ctx, c);
@@ -330,23 +369,44 @@ function mmItem(ctx, item) {
               })
               .join('\n            ')}
           </div>`
-    : html`<div class="mmenu__sub mmenu__sub--single">
+      : html`<div class="mmenu__sub mmenu__sub--single">
             <div>${mmLinks(ctx, items)}</div>
           </div>`;
-  return html`<div class="mmenu__group" data-mm-item>
+    return html`<div class="mmenu__group" data-mm-item>
           ${big('')}
           ${sub}
+        </div>`;
+  }
+  const mmId = `mm-${slugify(navPath(ctx, item) || item.label) || i}`;
+  const subLinks = children.length
+    ? children
+        .map((c) => {
+          const list = itemsOf(ctx, c);
+          return html`<a class="mmenu__sublink" ${hrefAttrs(linkOf(ctx, c), c)}>${label(c, c.label)}</a>${list ? mmLinks(ctx, list) : ''}`;
+        })
+        .join('\n            ')
+    : mmLinks(ctx, items).join('\n            ');
+  const all = item.all
+    ? html`\n            <a class="mmenu__all" ${hrefAttrs(href, item)}>${label(item, item.all, true)} <span aria-hidden="true">→</span></a>`
+    : '';
+  return html`<div class="mmenu__group" data-mm-item>
+          <button class="mmenu__big mmenu__toggle" type="button" aria-expanded="false" aria-controls="${mmId}" data-mmenu-toggle>${label(item, item.label)} ${mmCaret}</button>
+          <div class="mmenu__sub" id="${mmId}" hidden>
+            ${subLinks}${all}
+          </div>
         </div>`;
 }
 
 export function phoneMenu(ctx) {
   const { site } = ctx;
   const items = menuItems(ctx);
+  const style = headerSubmenuStyleOf(ctx.header?.submenuStyle);
+  const panelCls = style === 'mega' ? 'mmenu__panel glass' : 'mmenu__panel mmenu__panel--dropdown';
   return html`
   <div class="${themed(ctx, 'mmenu')}" id="phone-menu" data-phone-menu hidden>
-    <div class="mmenu__panel glass">
+    <div class="${panelCls}">
       <nav class="mmenu__nav" aria-label="${esc(t(ctx, 'header.phone'))}">
-        ${items.map((item) => mmItem(ctx, item)).join('\n        ')}${ctaOf(ctx) ? html`\n        ${ctaMark(ctx, 'btn glass mmenu__cta')}` : ''}
+        ${items.map((item, i) => mmItem(ctx, item, i, style)).join('\n        ')}${ctaOf(ctx) ? html`\n        ${ctaMark(ctx, 'btn glass mmenu__cta')}` : ''}
       </nav>
       <div class="mmenu__foot" data-mm-item>
         ${(site.social || []).slice(0, 2).map((s) => html`<a href="${esc(hrefOf(ctx, String(s.url ?? ''), 'a social link'))}" target="_blank" rel="noopener">${esc(s.label)} ${arrowNE}</a>`)}

@@ -611,7 +611,7 @@ test('menu: a dropdown link to a page in no language keeps "#" and the warning',
     ...d,
     header: [
       ...d.header.slice(0, 2),
-      { ...d.header[2], children: [{ id: 'mn-gone', page: 'pag-gone' }] },
+      { ...d.header[2], children: [{ id: 'mn-gone', page: 'pag-missing' }] },
     ],
   }));
   edit(root, 'en/header.json', (d) => ({ ...d, labels: { ...d.labels, 'mn-gone': 'Gone' } }));
@@ -622,8 +622,8 @@ test('menu: a dropdown link to a page in no language keeps "#" and the warning',
       content,
     );
   });
-  assert.match(out.body, /<a class="dropdown__head" href="#"><span>Gone<\/span>/);
-  assert.match(seen.join('\n'), /\[links\].*"Gone" points at page "pag-gone", which is no page/);
+  assert.match(out.body, /<a class="dropdown__row" href="#"><span>Gone<\/span>/);
+  assert.match(seen.join('\n'), /\[links\].*"Gone" points at page "pag-missing", which is no page/);
 });
 
 
@@ -861,7 +861,7 @@ test('another language: every link to a page or item page it misses goes to the 
   assert.ok(links(/class="li__link[^"]*" href="([^"]+)"/g).includes('/mensen/noor/'), body);
   assert.match(body, /href="\/mensen\/anna\/"[^>]*><span>Anna<\/span>/);
   assert.match(body, /class="nav__item" href="\/mensen\/anna\/"/);
-  assert.match(body, /class="dd-link" href="\/mensen\/noor\/"/);
+  assert.match(body, /class="dropdown__row" href="\/mensen\/noor\/"/);
   assert.match(body, /data-thank-you-page="\/bedankt\/"/);
   const missed = seen.filter((w) => /\[links\]|\[routes\]/.test(w) && !/pag-nope/.test(w));
   assert.deepEqual(missed, []);
@@ -924,13 +924,13 @@ test('a dropdown row for an item only this language has: its spot on the list pa
     items: [...d.items, { id: 'only-en', name: 'Only En' }],
   }));
   const [body] = rendered(root, 'en');
-  assert.match(body, /<a class="dd-link" href="\/en\/mensen\/#only-en">/);
+  assert.match(body, /<a class="dropdown__row" href="\/en\/mensen\/#only-en">/);
   assert.match(body, /<a href="\/en\/mensen\/#only-en">Only En<\/a>/);
-  assert.match(body, /<a class="dd-link" href="\/mensen\/noor\/">/);
+  assert.match(body, /<a class="dropdown__row" href="\/mensen\/noor\/">/);
   assert.match(body, /<a href="\/mensen\/noor\/">Noor<\/a>/);
   const [nl] = rendered(root, 'nl');
-  assert.match(nl, /<a class="dd-link" href="\/mensen\/noor\/">/);
-  assert.match(nl, /<a class="dd-link" href="\/mensen\/anna\/">/);
+  assert.match(nl, /<a class="dropdown__row" href="\/mensen\/noor\/">/);
+  assert.match(nl, /<a class="dropdown__row" href="\/mensen\/anna\/">/);
 });
 
 

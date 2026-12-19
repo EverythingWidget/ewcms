@@ -73,14 +73,14 @@ test('menu items: the nav, the dropdown and the phone menu read newTab', () => {
   assert.equal(targetOf(nav('Plain')), null);
   assert.deepEqual(targetOf(nav('All work')), NEW_TAB);
   assert.equal(targetOf(nav('Out')), null);
-  const big = (text) =>
-    [...m.querySelectorAll('a.mmenu__big, a.mmenu__head')].find(
-      (a) => a.textContent.trim() === text,
+  const mlink = (text) =>
+    [...m.querySelectorAll('a.mmenu__big, a.mmenu__sublink, a.mmenu__all')].find((a) =>
+      a.textContent.trim().startsWith(text),
     );
-  assert.deepEqual(targetOf(big('Me')), NEW_TAB);
-  assert.equal(targetOf(big('Shop')), null);
-  assert.deepEqual(targetOf(big('Work')), NEW_TAB);
-  assert.equal(targetOf(big('Out')), null);
+  assert.deepEqual(targetOf(mlink('Me')), NEW_TAB);
+  assert.equal(targetOf(mlink('Shop')), null);
+  assert.deepEqual(targetOf(mlink('All work')), NEW_TAB);
+  assert.equal(targetOf(mlink('Out')), null);
 });
 
 test('CTA: newTab true opens its page in a new tab, in the nav and the phone menu', () => {

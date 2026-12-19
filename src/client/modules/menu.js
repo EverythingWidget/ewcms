@@ -54,8 +54,8 @@ function createReveal({ el, panel, dim = null, yScale = 1 }) {
       const { close } = timing();
       const duration = reducedMotion() ? Math.min(0.2, close.duration) : close.duration;
       if (!tl || instant || !duration || tl.progress() === 0) {
-        tl?.pause(0);
         finish();
+        if (tl && tl.progress() > 0) tl.pause(0);
         return;
       }
       tl.timeScale(tl.duration() / duration).reverse();
@@ -63,8 +63,25 @@ function createReveal({ el, panel, dim = null, yScale = 1 }) {
   };
 }
 
+const CLOSE_DELAY = 120;
 const dropdowns = new Map();
 let openToggle = null;
+let closeTimer = null;
+
+function cancelClose() {
+  if (closeTimer) {
+    clearTimeout(closeTimer);
+    closeTimer = null;
+  }
+}
+
+function scheduleClose(toggle) {
+  cancelClose();
+  closeTimer = setTimeout(() => {
+    closeTimer = null;
+    if (openToggle === toggle) hideDropdown();
+  }, CLOSE_DELAY);
+}
 
 function dropdownFor(toggle) {
   if (!dropdowns.has(toggle)) {
@@ -75,13 +92,16 @@ function dropdownFor(toggle) {
 }
 
 function showDropdown(toggle) {
-  if (openToggle && openToggle !== toggle) hideDropdown({ instant: true });
+  cancelClose();
+  if (openToggle === toggle) return;
+  if (openToggle) hideDropdown({ instant: true });
   openToggle = toggle;
   toggle.setAttribute('aria-expanded', 'true');
   dropdownFor(toggle).show();
 }
 
 function hideDropdown({ instant = false, focusToggle = false } = {}) {
+  cancelClose();
   if (!openToggle) return;
   const toggle = openToggle;
   openToggle = null;
@@ -138,11 +158,29 @@ export function closeMenus() {
 }
 
 export function initMenu() {
+  cancelClose();
+  dropdowns.clear();
+  openToggle = null;
+  phoneMenu = null;
   document.querySelectorAll('[data-dropdown-toggle]').forEach((toggle) => {
+    const group = toggle.closest('.nav__group') || toggle;
     toggle.addEventListener('click', (e) => {
       e.stopPropagation();
       if (openToggle === toggle) hideDropdown();
       else showDropdown(toggle);
+    });
+    group.addEventListener('mouseenter', () => showDropdown(toggle));
+    group.addEventListener('mouseleave', () => {
+      if (openToggle === toggle) scheduleClose(toggle);
+    });
+  });
+  document.querySelectorAll('[data-mmenu-toggle]').forEach((toggle) => {
+    toggle.addEventListener('click', () => {
+      const panel = document.getElementById(toggle.getAttribute('aria-controls'));
+      if (!panel) return;
+      const expanded = toggle.getAttribute('aria-expanded') === 'true';
+      toggle.setAttribute('aria-expanded', String(!expanded));
+      panel.hidden = expanded;
     });
   });
   document

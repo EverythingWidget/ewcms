@@ -151,6 +151,17 @@
             ["soft", "Soft"],
             ["medium", "Medium"]
           ]
+        },
+        {
+          "pointer": "/submenuStyle",
+          "label": "Submenu style",
+          "type": "seg",
+          "write": "header-look",
+          "unset": "dropdown",
+          "options": [
+            ["dropdown", "Dropdown"],
+            ["mega", "Mega menu"]
+          ]
         }
       ]
     }

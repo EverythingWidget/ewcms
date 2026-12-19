@@ -18,6 +18,7 @@ import { getRoutes } from '../../render/content/routes.js';
 import { isObject } from '../../render/is.js';
 import { HEADER_ROW_KEYS } from '../../render/shell/header-rows.js';
 import { HEADER_AREA_KEYS } from '../../render/shell/header-menu.js';
+import { headerSubmenuStyleOf } from '../../render/theme/header-look.js';
 
 export const HEADER_LIVE_KEYS = [
   ...HEADER_ROW_KEYS,
@@ -95,12 +96,13 @@ export function headerKey(files) {
         cta: shown(own.cta?.label),
       }
     : null;
-  const texts_ = texts ? `|${JSON.stringify(texts)}` : '';
-  if (!isObject(header)) return JSON.stringify(header ?? null) + texts_;
+  const submenu = headerSubmenuStyleOf(files?.[THEME]?.header?.submenuStyle);
+  const extra = (texts ? `|${JSON.stringify(texts)}` : '') + (submenu === 'dropdown' ? '' : `|${submenu}`);
+  if (!isObject(header)) return JSON.stringify(header ?? null) + extra;
   const rest = Object.fromEntries(
     Object.entries(header).filter(([k]) => !HEADER_LIVE_KEYS.includes(k)),
   );
-  return JSON.stringify(withoutLabels(rest)) + texts_;
+  return JSON.stringify(withoutLabels(rest)) + extra;
 }
 
 export function needsReload(files, { routes = false, site = true, header = true } = {}) {

@@ -220,7 +220,7 @@ on desktop; left out, none), `menu` (where
 the menu sits), and `logoArea`, `ctaArea`, `socialArea` (where the logo, CTA and social icons sit, same shape as `menu`).
 The header's look, `logoSize` (in `theme.json` `header`: `"small"` 22px, `"medium"` 30px, `"large"` 40px, or a pixel
 number like 48, for the logo image or the site name; left out, the theme's size, 22px unless its `tokens.scss` changes
-it), `rows`, `rowsPhone` (its height in grid rows) and `roleColorsName`, is saved in `content/theme.json` `header`.
+it), `rows`, `rowsPhone` (its height in grid rows), `roleColorsName`, and `submenuStyle` (`"dropdown"` default anchored card + mobile vertical-rail submenu, or `"mega"` legacy multi-column mega-menu), is saved in `content/theme.json` `header`.
 A site that still has one of those keys in `header.json` keeps its look (`theme.json` `header` wins per key), and
 `ewcms check` warns about it.
 

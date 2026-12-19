@@ -26,6 +26,7 @@ import {
   headerBorderColorOf,
   headerBorderOf,
   headerShadowOf,
+  headerSubmenuStyleOf,
 } from '../../render/theme/header-look.js';
 import { headerRows } from '../../render/shell/header-rows.js';
 import { phoneToggleOf } from '../../render/shell/header.js';
@@ -93,7 +94,9 @@ export function headerFormSchema(live, { tab = 'style', phone = false } = {}) {
                 ? border
                 : key === 'borderColor'
                   ? headerBorderColorOf(lookValue(live, 'borderColor'))
-                  : headerShadowOf(lookValue(live, 'shadow'));
+                  : key === 'submenuStyle'
+                    ? headerSubmenuStyleOf(lookValue(live, 'submenuStyle'))
+                    : headerShadowOf(lookValue(live, 'shadow'));
             return { ...f, file: THEME, ptr: `/header/${key}`, value: shown };
           }
           return f;

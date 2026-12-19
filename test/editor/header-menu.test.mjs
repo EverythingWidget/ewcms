@@ -194,10 +194,10 @@ test('#144: the header dropdown and phone menu name items by the schema title pr
     String(phoneMenu({ ...content, routes: buildRoutes(content).routes })),
   ).document;
   const want = base.sources.projects.map((p) => p.title);
-  const dropdown = [...doc.querySelectorAll('.dd-link--text .dd-link__name')].map((e) =>
-    e.textContent.trim(),
+  const dropdown = [...doc.querySelectorAll('#dd-projects .dropdown__row')].map((e) =>
+    e.textContent.replace('↗', '').trim(),
   );
-  const phone = [...phoneDoc.querySelectorAll('.mmenu__sub--single a')].map((e) =>
+  const phone = [...phoneDoc.querySelectorAll('#mm-projects a:not(.mmenu__all)')].map((e) =>
     e.textContent.replace('↗', '').trim(),
   );
   assert.deepEqual(dropdown, want);

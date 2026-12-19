@@ -3,6 +3,7 @@ import { isObject } from '../is.js';
 export const HEADER_BORDERS = Object.freeze(['none', 'thin', 'medium', 'thick']);
 export const HEADER_BORDER_COLORS = Object.freeze(['line', 'text', 'accent']);
 export const HEADER_SHADOWS = Object.freeze(['none', 'soft', 'medium']);
+export const HEADER_SUBMENU_STYLES = Object.freeze(['dropdown', 'mega']);
 
 export const HEADER_LOOK_KEYS = [
   'logoSize',
@@ -12,11 +13,14 @@ export const HEADER_LOOK_KEYS = [
   'border',
   'borderColor',
   'shadow',
+  'submenuStyle',
 ];
 
 export const headerBorderOf = (v) => (HEADER_BORDERS.includes(v) ? v : 'none');
 export const headerBorderColorOf = (v) => (HEADER_BORDER_COLORS.includes(v) ? v : 'line');
 export const headerShadowOf = (v) => (HEADER_SHADOWS.includes(v) ? v : 'none');
+export const headerSubmenuStyleOf = (v) =>
+  HEADER_SUBMENU_STYLES.includes(v) ? v : 'dropdown';
 
 export function checkHeaderSurface(h) {
   const out = [];
@@ -31,6 +35,10 @@ export function checkHeaderSurface(h) {
   if (h?.shadow !== undefined && !HEADER_SHADOWS.includes(h.shadow))
     out.push(
       `"shadow" must be ${HEADER_SHADOWS.map((v) => JSON.stringify(v)).join(', ')}, not ${JSON.stringify(h.shadow)}`,
+    );
+  if (h?.submenuStyle !== undefined && !HEADER_SUBMENU_STYLES.includes(h.submenuStyle))
+    out.push(
+      `"submenuStyle" must be ${HEADER_SUBMENU_STYLES.map((v) => JSON.stringify(v)).join(', ')}, not ${JSON.stringify(h.submenuStyle)}`,
     );
   return out;
 }
