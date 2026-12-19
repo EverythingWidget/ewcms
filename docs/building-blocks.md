@@ -52,7 +52,7 @@ the markup again.
     <Select id="lang" value={lang} options={languages} onchange={setLang} />
   </Field>
   ```
-- **An on/off**: `Switch.svelte` (a Field of `type="boolean"` renders it). In a Field row use the Field; in a bar or heading use it alone. Needs `label` or `labelledby`. `<Switch label="Show the CTA button" checked={!!cta.show} onchange={setCtaShow} />`
+- **An on/off**: `Switch.svelte` (32×16px; a Field of `type="boolean"` renders it). In a Field row use the Field; in a bar or heading use it alone. Needs `label` or `labelledby`. `<Switch label="Show the CTA button" checked={!!cta.show} onchange={setCtaShow} />`
   ```svelte
   <script>import Switch from './controls/Switch.svelte';</script>
   <Switch label="Show the CTA button" checked={!!cta.show} onchange={setCtaShow} />

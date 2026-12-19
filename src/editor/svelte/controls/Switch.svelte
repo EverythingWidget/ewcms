@@ -29,8 +29,7 @@
     flex: none;
     appearance: none;
     margin: 0;
-    // stylelint-disable-next-line local/grid-4px
-    width: 30px;
+    width: 32px;
     height: 16px;
     border-radius: var(--radius-pill);
     cursor: pointer;
@@ -44,7 +43,7 @@
 
   :global(.switch:checked) {
     background-image: radial-gradient(circle, var(--c-bg) 5px, transparent 6px);
-    background-position: 14px 0;
+    background-position: 16px 0;
     background-color: var(--c-text);
     box-shadow: none;
   }

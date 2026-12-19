@@ -480,7 +480,7 @@ Gaps listed in the `docs/design-system` draft (4 Dec) that **no longer hold on m
 - `lib/slide.js` raw 0.35s: now `--dur-base` / `--dur-fast`.
 - Header status dot 8px and omitted: now the 6px `unsaved-dot`, hidden with its room kept.
 
-Still true: some controls are not 32px (Switch 30×16, ColorElement steppers 20px, compact
+Still true: some controls are not 32px (Switch 32×16, ColorElement steppers 20px, compact
 Select 24px, label-row buttons 24px, ListField grip 24px, timeline track 28px, ease preview
 36/52px, SectionToolbar 40px row, media-dialog__foot and widgets-dialog__foot 56px).
 
