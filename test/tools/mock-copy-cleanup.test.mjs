@@ -8,21 +8,25 @@ import { tempDir } from '../helpers/temp-dir.mjs';
 
 const root = path.resolve(import.meta.dirname, '../..');
 const worlds = /standing clone|two standing clones|not a git clone|--patch (prints|refuses)/;
-const copies = () => fs.readdirSync(os.tmpdir()).filter((n) => n.startsWith('mock-copy-')).sort();
+const copiesIn = (dir) => fs.readdirSync(dir).filter((n) => n.startsWith('mock-copy-')).sort();
 
 function runMockTooling() {
-  const before = copies();
-  // a git hook (pre-push) sets GIT_DIR etc. for its own repo: drop them for the child run
-  const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_')));
-  const r = spawnSync('bun', ['test', './test/tools/mock-tooling.test.mjs', '-t', worlds.source], {
-    cwd: root,
-    encoding: 'utf8',
-    env,
-  });
-  return { status: r.status, out: r.stdout + r.stderr, added: copies().filter((n) => !before.includes(n)) };
+  const isolatedTmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mock-copy-cleanup-'));
+  try {
+    const inheritedWithoutGit = Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_'));
+    const env = { ...Object.fromEntries(inheritedWithoutGit), TMPDIR: isolatedTmp, TEMP: isolatedTmp, TMP: isolatedTmp };
+    const r = spawnSync('bun', ['test', './test/tools/mock-tooling.test.mjs', '-t', worlds.source], {
+      cwd: root,
+      encoding: 'utf8',
+      env,
+    });
+    return { status: r.status, out: r.stdout + r.stderr, added: copiesIn(isolatedTmp) };
+  } finally {
+    fs.rmSync(isolatedTmp, { recursive: true, force: true });
+  }
 }
 
-test('after the mock:copy tests run, no new /tmp/mock-copy-* folder is left', { timeout: 60000 }, () => {
+test('after the mock:copy tests run, no mock-copy-* folder is left', { timeout: 60000 }, () => {
   const r = runMockTooling();
   assert.equal(r.status, 0, r.out);
   assert.match(r.out, /^\s*6 pass$/m);
