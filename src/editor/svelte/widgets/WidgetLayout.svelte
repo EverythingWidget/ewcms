@@ -1,8 +1,8 @@
 <script>
   import { untrack } from 'svelte';
   import Input from '../controls/Input.svelte';
-  import { NEW_ROWS, layerWidget, linkWidget, placeAt, setWidget } from '../../layout-ops.js';
-  import { shownRows as shownRowsIn } from '../../shown-rows.js';
+  import { NEW_ROWS, layerWidget, linkWidget, placeAt, setWidget } from '../../overlay/layout-ops.js';
+  import { shownRows as shownRowsIn } from '../../overlay/shown-rows.js';
   import { ASPECT_PRESETS, ASPECTS, COLS, MCOLS, SHOW_ON, linkOf, ratioOf, showOnOf, sizeOf } from '../../../render/layout/index.js';
   import { SHAPE_BOX, ratioShape } from '../../lib/ratio-shape.js';
   import { widgetType } from '../../../widgets/index.js';
@@ -23,7 +23,7 @@
     layoutParts,
     shownRows as rowsShown,
     sizePatch,
-  } from '../../widget-layout.js';
+  } from '../../lib/widget-layout.js';
   import Hint from '../controls/Hint.svelte';
   import { grow } from '../../lib/grow.js';
 

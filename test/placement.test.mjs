@@ -97,7 +97,7 @@ test('align and checks', () => {
 
 test('Button Text: Wrap | Clip in the Layout tab; Wrap a class, Clip (unset) as before', async () => {
   const { button } = await import('../src/widgets/button/index.js');
-  const { layoutOptions } = await import('../src/editor/widget-layout.js');
+  const { layoutOptions } = await import('../src/editor/lib/widget-layout.js');
   const { checkContent } = await import('../src/render/check/validate.js');
   const opt = button.config.find((c) => c.key === 'textOverflow');
   assert.deepEqual(
@@ -141,7 +141,7 @@ test('Button Text: Wrap | Clip in the Layout tab; Wrap a class, Clip (unset) as 
 
 test('Button Text: Clip, the default, writes no textOverflow (Wrap writes wrap)', async () => {
   const { button } = await import('../src/widgets/button/index.js');
-  const { choiceValue, layoutOptions } = await import('../src/editor/widget-layout.js');
+  const { choiceValue, layoutOptions } = await import('../src/editor/lib/widget-layout.js');
   const opt = button.config.find((c) => c.key === 'textOverflow');
   assert.equal(choiceValue(opt, 'clip'), undefined);
   assert.equal(choiceValue(opt, 'wrap'), 'wrap');

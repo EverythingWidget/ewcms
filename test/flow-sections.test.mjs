@@ -120,7 +120,7 @@ test('#126 Custom section with 30 rows and small content: still 30 rows, the wid
 
 test('#126 a widget in a Custom section resized past the section bottom is kept, and the section grows', async () => {
   const { createStore } = await import('../src/editor/store.js');
-  const { placeWidget } = await import('../src/editor/layout-ops.js');
+  const { placeWidget } = await import('../src/editor/overlay/layout-ops.js');
   const F = 'pages/pag-home.json';
   const store = createStore();
   store.load({

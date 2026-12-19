@@ -5,7 +5,7 @@ import { get, set, remove } from '../src/editor/lib/pointer.js';
 import { editorWhere } from '../src/editor/lib/editor-name.js';
 import { imageUses } from '../src/editor/lib/image-uses.js';
 import { allFields, contentGroups } from '../src/editor/svelte/fields/content-groups.js';
-import { patchTexts, markRendered } from '../src/editor/layout-sync.js';
+import { patchTexts, markRendered } from '../src/editor/overlay/layout-sync.js';
 import { createStore } from '../src/editor/store.js';
 import { editorRender } from './helpers/editor-render.mjs';
 import { SITE_A } from './fixtures/index.mjs';

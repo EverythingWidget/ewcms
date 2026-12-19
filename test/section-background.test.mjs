@@ -14,12 +14,12 @@ import { renderSections, sectionClass, sectionVars } from '../src/render/layout/
 import { omitDefaults, storedDefaults } from '../src/render/theme/defaults.js';
 import { createStore } from '../src/editor/store.js';
 import { checkContent } from '../src/render/check/validate.js';
-import { setSectionBackground } from '../src/editor/layout-ops.js';
+import { setSectionBackground } from '../src/editor/overlay/layout-ops.js';
 import {
   SIZE_OPTIONS,
   backgroundFields,
   sectionTabOf,
-} from '../src/editor/section-style.js';
+} from '../src/editor/lib/section-style.js';
 
 const F = 'pages/pag-test.json';
 const ctx = { media: {}, images: {}, site: {}, curtains: {} };

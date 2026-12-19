@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { aspectRows, resolveRows, rowsFor } from '../src/render/layout/flow.js';
 import { rowsOf } from '../src/render/layout/index.js';
 import { createStore } from '../src/editor/store.js';
-import { placeWidget, placePhone, setSection } from '../src/editor/layout-ops.js';
+import { placeWidget, placePhone, setSection } from '../src/editor/overlay/layout-ops.js';
 
 const b = (id, col, span, row, rows, need) => ({ id, col, span, row, rows, need });
 

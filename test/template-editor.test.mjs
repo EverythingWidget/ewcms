@@ -1,4 +1,4 @@
-import { widgetBox } from '../src/editor/toolbar-place.svelte.js';
+import { widgetBox } from '../src/editor/overlay/toolbar-place.svelte.js';
 import { previewDoc } from './helpers/toolbar-preview.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -251,7 +251,7 @@ test('a template Text is edited in the preview, like a page Text: no Style/Text 
 });
 
 test('a template is one section: the editor edits its file, its widgets at /sections/0/widgets', async () => {
-  const { targetFile } = await import('../src/editor/layout-sync.js');
+  const { targetFile } = await import('../src/editor/overlay/layout-sync.js');
   assert.equal(targetFile({ kind: 'item-template', id: 'tpl-ab12' }, null), T);
   assert.equal(targetFile({ kind: 'part', id: 'header' }, null), '');
   const { ITEM_WIDGETS, itemSection, itemWidgets } =

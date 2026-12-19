@@ -1,7 +1,7 @@
-import { widgetType } from '../widgets/index.js';
-import { splitEdit, isExternal } from '../render/helpers.js';
-import { isSegments } from '../render/layout/segments.js';
-import { get } from './lib/pointer.js';
+import { widgetType } from '../../widgets/index.js';
+import { splitEdit, isExternal } from '../../render/helpers.js';
+import { isSegments } from '../../render/layout/segments.js';
+import { get } from '../lib/pointer.js';
 
 const WIDGET = /^\/sections\/([^/]+)\/widgets\/([^/]+)\/([^/]+)/;
 

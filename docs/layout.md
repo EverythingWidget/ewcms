@@ -177,7 +177,7 @@ max. **Preview** shows the type specimen (`/__type/`, dev only).
 
 Two tabs, the same for every widget: **Content** (source, settings, texts) and **Layout**
 (what its type supports: Size (Rows: Auto or a fixed number, or Aspect ratio), Position, what it follows, the **Content
-box**, Placement, Layer; `src/editor/widget-layout.js` `layoutParts`). Settings marked
+box**, Placement, Layer; `src/editor/lib/widget-layout.js` `layoutParts`). Settings marked
 `tab: 'layout'` in a definition show in Layout (`layoutOptions()`). The Content box is
 **Contain / Cover** on an image and **Fit / Fill** on a button (saved as `box`: `fit` / `fill`).
 

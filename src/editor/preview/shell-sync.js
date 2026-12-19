@@ -1,7 +1,7 @@
-import { widgetType } from '../widgets/index.js';
-import { t } from '../render/content/strings.js';
-import { LANG_SITE } from '../render/content/files.js';
-import { syncRoots } from './layout-sync.js';
+import { widgetType } from '../../widgets/index.js';
+import { t } from '../../render/content/strings.js';
+import { LANG_SITE } from '../../render/content/files.js';
+import { syncRoots } from '../overlay/layout-sync.js';
 
 export function applySiteName(doc, store, ctx, write) {
   const name = String(store.current[LANG_SITE]?.name ?? '');

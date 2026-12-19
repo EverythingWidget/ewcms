@@ -20,7 +20,7 @@ import {
   placeWidget,
   placePhone,
   removeWidgets,
-} from '../src/editor/layout-ops.js';
+} from '../src/editor/overlay/layout-ops.js';
 
 const it = (id, row, rows, need, link = null) => ({ id, col: 1, span: 120, row, rows, need, link });
 const to = (id, gap = 0) => ({ to: id, gap });

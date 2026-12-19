@@ -7,14 +7,14 @@
   import Dropdown from '../controls/Dropdown.svelte';
   import LinkField from '../fields/LinkField.svelte';
   import { ui, previewClicks } from '../state/ui.svelte.js';
-  import { targetFile } from '../../layout-sync.js';
+  import { targetFile } from '../../overlay/layout-sync.js';
   import { WIDGET_TYPES } from '../../../widgets/index.js';
   import { sourceFile, templateIdOf } from '../../../render/content/files.js';
   import { sampleSource } from '../../../widgets/list/template-preview.js';
   import { innerTemplates } from '../../../widgets/list/nested.js';
   import { itemTitle, schemaOf } from '../../../render/content/schemas.js';
   import { tick, untrack } from 'svelte';
-  import { NEW_ROWS, setWidget } from '../../layout-ops.js';
+  import { NEW_ROWS, setWidget } from '../../overlay/layout-ops.js';
   import { DRAFT_HREF, isDraftHref } from '../../../render/hrefs.js';
   import {
     LINE_STYLES,
@@ -33,9 +33,9 @@
   import { siteFonts } from '../../lib/site-fonts.js';
   import { sizeOf } from '../../../render/layout/index.js';
   import { hasFitWidth } from '../../../render/layout/type.js';
-  import { autoPatch, shownRows } from '../../widget-layout.js';
-  import { tagParts } from '../../widget-tag.js';
-  import { barPlace, trackWidget } from '../../toolbar-place.svelte.js';
+  import { autoPatch, shownRows } from '../../lib/widget-layout.js';
+  import { tagParts } from '../../overlay/widget-tag.js';
+  import { barPlace, trackWidget } from '../../overlay/toolbar-place.svelte.js';
 
   let { live, bridge } = $props();
 

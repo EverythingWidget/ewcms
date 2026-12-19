@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { longestWord, hero, HERO_STYLES } from '../src/widgets/hero/index.js';
 import { propertyTypeOf } from '../src/render/layout/bindings.js';
 import { createStore } from '../src/editor/store.js';
-import { addSection, addWidget } from '../src/editor/layout-ops.js';
+import { addSection, addWidget } from '../src/editor/overlay/layout-ops.js';
 import { checkContent } from '../src/render/check/validate.js';
 import { editorRender } from './helpers/editor-render.mjs';
 

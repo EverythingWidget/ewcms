@@ -28,7 +28,7 @@
   import { imageUses } from '../../lib/image-uses.js';
   import { appendImages } from '../fields/image-list.js';
   import { parse } from '../../lib/pointer.js';
-  import { mediaOp, sizes, upload } from '../../source.js';
+  import { mediaOp, sizes, upload } from '../../lib/source.js';
   import { toast } from '../state/toasts.svelte.js';
   import {
     FOOTER,

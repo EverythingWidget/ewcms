@@ -1,6 +1,6 @@
-import { placeOf } from '../render/layout/index.js';
-import { HEADER_AREAS, areaStored } from '../render/shell/header-menu.js';
-import { HEADER } from '../render/content/files.js';
+import { placeOf } from '../../render/layout/index.js';
+import { HEADER_AREAS, areaStored } from '../../render/shell/header-menu.js';
+import { HEADER } from '../../render/content/files.js';
 
 export const MENU_ID = 'menu';
 export const HEADER_ITEM_IDS = Object.keys(HEADER_AREAS);

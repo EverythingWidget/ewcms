@@ -4,7 +4,7 @@
   import Field from '../fields/Field.svelte';
   import SettingsPopup from '../controls/SettingsPopup.svelte';
   import CodeEditor from '../controls/CodeEditor.svelte';
-  import { createPopup } from '../../widget-popup.js';
+  import { createPopup } from '../../lib/widget-popup.js';
   import { ui, openCustomCode, closeCustomCode } from '../state/ui.svelte.js';
   import { SITE_SLOTS, SLOT_LABELS, customCodeMeta, slotRecord, slotStored } from '../../../render/custom-code.js';
   import { bannerOffWarning } from '../../../render/consent.js';

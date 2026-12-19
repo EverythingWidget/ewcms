@@ -8,7 +8,7 @@ import {
   DUP_SHIFT,
   placeWidget,
   shiftCol,
-} from '../src/editor/layout-ops.js';
+} from '../src/editor/overlay/layout-ops.js';
 import { COLS, MCOLS, baseOf, phoneOf, settledAreas } from '../src/render/layout/index.js';
 
 const F = 'pages/pag-home.json';

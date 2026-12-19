@@ -6,9 +6,9 @@ const { parseHTML } = await import('linkedom');
 globalThis.window ??= globalThis;
 globalThis.CSS ??= { escape: (s) => String(s) };
 const { editorRender } = await import('./helpers/editor-render.mjs');
-const { markRendered, patchTexts, syncLayout } = await import('../src/editor/layout-sync.js');
+const { markRendered, patchTexts, syncLayout } = await import('../src/editor/overlay/layout-sync.js');
 const { createStore } = await import('../src/editor/store.js');
-const { createBridge } = await import('../src/editor/preview-runtime.js');
+const { createBridge } = await import('../src/editor/preview/preview-runtime.js');
 const { SITE_A } = await import('./fixtures/index.mjs');
 
 const F = 'pages/pag-boha.json';

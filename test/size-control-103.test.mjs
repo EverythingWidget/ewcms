@@ -1,7 +1,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createStore } from '../src/editor/store.js';
-import { addSection, addWidget, setWidget } from '../src/editor/layout-ops.js';
+import { addSection, addWidget, setWidget } from '../src/editor/overlay/layout-ops.js';
 import { cleanup, document, load, window } from './helpers/dom.mjs';
 import { mountToolbar } from './helpers/toolbar-mount.mjs';
 

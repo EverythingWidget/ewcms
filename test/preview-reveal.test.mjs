@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { OUT_OF_VIEW, reveal } from '../src/editor/reveal.js';
+import { OUT_OF_VIEW, reveal } from '../src/editor/overlay/reveal.js';
 
 
 function el(top, bottom) {

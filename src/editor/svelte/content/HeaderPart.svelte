@@ -8,7 +8,7 @@
   import { readFormSchema } from '../../forms/schema.js';
   import menuItemSchema from '../../forms/menu-item.form.schema.json';
   import { onDestroy } from 'svelte';
-  import { createPopup } from '../../widget-popup.js';
+  import { createPopup } from '../../lib/widget-popup.js';
   import { listDrag, rowsOf } from '../controls/list-drag.svelte.js';
   import { toast, undoToast } from '../state/toasts.svelte.js';
   import { ui, openMenuItem, closeMenuItem } from '../state/ui.svelte.js';

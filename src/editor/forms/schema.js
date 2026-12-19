@@ -4,7 +4,7 @@ import { FORM_FIELD_TYPES } from '../../render/content/property-types.js';
 import { pointer } from '../../render/helpers.js';
 import { labelOf } from '../../render/content/schemas.js';
 import { widgetType } from '../../widgets/index.js';
-import { WIDGET_TABS, GAP_TAB, layoutOptions } from '../widget-layout.js';
+import { WIDGET_TABS, GAP_TAB, layoutOptions } from '../lib/widget-layout.js';
 import { registryFields, contentSettings } from '../svelte/fields/content-groups.js';
 import { itemFields } from '../svelte/sources/source-items.js';
 

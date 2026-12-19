@@ -1,4 +1,4 @@
-import { HEADER_MENU } from './header-menu.js';
+import { HEADER_MENU } from '../overlay/header-menu.js';
 
 const ACTIVE = 'a, button, [role="button"], label, summary, input, select, textarea';
 const IN_WIDGET = `[data-widget], [data-tw], ${HEADER_MENU}`;

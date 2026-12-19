@@ -37,7 +37,7 @@ import {
   removeSections,
   setSection,
   toggleSection,
-} from '../src/editor/layout-ops.js';
+} from '../src/editor/overlay/layout-ops.js';
 import { SITE_A } from './fixtures/index.mjs';
 import { tempDir } from './helpers/temp-dir.mjs';
 

@@ -5,7 +5,7 @@
   import { THEME } from '../../../render/content/files.js';
   import { templateRoleCopies } from '../../../render/theme/colors.js';
   import { t } from '../../../render/content/strings.js';
-  import { templatesOp } from '../../source.js';
+  import { templatesOp } from '../../lib/source.js';
   import { dataLayer } from '../../data/index.js';
   import { toast } from '../state/toasts.svelte.js';
 

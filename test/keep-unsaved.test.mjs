@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createStore } from '../src/editor/store.js';
-import { addSection } from '../src/editor/layout-ops.js';
+import { addSection } from '../src/editor/overlay/layout-ops.js';
 import { KEY, keepUnsaved, keptForReload, restoreUnsaved } from '../src/editor/keep-unsaved.js';
 
 const F = 'pages/pag-home.json';

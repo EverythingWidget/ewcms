@@ -1,8 +1,8 @@
 <script>
   import Field from '../fields/Field.svelte';
   import RoleColorsPicker from '../fields/RoleColorsPicker.svelte';
-  import { setSectionBackground } from '../../layout-ops.js';
-  import { SIZE_OPTIONS, SHADE_RANGE, TILE_RANGE, backgroundFields } from '../../section-style.js';
+  import { setSectionBackground } from '../../overlay/layout-ops.js';
+  import { SIZE_OPTIONS, SHADE_RANGE, TILE_RANGE, backgroundFields } from '../../lib/section-style.js';
   import { PLACES } from '../../../render/layout/place.js';
   import { siteRoleColorsOf } from '../../../render/theme/colors.js';
   import { THEME } from '../../../render/content/files.js';

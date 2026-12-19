@@ -5,19 +5,19 @@ import {
   sectionAnchor,
   sectionClass,
   sectionVars,
-} from '../render/layout/index.js';
-import { renderKeyOf } from '../widgets/index.js';
-import { sectionRenderKey } from '../render/layout/background.js';
+} from '../../render/layout/index.js';
+import { renderKeyOf } from '../../widgets/index.js';
+import { sectionRenderKey } from '../../render/layout/background.js';
 import {
   dividerClass,
   dividersOf,
   dividerVars,
   followsDivider,
   lastShownSection,
-} from '../render/layout/divider.js';
-import { FOOTER, isSyncedRef, syncedFile, templateFile } from '../render/content/files.js';
-import { get, set } from './lib/pointer.js';
-import { applyConfig, configStep, settingOf } from './widget-fields.js';
+} from '../../render/layout/divider.js';
+import { FOOTER, isSyncedRef, syncedFile, templateFile } from '../../render/content/files.js';
+import { get, set } from '../lib/pointer.js';
+import { applyConfig, configStep, settingOf } from '../preview/widget-fields.js';
 
 function motionOf(widget) {
   const m = widget?.motion;

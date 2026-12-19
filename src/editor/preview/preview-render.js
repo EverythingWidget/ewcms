@@ -1,9 +1,9 @@
-import { previewSections } from '../render/preview-sections.js';
-import { splitEdit } from '../render/helpers.js';
-import { previewContent } from './lib/preview-content.js';
-import { get } from './lib/pointer.js';
-import { holdScroll, swapSections, swapWidget } from './layout-sync.js';
-import busyCss from './styles/_busy.scss?raw';
+import { previewSections } from '../../render/preview-sections.js';
+import { splitEdit } from '../../render/helpers.js';
+import { previewContent } from '../lib/preview-content.js';
+import { get } from '../lib/pointer.js';
+import { holdScroll, swapSections, swapWidget } from '../overlay/layout-sync.js';
+import busyCss from '../styles/_busy.scss?raw';
 
 export const previewHtml = (store, media, { path, file, ids }) =>
   previewSections(previewContent(store.current, media), {

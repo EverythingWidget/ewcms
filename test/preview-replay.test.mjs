@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 const { parseHTML } = await import('linkedom');
 globalThis.window ??= globalThis; // the bridge's hook for the site (window.__siteEditor)
 globalThis.CSS ??= { escape: (s) => String(s) };
-const { createBridge } = await import('../src/editor/preview-runtime.js');
+const { createBridge } = await import('../src/editor/preview/preview-runtime.js');
 
 function preview(mode) {
   const { window: win } = parseHTML(

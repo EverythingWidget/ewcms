@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 
 globalThis.Element ??= class {};
 globalThis.document ??= {};
-const { createEdit } = await import('../src/editor/preview-edit.js');
+const { createEdit } = await import('../src/editor/preview/preview-edit.js');
 
 function preview() {
   const on = {};

@@ -9,7 +9,7 @@
   import InfoHelp from '../controls/InfoHelp.svelte';
   import ListItemRow from '../controls/ListItemRow.svelte';
   import SettingsPopup from '../controls/SettingsPopup.svelte';
-  import { createPopup } from '../../widget-popup.js';
+  import { createPopup } from '../../lib/widget-popup.js';
 
   let { live, bridge, gsap } = $props();
 

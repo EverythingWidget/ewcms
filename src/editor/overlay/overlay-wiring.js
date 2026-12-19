@@ -4,9 +4,9 @@ import {
   selectSection,
   closePopup,
   openPopup,
-} from './svelte/state/ui.svelte.js';
-import { undoToast, toast } from './svelte/state/toasts.svelte.js';
-import { COLS } from '../render/layout/grid.js';
+} from '../svelte/state/ui.svelte.js';
+import { undoToast, toast } from '../svelte/state/toasts.svelte.js';
+import { COLS } from '../../render/layout/grid.js';
 import { HEADER_ITEM_IDS, headerRowsOf, placeHeaderItem } from './header-menu.js';
 import { targetFile } from './layout-sync.js';
 import {

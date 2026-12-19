@@ -5,15 +5,15 @@ import {
   pickElement,
   selectText,
   hoverElement,
-} from './svelte/state/ui.svelte.js';
-import { headerLookOf } from '../render/theme/header-look.js';
-import { restorePlace } from './svelte/state/persist.js';
-import { toast } from './svelte/state/toasts.svelte.js';
-import { media, onSized } from './svelte/state/media.svelte.js';
-import { frameOr } from './lib/settle.js';
-import { editorHref } from './lib/editor-url.js';
-import { curtainOverrides } from '../render/content/routes.js';
-import { BACKDROP } from '../render/backdrop.js';
+} from '../svelte/state/ui.svelte.js';
+import { headerLookOf } from '../../render/theme/header-look.js';
+import { restorePlace } from '../svelte/state/persist.js';
+import { toast } from '../svelte/state/toasts.svelte.js';
+import { media, onSized } from '../svelte/state/media.svelte.js';
+import { frameOr } from '../lib/settle.js';
+import { editorHref } from '../lib/editor-url.js';
+import { curtainOverrides } from '../../render/content/routes.js';
+import { BACKDROP } from '../../render/backdrop.js';
 import {
   ANIMATIONS,
   FOOTER,
@@ -24,7 +24,7 @@ import {
   sourceIdOf,
   syncedIdOf,
   templateIdOf,
-} from '../render/content/files.js';
+} from '../../render/content/files.js';
 import {
   applyHeaderMenu,
   applyHeaderRoleColors,
@@ -32,15 +32,15 @@ import {
   applyHeaderSurface,
   applyPagePalette,
   applyTheme,
-} from './theme-vars.js';
-import { markRendered, patchTexts, previewFile, syncLayout, syncRoots } from './layout-sync.js';
+} from '../theme-vars.js';
+import { markRendered, patchTexts, previewFile, syncLayout, syncRoots } from '../overlay/layout-sync.js';
 import { previewHtml, renderPreview } from './preview-render.js';
 import { applySiteName } from './shell-sync.js';
-import { hrefOf } from '../render/hrefs.js';
-import { watchMod } from './keys.js';
-import { syncedOfPath } from '../render/synced-preview.js';
-import { PREVIEW_PAGE, templateOfPath, templatePreview } from '../widgets/list/template-preview.js';
-import { sectionsUsing } from '../widgets/list/template-uses.js';
+import { hrefOf } from '../../render/hrefs.js';
+import { watchMod } from '../keys.js';
+import { syncedOfPath } from '../../render/synced-preview.js';
+import { PREVIEW_PAGE, templateOfPath, templatePreview } from '../../widgets/list/template-preview.js';
+import { sectionsUsing } from '../../widgets/list/template-uses.js';
 import {
   headerFile,
   headerKey,
@@ -49,8 +49,8 @@ import {
   routesKey,
   siteFile,
   siteKey,
-} from './lib/needs-reload.js';
-import { isTypeSpecimen } from '../render/layout/type-specimen.js';
+} from '../lib/needs-reload.js';
+import { isTypeSpecimen } from '../../render/layout/type-specimen.js';
 
 export function createPreviewSync({
   store,

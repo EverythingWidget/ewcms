@@ -1,6 +1,6 @@
-import { MARKS, PLACEHOLDER, lineLength, ownLink, renderBody, tidyBody } from '../render/text.js';
-import { isDraftHref, isSafeHref } from '../render/hrefs.js';
-import { knownName } from '../render/layout/segments.js';
+import { MARKS, PLACEHOLDER, lineLength, ownLink, renderBody, tidyBody } from '../../render/text.js';
+import { isDraftHref, isSafeHref } from '../../render/hrefs.js';
+import { knownName } from '../../render/layout/segments.js';
 
 const LINE = '[data-line]';
 const isChip = (n) => n.nodeType === 1 && n.dataset.property !== undefined;

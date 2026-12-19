@@ -102,7 +102,7 @@ While the **Sections** tab is open the preview is a layout canvas:
   remove it. Ctrl/Cmd+click or a box on the empty grid selects several and moves them together;
   the arrow keys nudge.
 - **The grid** shows only while a widget is selected, dragged or resized, for that widget's
-  section: faint white lines. The canvas lives in the preview's own layer (`src/editor/overlay.js`,
+  section: faint white lines. The canvas lives in the preview's own layer (`src/editor/overlay/overlay.js`,
   a Shadow DOM).
 - In the **phone preview** a drag edits the widget's phone area on the 60-column grid, and links
   are the phone's.
@@ -114,12 +114,12 @@ Aspect | Rows), Layer, and in the phone preview **Reset phone height**.
 ## Preview updates
 
 The preview follows section and widget settings, places and on/off right away (classes and CSS
-variables, `src/editor/layout-sync.js`). **A render is opt-in.** By default an edit renders
+variables, `src/editor/overlay/layout-sync.js`). **A render is opt-in.** By default an edit renders
 nothing: texts, a Button's link, a List's gap, a deleted widget and the header's labels are
 written into the preview itself. A widget type lists the keys whose change needs new HTML in
 `renderOnChange`. A change to a listed key (or a widget or section added or copied) renders
 just the touched sections **in the editor itself**, with the same `renderSection` the dev
-server's pages use (`src/editor/preview-render.js`, `src/render/preview-sections.js`), and the
+server's pages use (`src/editor/preview/preview-render.js`, `src/render/preview-sections.js`), and the
 preview swaps them in: no request to the dev server, no reload. The editor renders from its
 own copy of the content, the media manifest and `images.json`, so the HTML is the server's
 (`test/preview-parity.test.mjs`). An item template or a source edited: the sections whose

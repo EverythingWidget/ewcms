@@ -17,11 +17,11 @@
     templateFile,
   } from '../../../render/content/files.js';
   import { syncedUsesLabel } from '../../lib/page-entries.js';
-  import { syncedCopyOf } from '../../layout-ops.js';
+  import { syncedCopyOf } from '../../overlay/layout-ops.js';
   import { entryFor, entryShows, linksTo, pageRows, tagOf } from '../../lib/pages.js';
   import { pathOfId } from '../../../render/content/routes.js';
   import { plural } from '../../lib/format.js';
-  import { syncedOp, templatesOp } from '../../source.js';
+  import { syncedOp, templatesOp } from '../../lib/source.js';
   import { usesOf } from '../../../widgets/list/template-uses.js';
   import Hint from '../controls/Hint.svelte';
 

@@ -9,7 +9,7 @@ import {
   isCaret,
   oneLineSelection,
   styleAfterReplace,
-} from '../src/editor/rich.js';
+} from '../src/editor/preview/rich.js';
 import { htmlLines, renderBody } from '../src/render/text.js';
 import { isSafeHref } from '../src/render/hrefs.js';
 

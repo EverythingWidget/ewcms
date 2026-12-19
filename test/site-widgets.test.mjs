@@ -20,7 +20,7 @@ import { renderRoute, getRoutes } from '../src/render/render.js';
 import { checkContent } from '../src/render/check/validate.js';
 import { newWidget } from '../src/render/layout/index.js';
 import { createStore } from '../src/editor/store.js';
-import { addWidget } from '../src/editor/layout-ops.js';
+import { addWidget } from '../src/editor/overlay/layout-ops.js';
 
 const QUOTE = path.join(SITE_B, 'widgets/quote');
 await registerSiteWidgets(SITE_B);

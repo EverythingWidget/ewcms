@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { parseHTML } from 'linkedom';
 import { onGrid, template } from '../scripts/grid-helper.mjs';
 import { createStore } from '../src/editor/store.js';
-import { linkWidget, placePhone, placeWidget, setSectionRows } from '../src/editor/layout-ops.js';
+import { linkWidget, placePhone, placeWidget, setSectionRows } from '../src/editor/overlay/layout-ops.js';
 import { addAt } from '../src/editor/lib/item-template.js';
 import { flowAreas } from '../src/render/layout/geometry.js';
 import { checkContent } from '../src/render/check/validate.js';

@@ -14,8 +14,8 @@ function cssOf(file, name) {
 }
 
 for (const [file, name] of [
-  ['src/editor/overlay.js', 'STYLE'],
-  ['src/editor/preview-runtime.js', 'INJECTED_CSS'],
+  ['src/editor/overlay/overlay.js', 'STYLE'],
+  ['src/editor/preview/preview-runtime.js', 'INJECTED_CSS'],
 ])
   test(`injected CSS on the 4px grid, solid text colours: ${file}`, async () => {
     const { results } = await stylelint.lint({

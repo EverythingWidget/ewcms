@@ -17,7 +17,7 @@ import {
   moveWidgets,
   placePhone,
   placeWidget,
-} from '../src/editor/layout-ops.js';
+} from '../src/editor/overlay/layout-ops.js';
 
 const F = 'pages/pag-tpage.json';
 const pos = (row, rows, col = 1, span = 120) => ({ col, span, row, rows });

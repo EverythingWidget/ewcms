@@ -1,4 +1,4 @@
-import { popupStays } from '../../multi-select.js';
+import { popupStays } from '../../overlay/multi-select.js';
 import { flushPendingCommits } from '../../lib/commit-delay.js';
 export const ui = $state({
   loadError: '',

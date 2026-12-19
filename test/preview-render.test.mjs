@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { parseHTML } from 'linkedom';
 import { createLocalDataLayer } from '../src/editor/server/local-data-layer.mjs';
 import { createStore } from '../src/editor/store.js';
-import { markRendered, syncLayout } from '../src/editor/layout-sync.js';
-import { addWidget } from '../src/editor/layout-ops.js';
-import { previewHtml, renderPreview } from '../src/editor/preview-render.js';
+import { markRendered, syncLayout } from '../src/editor/overlay/layout-sync.js';
+import { addWidget } from '../src/editor/overlay/layout-ops.js';
+import { previewHtml, renderPreview } from '../src/editor/preview/preview-render.js';
 import { SITE_A } from './fixtures/index.mjs';
 
 globalThis.CSS ??= { escape: (s) => String(s) };

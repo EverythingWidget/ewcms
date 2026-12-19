@@ -13,7 +13,7 @@ import {
   toggleList,
   unlist,
 } from '../src/render/text.js';
-import { readBody } from '../src/editor/rich.js';
+import { readBody } from '../src/editor/preview/rich.js';
 import { isSafeHref } from '../src/render/hrefs.js';
 
 const P = (t, list) => ({ style: 'paragraph', ...(list ? { list } : {}), text: t ? [{ t }] : [] });

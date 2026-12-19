@@ -17,7 +17,7 @@
     templateProperties,
   } from '../../lib/item-template.js';
   import Hint from '../controls/Hint.svelte';
-  import { shownRowsIn } from '../../shown-rows.js';
+  import { shownRowsIn } from '../../overlay/shown-rows.js';
 
   let { live, bridge = null } = $props();
 

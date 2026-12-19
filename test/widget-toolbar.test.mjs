@@ -1,6 +1,6 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { widgetBox } from '../src/editor/toolbar-place.svelte.js';
+import { widgetBox } from '../src/editor/overlay/toolbar-place.svelte.js';
 import { previewDoc } from './helpers/toolbar-preview.mjs';
 
 test('the toolbar stays mounted while a widget is dragged', () => {

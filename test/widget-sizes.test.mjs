@@ -28,7 +28,7 @@ import {
   setPhoneHeight,
   setSection,
   setSectionRows,
-} from '../src/editor/layout-ops.js';
+} from '../src/editor/overlay/layout-ops.js';
 
 const F = 'pages/pag-test.json';
 const pos = { col: 3, span: 10, row: 5, rows: 20 };
