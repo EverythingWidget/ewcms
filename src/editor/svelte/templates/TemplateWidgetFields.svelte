@@ -1,5 +1,7 @@
 <script>
   import Field from '../fields/Field.svelte';
+  import Form from '../fields/Form.svelte';
+  import { templateWidgetFormSchema } from '../../forms/panels.js';
   import MissingField from '../fields/MissingField.svelte';
   import TemplateActions from './TemplateActions.svelte';
   import { sourceIds as sourceIdsOf, templateIdOf } from '../../../render/content/files.js';
@@ -128,14 +130,12 @@
     where.rules[0] = { ...where.rules[0], [key]: v };
     set(`${ptr}/source/where`, where, true);
   }
-  function setRole(ptr, v) {
-    const role = String(v || '')
-      .toLowerCase()
-      .replace(/[^a-z0-9-]/g, '');
-    set(`${ptr}/role`, role || undefined);
-  }
-
   const fields = $derived(templateFields(widgetType(w.type)));
+  const roleSchema = $derived(
+    templateWidgetFormSchema(file, b, w, {
+      join: !!widgetType(w.type)?.inTemplate?.join && w.join !== undefined,
+    }),
+  );
   let note = $state('');
 
   const at = (obj, path) => path.split('/').reduce((o, k) => o?.[k], obj);
@@ -191,18 +191,7 @@
   >
     {sizeLine(sizes[w.id]) || 'No text in the preview'}
   </Hint>
-  <Field
-    edit={`${file}#${b}/role`}
-    label="Role"
-    value={w.role || ''}
-    placeholder="none"
-    hint="Its class: .li__<role>"
-    onvalue={(v) => setRole(b, v)}
-  >
-    {#snippet tip()}<b>Role</b>: this widget’s name in the template, and its style hook (the class
-      .li__&lt;role&gt;). It doesn’t pick what it shows: its own property does. Only a preset uses
-      it, to fill the part from the source’s property of the same name.{/snippet}
-  </Field>
+  <Form schema={roleSchema} {live} transient />
   {#if widgetType(w.type)?.inTemplate?.missing}
     <MissingField
       edit={`${file}#${b}/config/missing`}
@@ -211,17 +200,6 @@
       inherit
       onvalue={(v) => set(`${b}/config/missing`, v || undefined, true)}
     />
-  {/if}
-  {#if widgetType(w.type)?.inTemplate?.join}
-    {#if w.join !== undefined}
-      <Field
-        edit={`${file}#${b}/join`}
-        label="Between facts"
-        value={w.join}
-        hint="Its first line’s properties joined by it; an empty one takes none"
-        onvalue={(v) => set(`${b}/join`, v)}
-      />
-    {/if}
   {/if}
   {#each fields as f (f.key || f.type)}
     {#if f.type === 'match'}

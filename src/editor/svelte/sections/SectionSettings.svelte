@@ -5,12 +5,10 @@
   import { setPhoneHeight, setSection, setSectionRows } from '../../overlay/layout-ops.js';
   import SegmentedControl from '../controls/SegmentedControl.svelte';
   import {
-    anchorOf,
     heightOf,
     MAX_MIN_ROWS,
     phoneMinRowsOf,
     phoneHeightOf,
-    nameProblems,
     rowsOf,
   } from '../../../render/layout/index.js';
 
@@ -62,17 +60,6 @@
       key: `section:${file}#${at}/${phoneView ? 'phone/' : ''}rows/min`,
     });
   };
-  const setName = (at, name) =>
-    set(at, { name: String(name ?? '').trim() ? name : undefined }, `section:${file}#${at}/name`);
-  const problems = $derived(nameProblems(sections));
-  const anchors = $derived(sections.map((s) => anchorOf(s.name)));
-  const hintOf = (s, at) => {
-    if (problems[at]) return `⚠ ${problems[at]}`;
-    const a = anchors[at];
-    const twin = a ? anchors.findIndex((b, i) => i !== at && b === a) : -1;
-    if (twin >= 0) return `⚠ #${a} is also section ${twin + 1}'s anchor`;
-    return a ? `#${a}` : 'Optional: a #link to this section';
-  };
 </script>
 
 {#snippet widthIcon(band)}
@@ -115,15 +102,6 @@
 {/snippet}
 
 <div class="section-settings__fields">
-  <Field
-    edit="{file}#/sections/{at}/name"
-    label="Name"
-    bare
-    value={s.name ?? ''}
-    hint={hintOf(s, at)}
-    unsaved={changed(at, 'name')}
-    onvalue={(name) => setName(at, name)}
-  />
   <div class="section-settings__size">
     {#if phoneView}
       {@render choices(

@@ -2,10 +2,15 @@
   import Field from './Field.svelte';
   import LinkField from './LinkField.svelte';
   import ListField from './ListField.svelte';
+  import AspectField from './AspectField.svelte';
+  import GridPositionField from './GridPositionField.svelte';
+  import RoleColorsPicker from './RoleColorsPicker.svelte';
+  import SlugField from './SlugField.svelte';
+  import { writeFormField } from '../../forms/write.js';
+  import { ui } from '../state/ui.svelte.js';
   import { undoToast } from '../state/toasts.svelte.js';
   import MissingField from './MissingField.svelte';
   import ImageList from './ImageList.svelte';
-  import { ui } from '../state/ui.svelte.js';
   import { runsOf, isSource } from './content-groups.js';
   import { parse } from '../../lib/pointer.js';
   import { openMedia } from '../state/media.svelte.js';
@@ -17,8 +22,20 @@
   import { isSegments } from '../../../render/layout/segments.js';
   import { presetOf } from '../../../widgets/list/presets.js';
   import { asLink } from '../../../render/hrefs.js';
+  import { HELP_TEXTS } from '../../lib/help-texts.js';
 
-  let { g, live, bridge, sourceIds, onsource, bindings = null, lead, oncommit = undefined } = $props();
+  let {
+    g,
+    live,
+    bridge,
+    sourceIds,
+    onsource,
+    bindings = null,
+    lead,
+    oncommit = undefined,
+    slots = {},
+    context = {},
+  } = $props();
 
   function setConfig(c, value) {
     live.store.set(g.file, c.ptr, value, {
@@ -61,19 +78,34 @@
   }
 
   function setValue(f, value) {
+    if (
+      f.write ||
+      [
+        'aspect',
+        'grid-position',
+        'placement',
+        'role-colors',
+        'divider-shape',
+        'link',
+      ].includes(f.type) ||
+      f.unset !== undefined ||
+      f.omitEmpty
+    )
+      return writeFormField(live, f, value, { ...context, phone: ui.viewport === 'phone' });
     const structure =
-      f.type === 'image' ||
-      f.type === 'boolean' ||
-      f.type === 'select' ||
-      f.type === 'seg' ||
-      f.type === 'spot' ||
-      isSegments(value) ||
-      isSegments(live.get(f.file, f.ptr));
+      f.structure !== false &&
+      (f.type === 'image' ||
+        f.type === 'boolean' ||
+        f.type === 'select' ||
+        f.type === 'seg' ||
+        f.type === 'spot' ||
+        isSegments(value) ||
+        isSegments(live.get(f.file, f.ptr)));
     const typed =
       !['boolean', 'select', 'seg', 'spot', 'image'].includes(f.type) && typeof value !== 'object';
     live.store.set(f.file, f.ptr, value, {
       source: 'panel',
-      structure,
+      ...(f.structure === false ? {} : { structure }),
       ...(typed ? { key: `text:${f.edit}` } : {}),
     });
     if (
@@ -95,7 +127,19 @@
     return Array.isArray(list) ? list : [];
   };
   const itemOf = (f) => Number(parse(f.ptr)[0]) || 0;
-  const fields = $derived(g.fields.filter((f) => f.type !== 'rich' && !f.setting));
+  const whenOk = (f) => {
+    const w = f.when;
+    if (!w) return true;
+    if (w.viewport && ui.viewport !== w.viewport) return false;
+    if (w.pointer) {
+      const v = live.get(f.file || g.file, w.abs || (g.base || '') + w.pointer);
+      if (w.truthy && !v) return false;
+      if (w.not !== undefined && v === w.not) return false;
+      if (w.is !== undefined && v !== w.is) return false;
+    }
+    return true;
+  };
+  const fields = $derived(g.fields.filter((f) => f.type !== 'rich' && !f.setting && whenOk(f)));
   const fromConfig = $derived(
     g.config?.filter(
       (c) =>
@@ -122,6 +166,7 @@
         ? [opt[0], opt[1], { ...opt[2], swatch: roleSwatch(theme, sectionRoleColors, opt[2].role, page) }]
         : opt,
     );
+  const helpKey = (f) => (f.help && HELP_TEXTS[f.help] ? f.help : '');
   const missingPtr = $derived(
     g.widget ? `/sections/${g.widget.section}/widgets/${g.id}/config/missing` : '',
   );
@@ -134,7 +179,50 @@
 </script>
 
 {#snippet field(f, half, extra = {})}
-  {#if f.type === 'source'}
+  {#if f.slot}
+    {@render slots[f.slot]?.()}
+  {:else if f.type === 'boolean' && f.nest && slots[f.nest]}
+    <Field
+      {...f}
+      {live}
+      hint={helpKey(f) ? f.hint || '' : f.help || f.hint}
+      help={helpKey(f)}
+      {half}
+      value={f.value !== undefined ? f.value : live.get(f.file, f.ptr)}
+      unsaved={live.changed(f.file, f.ptr)}
+      onfocus={() => bridge?.focusEdit?.(f.edit)}
+      onvalue={(value) => setValue(f, value)}
+    >
+      {@render slots[f.nest]()}
+    </Field>
+  {:else if f.type === 'aspect'}
+    <AspectField
+      widget={context.widget || {}}
+      shownRows={context.shownRows ?? 1}
+      label={f.label}
+      onvalue={(value) => setValue(f, value)}
+    />
+  {:else if f.type === 'grid-position'}
+    <GridPositionField shown={context.shown} onvalue={(value) => setValue(f, value)} />
+  {:else if f.type === 'role-colors'}
+    <RoleColorsPicker
+      {live}
+      file={f.file}
+      ptr={f.ptr}
+      fallback={f.fallback ?? context.roleFallback}
+      follow={f.follow || ''}
+      label={f.label}
+      hint={f.hint || ''}
+      oldValue={f.oldValue}
+      clearOld={f.clearOld}
+    />
+  {:else if f.type === 'slug'}
+    <SlugField
+      files={context.files || live.files}
+      value={live.get(f.file, f.ptr)}
+      onvalue={(value) => setValue(f, value)}
+    />
+  {:else if f.type === 'source'}
     <SourceField
       store={live.store}
       mode="source"
@@ -158,22 +246,24 @@
       help={f.help}
       inline={!!extra.inline}
       properties={bindings ? bindings.properties('link') : null}
-      onfocus={() => bridge.focusEdit(f.edit)}
-      onvalue={(value) =>
-        live.store.set(f.file, f.ptr, value, { source: 'panel', structure: true })}
+      onfocus={() => bridge?.focusEdit?.(f.edit)}
+      onvalue={(value) => setValue(f, value)}
     />
   {:else}
     <Field
       {...f}
-      hint={f.help}
-      help=""
+      {live}
+      gsap={context.gsap}
+      hint={helpKey(f) ? f.hint || '' : f.help || f.hint}
+      help={helpKey(f)}
+      reset={f.reset}
       {half}
-      value={live.get(f.file, f.ptr)}
+      value={f.value !== undefined ? f.value : live.get(f.file, f.ptr)}
       unsaved={live.changed(f.file, f.ptr)}
       selected={ui.selection?.edit === f.edit}
       source={isSource(f.file) && !g.sourceItem ? f.file : ''}
       onsource={() => onsource(f.file, itemOf(f), f.edit)}
-      onfocus={() => bridge.focusEdit(f.edit)}
+      onfocus={() => bridge?.focusEdit?.(f.edit)}
       onvalue={(value) => setValue(f, value)}
       oncommit={oncommit ? () => oncommit(f) : undefined}
       properties={bindings && f.propertyType && f.type !== 'boolean' ? bindings.properties(f.propertyType) : null}

@@ -36,6 +36,8 @@
     halves = false,
     transient = false,
     size = 'm',
+    slots = {},
+    context = {},
   } = $props();
 
   const form = $derived(normalizeFormSchema(schema));
@@ -63,8 +65,11 @@
   const base = $derived(save.includes('#') ? save.slice(save.indexOf('#') + 1) : '');
 
   function loopField(f) {
-    const ptr = base + (f.pointer === '/' ? '' : f.pointer || '');
-    const at = { ...f, file, ptr, edit: file + '#' + ptr };
+    const fieldFile = f.file || file;
+    const root = f.file && f.file !== file ? '' : base;
+    const ptr = f.ptr || (f.slot ? root : root + (f.pointer === '/' ? '' : f.pointer || ''));
+    const edit = f.edit || (f.slot ? fieldFile + '#slot:' + f.slot : fieldFile + '#' + ptr);
+    const at = { ...f, file: fieldFile, ptr, edit };
     return f.list ? { ...at, items: (f.items || []).map((subs) => subs.map(loopField)) } : at;
   }
 
@@ -73,7 +78,7 @@
       loopField,
     ),
   );
-  const g = $derived({ ...group, file, fields });
+  const g = $derived({ ...group, file, fields, base });
   const custom = $derived(tabs.length > 0 && customTabs.includes(openTab));
   const loop = $derived(!custom && (fields.length > 0 || !!lead));
   const element = $derived(surface === 'popup' ? form.element || '' : '');
@@ -101,6 +106,8 @@
       {onsource}
       {bindings}
       {lead}
+      {slots}
+      {context}
       oncommit={onsave}
     />{/if}
   {@render children?.(openTab)}

@@ -225,7 +225,7 @@ test('every <Switch> has a name: a label or labelledby', () => {
       seen++;
       assert.match(tag, /(?:\{label\}|\blabel=|\blabelledby=)/, `${name}: ${tag} has no name`);
     }
-  assert.ok(seen >= 6, `only ${seen} <Switch> found: the pattern broke`);
+  assert.ok(seen >= 4, `only ${seen} <Switch> found: the pattern broke`);
 });
 
 {

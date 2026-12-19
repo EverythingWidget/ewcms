@@ -33,6 +33,7 @@ export async function mountToolbar({ path, id, files = {}, rich = null, doc = nu
     removeEventListener: window.removeEventListener.bind(window),
     ResizeObserver: class {
       observe() {}
+      unobserve() {}
       disconnect() {}
     },
     CSS: { escape: (s) => s },
@@ -93,6 +94,7 @@ export async function mountInspector({ path, id, files = {}, doc = null }) {
     removeEventListener: window.removeEventListener.bind(window),
     ResizeObserver: class {
       observe() {}
+      unobserve() {}
       disconnect() {}
     },
     CSS: { escape: (s) => s },

@@ -1,8 +1,9 @@
 <script>
   import Button from '../controls/Button.svelte';
   import Field from '../fields/Field.svelte';
+  import Form from '../fields/Form.svelte';
+  import { animEditorFormSchema } from '../../forms/panels.js';
   import MotionGroups from './MotionGroups.svelte';
-  import Select from '../controls/Select.svelte';
   import { ui, clearAnim } from '../state/ui.svelte.js';
   import { GENERIC_TYPES, animModel, keepFor, layerPtr } from './motion.js';
   import { ANIMATIONS } from '../../../render/content/files.js';
@@ -66,6 +67,16 @@
         source: 'motion-structure',
       });
   }
+  const animSchema = $derived(
+    ptr()
+      ? animEditorFormSchema(
+          fileOf(),
+          ptr(),
+          m.animationName,
+          animations.map(([name, p]) => [name, name, { hint: p.type }]),
+        )
+      : null,
+  );
 </script>
 
 <div class="anim-editor__head">
@@ -106,33 +117,28 @@
   <Hint flush>Edits apply to: {scopes.find((s) => s[0] === scope)[2]}.</Hint>
 </div>
 
-<Field class="mf" label="Animation">
-  {#snippet actions()}
-    <span class="anim-editor__src" data-src={m.own.animation ? 'element' : 'target'}
-      >{m.own.animation ? 'widget' : 'all'}</span
-    >
-    {#if scope === 'element' && m.own.animation}
-      <Button
-        variant="ghost"
-        icon="rotate-left"
-        aria-label="Use the animation of all &quot;{sel.id}&quot;"
-        onclick={removeAnimation}
-      />
-    {/if}
+{#if animSchema}
+  <Form schema={animSchema} {live} transient context={{ setAnimation }} />
+{/if}
+<div class="anim-editor__anim-actions">
+  <span class="anim-editor__src" data-src={m.own.animation ? 'element' : 'target'}
+    >{m.own.animation ? 'widget' : 'all'}</span
+  >
+  {#if scope === 'element' && m.own.animation}
     <Button
       variant="ghost"
-      icon="pen-to-square"
-      aria-label="Edit {m.animationName} in Animations"
-      onclick={() => onlibrary(m.animationName)}
+      icon="rotate-left"
+      aria-label="Use the animation of all &quot;{sel.id}&quot;"
+      onclick={removeAnimation}
     />
-  {/snippet}
-  <Select
-    aria-label="Animation"
-    value={m.animationName}
-    options={animations.map(([name, p]) => ({ value: name, label: name, hint: p.type }))}
-    onchange={setAnimation}
+  {/if}
+  <Button
+    variant="ghost"
+    icon="pen-to-square"
+    aria-label="Edit {m.animationName} in Animations"
+    onclick={() => onlibrary(m.animationName)}
   />
-</Field>
+</div>
 <MotionGroups {live} {gsap} {m} {scope} file={fileOf()} ptr={ptr()} />
 {#if hasOverrides}
   <Button

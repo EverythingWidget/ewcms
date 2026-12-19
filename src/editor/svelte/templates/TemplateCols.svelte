@@ -1,43 +1,24 @@
 <script>
-  import Field from '../fields/Field.svelte';
+  import Form from '../fields/Form.svelte';
+  import { templateColsFormSchema } from '../../forms/panels.js';
   import { ui } from '../state/ui.svelte.js';
   import { templateFile } from '../../../render/content/files.js';
-  import {
-    previewColumns,
-    previewWithColumns,
-    templateOfPath,
-  } from '../../../widgets/list/template-preview.js';
+  import { previewColumns, templateOfPath } from '../../../widgets/list/template-preview.js';
 
   let { live } = $props();
 
-  const COLUMNS = ['1', '2', '3', '4', '5', '6'].map((n) => [n, n]);
   const id = $derived(templateOfPath(ui.path || ''));
   const file = $derived(id ? templateFile(id) : '');
   const tpl = $derived.by(() => {
     return file ? live.current(file) || null : null;
   });
-  const setColumns = (v) => {
-    if (!file) return;
-    live.store.set(file, '/preview', previewWithColumns(tpl?.preview, Number(v)), {
-      source: 'panel',
-      structure: true,
-    });
-  };
+  const schema = $derived(file && tpl ? templateColsFormSchema(file, previewColumns(tpl)) : null);
 </script>
 
-{#if id && tpl}
+{#if id && tpl && schema}
   <div class="template-cols">
     <span class="template-cols__label">Columns</span>
-    <Field
-      edit={`${file}#/preview/columns`}
-      label="Columns"
-      type="seg"
-      bare
-      value={String(previewColumns(tpl))}
-      options={COLUMNS}
-      unsaved={live.changed(file, '/preview/columns')}
-      onvalue={setColumns}
-    />
+    <Form {schema} {live} transient />
   </div>
 {/if}
 

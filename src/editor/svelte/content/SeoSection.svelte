@@ -1,17 +1,14 @@
 <script>
-  import Field from '../fields/Field.svelte';
   import PageSlug from './PageSlug.svelte';
   import { ui } from '../state/ui.svelte.js';
   import { imageSrcset, imageUrl, media } from '../state/media.svelte.js';
-  import { DESCRIPTION_MAX, TITLE_MAX, fillTitle, seoOf } from '../../../render/seo.js';
-  import { contentFromFiles, siteOf, isTemplate, pageIdOf, pidOfFile } from '../../../render/content/files.js';
-  import { seoFallbacks } from '../../lib/seo-fallback.js';
+  import { DESCRIPTION_MAX, TITLE_MAX, seoOf } from '../../../render/seo.js';
+  import { contentFromFiles, pidOfFile } from '../../../render/content/files.js';
   import Hint from '../controls/Hint.svelte';
 
-  let { live, file, actions } = $props();
+  let { live, file, actions, part = 'all' } = $props();
 
   const uid = $props.id();
-  const template = $derived(isTemplate(pageIdOf(file, live.files) || ''));
 
   const seo = $derived.by(() => {
     const pid = pidOfFile(file);
@@ -22,63 +19,13 @@
     return { ...seoOf(ctx, route), src: route.image || content.site?.socialImage || '' };
   });
   const host = $derived(seo ? seo.url.replace(/^\w+:\/\//, '').replace(/\/$/, '') : '');
-
-  const added = $derived.by(() => {
-    const site = siteOf(live.files) || {};
-    return site.name ? fillTitle(site, '…') : '';
-  });
-  const fallbacks = $derived(seoFallbacks(live.files, file));
-  const get = (key) => live.get(file, `/meta/${key}`);
-  const changed = (key) => live.changed(file, `/meta/${key}`);
-  const set = (key, value) =>
-    live.store.set(file, `/meta/${key}`, value === '' || value === false ? undefined : value, {
-      key: `text:${file}#/meta/${key}`,
-      source: 'panel',
-    });
 </script>
 
-<PageSlug {live} {file} {actions} />
+{#if part === 'all'}
+  <PageSlug {live} {file} {actions} />
+{/if}
 
-  {#snippet tip()}<b>Title</b>: the browser tab and search result. The site name is added
-    automatically ({added ? `“${added}”` : 'Site settings › Name & Details'}), so leave it out; typed anyway,
-    it is not added twice.{/snippet}
-  {#if !template}
-    <Field
-      edit="{file}#/meta/title"
-      label="Title"
-      placeholder={fallbacks.title}
-      value={get('title')}
-      unsaved={changed('title')}
-      onvalue={(v) => set('title', v.trim())}
-      {tip}
-    />
-  {/if}
-  <Field
-    edit="{file}#/meta/description"
-    label={template ? 'Description (items without a summary)' : 'Description'}
-    type="multiline"
-    placeholder={fallbacks.description}
-    value={get('description')}
-    unsaved={changed('description')}
-    onvalue={(v) => set('description', v.trim())}
-  />
-  <Field
-    edit="{file}#/meta/socialImage"
-    label={template ? 'Social image (items without a cover)' : 'Social image'}
-    type="image"
-    value={get('socialImage')}
-    fallbackImage={fallbacks.image.src}
-    fallbackNote={fallbacks.image.text}
-    unsaved={changed('socialImage')}
-    reset={{
-      on: !!get('socialImage'),
-      label: 'Use the site’s social image',
-      run: () => set('socialImage', ''),
-    }}
-    onvalue={(v) => set('socialImage', v)}
-  />
-
-  {#if seo}
+  {#if seo && part !== 'hint'}
     <h4 class="seo-section__head" id="{uid}-serp">Search result</h4>
     <div class="seo-section__serp" aria-labelledby="{uid}-serp">
       <span class="seo-section__url">{host.replaceAll('/', ' › ')}</span>
@@ -112,24 +59,8 @@
     </div>
   {/if}
 
-  <h4 class="seo-section__head">Advanced</h4>
-  <Field
-    label={template ? 'Hide every item page from search' : 'Hide from search'}
-    type="boolean"
-    value={!!get('noindex')}
-    unsaved={changed('noindex')}
-    onvalue={(v) => set('noindex', v)}
-  />
-  <Hint flush>Noindex: search engines skip it and it leaves sitemap.xml.</Hint>
-  {#if !template}
-    <Field
-      edit="{file}#/meta/canonical"
-      label="Canonical URL (when this page copies another)"
-      placeholder={seo?.url || ''}
-      value={get('canonical')}
-      unsaved={changed('canonical')}
-      onvalue={(v) => set('canonical', v.trim())}
-    />
+  {#if part !== 'previews'}
+    <Hint flush>Noindex: search engines skip it and it leaves sitemap.xml.</Hint>
   {/if}
 
 <style lang="scss">

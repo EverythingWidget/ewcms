@@ -1,0 +1,13 @@
+{
+  "id": "list-lead",
+  "title": "List",
+  "surface": "inline",
+  "fields": [
+    {
+      "pointer": "/config/template",
+      "label": "Template",
+      "type": "select",
+      "write": "list-template"
+    }
+  ]
+}

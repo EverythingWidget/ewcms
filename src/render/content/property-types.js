@@ -111,8 +111,18 @@ export const FORM_FIELD_TYPES = Object.freeze([
   'select',
   'seg',
   'spot',
+  'slider',
   'source',
   'match',
+  'placement',
+  'role-colors',
+  'list',
+  'slug',
+  'aspect',
+  'grid-position',
+  'divider-shape',
+  'ease',
+  'code',
 ]);
 
 export const storedAs = (type) => PROPERTY_TYPES[type]?.value ?? 'string';

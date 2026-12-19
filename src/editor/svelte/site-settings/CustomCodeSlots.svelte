@@ -1,9 +1,9 @@
 <script>
   import ListItemRow from '../controls/ListItemRow.svelte';
   import Hint from '../controls/Hint.svelte';
-  import Field from '../fields/Field.svelte';
+  import Form from '../fields/Form.svelte';
+  import { customCodeFormSchema } from '../../forms/panels.js';
   import SettingsPopup from '../controls/SettingsPopup.svelte';
-  import CodeEditor from '../controls/CodeEditor.svelte';
   import { createPopup } from '../../lib/widget-popup.js';
   import { ui, openCustomCode, closeCustomCode } from '../state/ui.svelte.js';
   import { SITE_SLOTS, SLOT_LABELS, customCodeMeta, slotRecord, slotStored } from '../../../render/custom-code.js';
@@ -23,13 +23,6 @@
     return slotRecord(live.get(SITE, `/customCode/${slot}`));
   }
 
-  function write(slot, html, needsConsent) {
-    live.store.set(SITE, `/customCode/${slot}`, slotStored(html, needsConsent), {
-      key: `text:${SITE}#/customCode/${slot}`,
-      source: 'panel',
-    });
-  }
-
   let needsDraft = $state(false);
 
   function openSlot(slot) {
@@ -40,15 +33,6 @@
     // before CodeEditor mounts: its onUpdate can fire as it opens, and setHtml would write with needsDraft still false
     needsDraft = record(slot).needsConsent;
     openCustomCode(slot);
-  }
-
-  function setHtml(value) {
-    write(open, value, needsDraft);
-  }
-
-  function setNeeds(on) {
-    needsDraft = on;
-    write(open, record(open).html, on);
   }
 
   function slotId(slot) {
@@ -96,17 +80,19 @@
     onclose={closeCustomCode}
     {card}
   >
-    <CodeEditor
-      value={record(open).html}
-      label={title}
-      onvalue={setHtml}
-    />
-    <Field
-      label="Needs consent"
-      type="boolean"
-      value={needsDraft}
-      unsaved={live.changed(SITE, `/customCode/${open}`)}
-      onvalue={setNeeds}
+    <Form
+      schema={customCodeFormSchema(open, { html: record(open).html, needsConsent: needsDraft }, title)}
+      {live}
+      transient
+      context={{
+        slot: open,
+        html: record(open).html,
+        needsConsent: needsDraft,
+        slotStored,
+      }}
+      onsave={() => {
+        needsDraft = record(open).needsConsent;
+      }}
     />
     {#if needsDraft && bannerOn}
       <Hint flush>

@@ -39,7 +39,7 @@ before(async () => {
     addEventListener() {},
     removeEventListener() {},
   });
-  globalThis.ResizeObserver ??= class {
+  globalThis.ResizeObserver = class {
     observe() {}
     unobserve() {}
     disconnect() {}

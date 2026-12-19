@@ -4,9 +4,13 @@ import { FORM_FIELD_TYPES } from '../../render/content/property-types.js';
 import { pointer } from '../../render/helpers.js';
 import { labelOf } from '../../render/content/schemas.js';
 import { widgetType } from '../../widgets/index.js';
-import { WIDGET_TABS, GAP_TAB, layoutOptions } from '../lib/widget-layout.js';
+import { layoutOptions, boxLabels } from '../lib/widget-layout.js';
+import { WIDGET_TABS, GAP_TAB } from './widget-tabs.js';
 import { registryFields, contentSettings } from '../svelte/fields/content-groups.js';
 import { itemFields } from '../svelte/sources/source-items.js';
+import { fillOf, placeOfBox, placementOf, placesOf } from '../../render/layout/place.js';
+import { SHOW_ON, showOnOf } from '../../render/layout/grid.js';
+import { sizeOf } from '../../render/layout/index.js';
 
 export const FORM_SCHEMA_SUFFIX = '.form.schema.json';
 export const FORM_SURFACES = Object.freeze(['inline', 'popup', 'dialog']);
@@ -42,6 +46,7 @@ export function formSchemaProblems(schema, where = 'form schema') {
     out.push(where + ': "surface" must be one of ' + FORM_SURFACES.join(', '));
   const field = (f, at) => {
     if (!isObj(f)) return out.push(where + ': ' + at + ' must be a field (an object)');
+    if (typeof f.slot === 'string' && f.slot) return;
     if (typeof f.pointer !== 'string' || !f.pointer.startsWith('/'))
       out.push(where + ': ' + at + ' needs a "pointer" (a JSON pointer, "/...")');
     if (f.list) {
@@ -106,14 +111,80 @@ function configField(c, root, base) {
     pointer: pointer([...base, 'config', c.key]).slice(root.length),
     label: c.label ?? labelOf(c.key),
     type: c.type || 'text',
-    ...pick(c, ['options', 'default', 'help', 'empty']),
-    ...(c.type === 'seg' && c.default !== undefined ? { unset: c.default } : {}),
+    ...pick(c, ['options', 'default', 'help', 'empty', 'min', 'max', 'step']),
+    ...(c.width === 'half' ? { half: true } : {}),
+    ...(c.default !== undefined && (c.type === 'seg' || c.type === 'number')
+      ? { unset: c.default }
+      : {}),
     ...hintsOf(c),
   };
 }
 
 function settingField(c, root, base) {
   return { ...configField(c, root, base), setting: true };
+}
+
+const SHOW_ON_OPTIONS = [
+  ['all', 'All'],
+  ['desktop', 'Desktop'],
+  ['phone', 'Phone'],
+];
+
+function widgetLayoutFields(widget, def, root, base) {
+  const p = placementOf(def);
+  const options = layoutOptions(def)
+    .filter((c) => !c.shownWhen || c.shownWhen(widget?.config))
+    .map((c) => configField(c, root, base));
+  const fields = [];
+  if (def?.size !== false)
+    fields.push({
+      pointer: '/size',
+      label: 'Size',
+      type: 'aspect',
+      value: sizeOf(widget),
+      aspect: widget?.aspect || '4:5',
+    });
+    fields.push({
+      pointer: '/layout',
+      label: 'Position',
+      type: 'grid-position',
+      keys: ['width', 'col', 'row', 'span', 'layout'],
+    });
+  fields.push({ slot: 'link' });
+  fields.push(...options);
+  if (p?.box)
+    fields.push({
+      pointer: '/box',
+      label: 'Content box',
+      type: 'seg',
+      half: true,
+      options: boxLabels(p).map(([value, text]) => [value, text]),
+      value: fillOf(widget) ? 'fill' : 'fit',
+      unset: p.fill ? 'fill' : 'fit',
+    });
+  if (p)
+    fields.push({
+      pointer: '/place',
+      label: 'Placement',
+      type: 'placement',
+      half: true,
+      options: placesOf(p),
+      axes: p.axes,
+      value: placeOfBox(widget),
+      unset: p.place,
+      disabled: fillOf(widget) && !p.media,
+    });
+  fields.push({ slot: 'layer' });
+  fields.push({
+    pointer: '/showOn',
+    label: 'Show on',
+    type: 'seg',
+    options: SHOW_ON_OPTIONS.filter(([v]) => SHOW_ON.includes(v)),
+    unset: 'all',
+    value: showOnOf(widget),
+    hint: 'Hide on phones or on desktop; hidden widgets take no rows',
+  });
+  return fields;
 }
 
 export function widgetFormSchema(widget, base = ['sections', 0, 'widgets', 0], file = '') {
@@ -127,7 +198,7 @@ export function widgetFormSchema(widget, base = ['sections', 0, 'widgets', 0], f
         ),
       ]
     : [];
-  const layout = layoutOptions(def).map((c) => configField(c, root, base));
+  const layout = widgetLayoutFields(widget, def, root, base);
   const gap = (def?.config || []).filter((c) => c.tab === GAP_TAB[0]);
   const fields = { content, layout };
   const tabs = gap.length ? [...WIDGET_TABS, GAP_TAB] : WIDGET_TABS;

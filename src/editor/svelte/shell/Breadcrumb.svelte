@@ -24,7 +24,7 @@
   import { labelOf } from '../../../render/content/schemas.js';
   import { areaOf } from '../../areas.js';
   import { SECTION_TABS, sectionTabOf } from '../../lib/section-style.js';
-  import { WIDGET_TABS, widgetTabOf } from '../../lib/widget-layout.js';
+  import { WIDGET_TABS, widgetTabOf } from '../../forms/widget-tabs.js';
 
   let { live, actions } = $props();
 

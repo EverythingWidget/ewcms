@@ -3,5 +3,46 @@
   "title": "Page settings",
   "save": "pages/<pag-id>.json",
   "surface": "dialog",
-  "fields": []
+  "fields": [
+    {
+      "pointer": "/enabled",
+      "label": "Enabled",
+      "type": "boolean",
+      "write": "page-enabled"
+    },
+    { "slot": "slug" },
+    {
+      "pointer": "/meta/title",
+      "label": "Title",
+      "type": "text",
+      "omitEmpty": true
+    },
+    {
+      "pointer": "/meta/description",
+      "label": "Description",
+      "type": "multiline",
+      "omitEmpty": true
+    },
+    {
+      "pointer": "/meta/socialImage",
+      "label": "Social image",
+      "type": "image",
+      "omitEmpty": true
+    },
+    { "slot": "previews" },
+    { "slot": "advanced" },
+    {
+      "pointer": "/meta/noindex",
+      "label": "Hide from search",
+      "type": "boolean",
+      "omitEmpty": true
+    },
+    {
+      "pointer": "/meta/canonical",
+      "label": "Canonical URL (when this page copies another)",
+      "type": "text",
+      "omitEmpty": true
+    },
+    { "slot": "noindexHint" }
+  ]
 }

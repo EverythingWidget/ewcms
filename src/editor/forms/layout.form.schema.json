@@ -3,5 +3,123 @@
   "title": "Layout",
   "save": "theme.json",
   "surface": "inline",
-  "fields": []
+  "fields": [
+    {
+      "pointer": "/layout/containedCols",
+      "label": "Contained width (columns)",
+      "type": "number",
+      "help": "contained",
+      "min": 60,
+      "max": 120,
+      "write": "theme-layout"
+    },
+    {
+      "pointer": "/layout/sectionSpace",
+      "label": "Space between sections",
+      "type": "number",
+      "help": "sectionSpace",
+      "min": 0,
+      "empty": true,
+      "write": "theme-layout"
+    },
+    {
+      "pointer": "/layout/sectionSpacePhone",
+      "label": "Space between sections (phone)",
+      "type": "number",
+      "help": "sectionSpace",
+      "min": 0,
+      "empty": true,
+      "write": "theme-layout"
+    },
+    {
+      "pointer": "/layout/radius",
+      "label": "Corner radius (px)",
+      "type": "number",
+      "min": 0,
+      "empty": true,
+      "write": "theme-layout"
+    },
+    { "slot": "widths" },
+    { "slot": "buttonShape" },
+    {
+      "pointer": "/layout/buttons/radius",
+      "label": "Corner radius (px)",
+      "type": "number",
+      "write": "theme-layout"
+    },
+    {
+      "pointer": "/layout/buttons/paddingX",
+      "label": "Padding left/right (px)",
+      "type": "number",
+      "write": "theme-layout"
+    },
+    {
+      "pointer": "/layout/buttons/paddingY",
+      "label": "Padding top/bottom (px)",
+      "type": "number",
+      "write": "theme-layout"
+    },
+    {
+      "pointer": "/layout/buttons/surface",
+      "label": "Surface",
+      "type": "seg",
+      "write": "theme-layout",
+      "options": [
+        ["glass", "Glass"],
+        ["flat", "Flat"]
+      ]
+    },
+    { "slot": "buttonHint" },
+    { "slot": "navShape" },
+    {
+      "pointer": "/layout/nav/radius",
+      "label": "Corner radius (px)",
+      "type": "number",
+      "write": "theme-layout"
+    },
+    {
+      "pointer": "/layout/nav/activeRadius",
+      "label": "Active corner radius (px)",
+      "type": "number",
+      "write": "theme-layout"
+    },
+    {
+      "pointer": "/layout/nav/activeStyle",
+      "label": "Active style",
+      "type": "seg",
+      "write": "theme-layout",
+      "options": [
+        ["fill", "Fill"],
+        ["underline", "Underline"]
+      ]
+    },
+    { "slot": "navHint" },
+    { "slot": "listDefaults" },
+    {
+      "pointer": "/layout/list/radius",
+      "label": "Corner radius (px)",
+      "type": "number",
+      "write": "theme-layout"
+    },
+    {
+      "pointer": "/layout/list/padding",
+      "label": "Padding (px)",
+      "type": "number",
+      "write": "theme-layout"
+    },
+    {
+      "pointer": "/layout/list/imageRatio",
+      "label": "Image ratio",
+      "type": "select",
+      "write": "theme-layout",
+      "options": [
+        ["1/1", "1/1"],
+        ["4/5", "4/5"],
+        ["4/3", "4/3"],
+        ["3/2", "3/2"],
+        ["16/9", "16/9"],
+        ["auto", "auto"]
+      ]
+    }
+  ]
 }

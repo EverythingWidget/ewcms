@@ -1,0 +1,22 @@
+{
+  "id": "template-widget",
+  "title": "Template widget",
+  "surface": "inline",
+  "fields": [
+    {
+      "pointer": "/role",
+      "label": "Role",
+      "type": "text",
+      "placeholder": "none",
+      "hint": "Its class: .li__<role>",
+      "write": "widget-role"
+    },
+    {
+      "pointer": "/join",
+      "label": "Between facts",
+      "type": "text",
+      "hint": "Its first line’s properties joined by it; an empty one takes none",
+      "write": "template-join"
+    }
+  ]
+}

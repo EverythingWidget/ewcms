@@ -1,0 +1,42 @@
+{
+  "id": "redirects",
+  "title": "Redirects",
+  "save": "routes.json",
+  "surface": "inline",
+  "fields": [
+    {
+      "pointer": "/redirects",
+      "label": "Redirects",
+      "list": [
+        {
+          "pointer": "/from",
+          "label": "From (a path on this site)",
+          "type": "text",
+          "write": "redirect-from"
+        },
+        {
+          "pointer": "/to",
+          "label": "To",
+          "type": "select",
+          "write": "redirect-to"
+        },
+        {
+          "pointer": "/url",
+          "label": "URL",
+          "type": "text",
+          "write": "redirect-from"
+        },
+        {
+          "pointer": "/status",
+          "label": "Status",
+          "type": "select",
+          "write": "redirect-status",
+          "options": [
+            [301, "Moved for good (301)"],
+            [302, "Moved for now (302)"]
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "id": "anim-editor",
+  "title": "Animation",
+  "surface": "inline",
+  "fields": [
+    {
+      "pointer": "/animation",
+      "label": "Animation",
+      "type": "select",
+      "write": "anim-animation"
+    }
+  ]
+}

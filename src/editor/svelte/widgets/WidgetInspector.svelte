@@ -10,7 +10,7 @@
   import { ui, setForm } from '../state/ui.svelte.js';
   import ViewTop from './ViewTop.svelte';
   import WidgetLayout from './WidgetLayout.svelte';
-  import { widgetTabOf } from '../../lib/widget-layout.js';
+  import { widgetTabOf } from '../../forms/widget-tabs.js';
   import { widgetFormSchema } from '../../forms/schema.js';
   import TemplateWidgetFields from '../templates/TemplateWidgetFields.svelte';
   import Hint from '../controls/Hint.svelte';
@@ -113,6 +113,8 @@
     surface: popup ? 'popup' : 'inline',
     element: g.id,
   });
+  let placeShown = $state({ col: 1, span: 1, row: 1, cols: 120 });
+  let placeRows = $state(1);
 </script>
 
 {#if !bare}<ViewTop {bridge} id={g.id} {onback} />{/if}
@@ -147,22 +149,49 @@
     icon={g.icon}
     iconTitle={g.title}
     tabsClass="widget-inspector__tabs"
-    customTabs={itemTpl ? ['layout', 'content'] : ['layout']}
+    customTabs={itemTpl ? ['content'] : []}
     group={{ id: g.id, type: g.type, widget: g.widget }}
     bindings={sourced ? bindings : null}
     lead={showLead || type.hint ? lead : undefined}
+    context={{
+      widget,
+      shown: placeShown,
+      shownRows: placeRows,
+      at,
+      j,
+      id: g.id,
+      file: g.file,
+    }}
+    slots={{ link: linkSlot, layer: layerSlot }}
   >
     {#snippet children(open)}
       <div class="widget-inspector__body">
-        {#if open === 'layout'}
-          <WidgetLayout {live} {bridge} file={g.file} {at} {j} id={g.id} {widget} />
-        {:else if itemTpl}
+        <WidgetLayout
+          {live}
+          {bridge}
+          file={g.file}
+          {at}
+          {j}
+          id={g.id}
+          {widget}
+          bind:shown={placeShown}
+          bind:shownRows={placeRows}
+        />
+        {#if itemTpl && open === 'content'}
           <TemplateWidgetFields {live} {bridge} file={g.file} {j} />
         {/if}
       </div>
     {/snippet}
   </Form>
 </div>
+
+{#snippet linkSlot()}
+  <WidgetLayout {live} {bridge} file={g.file} {at} {j} id={g.id} {widget} part="link" />
+{/snippet}
+
+{#snippet layerSlot()}
+  <WidgetLayout {live} {bridge} file={g.file} {at} {j} id={g.id} {widget} part="layer" />
+{/snippet}
 
 {#snippet lead()}
   {#if type.hint}

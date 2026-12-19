@@ -1,5 +1,6 @@
 <script>
-  import Field from '../fields/Field.svelte';
+  import Form from '../fields/Form.svelte';
+  import { widgetSourceFormSchema } from '../../forms/panels.js';
   import { tick } from 'svelte';
   import SourceField from '../sources/SourceField.svelte';
   import Select from '../controls/Select.svelte';
@@ -18,8 +19,6 @@
   import { isPropertySegment, isSegments, segmentText } from '../../../render/layout/segments.js';
   import { defaultProperty, hasProperty, ruleOf, ID } from '../../../render/content/query.js';
   import { MATCH_TYPES } from '../../../render/content/property-types.js';
-  import SegmentedControl from '../controls/SegmentedControl.svelte';
-  import Switch from '../controls/Switch.svelte';
   import Hint from '../controls/Hint.svelte';
   import ErrorRow from '../controls/ErrorRow.svelte';
 
@@ -218,6 +217,20 @@
   );
   const missing = $derived(rows.find((r) => r.missing));
   const unused = $derived(rows.filter((r) => r.property === ANY).map((r) => `[${r.param}]`));
+  const sourceSchema = $derived(
+    widgetSourceFormSchema({
+      file: g.file,
+      base,
+      mode,
+      options: MODES.map(([m, text]) => {
+        const noParams = m === 'url' && !params.length;
+        const noSources = m === 'item' && !sourceIds.length;
+        return [m, text, { off: noParams || noSources, title: noParams ? NO_PARAMS : noSources ? NO_SOURCES : undefined }];
+      }),
+      main: isMain,
+      showMain: params.length > 0,
+    }),
+  );
 
   const showsLine = $derived.by(() => {
     if (!source) return null;
@@ -249,30 +262,32 @@
 </script>
 
 <div class="widget-source" bind:this={el}>
-  <Field label="Source">
-    {#snippet tip()}{#if tip_}{@render tip_()}{:else}<b>Source</b>: where this widget can take
-        values from instead of you typing them, e.g. a name from a list in Sources, shown where its
-        text has <b>{'{name}'}</b>. <b>None</b>: only what you type (most widgets).
-        <b>Item</b>: one entry you pick from a list in Sources.
-        <b>From URL</b>: the entry the page’s URL names (only on a [param] page, such as
-        /team/[person]/).{/if}{/snippet}
-    <SegmentedControl
-      label="Source"
-      options={MODES.map(([m, text]) => {
-        const noParams = m === 'url' && !params.length;
-        const noSources = m === 'item' && !sourceIds.length;
-        return {
-          value: m,
-          text,
-          off: noParams || noSources,
-          title: noParams ? NO_PARAMS : noSources ? NO_SOURCES : undefined,
-        };
-      })}
-      value={mode}
-      onchange={pickMode}
-    />
-  </Field>
+  <Form
+    schema={sourceSchema}
+    {live}
+    {sourceIds}
+    {onsource}
+    transient
+    context={{ pickMode, setMain }}
+    slots={{ rest: sourceRest }}
+    lead={sourceTip}
+  >
+    {#if params.length}
+      <Hint class={['widget-source__hint', mainHint.warn && 'is-warn']}>{mainHint.text}</Hint>
+    {/if}
+  </Form>
+</div>
 
+{#snippet sourceTip()}
+  {#if tip_}{@render tip_()}{:else}<b>Source</b>: where this widget can take
+      values from instead of you typing them, e.g. a name from a list in Sources, shown where its
+      text has <b>{'{name}'}</b>. <b>None</b>: only what you type (most widgets).
+      <b>Item</b>: one entry you pick from a list in Sources.
+      <b>From URL</b>: the entry the page’s URL names (only on a [param] page, such as
+      /team/[person]/).{/if}
+{/snippet}
+
+{#snippet sourceRest()}
   {#if mode === 'item'}
     <SourceField
       store={live.store}
@@ -344,22 +359,8 @@
 
   {#if params.length}
     <hr class="widget-source__line" />
-    <Field label="Main widget" type="none" wrap>
-      {#snippet labelContent()}
-        <span class="widget-source__main"><i class="fa-solid fa-star" aria-hidden="true"></i>Main widget</span>
-      {/snippet}
-      {#snippet actions()}
-        <Switch
-          label="Main widget"
-          title="The main widget decides which pages this page builds"
-          checked={isMain}
-          onchange={setMain}
-        />
-      {/snippet}
-    </Field>
-    <Hint class={['widget-source__hint', mainHint.warn && 'is-warn']}>{mainHint.text}</Hint>
   {/if}
-</div>
+{/snippet}
 
 <style lang="scss">
   @use '../../styles/mixins' as *;
@@ -456,15 +457,6 @@
     margin: 0;
     border: 0;
     border-top: 1px solid transparent;
-  }
-
-  .widget-source__main {
-    @include row(var(--space-2));
-
-    i {
-      color: var(--c-widget-accent);
-      font-size: var(--fs-2xs);
-    }
   }
 
   :global(.widget-source__hint) {

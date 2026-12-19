@@ -6,28 +6,20 @@
   import PageRow from './PageRow.svelte';
   import Form from '../fields/Form.svelte';
   import { readFormSchema } from '../../forms/schema.js';
+  import { headerFormSchema } from '../../forms/panels.js';
   import menuItemSchema from '../../forms/menu-item.form.schema.json';
   import { onDestroy } from 'svelte';
   import { createPopup } from '../../lib/widget-popup.js';
   import { listDrag, rowsOf } from '../controls/list-drag.svelte.js';
   import { toast, undoToast } from '../state/toasts.svelte.js';
   import { ui, openMenuItem, closeMenuItem } from '../state/ui.svelte.js';
-  import { HEADER, LANG_HEADER, LANG_SITE, SITE, STRINGS, THEME } from '../../../render/content/files.js';
+  import { HEADER, LANG_HEADER, SITE, STRINGS, THEME } from '../../../render/content/files.js';
   import { newId } from '../../../render/layout/ids.js';
   import { menuIds } from '../../lib/pages.js';
   import { editorName } from '../../lib/editor-name.js';
-  import { MAX_HEADER_ROWS, headerRows } from '../../../render/shell/header-rows.js';
-  import {
-    headerBorderColorOf,
-    headerBorderOf,
-    headerShadowOf,
-  } from '../../../render/theme/header-look.js';
+  import { headerRows } from '../../../render/shell/header-rows.js';
   import { containedOf, gridRowPx } from '../../../render/layout/contain.js';
-  import Switch from '../controls/Switch.svelte';
   import Hint from '../controls/Hint.svelte';
-  import RoleColorsPicker from '../fields/RoleColorsPicker.svelte';
-  import { siteRoleColorsOf } from '../../../render/theme/colors.js';
-  import SegmentedControl from '../controls/SegmentedControl.svelte';
   import { phoneToggleOf } from '../../../render/shell/header.js';
 
   let { live, actions, tab = 'menu' } = $props();
@@ -102,56 +94,10 @@
 
   const lookValue = (key) => live.get(THEME, `/header/${key}`) ?? live.get(HEADER, `/${key}`);
   const rows = $derived(headerRows(lookValue('rows')));
-  const border = $derived(headerBorderOf(lookValue('border')));
-  const borderColor = $derived(headerBorderColorOf(lookValue('borderColor')));
-  const shadow = $derived(headerShadowOf(lookValue('shadow')));
-
-  const BORDER_OPTIONS = [
-    ['none', 'None'],
-    ['thin', 'Thin'],
-    ['medium', 'Medium'],
-    ['thick', 'Thick'],
-  ];
-  const BORDER_COLOR_OPTIONS = [
-    ['line', 'Line'],
-    ['text', 'Text'],
-    ['accent', 'Accent'],
-  ];
-  const SHADOW_OPTIONS = [
-    ['none', 'None'],
-    ['soft', 'Soft'],
-    ['medium', 'Medium'],
-  ];
-
-  function setLook(key, value, fallback) {
-    const next = value === fallback ? undefined : value;
-    live.store.batch(
-      () => {
-        live.store.set(THEME, `/header/${key}`, next, { source: 'panel' });
-        if (live.get(HEADER, `/${key}`) !== undefined)
-          live.store.set(HEADER, `/${key}`, undefined, { source: 'panel' });
-      },
-      { source: 'panel' },
-    );
-  }
   const rowsPhone = $derived(headerRows(lookValue('rowsPhone')));
   const phoneView = $derived(ui.viewport === 'phone');
-  const rowsKey = $derived(phoneView ? 'rowsPhone' : 'rows');
   const contained = $derived(containedOf(live.get(THEME, '') || {}));
-  const site = $derived(siteRoleColorsOf(live.current(THEME)));
   const px = (n, phone) => Math.round(n * gridRowPx(phone ? 390 : 1440, contained, phone));
-  function setRows(key, value) {
-    if (value !== undefined && !Number.isFinite(value)) return;
-    const n =
-      value === undefined ? undefined : Math.min(MAX_HEADER_ROWS, Math.max(1, Math.round(value)));
-    live.store.batch(
-      () => {
-        live.store.set(THEME, `/header/${key}`, n, { key: `text:${THEME}#/header/${key}`, source: 'panel' });
-        if (live.get(HEADER, `/${key}`) !== undefined) live.store.set(HEADER, `/${key}`, undefined);
-      },
-      { source: 'panel' },
-    );
-  }
 
   const setItems = (path, value) =>
     change((list) => {
@@ -265,63 +211,11 @@
       });
   }
 
-  const cta = $derived(live.get(HEADER, '/cta') || {});
-  const ctaLabel = $derived(live.get(LANG_HEADER, '/cta/label'));
-
-  function setName(value) {
-    live.store.set(LANG_SITE, '/name', value, { key: `text:${LANG_SITE}#/name`, source: 'panel' });
-  }
-  function setLogo(value) {
-    live.store.set(HEADER, '/logo', value || undefined, { source: 'panel' });
-  }
-  function setCtaShow(on) {
-    live.store.set(HEADER, '/cta/show', on, { source: 'panel' });
-  }
-  function setCtaLabel(value) {
-    live.store.set(LANG_HEADER, '/cta/label', value || undefined, {
-      key: `text:${LANG_HEADER}#/cta/label`,
-      source: 'panel',
-      keep: 1,
-    });
-  }
-  function setCtaLink(link) {
-    const next = { ...(live.get(HEADER, '/cta') || {}) };
-    delete next.page;
-    delete next.item;
-    delete next.href;
-    if (link) Object.assign(next, link);
-    live.store.set(HEADER, '/cta', next, { source: 'panel' });
-  }
   const phoneToggle = $derived(phoneToggleOf({ phoneToggle: live.get(HEADER, '/phoneToggle') }));
-  const socialOn = $derived(live.get(HEADER, '/socialIcons') === true);
   const socialLinks = $derived.by(() => {
     const list = live.get(SITE, '/social');
     return Array.isArray(list) ? list : [];
   });
-  const setSocial = (on) =>
-    live.store.set(HEADER, '/socialIcons', on ? true : undefined, { source: 'panel' });
-  const CTA_STYLES = [
-    { value: 'primary', text: 'Primary' },
-    { value: 'secondary', text: 'Secondary' },
-    { value: 'tertiary', text: 'Tertiary' },
-  ];
-  const setCtaStyle = (v) =>
-    live.store.set(HEADER, '/cta/style', v === 'primary' ? undefined : v, { source: 'panel' });
-
-  const PHONE_MODES = [
-    { value: 'icon', text: 'Icon' },
-    { value: 'text', text: 'Text' },
-  ];
-  const PHONE_ICONS = [
-    { value: 'hamburger', text: 'Hamburger', icon: 'bars' },
-    { value: 'lines', text: 'Two lines', icon: 'grip-lines' },
-    { value: 'plus', text: 'Plus', icon: 'plus' },
-    { value: 'chevron', text: 'Arrow', icon: 'chevron-down' },
-  ];
-  function setPhoneToggle(key, value) {
-    const next = { ...(live.get(HEADER, '/phoneToggle') || {}), [key]: value };
-    live.store.set(HEADER, '/phoneToggle', next, { source: 'panel' });
-  }
 
 </script>
 
@@ -431,16 +325,38 @@
   />
 {/snippet}
 
-{#snippet titleTip()}<b>Site name</b>: used as the header’s logo text when there is no
-  logo image. Also in Site settings › Name &amp; Details.{/snippet}
-{#snippet logoTip()}<b>Logo</b>: an optional image in the header. When set, it replaces the title
-  text.{/snippet}
-
-{#snippet rowsTip()}<b>Rows</b>: the header’s height as a number of grid rows (a contained section’s
-  cells), so it grows with the window as the sections do. (empty: the theme’s own height) The
-  first section of every page starts under it.{/snippet}
-{#snippet rowsPhoneTip()}<b>Rows</b>: the same below 760px, in the phone grid’s rows. (empty: the
-  same number of rows as desktop){/snippet}
+{#snippet titleHead()}
+  <Collapsible key="header:title" title="Site name" />
+{/snippet}
+{#snippet logoHead()}
+  <Collapsible key="header:logo" title="Logo" />
+{/snippet}
+{#snippet ctaHead()}
+  <Collapsible key="header:cta" title="CTA button" />
+{/snippet}
+{#snippet socialHead()}
+  <Collapsible key="header:social" title="Social icons" />
+{/snippet}
+{#snippet socialList()}
+  {#if socialLinks.length}
+    <ul class="header-part__social">
+      {#each socialLinks as s, i (i)}
+        <li>{s?.label ?? s?.url}</li>
+      {/each}
+    </ul>
+  {:else}
+    <Hint>No social links yet. Add them to site.json "social".</Hint>
+  {/if}
+{/snippet}
+{#snippet phoneHead()}
+  <Collapsible key="header:labels" title="Phone menu" />
+{/snippet}
+{#snippet phoneLabels()}
+  {#if phoneToggle.mode !== 'icon'}
+    {@render label('menu', 'Menu button (phones)', 'Menu')}
+    {@render label('close', 'Close button (phones)', 'Close')}
+  {/if}
+{/snippet}
 
 {#if tab === 'menu'}
   <Hint
@@ -494,51 +410,11 @@
   {/if}
 {:else if tab === 'style'}
   <Hint>The header on every page. Its height is rows of the grid.</Hint>
-  <div class="fields">
-    <RoleColorsPicker
-      {live}
-      file={THEME}
-      ptr="/header/roleColorsName"
-      oldValue={live.get(HEADER, '/roleColorsName')}
-      clearOld={() => {
-        if (live.get(HEADER, '/roleColorsName') !== undefined)
-          live.store.set(HEADER, '/roleColorsName', undefined);
-      }}
-      fallback={site}
-      follow="site"
-      label="Role colors"
-      hint="Text, buttons and the background color of the header"
-    />
-    <Field
-      edit="{THEME}#/header/{rowsKey}"
-      label="Rows"
-      type="number"
-      min={1}
-      max={MAX_HEADER_ROWS}
-      empty
-      placeholder={phoneView && rows ? String(rows) : "Theme’s"}
-      value={(phoneView ? rowsPhone : rows) ?? undefined}
-      hint={phoneView
-        ? 'On phones. (empty: the same rows as desktop)'
-        : "Rows of the grid. (empty: the theme’s height)"}
-      helpContent={phoneView ? rowsPhoneTip : rowsTip}
-      unsaved={live.changed(THEME, `/header/${rowsKey}`) || live.changed(HEADER, `/${rowsKey}`)}
-      reset={phoneView
-        ? {
-            on: rowsPhone !== null,
-            label: 'Rows: follow desktop',
-            title: rows ? `Follow desktop (${rows} rows)` : 'Follow desktop',
-            run: () => setRows('rowsPhone', undefined),
-          }
-        : {
-            on: rows !== null,
-            label: "Rows: use the theme’s",
-            title: "Use the theme’s height",
-            run: () => setRows('rows', undefined),
-          }}
-      onvalue={(v) => setRows(rowsKey, v)}
-    />
-  </div>
+  <Form
+    schema={headerFormSchema(live, { tab: 'style', phone: phoneView })}
+    {live}
+    transient
+  />
   <ul class="header-part__heights" aria-label="The header’s height at common window sizes">
     <li><span>1440 window</span><strong>{rows ? `${px(rows, false)} px` : "Theme’s"}</strong></li>
     <li>
@@ -547,142 +423,22 @@
       >
     </li>
   </ul>
-  <div class="fields">
-    <Field
-      edit="{THEME}#/header/border"
-      label="Border"
-      type="seg"
-      options={BORDER_OPTIONS}
-      value={border}
-      unsaved={live.changed(THEME, '/header/border') || live.changed(HEADER, '/border')}
-      onvalue={(v) => setLook('border', v, 'none')}
-    />
-    {#if border !== 'none'}
-      <Field
-        edit="{THEME}#/header/borderColor"
-        label="Border color"
-        type="seg"
-        options={BORDER_COLOR_OPTIONS}
-        value={borderColor}
-        unsaved={live.changed(THEME, '/header/borderColor') || live.changed(HEADER, '/borderColor')}
-        onvalue={(v) => setLook('borderColor', v, 'line')}
-      />
-    {/if}
-    <Field
-      edit="{THEME}#/header/shadow"
-      label="Shadow"
-      type="seg"
-      options={SHADOW_OPTIONS}
-      value={shadow}
-      unsaved={live.changed(THEME, '/header/shadow') || live.changed(HEADER, '/shadow')}
-      onvalue={(v) => setLook('shadow', v, 'none')}
-    />
-  </div>
 {:else}
   <Hint>The site name, logo, a button and social icons. Each can be moved in the preview.</Hint>
-  <Collapsible key="header:title" title="Site name">
-    <div class="fields">
-      <Field
-        edit="{LANG_SITE}#/name"
-        label="Site name"
-        helpContent={titleTip}
-        value={live.get(LANG_SITE, '/name')}
-        unsaved={live.changed(LANG_SITE, '/name')}
-        onvalue={setName}
-      />
-    </div>
-  </Collapsible>
-  <Collapsible key="header:logo" title="Logo">
-    <div class="fields">
-      <Field
-        edit="{HEADER}#/logo"
-        label="Logo"
-        type="image"
-        helpContent={logoTip}
-        value={live.get(HEADER, '/logo')}
-        unsaved={live.changed(HEADER, '/logo')}
-        onvalue={setLogo}
-      />
-    </div>
-  </Collapsible>
-  <Collapsible key="header:cta" title="CTA button">
-    {#snippet bar()}
-      <Switch
-        label="Show the CTA button"
-        title="Shown in the header and the phone menu"
-        checked={!!cta.show}
-        onchange={setCtaShow}
-      />
-    {/snippet}
-    <div class="fields">
-      <Field
-        edit="{LANG_HEADER}#/cta/label"
-        label="Label"
-        placeholder="Contact"
-        value={ctaLabel ?? ''}
-        unsaved={live.changed(LANG_HEADER, '/cta/label')}
-        onvalue={setCtaLabel}
-      />
-      <LinkField
-        {live}
-        edit="{HEADER}#/cta/link"
-        value={cta}
-        empty="None"
-        unsaved={['page', 'item', 'href'].some((k) => live.changed(HEADER, `/cta/${k}`))}
-        onvalue={setCtaLink}
-      />
-      <Field label="Style">
-        <SegmentedControl
-          label="Style"
-          options={CTA_STYLES}
-          value={cta.style ?? 'primary'}
-          onchange={setCtaStyle}
-        />
-      </Field>
-    </div>
-  </Collapsible>
-  <Collapsible key="header:social" title="Social icons">
-    {#snippet bar()}
-      <Switch label="Show social icons" checked={socialOn} onchange={setSocial} />
-    {/snippet}
-    <div class="fields">
-      {#if socialLinks.length}
-        <ul class="header-part__social">
-          {#each socialLinks as s, i (i)}
-            <li>{s?.label ?? s?.url}</li>
-          {/each}
-        </ul>
-      {:else}
-        <Hint>No social links yet. Add them to site.json "social".</Hint>
-      {/if}
-    </div>
-  </Collapsible>
-  <Collapsible key="header:labels" title="Phone menu">
-    <div class="fields">
-      <Field label="Phone menu button">
-        <SegmentedControl
-          label="Phone menu button"
-          options={PHONE_MODES}
-          value={phoneToggle.mode}
-          onchange={(v) => setPhoneToggle('mode', v)}
-        />
-      </Field>
-      {#if phoneToggle.mode === 'icon'}
-        <Field label="Icon">
-          <SegmentedControl
-            variant="icon"
-            label="Icon"
-            options={PHONE_ICONS}
-            value={phoneToggle.icon}
-            onchange={(v) => setPhoneToggle('icon', v)}
-          />
-        </Field>
-      {:else}
-        {@render label('menu', 'Menu button (phones)', 'Menu')}
-        {@render label('close', 'Close button (phones)', 'Close')}
-      {/if}
-    </div>
-  </Collapsible>
+  <Form
+    schema={headerFormSchema(live, { tab: 'elements', phone: phoneView })}
+    {live}
+    transient
+    slots={{
+      titleHead: titleHead,
+      logoHead: logoHead,
+      ctaHead: ctaHead,
+      socialHead: socialHead,
+      socialList: socialList,
+      phoneHead: phoneHead,
+      phoneLabels: phoneLabels,
+    }}
+  />
 {/if}
 
 <style lang="scss">

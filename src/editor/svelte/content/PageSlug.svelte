@@ -1,6 +1,7 @@
 <script>
   import Button from '../controls/Button.svelte';
-  import Field from '../fields/Field.svelte';
+  import Form from '../fields/Form.svelte';
+  import { pageSlugFormSchema } from '../../forms/panels.js';
   import SlugField from '../fields/SlugField.svelte';
   import {
     cleanSlug,
@@ -51,6 +52,16 @@
       pageIds(files).some((k) => k !== key && !isTemplate(k) && parentId(k) === key),
   );
   const ownPage = $derived(files[file]?.ownPage !== false);
+  const ownSchema = $derived(
+    hasSubs
+      ? pageSlugFormSchema(file, {
+          ownPage,
+          hint: ownPage
+            ? undefined
+            : `${pathOfId(current)} sends visitors to the first page under it (a 302); it is out of the sitemap.`,
+        })
+      : null,
+  );
 
   async function save(e) {
     e.preventDefault();
@@ -89,19 +100,6 @@
     {/if}
   </SlugField>
 </form>
-{#if hasSubs}
-  <Field
-    label="Has its own page"
-    type="boolean"
-    value={ownPage}
-    unsaved={live.changed(file, '/ownPage')}
-    onvalue={(on) =>
-      live.store.set(file, '/ownPage', on ? undefined : false, {
-        key: `text:${file}#/ownPage`,
-        source: 'panel',
-      })}
-    hint={ownPage
-      ? undefined
-      : `${pathOfId(current)} sends visitors to the first page under it (a 302); it is out of the sitemap.`}
-  />
+{#if ownSchema}
+  <Form schema={ownSchema} {live} transient />
 {/if}

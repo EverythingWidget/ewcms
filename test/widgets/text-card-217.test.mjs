@@ -4,7 +4,7 @@ import { text } from '../../src/widgets/text/index.js';
 import { checkContent } from '../../src/render/check/validate.js';
 import { newWidget, newSection } from '../../src/render/layout/index.js';
 import { widgetFormSchema } from '../../src/editor/forms/schema.js';
-import { widgetTabOf } from '../../src/editor/lib/widget-layout.js';
+import { widgetTabOf } from '../../src/editor/forms/widget-tabs.js';
 
 const ctx = { routes: [], sources: {} };
 const body = [{ style: 'paragraph', text: [{ t: 'Hello' }] }];

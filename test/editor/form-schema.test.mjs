@@ -124,10 +124,15 @@ for (const def of [...BUILTIN_WIDGETS, ...TEMPLATE_WIDGETS]) {
         gotFields.filter((f) => f.type !== 'rich').map((f) => [f.pointer, f.label, f.type]),
         wantFields.map((f) => [f.ptr.slice(root.length), f.label, f.type]),
       );
-      const layout = schema.tabs[1].fields.map((f) => f.pointer);
+      const layout = schema.tabs[1].fields;
+      assert.ok(layout.some((f) => f.pointer === '/showOn'));
+      assert.ok(layout.some((f) => f.type === 'grid-position'));
+      if (def.size !== false) assert.ok(layout.some((f) => f.type === 'aspect'));
       assert.deepEqual(
-        layout,
-        layoutOptions(def).map((c) => '/config/' + c.key),
+        layout.filter((f) => String(f.pointer || '').startsWith('/config/')).map((f) => f.pointer),
+        layoutOptions(def)
+          .filter((c) => !c.shownWhen || c.shownWhen(widget.config))
+          .map((c) => '/config/' + c.key),
       );
     },
   );

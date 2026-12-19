@@ -1,0 +1,13 @@
+{
+  "id": "widget-motion",
+  "title": "Motion",
+  "surface": "inline",
+  "fields": [
+    {
+      "pointer": "/motion",
+      "label": "Animation",
+      "type": "select",
+      "write": "widget-animation"
+    }
+  ]
+}
