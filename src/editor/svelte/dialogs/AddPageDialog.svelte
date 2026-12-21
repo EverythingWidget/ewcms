@@ -25,7 +25,6 @@
   let typed = $state('');
   let source = $state('');
   let linked = $state(false);
-  let lastLinked = false;
   let busy = $state(false);
 
   const files = $derived(live.files);
@@ -53,7 +52,7 @@
   );
 
   async function onopen() {
-    linked = lastLinked;
+    linked = false;
     source = sourceIds(files)[0] || '';
     await tick();
     if (!dialog.contains(document.activeElement) || !document.activeElement.matches('input'))
@@ -68,7 +67,6 @@
     e.preventDefault();
     if (why || busy) return;
     busy = true;
-    lastLinked = linked;
     const res = await actions.pagesOp(
       param ? { op: 'add', slug, source } : { op: 'add', slug, title: title.trim() },
     );
@@ -117,7 +115,13 @@
       {note}
     />
     {#if !param}
-      <Field label="In the menu" type="boolean" value={linked} onvalue={(v) => (linked = v)} />
+      <Field
+        label="In the menu"
+        type="boolean"
+        value={linked}
+        hint={linked ? 'Added to the header menu' : 'Not in the menu yet'}
+        onvalue={(v) => (linked = v)}
+      />
     {/if}
   </div>
 

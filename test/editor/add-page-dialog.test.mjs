@@ -1,6 +1,6 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { cleanup, document, load, window } from '../helpers/dom.mjs';
+import { cleanup, document, load, loadModule, window } from '../helpers/dom.mjs';
 
 after(cleanup);
 
@@ -12,6 +12,12 @@ dialogProto.showModal ??= function () {
 dialogProto.close ??= function () {
   this.removeAttribute('open');
 };
+if (!('open' in dialogProto))
+  Object.defineProperty(dialogProto, 'open', {
+    get() {
+      return this.hasAttribute('open');
+    },
+  });
 
 test('Add page: submitting the form sends the add op', async () => {
   const { Component, mount, flushSync } = await load('AddPageDialog.svelte');
@@ -80,3 +86,58 @@ test('Add page: a slug that starts with a language code, or another page’s own
   }
   assert.deepEqual(ops, []);
 });
+
+
+test('Add page: "In the menu" opens off every time, with a note saying where the page goes', async () => {
+  const { Component, mount, unmount, flushSync } = await load('AddPageDialog.svelte');
+  const dialogs = await loadModule('dialogs.svelte.js');
+  const live = {
+    files: { 'pages/pag-home.json': { version: 1, kind: 'page', id: 'pag-home', sections: [] } },
+    current: () => ({}),
+    store: { set() {}, batch: (f) => f() },
+  };
+  const target = document.createElement('div');
+  document.body.append(target);
+  const app = mount(Component, {
+    target,
+    props: { live, actions: { pagesOp: async () => ({ id: 'pag-cont', slug: 'contact' }), save() {} } },
+  });
+  flushSync();
+  const settle = async () => {
+    await new Promise((r) => setTimeout(r, 0));
+    flushSync();
+  };
+  const open = async () => {
+    dialogs.openDialog('addPage');
+    dialogs.syncDialogs();
+    await settle();
+  };
+  const menuSwitch = () => target.querySelector('input[type="checkbox"]');
+
+  await open();
+  assert.equal(menuSwitch().checked, false);
+  assert.match(target.textContent, /Not in the menu yet/);
+
+  menuSwitch().checked = true;
+  menuSwitch().dispatchEvent(new window.Event('change', { bubbles: true }));
+  flushSync();
+  assert.match(target.textContent, /Added to the header menu/);
+  assert.doesNotMatch(target.textContent, /Not in the menu yet/);
+
+  const title = target.querySelector('input');
+  title.value = 'Contact';
+  title.dispatchEvent(new window.Event('input', { bubbles: true }));
+  flushSync();
+  target.querySelector('form').dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true }));
+  await settle();
+  dialogs.closeDialog('addPage');
+  dialogs.syncDialogs();
+  await settle();
+
+  await open();
+  assert.equal(menuSwitch().checked, false);
+  assert.match(target.textContent, /Not in the menu yet/);
+  unmount(app);
+  target.remove();
+});
+
