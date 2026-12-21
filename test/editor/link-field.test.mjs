@@ -272,3 +272,30 @@ test("#22: the property's help shows under the field, and the mode hint comes af
 test('guard: every link input is LinkField (no second link input of its own)', () => {
   assert.equal(controlOf('link'), 'link');
 });
+
+test('#52: optional LinkField switch clears link and hides picker when off, restores when on', () => {
+  const f = setup({ page: 'pag-home', newTab: true }, { optional: true });
+  const sw = f.target.querySelector('input[role="switch"]');
+  assert.ok(sw);
+  assert.equal(sw.checked, true);
+  assert.ok(f.target.querySelector('[role="radiogroup"]'));
+
+  sw.checked = false;
+  sw.dispatchEvent(new window.Event('change', { bubbles: true }));
+  flushSync();
+  assert.deepEqual(f.calls, [undefined]);
+  assert.equal(f.target.querySelector('[role="radiogroup"]'), null);
+
+  sw.checked = true;
+  sw.dispatchEvent(new window.Event('change', { bubbles: true }));
+  flushSync();
+  assert.ok(f.target.querySelector('[role="radiogroup"]'));
+  unmount(f.app);
+
+  const g = setup({}, { optional: true });
+  const sw2 = g.target.querySelector('input[role="switch"]');
+  assert.ok(sw2);
+  assert.equal(sw2.checked, false);
+  assert.equal(g.target.querySelector('[role="radiogroup"]'), null);
+  unmount(g.app);
+});

@@ -21,6 +21,7 @@
   import { containedOf, gridRowPx } from '../../../render/layout/contain.js';
   import Hint from '../controls/Hint.svelte';
   import { phoneToggleOf } from '../../../render/shell/header.js';
+  import { linkKind } from '../../../render/hrefs.js';
 
   let { live, actions, tab = 'menu' } = $props();
 
@@ -88,7 +89,8 @@
       delete item.page;
       delete item.item;
       delete item.href;
-      Object.assign(item, link);
+      if (link) Object.assign(item, link);
+      else delete item.newTab;
     });
   }
 
@@ -221,6 +223,8 @@
 
 {#snippet fields(entry, path)}
   {@const ptr = (key) => ptrOf(path, key)}
+  {@const hasSubmenu = path.length === 1 && !!(entry.items || entry.children?.length)}
+  {@const hasLink = !!linkKind(entry)}
   <Field
     edit="{LANG_HEADER}#/labels/{labelKey(entry)}"
     label="Label"
@@ -232,7 +236,8 @@
     {live}
     edit="{HEADER}#{ptr('page')}"
     value={entry}
-    unsaved={['page', 'item', 'href'].some((k) => live.changed(HEADER, ptr(k)))}
+    optional={hasSubmenu}
+    unsaved={['page', 'item', 'href', 'newTab'].some((k) => live.changed(HEADER, ptr(k)))}
     onvalue={(link) => setLink(path, link)}
   />
   {#if !entry.children?.length}
@@ -248,7 +253,7 @@
       onvalue={(v) => setItems(path, v)}
     />
   {/if}
-  {#if path.length === 1 && (entry.items || entry.children?.length)}
+  {#if hasSubmenu && hasLink}
     <Field
       edit="{LANG_HEADER}#/labels/{labelKey(entry, true)}"
       label="Link to the page at the top of the dropdown (empty: none)"

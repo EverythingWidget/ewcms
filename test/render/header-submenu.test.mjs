@@ -151,3 +151,171 @@ test('Header › Style sets submenuStyle to mega and omits default dropdown', as
 
   await cleanup();
 });
+
+test('#52: link-less dropdown parent validates and renders cleanly in dropdown and mega styles', async () => {
+  const { collectProblems } = await import('../../src/render/warn.js');
+
+  assert.deepEqual(
+    checkContent('header.json', {
+      version: 1,
+      header: [
+        {
+          id: 'mn-beh1',
+          children: [{ id: 'mn-acne', page: 'pag-acne' }],
+        },
+        {
+          id: 'mn-src1',
+          items: 'work',
+        },
+      ],
+    }),
+    [],
+  );
+
+  const leafProblems = checkContent('header.json', {
+    version: 1,
+    header: [{ id: 'mn-leaf' }],
+  });
+  assert.ok(leafProblems.length > 0);
+
+  const emptyChildrenProblems = checkContent('header.json', {
+    version: 1,
+    header: [{ id: 'mn-empt', children: [] }],
+  });
+  assert.ok(emptyChildrenProblems.length > 0);
+
+  const badLinkOnDropdown = checkContent('header.json', {
+    version: 1,
+    header: [
+      {
+        id: 'mn-bad1',
+        href: 'javascript:alert(1)',
+        children: [{ id: 'mn-acne', page: 'pag-acne' }],
+      },
+    ],
+  });
+  assert.ok(badLinkOnDropdown.length > 0);
+
+  const makeCtx = (submenuStyle) => ({
+    site: { name: 'Unic Derma', social: [] },
+    header: headerLookOf(
+      { version: 1, header: submenuStyle ? { submenuStyle } : {} },
+      {
+        version: 1,
+        header: [
+          {
+            id: 'mn-beh1',
+            label: 'Behandelingen',
+            all: 'Alle behandelingen',
+            children: [
+              { id: 'mn-acne', label: 'Acne', page: 'pag-acne' },
+              { id: 'mn-laser', label: 'Laser', page: 'pag-laser' },
+            ],
+          },
+        ],
+      },
+    ),
+    routes: [
+      { id: 'home', pid: 'pag-home', path: '/', name: 'Home' },
+      { id: 'acne', pid: 'pag-acne', path: '/treatments/acne/', name: 'Acne' },
+      { id: 'laser', pid: 'pag-laser', path: '/treatments/laser/', name: 'Laser' },
+    ],
+    strings: {},
+    sources: {},
+  });
+
+  const ddCtx = makeCtx('dropdown');
+  let ddHtml = '';
+  const ddProblems = collectProblems(() => {
+    ddHtml = header(ddCtx) + phoneMenu(ddCtx);
+  });
+  assert.deepEqual(ddProblems, []);
+  const ddDoc = parseHTML(ddHtml).document;
+  const toggle = ddDoc.querySelector('[data-dropdown-toggle]');
+  assert.ok(toggle);
+  assert.equal(toggle.getAttribute('data-nav-section'), '/treatments/acne/,/treatments/laser/');
+  assert.equal(ddDoc.querySelector('.dropdown__all'), null);
+  assert.equal(ddDoc.querySelector('.dropdown__divider'), null);
+  assert.ok(ddDoc.querySelector('[data-mmenu-toggle]'));
+  assert.equal(ddDoc.querySelector('.mmenu__all'), null);
+
+  const megaCtx = makeCtx('mega');
+  let megaHtml = '';
+  const megaProblems = collectProblems(() => {
+    megaHtml = header(megaCtx) + phoneMenu(megaCtx);
+  });
+  assert.deepEqual(megaProblems, []);
+  const megaDoc = parseHTML(megaHtml).document;
+  assert.equal(megaDoc.querySelector('.dropdown__all'), null);
+  const megaHeading = megaDoc.querySelector('.mmenu__group .mmenu__big');
+  assert.ok(megaHeading);
+  assert.equal(megaHeading.tagName, 'SPAN');
+  assert.equal(megaHeading.getAttribute('href'), null);
+});
+
+test('#52: HeaderPart enables optional Link switch on dropdown items and hides item.all when unlinked', async () => {
+  const { createStore } = await import('../../src/editor/store.js');
+  const { LANG_HEADER } = await import('../../src/render/content/files.js');
+  const { cleanup, document, load, loadModule, window } = await import('../helpers/dom.mjs');
+  Object.assign(globalThis, {
+    innerWidth: 1024,
+    innerHeight: 768,
+    CSS: { escape: (s) => String(s) },
+    addEventListener: () => {},
+    removeEventListener: () => {},
+    ResizeObserver: class {
+      observe() {}
+      disconnect() {}
+    },
+  });
+  const store = createStore();
+  store.load({
+    [HEADER]: {
+      version: 1,
+      header: [
+        {
+          id: 'mn-beh1',
+          page: 'pag-treat',
+          newTab: true,
+          children: [{ id: 'mn-acne', page: 'pag-acne' }],
+        },
+      ],
+    },
+    [LANG_HEADER]: {
+      version: 1,
+      labels: { 'mn-beh1': 'Behandelingen', 'mn-acne': 'Acne' },
+    },
+    [THEME]: { version: 1 },
+  });
+  const { createLive } = await loadModule('state/live.svelte.js');
+  const { openMenuItem, closeMenuItem } = await loadModule('state/ui.svelte.js');
+  const live = createLive(store);
+  const { Component, mount, unmount, flushSync } = await load('content/HeaderPart.svelte');
+  const target = document.createElement('div');
+  document.body.append(target);
+  const app = mount(Component, { target, props: { live, actions: {}, tab: 'menu' } });
+  openMenuItem([0]);
+  flushSync();
+
+  const linkSwitch = document.querySelector('input[role="switch"][aria-label="Link"]');
+  assert.ok(linkSwitch);
+  assert.equal(linkSwitch.checked, true);
+  assert.match(document.body.textContent, /Link to the page at the top of the dropdown/);
+
+  linkSwitch.checked = false;
+  linkSwitch.dispatchEvent(new window.Event('change', { bubbles: true }));
+  flushSync();
+
+  const item = store.get(HEADER, '/header/0');
+  assert.equal(item.page, undefined);
+  assert.equal(item.item, undefined);
+  assert.equal(item.href, undefined);
+  assert.equal(item.newTab, undefined);
+  assert.doesNotMatch(document.body.textContent, /Link to the page at the top of the dropdown/);
+
+  closeMenuItem();
+  flushSync();
+  unmount(app);
+  target.remove();
+  await cleanup();
+});

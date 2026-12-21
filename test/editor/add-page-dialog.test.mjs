@@ -141,3 +141,93 @@ test('Add page: "In the menu" opens off every time, with a note saying where the
   target.remove();
 });
 
+
+test('#52: Add page with "In the menu" on and a parent selected appends to that parent’s children', async () => {
+  Object.assign(globalThis, {
+    innerWidth: 1024,
+    innerHeight: 768,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  });
+  const { Component, mount, unmount, flushSync } = await load('AddPageDialog.svelte');
+  const dialogs = await loadModule('dialogs.svelte.js');
+  const sets = [];
+  const headerData = {
+    version: 1,
+    header: [
+      { id: 'mn-home', page: 'pag-home' },
+      { id: 'mn-beh1', children: [{ id: 'mn-acne', page: 'pag-acne' }] },
+      { id: 'mn-work', items: 'work' },
+    ],
+  };
+  const langHeaderData = {
+    version: 1,
+    labels: { 'mn-home': 'Home', 'mn-beh1': 'Behandelingen', 'mn-work': 'Work' },
+  };
+  const live = {
+    files: { 'pages/pag-home.json': { version: 1, kind: 'page', id: 'pag-home', sections: [] } },
+    current: (file) =>
+      file === 'header.json' ? headerData : file === 'lang/header.json' ? langHeaderData : {},
+    store: {
+      set: (file, ptr, value) => sets.push({ file, ptr, value }),
+      batch: (f) => f(),
+    },
+  };
+  const target = document.createElement('div');
+  document.body.append(target);
+  const app = mount(Component, {
+    target,
+    props: { live, actions: { pagesOp: async () => ({ id: 'pag-mass', slug: 'massage' }) } },
+  });
+  flushSync();
+  const settle = async () => {
+    await new Promise((r) => setTimeout(r, 0));
+    flushSync();
+  };
+
+  dialogs.openDialog('addPage');
+  dialogs.syncDialogs();
+  await settle();
+
+  const menuSwitch = target.querySelector('input[type="checkbox"]');
+  menuSwitch.checked = true;
+  menuSwitch.dispatchEvent(new window.Event('change', { bubbles: true }));
+  flushSync();
+
+  const selectBtn = target.querySelector('button.select');
+  assert.ok(selectBtn);
+  assert.match(selectBtn.textContent, /Top level/);
+  selectBtn.dispatchEvent(new window.Event('click', { bubbles: true }));
+  flushSync();
+
+  const opts = [...target.querySelectorAll('[role="option"]')];
+  const optLabels = opts.map((o) => o.textContent.trim());
+  assert.ok(optLabels.includes('Top level'));
+  assert.ok(optLabels.includes('Behandelingen'));
+  assert.ok(!optLabels.includes('Work'));
+
+  const behOpt = opts.find((o) => o.textContent.trim() === 'Behandelingen');
+  behOpt.dispatchEvent(new window.Event('click', { bubbles: true }));
+  flushSync();
+
+  const title = target.querySelector('input');
+  title.value = 'Massage';
+  title.dispatchEvent(new window.Event('input', { bubbles: true }));
+  flushSync();
+
+  target.querySelector('form').dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true }));
+  await settle();
+
+  const headerSet = sets.find((s) => s.file === 'header.json' && s.ptr === '/header');
+  assert.ok(headerSet);
+  const parent = headerSet.value.find((it) => it.id === 'mn-beh1');
+  assert.equal(parent.children.length, 2);
+  assert.equal(parent.children[1].page, 'pag-mass');
+  const addedId = parent.children[1].id;
+  const labelSet = sets.find((s) => s.file === 'lang/header.json' && s.ptr === `/labels/${addedId}`);
+  assert.ok(labelSet);
+  assert.equal(labelSet.value, 'Massage');
+
+  unmount(app);
+  target.remove();
+});

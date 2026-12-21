@@ -342,3 +342,23 @@ test('duplicate: a copy next to it, a new id, "-copy" and " copy", its slug + "-
     assert.equal(pagesOp(root, { op: 'duplicate', id }).status, 400, id);
   fs.rmSync(root, { recursive: true, force: true });
 });
+
+test('#52: add with menuParent appends the new page under that parent’s children in header.json', () => {
+  const root = withNav(site());
+  const r = pagesOp(root, {
+    op: 'add',
+    slug: 'people/new-member',
+    title: 'New member',
+    menuParent: 'mn-peop',
+  });
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.ok(r.body.changed.includes('header.json'));
+  const nav = read(root, 'header.json');
+  const parent = nav.header.find((it) => it.id === 'mn-peop');
+  assert.equal(parent.children.length, 2);
+  assert.equal(parent.children[1].page, r.body.id);
+  const addedId = parent.children[1].id;
+  const langNav = JSON.parse(fs.readFileSync(path.join(root, 'content/en/header.json'), 'utf8'));
+  assert.equal(langNav.labels[addedId], 'New member');
+  fs.rmSync(root, { recursive: true, force: true });
+});

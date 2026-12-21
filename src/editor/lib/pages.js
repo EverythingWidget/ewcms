@@ -141,9 +141,17 @@ export const menuIds = (nav) =>
       .filter((id) => typeof id === 'string'),
   );
 
-export function linkPage(nav, pid, id) {
+export function linkPage(nav, pid, id, parentId = '') {
   const next = copy(nav);
-  if (!findItem(next.header, pid)) next.header.push({ id, page: pid });
+  if (findItem(next.header, pid)) return next;
+  if (parentId) {
+    const parent = next.header.find((it) => it?.id === parentId && !it.items);
+    if (parent) {
+      (parent.children ||= []).push({ id, page: pid });
+      return next;
+    }
+  }
+  next.header.push({ id, page: pid });
   return next;
 }
 

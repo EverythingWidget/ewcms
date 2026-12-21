@@ -25,9 +25,22 @@
   let typed = $state('');
   let source = $state('');
   let linked = $state(false);
+  let menuParent = $state('');
   let busy = $state(false);
 
   const files = $derived(live.files);
+  const menuParents = $derived.by(() => {
+    const list = live.current(HEADER)?.header;
+    const labels = live.current(LANG_HEADER)?.labels || {};
+    const tops = (Array.isArray(list) ? list : []).filter((it) => it?.id && !it.items);
+    return [
+      { value: '', label: 'Top level' },
+      ...tops.map((it) => ({
+        value: it.id,
+        label: labels[it.id] || it.label || it.id,
+      })),
+    ];
+  });
   let slugTyped = $state(false);
   $effect(() => {
     const auto = slugify(title);
@@ -53,6 +66,7 @@
 
   async function onopen() {
     linked = false;
+    menuParent = '';
     source = sourceIds(files)[0] || '';
     await tick();
     if (!dialog.contains(document.activeElement) || !document.activeElement.matches('input'))
@@ -75,11 +89,11 @@
     if (!param && linked) {
       const nav = live.current(HEADER) || {};
       const id = newId('mn', menuIds(nav));
-      const next = linkPage(nav, res.id, id).header;
+      const next = linkPage(nav, res.id, id, menuParent).header;
       live.store.batch(
         () => {
           live.store.set(HEADER, '/header', next, { source: 'panel' });
-          if (next.some((it) => it.id === id))
+          if (menuIds({ header: next }).has(id))
             live.store.set(LANG_HEADER, `/labels/${id}`, title.trim(), { source: 'panel' });
         },
         { source: 'panel' },
@@ -122,6 +136,15 @@
         hint={linked ? 'Added to the header menu' : 'Not in the menu yet'}
         onvalue={(v) => (linked = v)}
       />
+      {#if linked}
+        <Field
+          label="Menu location"
+          type="select"
+          options={menuParents}
+          value={menuParent}
+          onvalue={(v) => (menuParent = v)}
+        />
+      {/if}
     {/if}
   </div>
 

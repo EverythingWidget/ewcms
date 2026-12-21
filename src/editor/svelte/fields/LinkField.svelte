@@ -5,6 +5,7 @@
   import Field from './Field.svelte';
   import SegmentedControl from '../controls/SegmentedControl.svelte';
   import Select from '../controls/Select.svelte';
+  import Switch from '../controls/Switch.svelte';
   import { ui } from '../state/ui.svelte.js';
   import { itemName } from '../sources/source-items.js';
   import { editorName } from '../../lib/editor-name.js';
@@ -28,6 +29,7 @@
     selected = false,
     properties = null,
     empty = '',
+    optional = false,
     inline = false,
     apply = '',
     emptyMode = 'page',
@@ -67,6 +69,24 @@
   );
 
   const blank = $derived(isBlank(value));
+  let enabled = $state(true);
+  let prevEdit = Symbol();
+  $effect.pre(() => {
+    const has = !blank;
+    const nextEdit = edit ?? null;
+    const isOptional = optional;
+    untrack(() => {
+      if (!isOptional || has) enabled = true;
+      else if (nextEdit !== prevEdit) enabled = false;
+      prevEdit = nextEdit;
+    });
+  });
+  const showPicker = $derived(!optional || enabled);
+  function setEnabled(next) {
+    onfocus?.();
+    enabled = next;
+    if (!next) onvalue?.(undefined);
+  }
   const sig = $derived(JSON.stringify(value ?? null));
   let mode = $state('page');
   let seen = false;
@@ -162,16 +182,11 @@
   }
 </script>
 
-<Field
-  {edit}
-  {label}
-  {unsaved}
-  {selected}
-  bare={inline || !!apply}
-  labelFor={mode === 'page' ? uid : undefined}
-  hint={help}
-  {error}
->
+{#snippet toggle()}
+  <Switch {label} checked={enabled} {onfocus} onchange={setEnabled} />
+{/snippet}
+
+{#snippet picker()}
   <div class="link-field" bind:this={root} {onkeydown} role="presentation">
     <SegmentedControl
       options={LINK_MODES}
@@ -206,7 +221,21 @@
       {/if}
     </svelte:element>
   </div>
-</Field>
+{/snippet}
+
+<Field
+  {edit}
+  {label}
+  {unsaved}
+  {selected}
+  type={showPicker ? 'text' : 'none'}
+  bare={inline || !!apply}
+  labelFor={!optional && mode === 'page' ? uid : undefined}
+  hint={showPicker ? help : ownHelp}
+  error={showPicker ? error : ''}
+  actions={optional && !inline && !apply ? toggle : undefined}
+  children={showPicker ? picker : undefined}
+/>
 
 <style lang="scss">
   @use '../../styles/mixins' as *;

@@ -260,16 +260,23 @@ function checkHeader(d) {
     if (item.label !== undefined) stray.add('label');
     if (item.all !== undefined) stray.add('all');
     if (item.id !== undefined && !isId(item.id, 'mn')) bad(`"id" must be ${idWant('mn', item.id)}`);
-    const link = linkProblem(item, [
-      'id',
-      'label',
-      'newTab',
-      'all',
-      'items',
-      'children',
-      ...unknown,
-    ]);
-    if (link) bad(link);
+    const hasLinkKey = ['page', 'item', 'href', 'newTab'].some((k) => item[k] !== undefined);
+    const hasSubmenu =
+      nest &&
+      ((Array.isArray(item.children) && item.children.length > 0) ||
+        (typeof item.items === 'string' && item.items.length > 0));
+    if (hasLinkKey || !hasSubmenu) {
+      const link = linkProblem(item, [
+        'id',
+        'label',
+        'newTab',
+        'all',
+        'items',
+        'children',
+        ...unknown,
+      ]);
+      if (link) bad(link);
+    }
     out.push(...optional(item, { all: 'string', items: 'string' }).map((p) => `${name}: ${p}`));
     if (item.children === undefined) return;
     if (!nest) return bad('"children" go one level deep');

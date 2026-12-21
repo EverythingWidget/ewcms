@@ -1,4 +1,4 @@
-import { asLink, hrefOf, newTabAttrs } from '../hrefs.js';
+import { asLink, hrefOf, linkKind, newTabAttrs } from '../hrefs.js';
 import {
   html,
   esc,
@@ -34,6 +34,8 @@ const mmCaret =
   '<svg class="mmenu__caret" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const arrowNE = '<span class="arrow-ne" aria-hidden="true">↗</span>';
 
+const hasLink = (item) => !!linkKind(item);
+
 export function linkOf(ctx, item) {
   return hrefOf(ctx, item, `${contentPath(HEADER)}: "${item.label}"`) || '#';
 }
@@ -57,7 +59,7 @@ function itemsOf(ctx, item) {
     pages,
     own,
     source: item.items,
-    page: linkOf(ctx, item),
+    page: hasLink(item) ? linkOf(ctx, item) : '',
     schema: schemaOf(ctx, item.items),
   };
 }
@@ -131,12 +133,13 @@ const label = (item, text, all = false) => {
 const hrefAttrs = (href, link) => `href="${esc(href)}"${newTabAttrs(link, href)}`;
 
 function navItem(ctx, item, i) {
-  const href = linkOf(ctx, item);
+  const linked = hasLink(item);
   const own = navPath(ctx, item) ? ` data-nav="${esc(navPath(ctx, item))}"` : '';
   const children = item.children || [];
   const items = itemsOf(ctx, item);
   if (!children.length && !items)
-    return html`<a class="nav__item" ${hrefAttrs(href, item)}${own}>${label(item, item.label)}</a>`;
+    return html`<a class="nav__item" ${hrefAttrs(linkOf(ctx, item), item)}${own}>${label(item, item.label)}</a>`;
+  const href = linked ? linkOf(ctx, item) : '';
   const id = `dd-${slugify(navPath(ctx, item) || item.label) || i}`;
   const section = [item, ...children]
     .map((c) => navPath(ctx, c))
@@ -144,7 +147,7 @@ function navItem(ctx, item, i) {
     .join(',');
   const style = headerSubmenuStyleOf(ctx.header?.submenuStyle);
   if (style === 'mega') {
-    const all = item.all
+    const all = linked && item.all
       ? html`<a class="dropdown__all" ${hrefAttrs(href, item)}>${label(item, item.all, true)} <span aria-hidden="true">→</span></a>
             `
       : '';
@@ -179,7 +182,7 @@ function navItem(ctx, item, i) {
         })
         .join('\n              ')
     : cardLinks(ctx, items).join('\n              ');
-  const all = item.all
+  const all = linked && item.all
     ? html`\n            <hr class="dropdown__divider"><a class="dropdown__all" ${hrefAttrs(href, item)}>${label(item, item.all, true)} <span aria-hidden="true">→</span></a>`
     : '';
   return html`<div class="nav__group nav__group--card">
@@ -352,13 +355,13 @@ export function header(ctx) {
 }
 
 function mmItem(ctx, item, i, style) {
-  const href = linkOf(ctx, item);
+  const linked = hasLink(item);
   const own = navPath(ctx, item) ? ` data-nav="${esc(navPath(ctx, item))}"` : '';
   const children = item.children || [];
   const items = itemsOf(ctx, item);
-  const big = (attrs) =>
-    html`<a class="mmenu__big" ${hrefAttrs(href, item)}${own}${attrs}>${label(item, item.label)}</a>`;
-  if (!children.length && !items) return big(' data-mm-item');
+  if (!children.length && !items)
+    return html`<a class="mmenu__big" ${hrefAttrs(linkOf(ctx, item), item)}${own} data-mm-item>${label(item, item.label)}</a>`;
+  const href = linked ? linkOf(ctx, item) : '';
   if (style === 'mega') {
     const sub = children.length
       ? html`<div class="mmenu__sub">
@@ -372,8 +375,11 @@ function mmItem(ctx, item, i, style) {
       : html`<div class="mmenu__sub mmenu__sub--single">
             <div>${mmLinks(ctx, items)}</div>
           </div>`;
+    const heading = linked
+      ? html`<a class="mmenu__big" ${hrefAttrs(href, item)}${own}>${label(item, item.label)}</a>`
+      : html`<span class="mmenu__big">${label(item, item.label)}</span>`;
     return html`<div class="mmenu__group" data-mm-item>
-          ${big('')}
+          ${heading}
           ${sub}
         </div>`;
   }
@@ -386,7 +392,7 @@ function mmItem(ctx, item, i, style) {
         })
         .join('\n            ')
     : mmLinks(ctx, items).join('\n            ');
-  const all = item.all
+  const all = linked && item.all
     ? html`\n            <a class="mmenu__all" ${hrefAttrs(href, item)}>${label(item, item.all, true)} <span aria-hidden="true">→</span></a>`
     : '';
   return html`<div class="mmenu__group" data-mm-item>

@@ -32,7 +32,7 @@ import {
   writeFileAtomic,
 } from '../../cli/content.mjs';
 import { set as setAt } from '../lib/pointer.js';
-import { linksTo, menuIds, pageSlugProblem, titleOf, unlinkPage } from '../lib/pages.js';
+import { linkPage, linksTo, menuIds, pageSlugProblem, titleOf, unlinkPage } from '../lib/pages.js';
 import {
   moveLinks,
   moveRedirects,
@@ -58,7 +58,7 @@ const PROTECTED = new Set(['home', '404']);
 
 export function pagesOp(
   root,
-  { op, id: pid, slug, title, source, key, redirect, before: beforePid } = {},
+  { op, id: pid, slug, title, source, key, redirect, before: beforePid, menuParent } = {},
   onWrite = () => {},
 ) {
   const abs = (file) => contentFilePath(root, file);
@@ -227,6 +227,21 @@ export function pagesOp(
       meta: { title: t },
     });
     addRoute({ path: pathOfId(to), key: to, pid });
+    if (menuParent !== undefined && menuParent !== null) {
+      const nav = readJSON(HEADER) || { version: VERSION, header: [] };
+      const id = newId('mn', menuIds(nav));
+      const next = linkPage(nav, pid, id, menuParent);
+      if (JSON.stringify(next) !== JSON.stringify(nav)) {
+        writeData(HEADER, next);
+        if (menuIds(next).has(id)) {
+          const langNav = readJSON(LANG_HEADER) || { version: VERSION, labels: {} };
+          writeData(LANG_HEADER, {
+            ...langNav,
+            labels: { ...(langNav.labels || {}), [id]: t },
+          });
+        }
+      }
+    }
     return done({ id: pid, slug: to, created: [file] });
   }
 
