@@ -114,3 +114,30 @@ test('Add widget on a page lists Social icons; a List item template does not', (
   assert.equal(WIDGET_TYPES['social-icons']?.label, 'Social icons');
   assert.ok(!STACK_TYPES.some(([type]) => type === 'social-icons'));
 });
+
+const sizedContent = (size) => {
+  const content = contentWith(SOCIAL);
+  const about = content.pages.about;
+  const sections = about.sections.map((sec) =>
+    sec.id === 'sec-soc1' ? { ...sec, widgets: [{ ...widget, config: size ? { size } : {} }] } : sec,
+  );
+  return { ...content, pages: { ...content.pages, about: { ...about, sections } } };
+};
+
+test('a Social icons widget renders medium icons by default', () => {
+  const box = widgetOf(pageDoc(sizedContent())).querySelector('.social-icons');
+  assert.equal(box.getAttribute('data-size'), 'medium');
+});
+
+test('a Social icons widget renders the chosen small, medium or large size', () => {
+  for (const size of ['small', 'medium', 'large']) {
+    const box = widgetOf(pageDoc(sizedContent(size))).querySelector('.social-icons');
+    assert.equal(box.getAttribute('data-size'), size);
+  }
+});
+
+test('a Social icons widget can be placed horizontally and vertically in its box', async () => {
+  const { socialIcons } = await import('../../src/widgets/social-icons/index.js');
+  assert.equal(socialIcons.placement.axes, 'both');
+  assert.equal(socialIcons.placement.box, true);
+});

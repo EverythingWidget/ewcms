@@ -4,6 +4,15 @@
   align-items: center;
   gap: 2px;
   color: currentcolor;
+  --social-icon-size: 24px;
+
+  &[data-size='small'] {
+    --social-icon-size: 18px;
+  }
+
+  &[data-size='large'] {
+    --social-icon-size: 32px;
+  }
 
   &__link {
     display: inline-flex;
@@ -14,8 +23,8 @@
 
   .social-icon {
     display: block;
-    width: 16px;
-    height: 16px;
+    width: var(--social-icon-size);
+    height: var(--social-icon-size);
   }
 }
 
