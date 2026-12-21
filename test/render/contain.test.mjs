@@ -39,7 +39,7 @@ test('contained width: validated in theme.json, and on the page as --contain', (
   assert.deepEqual(checkLayout(undefined), []);
   assert.deepEqual(checkLayout({ containedCols: 100 }), []);
   assert.deepEqual(checkLayout(3), [
-    '"layout" must be an object { containedCols, sectionSpace, sectionSpacePhone, radius, buttons, nav, list }',
+    '"layout" must be an object { containedCols, maxWidth, sectionSpace, sectionSpacePhone, radius, buttons, nav, list }',
   ]);
   assert.deepEqual(checkLayout({ containedCols: 59, gap: 1 }), [
     '"layout.containedCols" must be a whole number of columns from 60 to 120',
@@ -61,4 +61,20 @@ test('contained width: validated in theme.json, and on the page as --contain', (
   assert.doesNotMatch(head({ layout: { containedCols: 115 } }), /--contain/);
   assert.match(head({ layout: { containedCols: 100 } }), /--contain: 100;/);
   assert.doesNotMatch(head({}, { ...content.site, layout: { containedCols: 100 } }), /--contain/);
+});
+
+test('layout.maxWidth emits --max-width only when set', () => {
+  assert.equal(layoutVars({ layout: { maxWidth: 1700 } }), '--max-width: 1700px');
+  assert.equal(layoutVars({ layout: {} }), '');
+});
+
+test('checkLayout accepts maxWidth 600..4000 and rejects others', () => {
+  for (const v of [600, 1700, 4000]) assert.deepEqual(checkLayout({ maxWidth: v }), []);
+  for (const v of [599, 4001, 1200.5, '1200'])
+    assert.equal(checkLayout({ maxWidth: v }).length, 1, String(v));
+});
+
+test('containedWidth caps at maxWidth on wide viewports', () => {
+  assert.equal(containedWidth(2560, 115, 1700), 1700);
+  assert.equal(containedWidth(1440, 100, 1700), 1200);
 });

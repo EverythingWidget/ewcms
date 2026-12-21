@@ -12,7 +12,12 @@ export function containedOf(theme) {
   return Number.isInteger(n) && n >= CONTAINED_MIN && n <= COLS ? n : CONTAINED;
 }
 
-export const containedWidth = (vw, n = CONTAINED) => Math.min(vw - 2 * padAt(vw), (vw * n) / COLS);
+export const MAX_WIDTH_MIN = 600;
+export const MAX_WIDTH_MAX = 4000;
+export const isMaxWidth = (v) => Number.isInteger(v) && v >= MAX_WIDTH_MIN && v <= MAX_WIDTH_MAX;
+
+export const containedWidth = (vw, n = CONTAINED, maxWidth) =>
+  Math.min(vw - 2 * padAt(vw), (vw * n) / COLS, isMaxWidth(maxWidth) ? maxWidth : Infinity);
 
 export const gridRowPx = (vw, n = CONTAINED, phone = false) =>
   phone ? (vw - 2 * padAt(vw)) / MCOLS : containedWidth(vw, n) / COLS;
@@ -50,6 +55,7 @@ export function layoutVarList(theme) {
   const n = containedOf(theme);
   if (n !== CONTAINED) out.push(['--contain', String(n)]);
   const layout = isObject(theme?.layout) ? theme.layout : {};
+  if (isMaxWidth(layout.maxWidth)) out.push(['--max-width', `${layout.maxWidth}px`]);
   if (isPx(layout.radius)) out.push(['--radius', `${layout.radius}px`]);
   const buttons = isObject(layout.buttons) ? layout.buttons : {};
   for (const [key, name] of BUTTON_SHAPE_KEYS)
@@ -78,6 +84,7 @@ export const layoutVars = (theme) =>
 
 export const LAYOUT_VARS = [
   '--contain',
+  '--max-width',
   '--section-space',
   '--section-space-phone',
   '--radius',
@@ -92,13 +99,17 @@ export function checkLayout(l) {
   if (l === undefined) return [];
   if (!l || typeof l !== 'object' || Array.isArray(l))
     return [
-      '"layout" must be an object { containedCols, sectionSpace, sectionSpacePhone, radius, buttons, nav, list }',
+      '"layout" must be an object { containedCols, maxWidth, sectionSpace, sectionSpacePhone, radius, buttons, nav, list }',
     ];
   const out = [];
   const n = l.containedCols;
   if (n !== undefined && !(Number.isInteger(n) && n >= CONTAINED_MIN && n <= COLS))
     out.push(
       `"layout.containedCols" must be a whole number of columns from ${CONTAINED_MIN} to ${COLS}`,
+    );
+  if (l.maxWidth !== undefined && !isMaxWidth(l.maxWidth))
+    out.push(
+      `"layout.maxWidth" must be a whole number of px from ${MAX_WIDTH_MIN} to ${MAX_WIDTH_MAX}`,
     );
   const rows = (key) => {
     if (l[key] !== undefined && spaceRows(l[key]) === null)
@@ -156,6 +167,7 @@ export function checkLayout(l) {
   }
   const keys = [
     'containedCols',
+    'maxWidth',
     'sectionSpace',
     'sectionSpacePhone',
     'radius',

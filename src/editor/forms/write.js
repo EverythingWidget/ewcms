@@ -3,7 +3,7 @@ import { MAX_HEADER_ROWS } from '../../render/shell/header-rows.js';
 import { previewWithColumns } from '../../widgets/list/template-preview.js';
 import { fillOf } from '../../render/layout/place.js';
 import { COLS, ratioOf, sizeOf } from '../../render/layout/index.js';
-import { CONTAINED_MIN } from '../../render/layout/contain.js';
+import { CONTAINED_MIN, isMaxWidth } from '../../render/layout/contain.js';
 import { clampSpaceRows } from '../../render/layout/space.js';
 import { BUTTON_SURFACES, NAV_ACTIVE_STYLES } from '../../render/layout/contain.js';
 import { STYLE_KEYS } from '../../widgets/list/item-style.js';
@@ -259,6 +259,14 @@ function writeThemeLayout(live, f, value) {
     if (!Number.isInteger(value) || value < CONTAINED_MIN || value > COLS) return;
     return live.store.set(THEME, '/layout/containedCols', value, {
       key: `text:${THEME}#/layout/containedCols`,
+      source: 'panel',
+    });
+  }
+  if (path === 'maxWidth') {
+    const next = value === '' || value === null ? undefined : value;
+    if (next !== undefined && !isMaxWidth(next)) return;
+    return live.store.set(THEME, '/layout/maxWidth', next, {
+      key: `text:${THEME}#/layout/maxWidth`,
       source: 'panel',
     });
   }

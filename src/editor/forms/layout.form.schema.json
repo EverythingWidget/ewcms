@@ -14,6 +14,15 @@
       "write": "theme-layout"
     },
     {
+      "pointer": "/layout/maxWidth",
+      "label": "Max width (px)",
+      "type": "number",
+      "min": 600,
+      "max": 4000,
+      "empty": true,
+      "write": "theme-layout"
+    },
+    {
       "pointer": "/layout/sectionSpace",
       "label": "Space between sections",
       "type": "number",
