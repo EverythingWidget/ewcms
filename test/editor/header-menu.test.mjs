@@ -320,3 +320,29 @@ test('#226: the Social icons switch and the CTA Style control write header.json'
   assert.equal(store.get(HEADER, '/cta/style'), 'tertiary');
   await cleanup();
 });
+
+
+test('menu align: kept on start/end, dropped on center, rejected when unknown', () => {
+  assert.deepEqual(menuOf({ menu: { col: 21, align: 'start' } }), { col: 21, align: 'start' });
+  assert.deepEqual(menuOf({ menu: { col: 21, align: 'center' } }), { col: 21 });
+  assert.deepEqual(menuStored({ col: 21, span: 60, row: 1, rows: 1, align: 'end' }, 1), { col: 21, span: 60, align: 'end' });
+  assert.equal(menuStyle({ col: 21, align: 'start' }), '--c:21;--menu-align:flex-start');
+  assert.equal(menuStyle({ col: 21, align: 'end' }), '--c:21;--menu-align:flex-end');
+  assert.equal(menuStyle({ col: 21 }), '--c:21');
+  assert.deepEqual(checkMenu({ menu: { align: 'start' } }), []);
+  assert.deepEqual(checkMenu({ menu: { align: 'center' } }), []);
+  assert.equal(checkMenu({ menu: { align: 'left' } }).length, 1);
+});
+
+test('placeMenu keeps the menu align when the area moves', () => {
+  const store = createStore();
+  store.load({ [HEADER]: { version: 1, header: [], menu: { col: 21, span: 60, align: 'start' } } });
+  placeMenu(store, { col: 11, span: 40, row: 2, rows: 3 }, 7);
+  assert.deepEqual(store.current[HEADER].menu, { col: 11, span: 40, row: 2, rows: 3, align: 'start' });
+});
+
+test('the rendered header menu carries --menu-align only when not centered', () => {
+  const navOf = (align) => header(ctxWith({ menu: { col: 21, span: 60, align } })).match(/<nav[^>]*data-header-menu[^>]*>/)?.[0] ?? '';
+  assert.match(navOf('start'), /--menu-align:flex-start/);
+  assert.doesNotMatch(navOf('center'), /--menu-align/);
+});

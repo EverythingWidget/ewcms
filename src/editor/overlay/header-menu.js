@@ -42,7 +42,7 @@ export function placeHeaderItem(store, id, pos, bottom, key) {
   const p = placeOf(pos);
   const row = bottom ? Math.min(p.row, bottom) : p.row;
   const rows = bottom ? Math.min(p.rows, bottom - row + 1) : p.rows;
-  return store.set(HEADER, '/menu' === '/' + HEADER_AREAS[id] ? '/menu' : `/${HEADER_AREAS[id]}`, areaStored({ ...p, row, rows }, bottom), {
+  return store.set(HEADER, '/menu' === '/' + HEADER_AREAS[id] ? '/menu' : `/${HEADER_AREAS[id]}`, areaStored({ ...p, row, rows, align: id === MENU_ID ? store.get(HEADER, '/menu')?.align : undefined }, bottom), {
     source: 'panel',
     key,
   });

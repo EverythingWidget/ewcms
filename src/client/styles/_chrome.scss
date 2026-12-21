@@ -130,7 +130,7 @@
     }
 
     > [data-header-item='menu'] {
-      justify-content: center;
+      justify-content: var(--menu-align, center);
     }
 
     > [data-header-item='cta'],
@@ -186,8 +186,8 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 2px;
-    padding: 5px;
+    gap: var(--nav-gap, 2px);
+    padding: var(--nav-pill-pad, 5px);
     font-family: $nav-font;
   }
 
@@ -209,7 +209,7 @@
   &__cta {
     height: 36px;
     padding: 0 16px;
-    font-size: var(--nav-size, 12px);
+    font-size: var(--nav-cta-size, var(--btn-size, var(--nav-size, 12px)));
   }
 
   &__social {
@@ -236,7 +236,7 @@
     gap: 7px;
     white-space: nowrap;
     height: 36px;
-    padding: 0 16px;
+    padding: 0 var(--nav-item-pad, 16px);
     border-radius: var(--nav-radius, 0);
     font-family: $nav-font;
     font-size: var(--nav-size, 12px);

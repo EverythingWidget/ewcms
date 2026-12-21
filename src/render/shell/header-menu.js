@@ -12,6 +12,13 @@ export const HEADER_AREAS = Object.freeze({
   social: 'socialArea',
 });
 export const HEADER_AREA_KEYS = Object.values(HEADER_AREAS);
+export const MENU_ALIGNS = ['start', 'center', 'end'];
+const MENU_ALIGN_FLEX = { start: 'flex-start', end: 'flex-end' };
+const withAlign = (out, align) => {
+  if (MENU_ALIGN_FLEX[align]) out.align = align;
+  return out;
+};
+
 export const CTA_STYLES = ['primary', 'secondary', 'tertiary'];
 
 const whole = (v, max) => Number.isInteger(v) && v >= 1 && v <= max;
@@ -23,6 +30,7 @@ export function areaOf(header, key = MENU_KEY) {
   const out = {};
   for (const k of MENU_AREA_KEYS) if (whole(m[k], MAX[k])) out[k] = m[k];
   if (out.span !== undefined) out.span = Math.min(out.span, COLS - (out.col ?? 1) + 1);
+  if (key === MENU_KEY) withAlign(out, m.align);
   return Object.keys(out).length ? out : null;
 }
 
@@ -37,6 +45,7 @@ export function areaStored(area, bottom = 0) {
   if (span !== MENU_DEFAULT.span) out.span = span;
   if (row !== MENU_DEFAULT.row) out.row = row;
   if (!(bottom > 0 && row + area.rows - 1 >= bottom)) out.rows = Math.max(1, area.rows);
+  withAlign(out, area.align);
   return Object.keys(out).length ? out : undefined;
 }
 
@@ -49,6 +58,7 @@ export const areaStyle = (area) => {
     area.span !== undefined && `--s:${area.span}`,
     area.row !== undefined && `--r:${area.row}`,
     area.rows !== undefined && `--re:${(area.row ?? 1) + area.rows}`,
+    MENU_ALIGN_FLEX[area.align] && `--menu-align:${MENU_ALIGN_FLEX[area.align]}`,
   ].filter(Boolean);
   return vars.join(';');
 };
@@ -59,9 +69,12 @@ export function checkArea(d, key = MENU_KEY) {
   const m = d?.[key];
   if (m === undefined) return [];
   if (!isObject(m)) return [`"${key}" must be an object { col, span, row, rows } (an area on the header grid)`];
+  const allowed = key === MENU_KEY ? [...MENU_AREA_KEYS, 'align'] : MENU_AREA_KEYS;
   const out = Object.keys(m)
-    .filter((k) => !MENU_AREA_KEYS.includes(k))
-    .map((k) => `${key}: unknown key "${k}" (col, span, row, rows)`);
+    .filter((k) => !allowed.includes(k))
+    .map((k) => `${key}: unknown key "${k}" (${allowed.join(', ')})`);
+  if (key === MENU_KEY && m.align !== undefined && !MENU_ALIGNS.includes(m.align))
+    out.push(`${key}.align must be one of ${MENU_ALIGNS.join(', ')}`);
   for (const k of MENU_AREA_KEYS)
     if (m[k] !== undefined && !whole(m[k], MAX[k]))
       out.push(`${key}.${k} must be a whole number from 1 to ${MAX[k]}`);
