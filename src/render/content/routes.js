@@ -2,6 +2,7 @@ import {
   LANG_ROUTES,
   contentPath,
   ownSlugOf,
+  hasParam,
   isParam,
   isSlug,
   isTemplate,
@@ -84,7 +85,7 @@ export function buildRoutes(content, { unbuilt = false } = {}) {
   const lang = site.lang || 'en';
   const slugOf = (id) => {
     const own = slugs[pages[id]?.id];
-    if (own === undefined || id === 'home' || id === '404' || isTemplate(id)) return id;
+    if (own === undefined || id === 'home' || id === '404' || hasParam(id)) return id;
     const slug = ownSlugOf(own, id);
     if (slug) return slug;
     warnings.push(
@@ -110,14 +111,8 @@ export function buildRoutes(content, { unbuilt = false } = {}) {
   for (const id of ids) {
     const page = pages[id] || {};
     const segments = id.split('/');
-    if (isTemplate(id)) {
+    if (hasParam(id)) {
       routes.push(...instancesOf(id).map((at) => itemRoute(id, page, at)));
-      continue;
-    }
-    if (segments.some(isParam)) {
-      warnings.push(
-        `${pageFile(id, content)}: a [param] route has only [param] routes under it: no page`,
-      );
       continue;
     }
     const meta = page.meta || {};
@@ -169,9 +164,47 @@ export function buildRoutes(content, { unbuilt = false } = {}) {
       warnings.push(`${file}: no [param] route at the root: no pages`);
       return out;
     }
+    if (!isTemplate(id)) {
+      const seg = id.split('/').at(-1);
+      const page = pages[id] || {};
+      const meta = page.meta || {};
+      const subName = meta.title || pageTitle(page) || titleCase(seg);
+      const from = pageSourceOf(content, up);
+      const pattern = () => {
+        if (!out.length)
+          out.push({
+            name: subName,
+            path: pathOf(id),
+            params: {},
+            items: {},
+            item: null,
+            ...(from ? { source: from } : {}),
+            unbuilt: true,
+          });
+        memo.set(id, out);
+        return out;
+      };
+      if (!exists.has(up)) {
+        warnings.push(`${file}: no parent page "${pathOfId(up)}" for this sub-page: no pages`);
+        return unbuilt ? pattern() : (memo.set(id, out), out);
+      }
+      const outer = instancesOf(up);
+      for (const at of outer) {
+        out.push({
+          ...at,
+          name: subName,
+          path: `${at.path}${seg}/`,
+          parent: at.path,
+          parentName: at.name,
+        });
+      }
+      if (unbuilt && !out.length) return pattern();
+      memo.set(id, out);
+      return out;
+    }
     const problem = mainProblem(content, id);
     if (problem) warnings.push(`${file}: ${problem.message}`);
-    const outer = isTemplate(up) ? instancesOf(up) : [{ path: pathOf(up), params: {}, items: {} }];
+    const outer = hasParam(up) ? instancesOf(up) : [{ path: pathOf(up), params: {}, items: {} }];
     const s = sourceOf(mainOf(pages[id]));
     const from = pageSourceOf(content, id);
     const list = sources[from];
@@ -267,6 +300,7 @@ export function buildRoutes(content, { unbuilt = false } = {}) {
 
   function itemRoute(id, tpl, at) {
     const file = pageFile(id, content);
+    const isSub = !isTemplate(id);
     const { source } = at;
     const meta = tpl.meta || {};
     const section = at.parentName ?? templateSection(pages[parentId(id)], source);
@@ -295,12 +329,20 @@ export function buildRoutes(content, { unbuilt = false } = {}) {
       album: at.item,
       index,
       title,
-      description: item.body || meta.description || site.description,
-      image: coverOf(item) || meta.socialImage || undefined,
+      description: isSub
+        ? meta.description || item.body || site.description
+        : item.body || meta.description || site.description,
+      image: isSub
+        ? meta.socialImage || coverOf(item) || undefined
+        : coverOf(item) || meta.socialImage || undefined,
       noindex: siteNoindex || !!meta.noindex || !!item.placeholder || !!at.unbuilt,
       ...(tpl.enabled === false ? { enabled: false } : {}),
-      curtain: curtainOf(item.curtainText, title),
-      curtainEdit: at.item ? editRef(sourceFile(source), ['items', index, 'curtainText']) : '',
+      curtain: curtainOf(isSub ? tpl.curtainText : item.curtainText, title),
+      curtainEdit: isSub
+        ? editRef(file, ['curtainText'])
+        : at.item
+          ? editRef(sourceFile(source), ['items', index, 'curtainText'])
+          : '',
       transition: tpl.transition,
       transitionEdit: editRef(file, ['transition']),
     };

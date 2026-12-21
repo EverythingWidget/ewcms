@@ -40,14 +40,17 @@ export function linkProblem(v, extra = []) {
   if (!isObject(v)) return 'a link: { "page" }, { "item" } or { "href" }';
   const kinds = KINDS.filter((k) => v[k] !== undefined);
   if (kinds.length !== 1) return 'one of "page" (a page id), "item" ({ source, id }) or "href"';
-  const others = Object.keys(v).filter((k) => !KINDS.includes(k) && !extra.includes(k));
+  const allowed = [...KINDS, ...extra, ...(kinds[0] === 'item' ? ['sub'] : [])];
+  const others = Object.keys(v).filter((k) => !allowed.includes(k));
   if (others[0] === 'newTab') return NEW_TAB_ONLY;
+  if (others[0] === 'sub') return '"sub" is only for an "item" link';
   if (others.length) return `a link has no "${others[0]}"`;
   if (v.newTab !== undefined && typeof v.newTab !== 'boolean')
     return '"newTab" must be true (always a new tab) or false (never); left out, only an external link opens in one';
   if (kinds[0] === 'page' && !isId(v.page, 'pag')) return `"page" must be ${idWant('pag', v.page)}`;
   if (kinds[0] === 'item' && !(isObject(v.item) && isSlug(v.item.source) && isSlug(v.item.id)))
     return '"item" must be { "source": "<source>", "id": "<item id>" }';
+  if (v.sub !== undefined && !isId(v.sub, 'pag')) return `"sub" must be ${idWant('pag', v.sub)}`;
   if (kinds[0] === 'href' && typeof v.href !== 'string') return '"href" must be a text';
   if (kinds[0] === 'href' && !isSafeHref(v.href)) return UNSAFE_HREF;
   if (kinds[0] === 'href' && isRelativeHref(v.href)) return RELATIVE_HREF;
@@ -95,8 +98,8 @@ export function hrefOf(ctx, link, where = 'a link') {
       const { source, id } = link.item || {};
       const list = ctx.sources?.[source];
       const item = Array.isArray(list) ? list.find((it) => it?.id === id) : null;
-      if (item) return itemHref(ctx, source, item);
-      const fallback = ctx.defaultPaths?.items?.[source]?.[id];
+      if (item) return itemHref(ctx, source, item, link.sub, where);
+      const fallback = !link.sub && ctx.defaultPaths?.items?.[source]?.[id];
       if (fallback) return fallback;
       warnProblem(
         `${where} points at item "${id}" of "${source}", which isn't there: use an item id of that source, or remove the link ("#" until then)`,

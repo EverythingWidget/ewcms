@@ -10,9 +10,13 @@
     HEADER,
     LANG_HEADER,
     cleanSlug,
+    hasParam,
+    isItemSubPage,
     isTemplate,
+    parentId,
     sourceIds,
   } from '../../../render/content/files.js';
+  import { pageSourceOf } from '../../../render/layout/source.js';
   import { pathOfId } from '../../../render/content/routes.js';
   import { slugify } from '../../../render/helpers.js';
   import { linkPage, menuIds, pageSlugProblem } from '../../lib/pages.js';
@@ -48,6 +52,8 @@
   });
   const slug = $derived(cleanSlug(typed));
   const param = $derived(isTemplate(slug));
+  const subPage = $derived(isItemSubPage(slug));
+  const parentSource = $derived(subPage ? pageSourceOf(files, parentId(slug)) : null);
   const error = $derived(slug ? pageSlugProblem(slug, files) : '');
   const why = $derived(
     !param && !title.trim()
@@ -61,7 +67,9 @@
       ? ''
       : param
         ? `One page per item of ${source || 'its source'}: ${pathOfId(slug)}`
-        : pathOfId(slug),
+        : subPage && parentSource
+          ? `One page per item of ${parentSource}: ${pathOfId(slug)}`
+          : pathOfId(slug),
   );
 
   async function onopen() {
@@ -86,7 +94,7 @@
     );
     busy = false;
     if (!res) return;
-    if (!param && linked) {
+    if (!hasParam(slug) && linked) {
       const nav = live.current(HEADER) || {};
       const id = newId('mn', menuIds(nav));
       const next = linkPage(nav, res.id, id, menuParent).header;
@@ -128,7 +136,7 @@
       {error}
       {note}
     />
-    {#if !param}
+    {#if !hasParam(slug)}
       <Field
         label="In the menu"
         type="boolean"

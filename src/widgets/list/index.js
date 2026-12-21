@@ -432,7 +432,12 @@ export const list = {
       const linked = !!(link && url);
       const one = (w, cls = '', sectionId = '') => {
         if (w?.config?.enabled === false && !editable) return { html: '', missing: [] };
-        const filled = forItem(w, scope, ownLink ?? itemHrefLink, sep);
+        const resolvedLink = w.sub
+          ? itemHrefLink
+            ? { ...itemHrefLink, sub: w.sub }
+            : undefined
+          : (ownLink ?? itemHrefLink);
+        const filled = forItem(w, scope, resolvedLink, sep);
         if (!filled) return { html: '', missing: [] };
         const hide = filled.config?.missing !== undefined ? hideMissing(filled.config) : listHide;
         return itemWidget(filled, ctx, scope, {

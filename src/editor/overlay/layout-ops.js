@@ -38,7 +38,7 @@ import { fitSource, pageSourceOf } from '../../render/layout/source.js';
 import { WIDGET_TYPES } from '../../widgets/index.js';
 import {
   contentFromFiles,
-  isTemplate,
+  hasParam,
   pageIdOf,
   paramsOf,
   syncedFile,
@@ -419,7 +419,7 @@ export function addWidget(store, file, at, type, { shown, shownPhone } = {}) {
   if (widget.source) {
     const id = pageIdOf(file, store.current) || '';
     const fit = fitSource(widget.source, {
-      params: isTemplate(id) ? paramsOf(id) : [],
+      params: hasParam(id) ? paramsOf(id) : [],
       content,
       to: pageSourceOf(content, id),
     });

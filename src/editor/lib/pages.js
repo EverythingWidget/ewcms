@@ -4,8 +4,11 @@ import {
   LANG_ROUTES,
   SITE,
   contentFromFiles,
+  hasParam,
+  isItemSubPage,
   isTemplate,
   pageFile,
+  parentId,
   pageFileOf,
   slugOfPage,
   slugProblem,
@@ -38,7 +41,7 @@ export function usedSlugs(files, except = []) {
     if (except.includes(pid)) continue;
     out.add(key);
     out.add(slugOfPage(files, pid));
-    const reserved = isTemplate(key) ? null : slugValue(files?.[LANG_ROUTES]?.slugs?.[pid]);
+    const reserved = hasParam(key) ? null : slugValue(files?.[LANG_ROUTES]?.slugs?.[pid]);
     if (reserved) out.add(reserved);
   }
   return [...out];
@@ -47,6 +50,8 @@ export function usedSlugs(files, except = []) {
 export function pageSlugProblem(slug, files, except = []) {
   const bad = slugProblem(slug, usedSlugs(files, except));
   if (bad) return bad;
+  if (isItemSubPage(slug) && !tableOf(files).pidOf.has(parentId(slug)))
+    return `No parent page ${pathOfId(parentId(slug))} yet: create it first`;
   const site = files?.[SITE] || {};
   const languages = Array.isArray(site.languages) ? [...new Set([site.lang, ...site.languages])] : [];
   const first = String(slug).split('/')[0];
@@ -60,7 +65,7 @@ export function pageRows(files, routes = null) {
   const order = navOrder(files[HEADER] || {});
   return tableOf(files).pages.map(({ key: slug, pid }) => {
     const d = files[pageFileOf(pid)] || {};
-    const template = isTemplate(slug);
+    const template = hasParam(slug);
     return {
       id: pid,
       slug,

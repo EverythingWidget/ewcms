@@ -8,7 +8,11 @@ import {
   LANG_HEADER,
   SITE_TEXT_KEYS,
   isParam,
+  isItemSubPage,
   isTemplate,
+  parentId,
+  pathOfId,
+  templateIdOf,
   isSlug,
   isReserved,
   pageFileOf,
@@ -28,6 +32,7 @@ import { UNSAFE_HREF, isSafeHref, linkProblem } from '../hrefs.js';
 import { defaultsProblems } from '../layout/motion.js';
 import { idWant, isId } from '../layout/ids.js';
 import { keyOfPath, routeOf, tableOf } from '../content/route-table.js';
+import { pageSourceOf } from '../layout/source.js';
 
 const typeOf = (v) =>
   v === null
@@ -455,14 +460,20 @@ export function routeChecks(files, { complete = false, elsewhere = new Set() } =
     }
     if (r.source && !files[`sources/${r.source}.json`])
       problems.push(`${where(r.path)}: there is no source "${r.source}"`);
-    const template = isTemplate(keyOfPath(r.path));
+    const key = keyOfPath(r.path);
+    const template = isTemplate(key);
+    const subPage = isItemSubPage(key);
+    if (subPage && !table.pidOf.has(parentId(key)))
+      problems.push(
+        `${where(r.path)}: no parent page "${pathOfId(parentId(key))}" for this sub-page`,
+      );
     if (page.main !== undefined && !template)
       problems.push(`${contentPath(file)}: "main" is only for a [param] route's page`);
     if (page.enabled === false && (r.path === '/' || r.path === '/404/'))
       problems.push(
         `${contentPath(file)}: "enabled" must be left out: the home and 404 pages are always enabled`,
       );
-    if (page.ownPage !== undefined && (template || r.path === '/' || r.path === '/404/'))
+    if (page.ownPage !== undefined && (template || subPage || r.path === '/' || r.path === '/404/'))
       problems.push(`${contentPath(file)}: "ownPage" is not for home, 404 or a [param] page`);
   }
   for (const f of pageFiles)
@@ -480,6 +491,42 @@ export function routeChecks(files, { complete = false, elsewhere = new Set() } =
   for (const f of pageFiles)
     if (!table.keyOf.has(pidOfFile(f)))
       warnings.push(`${contentPath(f)}: no route in ${ROUTES}: not on the site`);
+  for (const [file, data] of Object.entries(files || {})) {
+    if (templateIdOf(file)) {
+      const ws = Array.isArray(data?.sections?.[0]?.widgets) ? data.sections[0].widgets : [];
+      for (const w of ws) {
+        if (!isObject(w) || w.itemLink !== true || typeof w.sub !== 'string') continue;
+        const subKey = table.keyOf.get(w.sub);
+        if (!subKey || !isItemSubPage(subKey)) {
+          warnings.push(
+            `${contentPath(file)}: widget ${w.id || ''}: sub-page "${w.sub}" is missing or not a sub-page under a [param] route`,
+          );
+          continue;
+        }
+        const previewFrom = data?.preview?.from;
+        const subSource = pageSourceOf(files, subKey);
+        if (previewFrom && subSource && subSource !== previewFrom)
+          warnings.push(
+            `${contentPath(file)}: widget ${w.id || ''}: sub-page "${w.sub}" belongs to "${subSource}", not "${previewFrom}"`,
+          );
+      }
+    }
+    const walkSubLinks = (v) => {
+      if (Array.isArray(v)) v.forEach(walkSubLinks);
+      else if (isObject(v)) {
+        if (isObject(v.item) && typeof v.sub === 'string') {
+          const subKey = table.keyOf.get(v.sub);
+          const subSource = subKey ? pageSourceOf(files, subKey) : null;
+          if (!subKey || !isItemSubPage(subKey) || (v.item.source && subSource && subSource !== v.item.source))
+            warnings.push(
+              `${contentPath(file)}: sub-page "${v.sub}" is missing or not a sub-page of "${v.item.source || 'its source'}"`,
+            );
+        }
+        Object.values(v).forEach(walkSubLinks);
+      }
+    };
+    walkSubLinks(data);
+  }
   return { problems, warnings };
 }
 

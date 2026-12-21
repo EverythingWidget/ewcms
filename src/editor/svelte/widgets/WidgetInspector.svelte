@@ -2,7 +2,7 @@
   import Form from '../fields/Form.svelte';
   import WidgetSource from './WidgetSource.svelte';
   import ListLead from './ListLead.svelte';
-  import { isTemplate, pageIdOf, sourceFile, templateIdOf } from '../../../render/content/files.js';
+  import { hasParam, isTemplate, pageIdOf, sourceFile, templateIdOf } from '../../../render/content/files.js';
   import { resolve } from '../../../render/layout/bindings.js';
   import { PROPERTY_FITS } from '../../../render/content/property-types.js';
   import { hasItems, widgetItems, widgetFromOf } from '../../../render/layout/source.js';
@@ -48,7 +48,7 @@
   const shown = $derived.by(() => {
     const route = live.routeOf(ui.path);
     const at =
-      isTemplate(pageId) && route?.id === pageId ? route : { params: {}, source: from };
+      hasParam(pageId) && route?.id === pageId ? route : { params: {}, source: from };
     const hook = type.showOnly ? { showOnly: type.showOnly } : null;
     return widgetItems(live.ctx, at, { source, config: { showOnly } }, hook);
   });

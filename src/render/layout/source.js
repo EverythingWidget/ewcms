@@ -1,4 +1,4 @@
-import { isTemplate, pageIdOf, paramsOf } from '../content/files.js';
+import { isTemplate, pageIdOf, paramsOf, parentId } from '../content/files.js';
 import { routeByKey } from '../content/route-table.js';
 import { isObject } from '../is.js';
 import { schemaOf } from '../content/schemas.js';
@@ -13,7 +13,15 @@ export const sourceOf = (widget) => {
   return s.mode === 'url' || (typeof s.from === 'string' && s.from) ? s : null;
 };
 
-export const pageSourceOf = (content, id) => routeByKey(content, id)?.source ?? null;
+export function pageSourceOf(content, id) {
+  let at = id;
+  while (at) {
+    const source = routeByKey(content, at)?.source;
+    if (source) return source;
+    at = parentId(at);
+  }
+  return null;
+}
 
 export const hasItems = (ctx, widget) => !!sourceOf(widget);
 

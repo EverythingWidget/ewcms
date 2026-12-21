@@ -135,6 +135,8 @@ export const isTemplate = (id) =>
       .split('/')
       .at(-1),
   );
+export const hasParam = (id) => String(id ?? '').split('/').some(isParam);
+export const isItemSubPage = (id) => !isTemplate(id) && hasParam(id);
 export const paramsOf = (id) =>
   String(id ?? '')
     .split('/')
@@ -163,8 +165,6 @@ export function slugProblem(slug, taken = []) {
   if (isReserved('', parts[0])) return `"${parts[0]}" is reserved`;
   const params = paramsOf(slug);
   if (new Set(params).size < params.length) return 'A param name only once';
-  if (parts.some((p, i) => !isParam(p) && parts.slice(0, i).some(isParam)))
-    return 'Only [param] parts after a [param]';
   if (taken.includes(slug)) return `${pathOfId(slug)} is taken`;
   const up = parentId(slug);
   const twin = isTemplate(slug) && taken.find((t) => isTemplate(t) && parentId(t) === up);
@@ -173,7 +173,7 @@ export function slugProblem(slug, taken = []) {
 }
 
 export function ownSlugOf(own, key) {
-  if (key === 'home' || key === '404' || isTemplate(key)) return null;
+  if (key === 'home' || key === '404' || hasParam(key)) return null;
   return slugValue(own);
 }
 

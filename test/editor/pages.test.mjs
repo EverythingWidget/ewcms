@@ -82,7 +82,8 @@ test('add: a page file and its route, valid slugs only, no overwrites', () => {
     assert.equal(pagesOp(root, { op: 'add', slug }).status, 400, slug);
   for (const slug of ['edit', 'home', '404', 'media/x'])
     assert.equal(pagesOp(root, { op: 'add', slug }).status, 400, slug);
-  assert.equal(pagesOp(root, { op: 'add', slug: 'people/[person]/x' }).status, 400);
+  assert.equal(pagesOp(root, { op: 'add', slug: 'missing/[person]/x' }).status, 400);
+  assert.equal(pagesOp(root, { op: 'add', slug: 'people/[person]/x', title: 'Extra' }).status, 200);
 });
 
 test('add with a [param] in the slug: one page per item of its source, not first, one per place', () => {

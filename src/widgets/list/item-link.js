@@ -1,3 +1,7 @@
+import { isItemSubPage } from '../../render/content/files.js';
+import { tableOf } from '../../render/content/route-table.js';
+import { pageTitle, titleCase } from '../../render/content/routes.js';
+import { pageSourceOf } from '../../render/layout/source.js';
 import { schemaOf } from '../../render/content/schemas.js';
 import { isSegments } from '../../render/layout/segments.js';
 import { isObject } from '../../render/is.js';
@@ -51,4 +55,15 @@ export function noLinkShownNote(content, source, item) {
   return hidden
     ? 'This template shows no link. Turn on Whole item clickable, or point its Button at the item’s link.'
     : '';
+}
+
+export function itemSubPages(content, source) {
+  if (!source) return [];
+  return tableOf(content)
+    .pages.filter((r) => isItemSubPage(r.key) && pageSourceOf(content, r.key) === source)
+    .map((r) => {
+      const page = content?.pages?.[r.key] || {};
+      const title = page.meta?.title || pageTitle(page) || titleCase(r.key.split('/').at(-1));
+      return { pid: r.pid, key: r.key, title };
+    });
 }

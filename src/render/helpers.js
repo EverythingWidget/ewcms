@@ -1,6 +1,6 @@
 import { PHONE_MQ } from './layout/grid.js';
 import { isExternal, isThemeColor } from './is.js';
-import { IMAGES, contentPath } from './content/files.js';
+import { IMAGES, contentPath, isTemplate } from './content/files.js';
 
 export const esc = (value = '') =>
   String(value ?? '').replace(
@@ -77,9 +77,32 @@ export const slugify = (text) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
 
-export const itemHref = (ctx, source, item) => {
+export const itemHref = (ctx, source, item, sub = null, where = 'a link') => {
+  if (sub) {
+    const subs = (ctx.routes || []).filter(
+      (r) => r.pid === sub && r.template && !isTemplate(r.id) && r.source === source,
+    );
+    const enabled = subs.filter((r) => r.enabled !== false);
+    if (subs.length && !enabled.length) {
+      warnProblem(
+        `${where} points at sub-page "${sub}", which is disabled: enable it in its page settings, or remove the link ("#" until then)`,
+        'links',
+      );
+      return '#';
+    }
+    const own =
+      item?.id &&
+      (enabled.find((r) => r.album?.id === item.id) ||
+        enabled.find((r) => r.members?.includes(item.id)));
+    if (own) return own.path;
+    warnProblem(
+      `${where} points at sub-page "${sub}", which is not a sub-page of "${source}": pick a sub-page under its [param] page, or remove it ("#" until then)`,
+      'links',
+    );
+    return '#';
+  }
   const routes = (ctx.routes || []).filter(
-    (r) => r.source === source && r.template && r.enabled !== false,
+    (r) => r.source === source && r.template && isTemplate(r.id) && r.enabled !== false,
   );
   const own =
     item?.id &&

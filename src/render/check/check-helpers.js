@@ -151,7 +151,7 @@ export function widgetKeyProblems(w, template = false) {
       ...RETIRED_WIDGET_KEYS,
       ...(t.settings || []).map((f) => f.key),
     ];
-    if (template) known.push('role', 'join', 'itemLink');
+    if (template) known.push('role', 'join', 'itemLink', 'sub');
   }
   const listed = [...new Set(known.filter((k) => !RETIRED_WIDGET_KEYS.includes(k)))].join(', ');
   const out = unknownKeyProblems(w, known, label).map((m) => {

@@ -8,7 +8,7 @@
   import { openItemDialog } from '../dialogs/dialogs.svelte.js';
   import { schemaFor, itemName } from '../sources/source-items.js';
   import { plural } from '../../lib/format.js';
-  import { isTemplate, pageIdOf, paramsOf, sourceFile } from '../../../render/content/files.js';
+  import { hasParam, pageIdOf, paramsOf, sourceFile } from '../../../render/content/files.js';
   import {
     mainProblem,
     pageSourceOf,
@@ -41,7 +41,7 @@
   const ANY = '';
 
   const pageId = $derived(pageIdOf(g.file, live.files) || '');
-  const params = $derived(isTemplate(pageId) ? paramsOf(pageId) : []);
+  const params = $derived(hasParam(pageId) ? paramsOf(pageId) : []);
   const source = $derived.by(() => {
     const v = live.get(g.file, `${base}/source`);
     return sourceOf({ source: v }) ? structuredClone(v) : null;

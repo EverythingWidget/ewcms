@@ -139,6 +139,12 @@ const TEMPLATE_ONLY_KEYS = {
     valid: (v) => v === true,
     only: "only a button's, true (it opens the item's page)",
   },
+  sub: {
+    takes: (def) =>
+      (def.config || []).some((e) => e?.inTemplate && e.inTemplate.itemLinkChoice === true),
+    valid: (v, w) => w.itemLink === true && isId(v, 'pag'),
+    only: "only a button's with itemLink: true, a page id (\"pag-…\")",
+  },
 };
 
 function checkTemplateWidget(w, at) {
@@ -170,7 +176,7 @@ function checkTemplateWidget(w, at) {
   if (w.role !== undefined && (typeof w.role !== 'string' || !ROLE.test(w.role)))
     out.push(`${at}.role must be a name in lowercase letters, digits and "-"`);
   for (const [k, rule] of Object.entries(TEMPLATE_ONLY_KEYS))
-    if (w[k] !== undefined && (!rule.takes(def) || !rule.valid(w[k])))
+    if (w[k] !== undefined && (!rule.takes(def) || !rule.valid(w[k], w)))
       out.push(`${at}.${k}: ${rule.only}`);
   out.push(...missingProblems(w, at), ...templateLinkProblems(w, def, at));
   if (def.warn) warnings.push(...def.warn(w).map((p) => `${at} (${def.label}): ${p}`));

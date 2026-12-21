@@ -39,7 +39,12 @@ export const button = {
         },
         structure: true,
         itemLinkChoice: true,
-        help: (w) => (w.itemLink === true ? 'It opens the item’s page' : 'A property: {url}'),
+        help: (w) =>
+          w.itemLink === true
+            ? w.sub
+              ? 'It opens a sub-page of the item'
+              : 'It opens the item’s page'
+            : 'A property: {url}',
       },
     },
     {

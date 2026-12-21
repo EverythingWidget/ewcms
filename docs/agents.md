@@ -106,7 +106,7 @@ Run the check after each step.
 - **Property, not field.** An item's property is written `{ "property": "name" }`, never
   `{ "field": ... }` or `{ "bind": ... }`.
 - **Links** are objects that say what they point at: `{ "page": "pag-peop" }`,
-  `{ "item": { "source": "people", "id": "noor-vermeer" } }` or
+  `{ "item": { "source": "people", "id": "noor-vermeer" } }` (optionally with `"sub": "pag-…"` to open a fixed sub-page under that item's `[param]` route) or
   `{ "href": "https://…" }` (also `mailto:`, a path or `#anchor`). Never a bare string.
   A Button's link, a menu item and the CTA may add `"newTab": true`
   (always a new tab) or `false` (never); left out, only an external (`http(s)://`) link opens
@@ -1009,7 +1009,8 @@ the name, or change the id in the script to match.
 
 Every URL is one line in `content/routes.json`: a path that starts and ends with `/`, and the
 page id it shows. A `[param]` route is `{ "page": "pag-…", "source": "people" }`; the page
-names its `"main"` widget. Paths use a-z, 0-9, dashes, or a `[param]`. A page's slug is that
+names its `"main"` widget. A fixed sub-page under a `[param]` route (like `/people/[person]/projects/`: `"pag-…"`)
+inherits its parent's source and renders one page per item with that item in scope. Paths use a-z, 0-9, dashes, or a `[param]`. A page's slug is that
 path without the outer slashes. `"ownPage": false` on a page whose slug other slugs start with
 sends that URL to its first child page.
 

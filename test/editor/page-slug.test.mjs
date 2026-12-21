@@ -67,16 +67,15 @@ test("a [param] slug: the source picker next to it, with the site's sources", ()
   f.done();
 });
 
-test('slugProblem: slashes and [params] fine; a [param] not first, once, last; unique; not reserved', () => {
+test('slugProblem: slashes and [params] fine; fixed sub-pages under [param] allowed; unique; not reserved', () => {
   assert.equal(cleanSlug(' /people/anna/ '), 'people/anna');
-  for (const ok of ['about', 'people/anna', 'people/[person]', 'a/[b]/[c]'])
+  for (const ok of ['about', 'people/anna', 'people/[person]', 'people/[person]/projects', 'a/[b]/[c]'])
     assert.equal(slugProblem(ok), '', ok);
   const bad = {
     '': /Type a slug/,
     'A b': /a-z, 0-9/,
     'people//x': /a-z, 0-9/,
     '[x]': /No \[param\] first/,
-    'a/[b]/c': /Only \[param\] parts after/,
     'a/[b]/[b]': /only once/,
     'a/[B]': /param's name/,
     'media/x': /reserved/,

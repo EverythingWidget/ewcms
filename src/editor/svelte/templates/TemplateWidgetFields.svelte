@@ -13,7 +13,7 @@
   import { innerChoice, innerTemplates } from '../../../widgets/list/nested.js';
   import { MIN_TEXT_PX, sizeLine, textSizes } from '../../lib/small-text.js';
   import Hint from '../controls/Hint.svelte';
-  import { ITEM_LINK } from '../../../widgets/list/item-link.js';
+  import { ITEM_LINK, itemSubPages } from '../../../widgets/list/item-link.js';
   import {
     ITEMS_FROM,
     innerSourceFor,
@@ -162,6 +162,13 @@
     { value: ITEM_LINK, label: 'Item’s link', choice: true },
     ...allProperties,
   ]);
+  const subPages = $derived(itemSubPages(live.content, from));
+  const subPageOptions = $derived.by(() => {
+    const opts = [['', 'None (item page)'], ...subPages.map((p) => [p.pid, p.title])];
+    if (w.sub && !subPages.some((p) => p.pid === w.sub))
+      opts.push([w.sub, `Missing page (${w.sub})`]);
+    return opts;
+  });
   const shownValue = (f) =>
     isButtonLink(f) && w.itemLink === true ? [{ property: ITEM_LINK }] : valueOf(f);
   function writeField(f, v) {
@@ -170,6 +177,7 @@
       return live.store.batch(
         () => {
           set(`${b}/itemLink`, itemLink ? true : undefined, true);
+          if (!itemLink) set(`${b}/sub`, undefined, true);
           set(`${b}/config/link`, itemLink ? undefined : f.write ? f.write(v) : v, true);
         },
         { source: 'panel' },
@@ -271,6 +279,21 @@
         hint={helpOf(f)}
         onvalue={(v) => writeField(f, v)}
       />
+      {#if isButtonLink(f) && w.itemLink === true}
+        <Field
+          edit={`${file}#${b}/sub`}
+          label="Sub-page"
+          type="select"
+          value={w.sub || ''}
+          options={subPageOptions}
+          hint={w.sub && !subPages.some((p) => p.pid === w.sub)
+            ? 'This sub-page was deleted or is not under this source’s item page'
+            : subPages.length
+              ? 'Opens a fixed page under each item’s page'
+              : 'Add a sub-page under this source’s [param] page to link to it'}
+          onvalue={(v) => set(`${b}/sub`, v || undefined, true)}
+        />
+      {/if}
     {/if}
   {/each}
 </div>

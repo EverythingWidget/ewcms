@@ -5,6 +5,7 @@
   import SlugField from '../fields/SlugField.svelte';
   import {
     cleanSlug,
+    hasParam,
     isTemplate,
     pageIdOf,
     parentId,
@@ -41,15 +42,15 @@
       ? 'Fixed: this page’s URL can’t change.'
       : slug !== current && !error
         ? `${pathOfId(current)} → ${pathOfId(slug)}: links follow, a redirect is added.`
-        : isTemplate(slug)
+        : hasParam(slug)
           ? `One page per item: ${pathOfId(slug)}`
           : '',
   );
   const missing = $derived(isTemplate(slug) && !source);
   const hasSubs = $derived(
     !fixed &&
-      !isTemplate(key ?? '') &&
-      pageIds(files).some((k) => k !== key && !isTemplate(k) && parentId(k) === key),
+      !hasParam(key ?? '') &&
+      pageIds(files).some((k) => k !== key && !hasParam(k) && parentId(k) === key),
   );
   const ownPage = $derived(files[file]?.ownPage !== false);
   const ownSchema = $derived(

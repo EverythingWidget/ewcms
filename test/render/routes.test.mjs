@@ -278,11 +278,14 @@ test('nested [param] folders: Any or a missing property on the main widget build
   assert.match(buildRoutes(none).warnings.join('\n'), /pick the main widget/);
 });
 
-test('nested [param] folders: a page in one is no page; hrefs go to the item pages', () => {
+test('nested [param] folders: a fixed sub-page builds per item; itemHref still goes to the item page', () => {
   const c = nested({ 'people/[person]/extra': {} });
   const { routes, warnings } = buildRoutes(c);
-  assert.ok(!routes.some((r) => r.path.includes('extra')));
-  assert.match(warnings.join('\n'), /a \[param\] route has only \[param\] routes under it/);
+  assert.deepEqual(warnings, []);
+  assert.deepEqual(
+    routes.filter((r) => r.id === 'people/[person]/extra').map((r) => r.path),
+    ['/people/noor/extra/', '/people/daan/extra/'],
+  );
   const ctx = { ...c, routes };
   assert.equal(itemHref(ctx, 'people', c.sources.people[1]), '/people/daan/');
   assert.equal(itemHref(ctx, 'shoots', c.sources.shoots[0]), '/people/noor/2024/');

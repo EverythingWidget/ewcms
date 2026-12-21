@@ -1,5 +1,5 @@
 import {
-  isTemplate,
+  hasParam,
   pageFile,
   pageIdOf,
   syncedFile,
@@ -52,9 +52,9 @@ export function pageEntries(files, routes) {
       });
   }
   for (const id of ids)
-    if (isTemplate(id)) {
+    if (hasParam(id)) {
       const folder = id.slice(0, id.lastIndexOf('/'));
-      const source = pageSourceOf(files[pageFile(id, files)]);
+      const source = pageSourceOf(files, id);
       template(id, tableOf(files).pidOf.get(id), templateSection(files[pageFile(folder, files)], source));
     }
   return entries;

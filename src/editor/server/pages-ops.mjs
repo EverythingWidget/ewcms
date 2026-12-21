@@ -9,6 +9,7 @@ import {
   PATH_PARAMS,
   cleanSlug,
   isPattern,
+  hasParam,
   isTemplate,
   paramsOf,
   slugOfPage,
@@ -87,10 +88,8 @@ export function pagesOp(
   // a [param] page under a [param] page lives in it (its pages are per outer item): they go together
   const withNested = (key) => [
     key,
-    ...(isTemplate(key)
-      ? table.pages
-          .filter((r) => isTemplate(r.key) && r.key.startsWith(`${key}/`))
-          .map((r) => r.key)
+    ...(hasParam(key)
+      ? table.pages.filter((r) => r.key.startsWith(`${key}/`)).map((r) => r.key)
       : []),
   ];
   const movesOf = (pairs) =>
@@ -326,7 +325,7 @@ export function pagesOp(
     const route = own(slugNow);
     // the default language gives it its own slug (content/<lang>/routes.json): that is its URL
     const ownSlug = before[LANG_ROUTES]?.slugs?.[route.pid];
-    if (typeof ownSlug === 'string' && !isTemplate(slugNow)) return ownSlugOp(route, ownSlug);
+    if (typeof ownSlug === 'string' && !hasParam(slugNow)) return ownSlugOp(route, ownSlug);
     const to = cleanSlug(slug ?? slugNow);
     const nextSource = isTemplate(to) ? (source ?? route.source) : undefined;
     if (to === slugNow && nextSource === route.source) return fail(400, `Its slug is ${slugNow} already`);
@@ -339,8 +338,8 @@ export function pagesOp(
         group.map((k) => own(k).pid),
       );
       if (bad) return fail(400, bad);
-      if (group.length > 1 && !isTemplate(to))
-        return fail(400, `${pathOfId(group[1])} lives in it: keep a [param] last`);
+      if (group.length > 1 && !hasParam(to))
+        return fail(400, `${pathOfId(group[1])} lives in it: keep a [param] in its slug`);
       const inner = group.slice(1).find((k) => slugProblem(keyOf(k)));
       if (inner) return fail(400, `${pathOfId(inner)} lives in it: ${slugProblem(keyOf(inner))}`);
     }
@@ -405,7 +404,7 @@ export function pagesOp(
   function ownSlugOp(route, was) {
     const to = cleanSlug(slug ?? was);
     if (to === was) return fail(400, `Its slug is ${was} already`);
-    if (isTemplate(to)) return fail(400, 'A page with a slug of its own in this language has no [param]');
+    if (hasParam(to)) return fail(400, 'A page with a slug of its own in this language has no [param]');
     const bad = pageSlugProblem(to, before, [route.pid]);
     if (bad) return fail(400, bad);
     const moves = new Map([[pathOfId(was), pathOfId(to)]]);
@@ -419,7 +418,7 @@ export function pagesOp(
 
   function homeOp() {
     if (slugNow === 'home') return fail(400, 'It is the home page already');
-    if (slugNow === '404' || isTemplate(slugNow)) return fail(400, `${slugNow} can’t be the home page`);
+    if (slugNow === '404' || hasParam(slugNow)) return fail(400, `${slugNow} can’t be the home page`);
     let name = 'old-home';
     for (let n = 2; pageSlugProblem(name, before); n++) name = `old-home-${n}`;
     const from = pathOfId(slugOfPage(before, pid));
