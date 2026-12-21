@@ -161,6 +161,14 @@ export function swatchOf(theme, v) {
 }
 
 export function roleSwatch(theme, name, key, page = null) {
+  if (key === 'muted') {
+    const text = roleSwatch(theme, name, 'text', page);
+    const bg = roleSwatch(theme, name, 'background', page);
+    if (!text) return '';
+    return bg && bg !== 'transparent'
+      ? `color-mix(in oklab, ${text} 60%, ${bg})`
+      : `color-mix(in srgb, ${text} 60%, transparent)`;
+  }
   const v = rolesOf(theme, name)[key];
   if (v === undefined) return '';
   if (v === 'transparent' || v === 'glass') return 'transparent';

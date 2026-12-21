@@ -10,6 +10,7 @@ export const STACK_TYPES = [
   ['image', 'Image'],
   ['button', 'Button'],
   ['list', 'List'],
+  ['icon', 'Icon'],
   ['details', 'Summary and details'],
 ];
 export const typeLabel = (type) => widgetType(type)?.label || STACK_TYPES.find(([t]) => t === type)?.[1] || type;
@@ -25,6 +26,7 @@ export function newStackWidget(type, property = 'title', open = 'View', listProp
   if (type === 'details') return { type: 'details', config: { several: false, icon: 'plus' } };
   if (type === 'image') return { type: 'image', src: [{ property }] };
   if (type === 'button') return { type: 'button', label: open, itemLink: true, config: {} };
+  if (type === 'icon') return { type: 'icon', config: {} };
   return { type: 'text', body: [{ style: 'paragraph', text: [{ property }] }] };
 }
 

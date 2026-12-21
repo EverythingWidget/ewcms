@@ -842,6 +842,61 @@
           }
         }
       ]
+    },
+    {
+      "id": "sec-sh44",
+      "widgets": [
+        {
+          "id": "wdg-sh43",
+          "type": "text",
+          "body": [
+            {
+              "style": "label",
+              "text": [
+                {
+                  "t": "Widget"
+                }
+              ]
+            },
+            {
+              "style": "subheading",
+              "text": [
+                {
+                  "t": "Icon"
+                }
+              ]
+            }
+          ],
+          "layout": {
+            "base": {
+              "col": 1,
+              "span": 64,
+              "row": 1
+            },
+            "phone": {
+              "col": 1,
+              "span": 60,
+              "row": 1
+            }
+          }
+        },
+        {
+          "type": "icon",
+          "id": "wdg-sh42",
+          "layout": {
+            "base": {
+              "col": 1,
+              "span": 8,
+              "row": 6
+            },
+            "phone": {
+              "col": 1,
+              "span": 12,
+              "row": 6
+            }
+          }
+        }
+      ]
     }
   ]
 }

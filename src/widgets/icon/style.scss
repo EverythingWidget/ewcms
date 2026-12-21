@@ -1,0 +1,51 @@
+.icon-widget {
+  --icon-size: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-accent);
+  line-height: 0;
+}
+
+.icon-widget--small {
+  --icon-size: 20px;
+}
+
+.icon-widget--medium {
+  --icon-size: 28px;
+}
+
+.icon-widget--large {
+  --icon-size: 40px;
+}
+
+.icon-widget--text {
+  color: var(--color-text);
+}
+
+.icon-widget--muted {
+  color: var(--smart-faded);
+}
+
+.icon-widget--accent {
+  color: var(--color-accent);
+}
+
+.icon-widget__svg {
+  display: block;
+  width: var(--icon-size);
+  height: var(--icon-size);
+  flex-shrink: 0;
+}
+
+.wgt--icon:not(.wgt--auto) .icon-widget {
+  width: 100%;
+  height: 100%;
+
+  .icon-widget__svg {
+    width: auto;
+    height: 100%;
+    max-width: 100%;
+    aspect-ratio: 1;
+  }
+}
