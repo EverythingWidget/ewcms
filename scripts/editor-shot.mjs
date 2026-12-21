@@ -96,7 +96,8 @@ export async function startDevServer({ root = DEFAULT_SERVE_ROOT, command, ready
   let stderr = '';
   child.stderr.on('data', (d) => (stderr += d));
   const exited = new Promise((done) => child.once('exit', (code) => done(code)));
-  const origin = `http://127.0.0.1:${port}`;
+  const candidates = [`http://127.0.0.1:${port}`, `http://[::1]:${port}`, `http://localhost:${port}`];
+  let origin = candidates[0];
   const stop = async () => {
     killTree(child);
     await Promise.race([exited, new Promise((r) => setTimeout(r, 5000))]);
@@ -121,12 +122,14 @@ export async function startDevServer({ root = DEFAULT_SERVE_ROOT, command, ready
       throw new Error(`dev server exited early (${earlyExit}): ${stderr.trim()}`);
     }
     try {
-      await fetch(origin, { signal: AbortSignal.timeout(2000) });
+      origin = await Promise.any(
+        candidates.map((candidate) => fetch(candidate, { signal: AbortSignal.timeout(2000) }).then(() => candidate))
+      );
       break;
     } catch {
       if (Date.now() > deadline) {
         await close();
-        throw new Error(`dev server did not listen on ${origin}: ${stderr.trim()}`);
+        throw new Error(`dev server did not listen on ${candidates.join(', ')}: ${stderr.trim()}`);
       }
       await new Promise((r) => setTimeout(r, 200));
     }

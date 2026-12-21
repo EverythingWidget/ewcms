@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createServer } from 'node:net';
 import { test } from 'node:test';
 import { DEFAULT_SERVE_ROOT, parseArgs, resolveServedUrl, startDevServer, withDevServer } from '../../scripts/editor-shot.mjs';
 
@@ -73,3 +74,23 @@ test('a server that exits early reports its stderr', async () => {
   );
 });
 
+
+const ipv6Loopback = () =>
+  new Promise((done) => {
+    const probe = createServer();
+    probe.once('error', () => done(false));
+    probe.listen(0, '::1', () => probe.close(() => done(true)));
+  });
+
+test('a server bound only to ::1 is detected and URLs resolve against it', async (t) => {
+  if (!(await ipv6Loopback())) return t.skip('IPv6 loopback unavailable');
+  const ipv6Server = (port) => [process.execPath, '-e', `require('node:http').createServer((q,s)=>s.end('v6')).listen(${port},'::1')`];
+  const server = await startDevServer({ command: ipv6Server, readyTimeoutMs: 10000 });
+  try {
+    assert.match(server.origin, /^http:\/\/(\[::1\]|localhost):\d+$/);
+    assert.equal(await (await fetch(server.url('/'))).text(), 'v6');
+  } finally {
+    await server.close();
+  }
+  assert.equal(alive(server.child.pid), false);
+});
