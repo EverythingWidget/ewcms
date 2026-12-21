@@ -1,4 +1,8 @@
 {
   "version": 1,
-  "images": {}
+  "images": {
+    "sample/example.jpg": {
+      "alt": "A soft blue and green colour gradient"
+    }
+  }
 }

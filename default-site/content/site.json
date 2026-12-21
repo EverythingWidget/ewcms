@@ -4,5 +4,10 @@
   "mediaUrl": "",
   "lang": "en",
   "robots": "index",
-  "social": []
+  "social": [
+    {
+      "label": "GitHub",
+      "url": "https://github.com/EverythingWidget/ewcms"
+    }
+  ]
 }

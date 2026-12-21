@@ -19,7 +19,7 @@
               "style": "label",
               "text": [
                 {
-                  "t": "About"
+                  "t": "Built with ewcms"
                 }
               ]
             },
@@ -27,7 +27,7 @@
               "style": "title",
               "text": [
                 {
-                  "t": "Built with ewcms"
+                  "t": "About"
                 }
               ]
             },
@@ -63,18 +63,10 @@
           "type": "text",
           "body": [
             {
-              "style": "subheading",
-              "text": [
-                {
-                  "t": "What it is"
-                }
-              ]
-            },
-            {
               "style": "paragraph",
               "text": [
                 {
-                  "t": "A site is only its own things: content (JSON files in git), images, a theme and a config file. ewcms builds everything else. Every page is prerendered to static HTML; the browser then takes over as a single-page app with GSAP page transitions."
+                  "t": "ewcms is a static site engine with an in-page editor, built so agents and developers produce websites the same way. Content lives as JSON in git; every page is prerendered to HTML."
                 }
               ]
             }
@@ -83,182 +75,12 @@
             "base": {
               "col": 1,
               "span": 64,
-              "row": 4
+              "row": 1
             },
             "phone": {
               "col": 1,
               "span": 60,
-              "row": 4
-            }
-          }
-        }
-      ]
-    },
-    {
-      "id": "sec-st19",
-      "widgets": [
-        {
-          "id": "wdg-st20",
-          "type": "text",
-          "body": [
-            {
-              "style": "subheading",
-              "text": [
-                {
-                  "t": "Core technical points"
-                }
-              ]
-            },
-            {
-              "style": "paragraph",
-              "list": "bullet",
-              "text": [
-                {
-                  "t": "Vanilla JS and SCSS on the public site, built with "
-                },
-                {
-                  "t": "Vite",
-                  "marks": [
-                    "b"
-                  ]
-                },
-                {
-                  "t": "; no framework ships to visitors."
-                }
-              ]
-            },
-            {
-              "style": "paragraph",
-              "list": "bullet",
-              "text": [
-                {
-                  "t": "The editor (Svelte 5) runs in the dev server only and never ships."
-                }
-              ]
-            },
-            {
-              "style": "paragraph",
-              "list": "bullet",
-              "text": [
-                {
-                  "t": "Pages are sections of widgets on a square "
-                },
-                {
-                  "t": "120-column grid",
-                  "marks": [
-                    "b"
-                  ]
-                },
-                {
-                  "t": " (60 on phones)."
-                }
-              ]
-            },
-            {
-              "style": "paragraph",
-              "list": "bullet",
-              "text": [
-                {
-                  "t": "Each site owns its theme (tokens and fonts); the engine’s chrome and widgets read it."
-                }
-              ]
-            }
-          ],
-          "layout": {
-            "base": {
-              "col": 1,
-              "span": 64,
-              "row": 4
-            },
-            "phone": {
-              "col": 1,
-              "span": 60,
-              "row": 4
-            }
-          }
-        }
-      ]
-    },
-    {
-      "id": "sec-st21",
-      "widgets": [
-        {
-          "id": "wdg-st22",
-          "type": "text",
-          "body": [
-            {
-              "style": "subheading",
-              "text": [
-                {
-                  "t": "Features"
-                }
-              ]
-            },
-            {
-              "style": "paragraph",
-              "list": "bullet",
-              "text": [
-                {
-                  "t": "Widgets: text, image, button, hero, lists, contact form; sites can add their own."
-                }
-              ]
-            },
-            {
-              "style": "paragraph",
-              "list": "bullet",
-              "text": [
-                {
-                  "t": "Sources: lists like people or projects that grids and item pages pull from."
-                }
-              ]
-            },
-            {
-              "style": "paragraph",
-              "list": "bullet",
-              "text": [
-                {
-                  "t": "Media: local images resized to WebP, or uploads to Cloudflare R2."
-                }
-              ]
-            },
-            {
-              "style": "paragraph",
-              "list": "bullet",
-              "text": [
-                {
-                  "t": "Animations and page transitions with a curtain showing the next page’s name."
-                }
-              ]
-            },
-            {
-              "style": "paragraph",
-              "list": "bullet",
-              "text": [
-                {
-                  "t": "SEO: titles, descriptions, social images, sitemap.xml, robots.txt and redirects."
-                }
-              ]
-            },
-            {
-              "style": "paragraph",
-              "list": "bullet",
-              "text": [
-                {
-                  "t": "Deploys as static files with a Cloudflare Pages Function for the contact form."
-                }
-              ]
-            }
-          ],
-          "layout": {
-            "base": {
-              "col": 1,
-              "span": 64,
-              "row": 4
-            },
-            "phone": {
-              "col": 1,
-              "span": 60,
-              "row": 4
+              "row": 1
             }
           }
         }

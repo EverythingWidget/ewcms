@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "label": "Examples",
+  "title": "name",
+  "properties": [
+    {
+      "key": "name",
+      "label": "Name",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "role",
+      "label": "Role",
+      "type": "text",
+      "width": "half",
+      "list": true
+    },
+    {
+      "key": "link",
+      "label": "Link",
+      "type": "link"
+    }
+  ]
+}

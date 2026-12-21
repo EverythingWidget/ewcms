@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "first-item",
+      "name": "First item",
+      "role": "An example entry",
+      "link": {
+        "page": "pag-about"
+      }
+    },
+    {
+      "id": "second-item",
+      "name": "Second item",
+      "role": "Edit or remove it",
+      "link": {
+        "page": "pag-about"
+      }
+    },
+    {
+      "id": "third-item",
+      "name": "Third item",
+      "role": "Lists read from a source",
+      "link": {
+        "page": "pag-about"
+      }
+    }
+  ]
+}
