@@ -4,6 +4,7 @@ export const HEADER_BORDERS = Object.freeze(['none', 'thin', 'medium', 'thick'])
 export const HEADER_BORDER_COLORS = Object.freeze(['line', 'text', 'accent']);
 export const HEADER_SHADOWS = Object.freeze(['none', 'soft', 'medium']);
 export const HEADER_SUBMENU_STYLES = Object.freeze(['dropdown', 'mega']);
+export const HEADER_POSITIONS = Object.freeze(['fixed', 'static']);
 
 export const HEADER_LOOK_KEYS = [
   'logoSize',
@@ -21,6 +22,8 @@ export const headerBorderColorOf = (v) => (HEADER_BORDER_COLORS.includes(v) ? v 
 export const headerShadowOf = (v) => (HEADER_SHADOWS.includes(v) ? v : 'none');
 export const headerSubmenuStyleOf = (v) =>
   HEADER_SUBMENU_STYLES.includes(v) ? v : 'dropdown';
+export const headerPositionOf = (v) => (HEADER_POSITIONS.includes(v) ? v : 'fixed');
+export const headerOverlayOf = (v) => v === true;
 
 export function checkHeaderSurface(h) {
   const out = [];
@@ -43,6 +46,17 @@ export function checkHeaderSurface(h) {
   return out;
 }
 
+export function checkHeaderLayout(h) {
+  const out = [];
+  if (h?.position !== undefined && !HEADER_POSITIONS.includes(h.position))
+    out.push(
+      `"position" must be ${HEADER_POSITIONS.map((v) => JSON.stringify(v)).join(', ')}, not ${JSON.stringify(h.position)}`,
+    );
+  if (h?.overlay !== undefined && typeof h.overlay !== 'boolean')
+    out.push(`"overlay" must be true or false, not ${JSON.stringify(h.overlay)}`);
+  return out;
+}
+
 export function headerSurfaceAttrs(header) {
   const border = headerBorderOf(header?.border);
   const borderColor = headerBorderColorOf(header?.borderColor);
@@ -53,6 +67,8 @@ export function headerSurfaceAttrs(header) {
     if (borderColor !== 'line') attrs.push(`data-border-color="${borderColor}"`);
   }
   if (shadow !== 'none') attrs.push(`data-shadow="${shadow}"`);
+  if (headerPositionOf(header?.position) === 'static') attrs.push('data-position="static"');
+  if (headerOverlayOf(header?.overlay)) attrs.push('data-overlay');
   return attrs.length ? ` ${attrs.join(' ')}` : '';
 }
 

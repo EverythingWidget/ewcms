@@ -42,6 +42,29 @@
     box-shadow: 0 8px 24px rgb(15 23 42 / 0.18);
   }
 
+  &[data-position='static'] {
+    position: relative;
+    inset: auto;
+  }
+
+  &[data-overlay] {
+    transition:
+      background-color 0.25s var(--ease-out),
+      border-color 0.25s var(--ease-out),
+      box-shadow 0.25s var(--ease-out);
+
+    &[data-position='static'] {
+      position: absolute;
+      inset: 0 0 auto;
+    }
+
+    &:not([data-scrolled]) {
+      background-color: transparent;
+      border-bottom-color: transparent;
+      box-shadow: none;
+    }
+  }
+
   > * {
     pointer-events: auto;
   }

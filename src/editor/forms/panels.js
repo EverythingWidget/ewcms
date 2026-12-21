@@ -25,6 +25,8 @@ import { isExternal } from '../../render/helpers.js';
 import {
   headerBorderColorOf,
   headerBorderOf,
+  headerOverlayOf,
+  headerPositionOf,
   headerShadowOf,
   headerSubmenuStyleOf,
 } from '../../render/theme/header-look.js';
@@ -87,6 +89,10 @@ export function headerFormSchema(live, { tab = 'style', phone = false } = {}) {
               ptr: `/header/${rowsKey}`,
               value: headerRows(lookValue(live, rowsKey)) ?? undefined,
             };
+          if (f.pointer === '/position')
+            return { ...f, value: headerPositionOf(live.get(HEADER_FILE, '/position')) };
+          if (f.pointer === '/overlay')
+            return { ...f, value: headerOverlayOf(live.get(HEADER_FILE, '/overlay')) };
           if (f.write === 'header-look') {
             const key = f.pointer.slice(1);
             const shown =

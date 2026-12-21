@@ -4,7 +4,7 @@ import { headerRowsCss } from '../render/shell/header-rows.js';
 import { logoSizeStyle } from '../render/shell/logo-size.js';
 import { HEADER_AREAS, areaOf, areaStyle } from '../render/shell/header-menu.js';
 import { applyPalette } from '../client/palette.js';
-import { headerBorderColorOf, headerBorderOf, headerShadowOf } from '../render/theme/header-look.js';
+import { headerBorderColorOf, headerBorderOf, headerOverlayOf, headerPositionOf, headerShadowOf } from '../render/theme/header-look.js';
 
 const ROOT_BLOCK = /\s*:root:root\s*\{[^}]*\}/g;
 
@@ -126,4 +126,7 @@ export function applyHeaderSurface(doc, header) {
   }
   if (shadow !== 'none') el.setAttribute('data-shadow', shadow);
   else el.removeAttribute('data-shadow');
+  if (headerPositionOf(header?.position) === 'static') el.setAttribute('data-position', 'static');
+  else el.removeAttribute('data-position');
+  el.toggleAttribute('data-overlay', headerOverlayOf(header?.overlay));
 }

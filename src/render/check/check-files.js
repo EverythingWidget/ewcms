@@ -24,7 +24,7 @@ import {
 import { checkHeaderRows, HEADER_ROW_KEYS } from '../shell/header-rows.js';
 import { CTA_STYLES, HEADER_AREA_KEYS, checkArea, checkMenu } from '../shell/header-menu.js';
 import { logoSizeProblems } from '../shell/logo-size.js';
-import { oldHeaderLookKeys } from '../theme/header-look.js';
+import { checkHeaderLayout, oldHeaderLookKeys } from '../theme/header-look.js';
 import { roleColorsProblems } from '../theme/colors.js';
 import { BANNER_LOOK } from '../consent.js';
 import { SITE_SLOTS, unbalancedProblems } from '../custom-code.js';
@@ -209,6 +209,8 @@ const HEADER_KEYS = [
   'cta',
   'socialIcons',
   'phoneToggle',
+  'position',
+  'overlay',
   'roleColorsName',
   ...HEADER_ROW_KEYS,
   ...HEADER_AREA_KEYS,
@@ -241,6 +243,7 @@ function checkHeader(d) {
         ]),
   ];
   out.push(...phoneToggleProblems(d.phoneToggle));
+  out.push(...checkHeaderLayout(d));
   out.push(...roleColorsProblems(d.roleColorsName));
   out.push(...checkHeaderRows(d));
   out.push(...checkMenu(d), ...['logoArea', 'ctaArea', 'socialArea'].flatMap((k) => checkArea(d, k)));

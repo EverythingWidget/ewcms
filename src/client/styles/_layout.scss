@@ -94,6 +94,9 @@
 :root {
   --nav-h: var(--header-h, 0px);
 }
+:root:has([data-header][data-position='static']:not([data-overlay])) {
+  --nav-h: 0px;
+}
 [data-router-view] > .sec:nth-child(1 of :not([hidden])) {
   padding-top: var(--nav-h);
 }

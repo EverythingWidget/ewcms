@@ -27,6 +27,8 @@ export const HEADER_LIVE_KEYS = [
   'border',
   'borderColor',
   'shadow',
+  'position',
+  'overlay',
 ];
 
 export const IN_PLACE = [FOOTER, ANIMATIONS, THEME];

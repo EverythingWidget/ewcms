@@ -116,6 +116,24 @@
           "write": "header-rows"
         },
         {
+          "file": "header.json",
+          "pointer": "/position",
+          "label": "Position",
+          "type": "seg",
+          "unset": "fixed",
+          "options": [
+            ["fixed", "Fixed"],
+            ["static", "Static"]
+          ]
+        },
+        {
+          "file": "header.json",
+          "pointer": "/overlay",
+          "label": "Overlay hero",
+          "type": "boolean",
+          "unset": false
+        },
+        {
           "pointer": "/border",
           "label": "Border",
           "type": "seg",

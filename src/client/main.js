@@ -19,7 +19,7 @@ import { watchRows } from './modules/rows.js';
 import { anchors } from './modules/anchors.js';
 import { backdrop } from './modules/backdrop.js';
 import { fitText } from './modules/fit.js';
-import { watchNavHeight } from './modules/navbar.js';
+import { watchHeaderOverlay, watchNavHeight } from './modules/navbar.js';
 import { watchGutter } from './modules/gutter.js';
 import { initConsent } from './consent.js';
 import listClient from '../widgets/list/client.js';
@@ -219,6 +219,7 @@ const FONT_WAIT_MS = 1500;
 async function start() {
   if (import.meta.env.DEV) connectEditor();
   watchNavHeight();
+  watchHeaderOverlay();
   watchGutter();
   initMenu();
   initConsent();
