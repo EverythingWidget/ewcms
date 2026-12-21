@@ -19,6 +19,7 @@
   import DividerShapePicker from '../sections/DividerShapePicker.svelte';
   import EasePicker from '../animations/EasePicker.svelte';
   import CodeEditor from '../controls/CodeEditor.svelte';
+  import RichField from './RichField.svelte';
   import Slider from '../controls/Slider.svelte';
   import { fallback, openMedia, imageLine, thumbUrl, media } from '../state/media.svelte.js';
   import { editorName, imageKeys, imageName } from '../../lib/editor-name.js';
@@ -455,6 +456,8 @@
     <EasePicker {gsap} value={own} compact onpick={put} />
   {:else if type === 'code'}
     <CodeEditor value={own} {label} onvalue={put} />
+  {:else if type === 'rich'}
+    <RichField id={uid} value={own} {label} {onfocus} onvalue={put} />
   {:else if type === 'slider'}
     <Slider value={own} {min} {max} {step} {unit} {label} id={uid} {disabled} {onfocus} onvalue={put} />
   {:else if type === 'select'}

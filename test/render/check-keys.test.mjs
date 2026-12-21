@@ -109,11 +109,11 @@ const FILES = [
     /header item 1 \(mn-home\): a link path starts with \//,
   ],
   [
-    'a text line with "indent"',
+    'a text line with "spacing"',
     HOME,
-    (d) => (d.sections[0].widgets[0].body[0].indent = 2),
-    (d) => delete d.sections[0].widgets[0].body[0].indent,
-    /body\.0": "indent" is not a line key \(style, list, fit, align, text\)/,
+    (d) => (d.sections[0].widgets[0].body[0].spacing = 2),
+    (d) => delete d.sections[0].widgets[0].body[0].spacing,
+    /body\.0": "spacing" is not a line key \(style, list, indent, quote, fit, align, text\)/,
   ],
   [
     'a text run with "href"',

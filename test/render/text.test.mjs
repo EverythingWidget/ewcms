@@ -1,7 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import textWidget from '../../src/widgets/text/index.js';
 import {
   checkBody,
+  clearFormatting,
+  indentList,
+  toggleQuote,
   plainText,
   lineText,
   bodyOf,
@@ -37,7 +41,7 @@ test('text: a body is checked line by line, run by run', () => {
     ]),
     [
       '"body.0.style" must be one of title, heading, subheading, statement, paragraph, label, small',
-      '"body.0.text.0.marks" must be a list of b, i',
+      '"body.0.text.0.marks" must be a list of b, i, s',
       '"body.0.text.1.property" must be a property name',
       '"body.0.text.2": a count is a property now: { "property": "<source>" } shows its length',
       '"body.0.text.3" must be { t } or { property }',
@@ -216,4 +220,160 @@ test('setLineAlign changes only its own line and left removes align', () => {
   ]);
   assert.deepEqual(alignLine(centred, 1, 'left')[1], { style: 'paragraph', text: [{ t: 'b' }] });
   assert.equal(body[0].align, undefined);
+});
+
+test('checkBody accepts s mark, quote: true, and indent 1..3 on list lines; rejects invalid combinations', () => {
+  assert.deepEqual(
+    checkBody([
+      { style: 'paragraph', text: [{ t: 'struck', marks: ['b', 'i', 's'] }] },
+      { style: 'subheading', quote: true, text: [{ t: 'Quoted' }] },
+      { style: 'paragraph', list: 'bullet', text: [{ t: 'Top' }] },
+      { style: 'paragraph', list: 'bullet', indent: 1, text: [{ t: 'One' }] },
+      { style: 'paragraph', list: 'number', indent: 3, text: [{ t: 'Three' }] },
+    ]),
+    [],
+  );
+  assert.match(
+    checkBody([{ style: 'paragraph', indent: 1, text: [{ t: 'x' }] }])[0],
+    /only allowed on a list line/,
+  );
+  assert.match(
+    checkBody([{ style: 'paragraph', list: 'bullet', indent: 0, text: [{ t: 'x' }] }])[0],
+    /whole number from 1 to 3/,
+  );
+  assert.match(
+    checkBody([{ style: 'paragraph', list: 'bullet', indent: 4, text: [{ t: 'x' }] }])[0],
+    /whole number from 1 to 3/,
+  );
+  assert.match(
+    checkBody([{ style: 'paragraph', list: 'bullet', quote: true, text: [{ t: 'x' }] }])[0],
+    /"quote" and "list" cannot be used together/,
+  );
+  assert.match(
+    checkBody([{ style: 'paragraph', quote: false, text: [{ t: 'x' }] }])[0],
+    /"body\.0\.quote" must be true/,
+  );
+});
+
+test('renderBody renders <s>, consecutive quote lines in one <blockquote>, and nested <ul>/<ol> by indent', () => {
+  const html = renderBody(
+    [
+      { style: 'paragraph', text: [{ t: 'old', marks: ['s'] }] },
+      { style: 'paragraph', quote: true, text: [{ t: 'Q1' }] },
+      { style: 'subheading', quote: true, text: [{ t: 'Q2' }] },
+      { style: 'paragraph', list: 'bullet', text: [{ t: 'A' }] },
+      { style: 'paragraph', list: 'bullet', indent: 1, text: [{ t: 'B' }] },
+      { style: 'paragraph', list: 'number', indent: 2, text: [{ t: 'C' }] },
+      { style: 'paragraph', list: 'bullet', text: [{ t: 'D' }] },
+    ],
+    { href: (l) => l.href },
+  );
+  assert.match(html, /<s>old<\/s>/);
+  assert.equal((html.match(/<blockquote/g) || []).length, 1);
+  assert.match(html, /<blockquote[^>]*><p[^>]*>Q1<\/p><h3[^>]*>Q2<\/h3><\/blockquote>/);
+  assert.match(html, /<ul[^>]*><li[^>]*>A<ul[^>]*><li[^>]*>B<ol[^>]*><li[^>]*>C<\/li><\/ol><\/li><\/ul><\/li><li[^>]*>D<\/li><\/ul>/);
+});
+
+test('toggleMark s, toggleQuote, indentList, and clearFormatting work cleanly', () => {
+  const start = [
+    {
+      style: 'heading',
+      quote: true,
+      align: 'center',
+      text: [
+        { t: 'Hello ', marks: ['b', 's'], link: { href: 'https://example.com' } },
+        { t: 'world', marks: ['i'] },
+      ],
+    },
+  ];
+  const clearedSel = clearFormatting(start, { line: 0, at: 0 }, { line: 0, at: 6 });
+  assert.deepEqual(clearedSel, [
+    { style: 'paragraph', text: [{ t: 'Hello ' }, { t: 'world', marks: ['i'] }] },
+  ]);
+  const clearedCaret = clearFormatting(start, { line: 0, at: 2 }, { line: 0, at: 2 });
+  assert.deepEqual(clearedCaret, [{ style: 'paragraph', text: [{ t: 'Hello world' }] }]);
+
+  const quoted = toggleQuote(
+    [{ style: 'paragraph', list: 'bullet', indent: 2, text: [{ t: 'Item' }] }],
+    { line: 0, at: 0 },
+    { line: 0, at: 4 },
+  );
+  assert.deepEqual(quoted, [{ style: 'paragraph', quote: true, text: [{ t: 'Item' }] }]);
+  assert.deepEqual(toggleQuote(quoted, { line: 0, at: 0 }, { line: 0, at: 4 }), [
+    { style: 'paragraph', text: [{ t: 'Item' }] },
+  ]);
+
+  const list = [{ style: 'paragraph', list: 'bullet', text: [{ t: 'Item' }] }];
+  const in1 = indentList(list, { line: 0, at: 0 }, { line: 0, at: 0 }, 1);
+  assert.equal(in1[0].indent, 1);
+  const in3 = indentList(in1, { line: 0, at: 0 }, { line: 0, at: 0 }, 5);
+  assert.equal(in3[0].indent, 3);
+  const out0 = indentList(in3, { line: 0, at: 0 }, { line: 0, at: 0 }, -5);
+  assert.equal(out0[0].indent, undefined);
+});
+
+test('Text widget bound to a Source item rich property renders full HTML while plain text renders unchanged', () => {
+  const ctx = {
+    pages: {},
+    sources: {
+      posts: [
+        {
+          id: 'launch',
+          title: 'Launch Day',
+          body: [
+            { style: 'heading', text: [{ t: 'Release Notes' }] },
+            {
+              style: 'paragraph',
+              text: [
+                { t: 'Bold', marks: ['b'] },
+                { t: ' ' },
+                { t: 'italic', marks: ['i'] },
+                { t: ' ' },
+                { t: 'struck', marks: ['s'] },
+                { t: ' ' },
+                { t: 'docs', link: { href: 'https://example.com' } },
+              ],
+            },
+            { style: 'paragraph', quote: true, text: [{ t: 'Ship it.' }] },
+            { style: 'paragraph', list: 'bullet', text: [{ t: 'One' }] },
+            { style: 'paragraph', list: 'bullet', indent: 1, text: [{ t: 'Two' }] },
+          ],
+        },
+      ],
+    },
+    schemas: {
+      posts: {
+        label: 'Posts',
+        title: 'title',
+        properties: [
+          { key: 'title', label: 'Title', type: 'text' },
+          { key: 'body', label: 'Body', type: 'rich' },
+        ],
+      },
+    },
+  };
+  const widget = {
+    source: 'posts',
+    item: ctx.sources.posts[0],
+    ed: () => '',
+  };
+  const richHtml = textWidget.render(
+    { body: [{ style: 'paragraph', text: [{ property: 'body' }] }], config: {} },
+    ctx,
+    widget,
+  );
+  assert.match(richHtml, /<h2[^>]*>Release Notes<\/h2>/);
+  assert.match(richHtml, /<strong>Bold<\/strong>/);
+  assert.match(richHtml, /<em>italic<\/em>/);
+  assert.match(richHtml, /<s>struck<\/s>/);
+  assert.match(richHtml, /<a href="https:\/\/example\.com">docs<\/a>/);
+  assert.match(richHtml, /<blockquote[^>]*><p[^>]*>Ship it\.<\/p><\/blockquote>/);
+  assert.match(richHtml, /<ul[^>]*><li[^>]*>One<ul[^>]*><li[^>]*>Two<\/li><\/ul><\/li><\/ul>/);
+
+  const plainHtml = textWidget.render(
+    { body: [{ style: 'title', text: [{ property: 'title' }] }], config: {} },
+    ctx,
+    widget,
+  );
+  assert.match(plainHtml, /<h1[^>]*><span[^>]*>Launch Day<\/span><\/h1>/);
 });

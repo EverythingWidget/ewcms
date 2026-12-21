@@ -27,6 +27,7 @@ test('#144: the Properties tab names its types as before', () => {
   assert.deepEqual(PROPERTY_TYPE_NAMES, {
     text: 'Text',
     multiline: 'Multiline',
+    rich: 'Rich text',
     number: 'Number',
     image: 'Image',
     images: 'Images',

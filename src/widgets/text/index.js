@@ -1,7 +1,21 @@
 import { esc, html, editable } from '../../render/helpers.js';
-import { PLACEHOLDER, checkBody, lineText, renderBody } from '../../render/text.js';
-import { knownName, segmentLabel, segmentText } from '../../render/layout/segments.js';
+import {
+  PLACEHOLDER,
+  checkBody,
+  isBlankBody,
+  isRichBody,
+  lineText,
+  renderBody,
+} from '../../render/text.js';
+import {
+  dotted,
+  knownName,
+  segmentLabel,
+  segmentText,
+  segmentValue,
+} from '../../render/layout/segments.js';
 import { keysOf } from '../../render/layout/bindings.js';
+import { schemaOf } from '../../render/content/schemas.js';
 import { hrefOf } from '../../render/hrefs.js';
 import { ROLES, roleOf } from '../../render/theme/colors-model.js';
 import { STYLE_KEYS } from '../list/item-style.js';
@@ -58,10 +72,41 @@ const spacerBody = (body) =>
   (Array.isArray(body) &&
     body.every((line) => !Array.isArray(line?.text) || line.text.every(blankRun)));
 
+function isRichProperty(ctx, source, name) {
+  const d = dotted(name);
+  const set = d ? d.set : source;
+  const key = d ? d.field : name;
+  if (!set || !key) return false;
+  return (schemaOf(ctx, set)?.properties || []).some((f) => f.key === key && f.type === 'rich');
+}
+
+function expandRichBindings(body, scope, ctx, source) {
+  const out = [];
+  for (const line of body) {
+    const runs = Array.isArray(line?.text) ? line.text : [];
+    const single = runs.length === 1 && typeof runs[0]?.property === 'string' && !runs[0].format;
+    if (!single) {
+      out.push(line);
+      continue;
+    }
+    const r = runs[0];
+    const val = segmentValue(r, scope);
+    if (isRichBody(val) && val.length > 0 && !isBlankBody(val)) {
+      out.push(...val);
+      continue;
+    }
+    if (Array.isArray(val) && val.length === 0 && isRichProperty(ctx, source, r.property)) {
+      if (editable) out.push(line);
+      continue;
+    }
+    out.push(line);
+  }
+  return out;
+}
+
 export const text = {
   type: 'text',
   pageItem: true,
-  // 80 of 120 columns, so a heading or a paragraph does not wrap at every word.
   added: { size: 'auto', span: 80 },
   label: 'Text',
   icon: 'font',
@@ -104,13 +149,12 @@ export const text = {
     ...(widget.body === undefined ? [] : checkBody(widget.body)),
     ...cardProblems(widget.config),
   ],
-  // A title with a property in it names the item, not the page.
   pageTitle: (widget) =>
     Array.isArray(widget.body) && widget.body.some((l) => l?.style === 'title')
       ? { title: lineText(widget.body, 'title') }
       : null,
   render: (s, ctx, widget) => {
-    const body = Array.isArray(s.body) ? s.body : [];
+    const rawBody = Array.isArray(s.body) ? s.body : [];
     const scope = {
       item: widget.item,
       sources: ctx.sources,
@@ -119,6 +163,7 @@ export const text = {
       parent: widget.parent,
       keysOfSet: (set) => keysOf(ctx, set),
     };
+    const body = expandRichBindings(rawBody, scope, ctx, widget.source);
     const known = editable ? (name) => knownName(name, scope) : null;
     const value = (r) => segmentText(r, scope) || (editable ? segmentLabel(r) : '');
     const firstTitle = body.findIndex((l) => l?.style === 'title');

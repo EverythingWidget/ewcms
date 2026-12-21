@@ -3,6 +3,7 @@ import { itemsOf, schemaFile, sourceIdOf } from '../../../render/content/files.j
 import { itemTitle, newItemOf, schemaOf } from '../../../render/content/schemas.js';
 import { controlOf } from '../../../render/content/property-types.js';
 import { asLink } from '../../../render/hrefs.js';
+import { plainText } from '../../../render/text.js';
 
 export const linkText = (v) => {
   const l = asLink(v);
@@ -23,7 +24,7 @@ export const itemName = (item, schema) => itemTitle(item, schema) || 'Untitled';
 export const itemMeta = (item, schema) =>
   (schema.properties || [])
     .filter((f) => f.list && item?.[f.key] !== undefined && item[f.key] !== '')
-    .map((f) => (f.type === 'link' ? linkText(item[f.key]) : item[f.key]))
+    .map((f) => (f.type === 'link' ? linkText(item[f.key]) : f.type === 'rich' ? plainText(item[f.key]).trim() : item[f.key]))
     .filter((v) => v !== '')
     .join(' · ') ||
   item?.id ||
@@ -42,7 +43,7 @@ function fieldOf(file, i, path, f, label = f.label) {
     edit: `${file}#${ptr}`,
     ptr,
     type: controlOf(f.type),
-    half: f.width === 'half' && f.type !== 'link',
+    half: f.width === 'half' && f.type !== 'link' && f.type !== 'rich',
     help: f.help || '',
     ...(f.options ? { options: f.options.map((o) => [o, o]) } : {}),
   };

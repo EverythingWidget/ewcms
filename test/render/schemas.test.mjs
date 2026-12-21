@@ -50,7 +50,7 @@ test('schema files: their own name, not a source; checked as a schema', () => {
     checkContent('sources/people.schema.json', { version: 1, title: 'x', properties: [{}] }),
     [
       'property 1: needs a "key"',
-      'property 1: "type" must be one of text, multiline, number, image, images, link, choice, boolean, date',
+      'property 1: "type" must be one of text, multiline, rich, number, image, images, link, choice, boolean, date',
       '"title" must be the key of one of its properties',
     ],
   );
@@ -287,4 +287,70 @@ test('editor: half fields pair with the next half; a lone half takes the row', a
     ],
   );
   assert.equal(fields[6].edit, 'sources/people.json#/items/0/images/0');
+});
+
+test('rich property: checkItems accepts valid rich bodies and flags malformed ones', () => {
+  const schema = {
+    label: 'Posts',
+    title: 'title',
+    properties: [
+      { key: 'title', label: 'Title', type: 'text', required: true },
+      { key: 'body', label: 'Body', type: 'rich', required: true },
+    ],
+  };
+  assert.deepEqual(
+    checkItems(
+      [
+        {
+          id: 'hello',
+          title: 'Hello',
+          body: [
+            { style: 'heading', text: [{ t: 'Intro' }] },
+            { style: 'paragraph', quote: true, text: [{ t: 'A quote', marks: ['i', 's'] }] },
+            { style: 'paragraph', list: 'bullet', indent: 2, text: [{ t: 'Nested' }] },
+          ],
+        },
+      ],
+      schema,
+      { own: true },
+    ),
+    [],
+  );
+  const bad = checkItems(
+    [
+      {
+        id: 'bad-1',
+        title: 'Bad 1',
+        body: 'not a line array',
+      },
+      {
+        id: 'bad-2',
+        title: 'Bad 2',
+        body: [
+          { style: 'paragraph', indent: 1, text: [{ t: 'No list' }] },
+          { style: 'paragraph', list: 'bullet', indent: 4, text: [{ t: 'Too deep' }] },
+          { style: 'paragraph', list: 'bullet', quote: true, text: [{ t: 'Both' }] },
+        ],
+      },
+      {
+        id: 'bad-3',
+        title: 'Bad 3',
+        body: [{ style: 'paragraph', text: [] }],
+      },
+    ],
+    schema,
+    { own: true },
+  );
+  assert.ok(bad.some((m) => m.includes('bad-1') || m.includes('Bad 1')));
+  assert.ok(bad.some((m) => m.includes('only allowed on a list line')));
+  assert.ok(bad.some((m) => m.includes('whole number from 1 to 3')));
+  assert.ok(bad.some((m) => m.includes('"quote" and "list" cannot be used together')));
+  assert.ok(bad.some((m) => m.includes('Bad 3') && m.includes('required')));
+});
+
+test('inferSchema infers rich type from line-array values', () => {
+  const s = inferSchema('posts', [
+    { id: 'one', title: 'One', body: [{ style: 'paragraph', text: [{ t: 'Hi' }] }] },
+  ]);
+  assert.equal(s.properties.find((p) => p.key === 'body')?.type, 'rich');
 });

@@ -10,6 +10,18 @@ export const isSegments = (v) =>
   v.some(isPropertySegment);
 export const isWhole = (v) => isSegments(v) && v.length === 1 && v[0].format === undefined;
 
+const isRichLines = (v) =>
+  Array.isArray(v) &&
+  v.length > 0 &&
+  v.every((l) => isObject(l) && typeof l.style === 'string' && Array.isArray(l.text));
+
+const richLinesBlank = (v) =>
+  !v.some((l) =>
+    l.text.some(
+      (r) => isObject(r) && ((typeof r.t === 'string' && r.t !== '') || typeof r.property === 'string'),
+    ),
+  );
+
 export const TOKEN = '[\\w-]+(?:\\.@[\\w-]+|\\.[\\w-]+\\.[\\w-]+)?';
 export const NAME = new RegExp(`^${TOKEN}$`);
 
@@ -82,16 +94,21 @@ export function propertyValue(name, { item, keys, sources, items } = {}) {
 
 const noHref = (v) => isObject(v) && typeof v.href === 'string' && !v.href.trim();
 
-export const isEmpty = (v) => v === undefined || v === null || v === '' || noHref(v);
+export const isEmpty = (v) =>
+  v === undefined || v === null || v === '' || noHref(v) || (isRichLines(v) && richLinesBlank(v));
 
 export const asText = (v) =>
-  Array.isArray(v)
-    ? String(v.length)
-    : isObject(v) && typeof v.href === 'string'
-      ? v.href
-      : isEmpty(v) || typeof v === 'object'
-        ? ''
-        : String(v);
+  isRichLines(v)
+    ? v
+        .map((l) => l.text.map((r) => (typeof r?.t === 'string' ? r.t : '')).join(''))
+        .join('\n')
+    : Array.isArray(v)
+      ? String(v.length)
+      : isObject(v) && typeof v.href === 'string'
+        ? v.href
+        : isEmpty(v) || typeof v === 'object'
+          ? ''
+          : String(v);
 
 export const scopeFor = (segment, scope = {}) =>
   segment?.of === 'parent' ? { item: scope.parent ?? null, sources: scope.sources } : scope;

@@ -1,4 +1,7 @@
-import { test } from 'node:test';
+import { test, after } from 'node:test';
+import { load, cleanup, document as domDoc, window as domWin } from '../helpers/dom.mjs';
+
+after(cleanup);
 import assert from 'node:assert/strict';
 import { parseHTML } from 'linkedom';
 import {
@@ -10,7 +13,7 @@ import {
   oneLineSelection,
   styleAfterReplace,
 } from '../../src/editor/preview/rich.js';
-import { htmlLines, renderBody } from '../../src/render/text.js';
+import { checkBody, htmlLines, renderBody } from '../../src/render/text.js';
 import { isSafeHref } from '../../src/render/hrefs.js';
 
 const dom = (inner = '') => {
@@ -155,4 +158,109 @@ test('readBody round-trips data-align and omits align for left', () => {
     { style: 'paragraph', align: 'right', text: [{ t: 'end' }] },
   ];
   assert.deepEqual(readBody(dom(renderBody(body, { editing: true }))), body);
+});
+
+test('rich: renderEditing and readBody round-trip strikethrough, quote, and list indent', () => {
+  const sample = [
+    { style: 'heading', text: [{ t: 'Post ' }, { t: 'old', marks: ['b', 's'] }] },
+    { style: 'paragraph', quote: true, text: [{ t: 'A quoted line' }] },
+    { style: 'paragraph', list: 'bullet', text: [{ t: 'Top' }] },
+    { style: 'paragraph', list: 'bullet', indent: 2, text: [{ t: 'Nested' }] },
+  ];
+  const root = dom();
+  renderEditing(root, sample);
+  const back = readBody(root);
+  assert.deepEqual(back, sample);
+  assert.deepEqual(checkBody(back), []);
+});
+
+test('rich: htmlLines parses <s>, <blockquote>, and nested lists into valid bodies', () => {
+  const { document } = parseHTML(
+    '<html><body><blockquote><p>Wise <del>old</del> words</p></blockquote>' +
+      '<ul><li>Top<ul><li>Child</li></ul></li></ul></body></html>',
+  );
+  const parsed = htmlLines(document.body, isSafeHref);
+  assert.deepEqual(parsed, [
+    {
+      style: 'paragraph',
+      quote: true,
+      text: [{ t: 'Wise ' }, { t: 'old', marks: ['s'] }, { t: ' words' }],
+    },
+    { style: 'paragraph', list: 'bullet', text: [{ t: 'Top' }] },
+    { style: 'paragraph', list: 'bullet', indent: 1, text: [{ t: 'Child' }] },
+  ]);
+  assert.deepEqual(checkBody(parsed), []);
+});
+
+test('RichField edits via toolbar (style, quote, list, indent/outdent, clear formatting) produce valid bodies', async () => {
+  Object.assign(globalThis, {
+    innerWidth: 1280,
+    innerHeight: 844,
+    addEventListener: domWin.addEventListener.bind(domWin),
+    removeEventListener: domWin.removeEventListener.bind(domWin),
+    ResizeObserver: class {
+      observe() {}
+      disconnect() {}
+    },
+  });
+  const { Component, mount, unmount, flushSync } = await load('fields/RichField.svelte');
+  let latest = [{ style: 'paragraph', text: [{ t: 'Hello world', marks: ['b', 's'] }] }];
+  const target = domDoc.createElement('div');
+  domDoc.body.append(target);
+  const app = mount(Component, {
+    target,
+    props: {
+      label: 'Body',
+      get value() {
+        return latest;
+      },
+      onvalue(v) {
+        latest = v;
+      },
+    },
+  });
+  flushSync();
+  try {
+    const styleBtn = target.querySelector('button[aria-label="Text style"]');
+    assert.ok(styleBtn, 'style selector rendered');
+    styleBtn.click();
+    flushSync();
+    const headingOpt = [...domDoc.querySelectorAll('[role="option"]')].find(
+      (el) => el.textContent.trim() === 'Heading',
+    );
+    assert.ok(headingOpt, 'Heading option rendered');
+    headingOpt.click();
+    flushSync();
+    assert.equal(latest[0].style, 'heading');
+    assert.deepEqual(checkBody(latest), []);
+
+    target.querySelector('button[aria-label="Blockquote"]').click();
+    flushSync();
+    assert.equal(latest[0].quote, true);
+    assert.deepEqual(checkBody(latest), []);
+
+    target.querySelector('button[aria-label="Bullet list"]').click();
+    flushSync();
+    assert.equal(latest[0].list, 'bullet');
+    assert.equal(latest[0].quote, undefined);
+    assert.deepEqual(checkBody(latest), []);
+
+    target.querySelector('button[aria-label="Indent"]').click();
+    flushSync();
+    assert.equal(latest[0].indent, 1);
+    assert.deepEqual(checkBody(latest), []);
+
+    target.querySelector('button[aria-label="Outdent"]').click();
+    flushSync();
+    assert.equal(latest[0].indent, undefined);
+    assert.deepEqual(checkBody(latest), []);
+
+    target.querySelector('button[aria-label="Clear formatting"]').click();
+    flushSync();
+    assert.deepEqual(latest, [{ style: 'paragraph', text: [{ t: 'Hello world' }] }]);
+    assert.deepEqual(checkBody(latest), []);
+  } finally {
+    await unmount(app);
+    target.remove();
+  }
 });

@@ -19,6 +19,7 @@ test('property types: one list; schemas and widget settings use its names', () =
     'text',
     'words',
     'multiline',
+    'rich',
     'number',
     'image',
     'images',
@@ -30,6 +31,7 @@ test('property types: one list; schemas and widget settings use its names', () =
   assert.deepEqual(SOURCE_PROPERTY_TYPES, [
     'text',
     'multiline',
+    'rich',
     'number',
     'image',
     'images',
@@ -80,4 +82,19 @@ test('property types: stored value, editor input, blank, parse', () => {
     ],
   });
   assert.deepEqual([item.body, item.images, item.kind], ['', [], 'a']);
+});
+
+test('property types: rich is stored as rich, uses rich control, and blanks to []', () => {
+  assert.equal(storedAs('rich'), 'rich');
+  assert.equal(controlOf('rich'), 'rich');
+  assert.deepEqual(blankOf('rich'), []);
+  assert.notEqual(blankOf('rich'), blankOf('rich'));
+  const item = newItemOf({
+    title: 'title',
+    properties: [
+      { key: 'title', type: 'text' },
+      { key: 'body', type: 'rich' },
+    ],
+  });
+  assert.deepEqual(item.body, []);
 });

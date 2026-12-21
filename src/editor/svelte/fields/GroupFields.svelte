@@ -106,7 +106,7 @@
     live.store.set(f.file, f.ptr, value, {
       source: 'panel',
       ...(f.structure === false ? {} : { structure }),
-      ...(typed ? { key: `text:${f.edit}` } : {}),
+      ...(typed ? { key: `text:${f.edit}` } : f.type === 'rich' ? { key: `rich:${f.edit}` } : {}),
     });
     if (
       typeof f.ptr === 'string' &&
@@ -139,7 +139,7 @@
     }
     return true;
   };
-  const fields = $derived(g.fields.filter((f) => f.type !== 'rich' && !f.setting && whenOk(f)));
+  const fields = $derived(g.fields.filter((f) => (f.type !== 'rich' || g.sourceItem) && !f.setting && whenOk(f)));
   const fromConfig = $derived(
     g.config?.filter(
       (c) =>

@@ -14,9 +14,19 @@ export function readBody(root) {
     if (n.nodeType === 1 && n.matches(LINE)) {
       loose = null;
       const list = n.dataset.list ? { list: n.dataset.list } : {};
+      const indent = n.dataset.indent ? { indent: Number(n.dataset.indent) } : {};
+      const quote = n.dataset.quote !== undefined ? { quote: true } : {};
       const fit = n.dataset.fit !== undefined ? { fit: true } : {};
       const align = n.dataset.align ? { align: n.dataset.align } : {};
-      lines.push({ style: n.dataset.line, ...list, ...fit, ...align, text: readRuns(n) });
+      lines.push({
+        style: n.dataset.line,
+        ...list,
+        ...indent,
+        ...quote,
+        ...fit,
+        ...align,
+        text: readRuns(n),
+      });
     } else if (n !== root && (n.nodeType === 3 ? n.textContent : true)) {
       if (n.nodeType === 1 && n.tagName === 'BR') continue;
       if (!loose) lines.push((loose = { style: 'paragraph', text: [] }));
@@ -44,7 +54,6 @@ function readRuns(node, marks = [], link = null, self = false) {
       return;
     }
     if (n.tagName === 'BR') {
-      // a line's last <br> is the browser's placeholder, not a line break
       if (n.nextSibling || n.parentNode !== node)
         out.push({ t: '\n', ...(m.length ? { marks: [...m] } : {}) });
       return;
@@ -53,6 +62,7 @@ function readRuns(node, marks = [], link = null, self = false) {
     const next = [...m];
     if ((tag === 'STRONG' || tag === 'B') && !next.includes('b')) next.push('b');
     if ((tag === 'EM' || tag === 'I') && !next.includes('i')) next.push('i');
+    if ((tag === 'S' || tag === 'DEL' || tag === 'STRIKE') && !next.includes('s')) next.push('s');
     let nl = l;
     if (tag === 'A') {
       const href = (n.getAttribute('href') || '').trim();
@@ -72,6 +82,8 @@ export function styleAfterReplace(body, after, line, caretLine) {
   const rest = { ...target };
   delete rest.style;
   delete rest.list;
+  delete rest.indent;
+  delete rest.quote;
   delete rest.fit;
   delete rest.align;
   const styled = kept
@@ -79,6 +91,8 @@ export function styleAfterReplace(body, after, line, caretLine) {
         ...rest,
         style: kept.style,
         ...(kept.list ? { list: kept.list } : {}),
+        ...(kept.list && kept.indent ? { indent: kept.indent } : {}),
+        ...(kept.quote === true && !kept.list ? { quote: true } : {}),
         ...(kept.fit === true ? { fit: true } : {}),
         ...(kept.align ? { align: kept.align } : {}),
       }
@@ -178,7 +192,7 @@ export function pointOf(root, pos) {
 }
 
 export function selectionOf(root, win) {
-  const sel = win.getSelection();
+  const sel = win?.getSelection?.();
   if (!sel || !sel.rangeCount || !root.contains(sel.anchorNode)) return null;
   const from = posOf(root, sel.anchorNode, sel.anchorOffset);
   const to = posOf(root, sel.focusNode, sel.focusOffset);
@@ -186,13 +200,14 @@ export function selectionOf(root, win) {
 }
 
 export function select(root, win, { from, to }) {
-  const sel = win.getSelection();
+  const sel = win?.getSelection?.();
+  if (!sel) return;
   const [an, ao] = pointOf(root, from);
   const [fn, fo] = pointOf(root, to);
   try {
     sel.setBaseAndExtent(an, ao, fn, fo);
   } catch {
-    /* a point the DOM changed under us */
+    return;
   }
 }
 

@@ -16,18 +16,26 @@ export const LINE_STYLES = [
 const STYLE_IDS = LINE_STYLES.map(([s]) => s);
 export const tagOf = (style) => LINE_STYLES.find(([s]) => s === style)?.[2] || 'p';
 export const styleLabel = (style) => LINE_STYLES.find(([s]) => s === style)?.[1] || style;
-export const MARKS = ['b', 'i'];
+export const MARKS = ['b', 'i', 's'];
 export const LISTS = ['bullet', 'number'];
+export const MAX_INDENT = 3;
 export const ALIGNS = ['center', 'right'];
-const LINE_KEYS = ['style', 'list', 'fit', 'align', 'text'];
+const LINE_KEYS = ['style', 'list', 'indent', 'quote', 'fit', 'align', 'text'];
 const TEXT_RUN_KEYS = ['t', 'marks', 'link'];
 const PROPERTY_RUN_KEYS = ['property', 'format'];
 const listOf = (line) => (LISTS.includes(line?.list) ? line.list : undefined);
+export const indentOf = (line) =>
+  listOf(line) && Number.isInteger(line?.indent) && line.indent >= 1 && line.indent <= MAX_INDENT
+    ? line.indent
+    : 0;
+export const quoteOf = (line) => line?.quote === true && !listOf(line);
 export const fitOf = (line) => line?.fit === true;
 export const alignOf = (line) => (ALIGNS.includes(line?.align) ? line.align : undefined);
 const withText = (line, text) => ({
   style: line.style,
   ...(listOf(line) ? { list: line.list } : {}),
+  ...(indentOf(line) ? { indent: indentOf(line) } : {}),
+  ...(quoteOf(line) ? { quote: true } : {}),
   ...(fitOf(line) ? { fit: true } : {}),
   ...(alignOf(line) ? { align: line.align } : {}),
   text,
@@ -35,6 +43,8 @@ const withText = (line, text) => ({
 
 const isText = (r) => isObject(r) && typeof r.t === 'string';
 const isProperty = (r) => isObject(r) && typeof r.property === 'string';
+export const isRichBody = (v) =>
+  Array.isArray(v) && v.every((l) => isObject(l) && typeof l.style === 'string' && Array.isArray(l.text));
 export const runLength = (r) => (isText(r) ? r.t.length : 1);
 export const lineLength = (line) => (line?.text || []).reduce((n, r) => n + runLength(r), 0);
 
@@ -49,6 +59,16 @@ export function checkBody(body, key = 'body') {
       out.push(`"${at}.style" must be one of ${STYLE_IDS.join(', ')}`);
     if (line.list !== undefined && !LISTS.includes(line.list))
       out.push(`"${at}.list" must be one of ${LISTS.join(', ')}`);
+    if (line.quote !== undefined && line.quote !== true)
+      out.push(`"${at}.quote" must be true (or left out)`);
+    if (line.quote === true && line.list !== undefined)
+      out.push(`"${at}": "quote" and "list" cannot be used together`);
+    if (line.indent !== undefined) {
+      if (!LISTS.includes(line.list))
+        out.push(`"${at}.indent" is only allowed on a list line`);
+      else if (!Number.isInteger(line.indent) || line.indent < 1 || line.indent > MAX_INDENT)
+        out.push(`"${at}.indent" must be a whole number from 1 to ${MAX_INDENT} (or left out for 0)`);
+    }
     if (line.fit !== undefined && line.fit !== true)
       out.push(`"${at}.fit" must be true (or left out: the style's size)`);
     if (line.align !== undefined && !ALIGNS.includes(line.align))
@@ -154,10 +174,25 @@ export function renderBody(
 ) {
   const lines = Array.isArray(body) && body.length ? body : [{ style: 'paragraph', text: [] }];
   let out = '';
-  let open = '';
+  let inQuote = false;
+  const listStack = [];
+  const closeListsTo = (depth) => {
+    while (listStack.length > depth) {
+      const top = listStack.pop();
+      if (top.liOpen) out += '</li>';
+      out += `</${top.tag}>`;
+    }
+  };
+  const closeQuote = () => {
+    if (!inQuote) return;
+    out += '</blockquote>';
+    inQuote = false;
+  };
   lines.forEach((line, i) => {
     const style = STYLE_IDS.includes(line?.style) ? line.style : 'paragraph';
     const list = listOf(line);
+    const indent = indentOf(line);
+    const quote = quoteOf(line);
     const runs = (line?.text || [])
       .map((r) => renderRun(r, { value, href, editing, known }))
       .join('');
@@ -166,32 +201,57 @@ export function renderBody(
     const align = alignOf(line);
     const data =
       (list ? ` data-list="${list}"` : '') +
+      (indent ? ` data-indent="${indent}"` : '') +
+      (quote ? ' data-quote' : '') +
       (fitOf(line) ? ' data-fit' : '') +
       (align ? ` data-align="${align}"` : '') +
       hint;
     const inner = `class="ts ts--${style}" data-line="${style}"${data}${attrs(i, style)}>${runs || '<br>'}`;
-    if (editing || !list) {
-      if (open) out += `</${open}>`;
-      open = '';
+    if (editing) {
       const tag = tagOf(style);
       out += `<${tag} ${inner}</${tag}>`;
       return;
     }
-    const tag = list === 'number' ? 'ol' : 'ul';
-    if (open !== tag) {
-      if (open) out += `</${open}>`;
-      out += `<${tag} class="ts-list">`;
-      open = tag;
+    if (!list) {
+      closeListsTo(0);
+      if (quote && !inQuote) {
+        out += '<blockquote class="ts-quote">';
+        inQuote = true;
+      } else if (!quote) {
+        closeQuote();
+      }
+      const tag = tagOf(style);
+      out += `<${tag} ${inner}</${tag}>`;
+      return;
     }
-    out += `<li ${inner}</li>`;
+    closeQuote();
+    const tag = list === 'number' ? 'ol' : 'ul';
+    const wantDepth = indent + 1;
+    closeListsTo(wantDepth);
+    if (listStack.length === wantDepth && listStack.at(-1).tag !== tag) closeListsTo(wantDepth - 1);
+    while (listStack.length < wantDepth) {
+      if (listStack.length > 0 && !listStack.at(-1).liOpen) {
+        out += '<li>';
+        listStack.at(-1).liOpen = true;
+      }
+      out += `<${tag} class="ts-list">`;
+      listStack.push({ tag, liOpen: false });
+    }
+    const top = listStack.at(-1);
+    if (top.liOpen) out += '</li>';
+    out += `<li ${inner}`;
+    top.liOpen = true;
   });
-  return open ? `${out}</${open}>` : out;
+  closeListsTo(0);
+  closeQuote();
+  return out;
 }
 
 function renderRun(r, { value, href, editing, known }) {
   if (isText(r)) {
     let out = esc(r.t).replace(/\n/g, '<br>');
     const marks = r.marks || [];
+    if (marks.includes('s')) out = `<s>${out}</s>`;
     if (marks.includes('i')) out = `<em>${out}</em>`;
     if (marks.includes('b')) out = `<strong>${out}</strong>`;
     if (r.link)
@@ -347,15 +407,74 @@ export function toggleList(body, from, to, list) {
   const lines = out.slice(s.line, e.line + 1);
   const off = lines.every((l) => l.list === list);
   for (const l of lines) {
-    if (off || !LISTS.includes(list)) delete l.list;
-    else l.list = list;
+    if (off || !LISTS.includes(list)) {
+      delete l.list;
+      delete l.indent;
+    } else {
+      l.list = list;
+      delete l.quote;
+    }
+  }
+  return out;
+}
+
+export function toggleQuote(body, from, to) {
+  const [s, e] = ordered(from, to);
+  const out = clone(body.length ? body : [{ style: 'paragraph', text: [] }]);
+  const lines = out.slice(s.line, e.line + 1);
+  const off = lines.every((l) => quoteOf(l));
+  for (const l of lines) {
+    if (off) {
+      delete l.quote;
+    } else {
+      l.quote = true;
+      delete l.list;
+      delete l.indent;
+    }
+  }
+  return out;
+}
+
+export function indentList(body, from, to, delta = 1) {
+  const [s, e] = ordered(from, to);
+  const out = clone(body.length ? body : [{ style: 'paragraph', text: [] }]);
+  for (const l of out.slice(s.line, e.line + 1)) {
+    if (!listOf(l)) continue;
+    const next = Math.max(0, Math.min(MAX_INDENT, indentOf(l) + delta));
+    if (next > 0) l.indent = next;
+    else delete l.indent;
+  }
+  return out;
+}
+
+export function clearFormatting(body, from, to) {
+  const [s, e] = ordered(from, to);
+  const base = clone(body.length ? body : [{ style: 'paragraph', text: [] }]);
+  const caret = s.line === e.line && s.at === e.at;
+  const stripRun = (r) => (isText(r) ? { t: r.t } : r);
+  const out = caret
+    ? base
+    : mapRange(base, s, e, stripRun);
+  for (let i = s.line; i <= e.line; i++) {
+    const line = out[i];
+    if (!line) continue;
+    line.style = 'paragraph';
+    delete line.quote;
+    delete line.list;
+    delete line.indent;
+    delete line.align;
+    delete line.fit;
+    if (caret) line.text = tidyRuns((line.text || []).map(stripRun));
   }
   return out;
 }
 
 export function unlist(body, i) {
   const out = clone(body);
-  if (out[i]) delete out[i].list;
+  if (out[i]) {
+    delete out[i].list;
+    delete out[i].indent;
+  }
   return out;
 }
 
@@ -365,6 +484,7 @@ export function autoList(body, pos) {
   const m = /^([-*]|1[.)]) /.exec(line.text[0].t);
   if (!m || pos.at !== m[0].length) return null;
   const out = clone(body);
+  delete out[pos.line].quote;
   out[pos.line].list = m[1].startsWith('1') ? 'number' : 'bullet';
   out[pos.line].text = tidyRuns([
     { ...line.text[0], t: line.text[0].t.slice(m[0].length) },
@@ -373,7 +493,6 @@ export function autoList(body, pos) {
   return { body: out, at: { line: pos.line, at: 0 } };
 }
 
-// An odd "{" run before a name becomes a chip. Each pair is a literal "{". "}}" drops one "}".
 export function typedProperty(body, pos) {
   const line = body[pos.line];
   if (!line) return null;
@@ -442,7 +561,14 @@ export function splitLine(body, pos) {
   const line = out[pos.line];
   if (!line) return out;
   if (listOf(line) && !lineLength(line)) {
-    delete line.list;
+    const depth = indentOf(line);
+    if (depth > 1) line.indent = depth - 1;
+    else if (depth === 1) delete line.indent;
+    else delete line.list;
+    return out;
+  }
+  if (quoteOf(line) && !lineLength(line)) {
+    delete line.quote;
     return out;
   }
   const [a, b] = splitRuns(line.text, pos.at);
@@ -452,6 +578,8 @@ export function splitLine(body, pos) {
   out.splice(pos.line + 1, 0, {
     style,
     ...(listOf(line) ? { list: line.list } : {}),
+    ...(indentOf(line) ? { indent: indentOf(line) } : {}),
+    ...(quoteOf(line) ? { quote: true } : {}),
     ...(fitOf(line) && style === line.style ? { fit: true } : {}),
     ...(alignOf(line) ? { align: line.align } : {}),
     text: tidyRuns(b),
@@ -463,6 +591,8 @@ export const tidyBody = (body) =>
   (Array.isArray(body) ? body : []).map((l) => ({
     style: STYLE_IDS.includes(l?.style) ? l.style : 'paragraph',
     ...(listOf(l) ? { list: l.list } : {}),
+    ...(indentOf(l) ? { indent: indentOf(l) } : {}),
+    ...(quoteOf(l) ? { quote: true } : {}),
     ...(fitOf(l) ? { fit: true } : {}),
     ...(alignOf(l) ? { align: l.align } : {}),
     text: tidyRuns(Array.isArray(l?.text) ? l.text : []),
@@ -488,6 +618,8 @@ export function typeOver(body, from, to, text) {
     if (main && line.style === 'label') {
       line.style = main.style;
       if (listOf(main)) line.list = main.list;
+      if (indentOf(main)) line.indent = indentOf(main);
+      if (quoteOf(main)) line.quote = true;
     }
   }
   const [head, tail] = splitRuns(line.text, s.at);
@@ -553,7 +685,9 @@ export function htmlLines(root, safe) {
   let cur = null;
   const pre = { on: 0 };
   const lists = [];
+  let quote = 0;
   let item = null;
+  let itemIndent = 0;
   const close = () => {
     if (cur) {
       const runs = tidyRuns(cur);
@@ -564,7 +698,14 @@ export function htmlLines(root, safe) {
       const text = tidyRuns(
         runs.map((r) => (isText(r) ? { ...r, t: r.t.replace(/ ?\n ?/g, '\n') } : r)),
       );
-      if (text.length) lines.push({ style: 'paragraph', ...(item ? { list: item } : {}), text });
+      if (text.length)
+        lines.push({
+          style: 'paragraph',
+          ...(item ? { list: item } : {}),
+          ...(item && itemIndent > 0 ? { indent: itemIndent } : {}),
+          ...(!item && quote > 0 ? { quote: true } : {}),
+          text,
+        });
     }
     cur = null;
   };
@@ -602,6 +743,7 @@ export function htmlLines(root, safe) {
     if (block) close();
     const style = n.style || {};
     const weight = String(style.fontWeight || '');
+    const deco = String(style.textDecoration || style.textDecorationLine || '');
     const next = [...marks];
     const bold =
       tag === 'B' ||
@@ -613,22 +755,35 @@ export function htmlLines(root, safe) {
     if (bold && !weightSaysNotBold && !next.includes('b')) next.push('b');
     if ((tag === 'I' || tag === 'EM' || style.fontStyle === 'italic') && !next.includes('i'))
       next.push('i');
+    if (
+      (tag === 'S' || tag === 'DEL' || tag === 'STRIKE' || deco.includes('line-through')) &&
+      !next.includes('s')
+    )
+      next.push('s');
     let nl = link;
     if (tag === 'A') {
-      // data-ts-link is the link. The href is the editor's "#" made absolute by the copy.
       const href = (n.getAttribute?.('href') || '').trim();
       nl = ownLink(n) || (href && safe(href) ? { href } : null);
     }
     const keeps =
       tag === 'PRE' || /^(pre|pre-wrap|pre-line|break-spaces)$/.test(style.whiteSpace || '');
     if (keeps) pre.on++;
+    if (tag === 'BLOCKQUOTE') quote++;
     if (tag === 'UL' || tag === 'OL') lists.push(tag === 'OL' ? 'number' : 'bullet');
     const was = item;
-    if (tag === 'LI') item = lists.at(-1) || 'bullet';
+    const wasIndent = itemIndent;
+    if (tag === 'LI') {
+      item = lists.at(-1) || 'bullet';
+      itemIndent = Math.min(MAX_INDENT, Math.max(0, lists.length - 1));
+    }
     for (const c of n.childNodes || []) walk(c, next, nl);
     if (block) close();
-    if (tag === 'LI') item = was;
+    if (tag === 'LI') {
+      item = was;
+      itemIndent = wasIndent;
+    }
     if (tag === 'UL' || tag === 'OL') lists.pop();
+    if (tag === 'BLOCKQUOTE') quote--;
     if (keeps) pre.on--;
   };
   walk(root, [], null);

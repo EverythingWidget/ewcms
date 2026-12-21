@@ -1029,11 +1029,22 @@ point at pages, not at redirects.
 
 A source is `content/<lang>/sources/<name>.json` with `"items"`. Its schema,
 `<name>.schema.json`, names `label`, `title` (the property that names an item) and
-`properties`. A property `type` is `text`, `multiline`, `number`, `image`, `images`, `link`,
+`properties`. A property `type` is `text`, `multiline`, `rich`, `number`, `image`, `images`, `link`,
 `choice` (`options`), `boolean` or `date`. `width: "half"`, `required`, `help` and `list` are
 optional. Keys the schema does not name are refused. Without a schema file the check infers
 types from the items. An item with `"placeholder": true` is shown with a Placeholder tag; its
 pages get `noindex`.
+
+A `rich` property stores the same line array as a Text widget `body`:
+`[{ "style": "heading" | "paragraph" | …, "list"?: "bullet" | "number", "indent"?: 1..3, "quote"?: true, "text": [{ "t": "…", "marks"?: ["b", "i", "s"], "link"?: { "href": "…" } }] }]`.
+`quote: true` is mutually exclusive with `list`; `indent` (`1..3`) is only allowed when `list` is set.
+Bind a Text widget line to `{ "property": "body" }` on an item page to render headings, bold, italic,
+strikethrough, links, blockquotes and nested lists as HTML.
+
+**Blog or Jobs source recipe.** Add `content/<lang>/sources/posts.schema.json` (or `jobs.schema.json`)
+with `title` (`text`), `date` (`date`, `width: "half"`, `list: true`), `summary` (`multiline`) and
+`body` (`rich`), plus a list page and a `/blog/[post]` (or `/jobs/[job]`) detail page whose Text widget
+binds `{ "property": "body" }`.
 
 ## Synced sections
 

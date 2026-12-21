@@ -28,6 +28,14 @@ export const PROPERTY_TYPES = Object.freeze({
     fits: ['multiline', 'text', 'choice', 'number', 'date'],
     blank: '',
   },
+  rich: {
+    source: true,
+    value: 'rich',
+    control: 'rich',
+    label: 'Rich text',
+    fits: ['rich', 'multiline', 'text'],
+    blank: [],
+  },
   number: {
     source: true,
     setting: true,
@@ -107,7 +115,6 @@ export const PROPERTY_FITS = Object.fromEntries(
 
 export const FORM_FIELD_TYPES = Object.freeze([
   ...Object.keys(PROPERTY_TYPES),
-  'rich',
   'select',
   'seg',
   'spot',

@@ -260,7 +260,7 @@
   );
   const fieldsOf = (set) =>
     (live.schema(sourceFile(set))?.properties || []).filter((f) =>
-      [...PROPERTY_FITS.multiline, 'images'].includes(f.type),
+      [...PROPERTY_FITS.multiline, 'rich', 'images'].includes(f.type),
     );
   const properties = $derived(from ? fieldsOf(from) : []);
   const itemsOf = (set) => live.content?.sources?.[set] || [];

@@ -5,6 +5,7 @@ import { nearestKey } from '../check/unknown-keys.js';
 import { isObject, isExternal, unsafeImageValue, isThemeColor } from '../is.js';
 import { SOURCE_PROPERTY_TYPES, blankOf } from './property-types.js';
 import { asLink, linkProblem } from '../hrefs.js';
+import { checkBody, isBlankBody } from '../text.js';
 
 const IMAGE = /^[\w-][\w./-]*\.(?:jpe?g|png|webp|avif|gif)$/i;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -23,10 +24,14 @@ function inferType(values) {
   if (!values.length) return null;
   if (values.every((v) => typeof v === 'boolean')) return { type: 'boolean' };
   if (values.every((v) => typeof v === 'number')) return { type: 'number', width: 'half' };
-  if (values.every((v) => Array.isArray(v)))
-    return values.flat().every((p) => typeof p === 'string' && IMAGE_PATH.test(p))
+  if (values.every((v) => Array.isArray(v))) {
+    const flat = values.flat();
+    if (flat.length && flat.every((l) => isObject(l) && typeof l.style === 'string' && Array.isArray(l.text)))
+      return { type: 'rich' };
+    return flat.every((p) => typeof p === 'string' && IMAGE_PATH.test(p))
       ? { type: 'images' }
       : null;
+  }
   if (!values.every((v) => typeof v === 'string')) return null;
   const filled = values.filter(Boolean);
   if (filled.length && filled.every((v) => IMAGE.test(v))) return { type: 'image' };
@@ -106,7 +111,7 @@ export function checkSchema(s) {
 const empty = (v) => v === undefined || v === null || v === '';
 
 function checkValue(f, v, imageExists) {
-  if (empty(v) && f.type !== 'images') return [];
+  if (empty(v) && f.type !== 'images' && f.type !== 'rich') return [];
   const want = (what) => [`must be ${what}`];
   if (f.type === 'link') {
     const bad = linkProblem(asLink(v));
@@ -117,6 +122,10 @@ function checkValue(f, v, imageExists) {
       return Number.isFinite(v) ? [] : want('a number');
     case 'boolean':
       return typeof v === 'boolean' ? [] : want('true or false');
+    case 'rich': {
+      if (v === undefined || v === null) return [];
+      return checkBody(v, f.key);
+    }
     case 'images': {
       if (v === undefined) return [];
       if (!Array.isArray(v) || !v.every((p) => typeof p === 'string' && p))
@@ -172,7 +181,10 @@ export function checkItems(list, schema, { imageExists, own = false } = {}) {
     for (const f of schema.properties || []) {
       const v = item[f.key];
       const label = `"${f.label || labelOf(f.key)}"`;
-      if (f.required && (f.type === 'images' ? !v?.length : empty(v)))
+      if (
+        f.required &&
+        (f.type === 'images' ? !v?.length : f.type === 'rich' ? isBlankBody(v) : empty(v))
+      )
         out.push(`${name}: ${label} is required`);
       out.push(...checkValue(f, v, imageExists).map((m) => `${name}: ${label} ${m}`));
     }
