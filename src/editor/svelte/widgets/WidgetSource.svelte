@@ -50,7 +50,7 @@
   const MODES = $derived([
     ['url', 'From URL'],
     list ? ['all', 'A source'] : ['item', 'Item'],
-    ['none', 'None'],
+    ['none', list ? 'None' : 'Manual'],
   ]);
   const routeFrom = $derived(pageSourceOf(live.content, pageId));
   const from = $derived(widgetFromOf(live.content, g.file, { source }));
@@ -222,6 +222,7 @@
       file: g.file,
       base,
       mode,
+      helpContent: sourceTip,
       options: MODES.map(([m, text]) => {
         const noParams = m === 'url' && !params.length;
         const noSources = m === 'item' && !sourceIds.length;
@@ -270,7 +271,6 @@
     transient
     context={{ pickMode, setMain }}
     slots={{ rest: sourceRest }}
-    lead={sourceTip}
   >
     {#if params.length}
       <Hint class={['widget-source__hint', mainHint.warn && 'is-warn']}>{mainHint.text}</Hint>
@@ -281,7 +281,7 @@
 {#snippet sourceTip()}
   {#if tip_}{@render tip_()}{:else}<b>Source</b>: where this widget can take
       values from instead of you typing them, e.g. a name from a list in Sources, shown where its
-      text has <b>{'{name}'}</b>. <b>None</b>: only what you type (most widgets).
+      text has <b>{'{name}'}</b>. <b>Manual</b>: only what you type (most widgets).
       <b>Item</b>: one entry you pick from a list in Sources.
       <b>From URL</b>: the entry the page’s URL names (only on a [param] page, such as
       /team/[person]/).{/if}

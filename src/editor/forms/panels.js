@@ -350,7 +350,7 @@ export function customCodeFormSchema(slot, record, title) {
   };
 }
 
-export function widgetSourceFormSchema({ file, base, mode, options, main, showMain }) {
+export function widgetSourceFormSchema({ file, base, mode, options, main, showMain, helpContent }) {
   const fields = [
     {
       ...WIDGET_SOURCE.fields[0],
@@ -358,6 +358,7 @@ export function widgetSourceFormSchema({ file, base, mode, options, main, showMa
       ptr: base + '/source',
       value: mode,
       options,
+      helpContent,
     },
     { slot: 'rest' },
   ];
