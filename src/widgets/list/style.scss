@@ -159,6 +159,52 @@
   border-radius: 0;
 }
 
+.li--border-top {
+  border-radius: 0;
+}
+
+.li--border-between {
+  align-self: stretch;
+  border-radius: 0;
+
+  .list__items--grid > &::before {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(var(--list-gap-px, 0px) / -2 - var(--item-border-w, 1px) / 2);
+    width: var(--item-border-w, 1px);
+    background: var(--color-line);
+    content: '';
+    pointer-events: none;
+  }
+
+  .list__items--grid[data-cols='1'] > &::before {
+    display: none;
+  }
+
+  @media (width > $bp-md) {
+    .list__items--grid[data-cols='2'] > &:nth-child(2n + 1)::before,
+    .list__items--grid[data-cols='3'] > &:nth-child(3n + 1)::before,
+    .list__items--grid[data-cols='4'] > &:nth-child(4n + 1)::before,
+    .list__items--grid[data-cols='5'] > &:nth-child(5n + 1)::before,
+    .list__items--grid[data-cols='6'] > &:nth-child(6n + 1)::before {
+      display: none;
+    }
+  }
+
+  @media ($bp-sm < width <= $bp-md) {
+    .list__items--grid:not([data-cols='1']) > &:nth-child(2n + 1)::before {
+      display: none;
+    }
+  }
+
+  @media (width <= $bp-sm) {
+    .list__items--grid > &::before {
+      display: none;
+    }
+  }
+}
+
 .li--over-bottom {
   overflow: hidden;
   container-type: inline-size;

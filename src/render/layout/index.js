@@ -6,7 +6,7 @@ import { keysOf, missingOf, resolveWidget } from './bindings.js';
 import { hideMissing, missingState } from './missing.js';
 import { isSegments } from './segments.js';
 import { widgetItems } from './source.js';
-import { COLS, baseOf, phoneAreaOf, placeOf, setBase, showOnOf } from './grid.js';
+import { COLS, baseOf, isVerticalDivider, phoneAreaOf, placeOf, setBase, showOnOf } from './grid.js';
 import { spaceBelowOf } from './space.js';
 import { linkOf, settledAreas } from './links.js';
 import { placeClass, placeVars } from './place.js';
@@ -175,9 +175,14 @@ export function sectionAnchor(s) {
 export function widgetClass(widget) {
   const size = sizeOf(widget);
   const aspect = size === 'aspect' && ratioOf(widget?.aspect);
+  const verticalDivider = isVerticalDivider(widget);
   return (
     `wgt wgt--${widget?.type}` +
-    (aspect ? ' wgt--aspect' : size === 'auto' || size === 'aspect' ? ' wgt--auto' : '') +
+    (aspect
+      ? ' wgt--aspect'
+      : (size === 'auto' || size === 'aspect') && !verticalDivider
+        ? ' wgt--auto'
+        : '') +
     placeClass(widget) +
     ({ desktop: ' wgt--m-hidden', phone: ' wgt--d-hidden' }[showOnOf(widget)] || '')
   );

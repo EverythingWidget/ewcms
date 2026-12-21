@@ -140,6 +140,9 @@ export const baseOf = (widget) => (isObject(widget?.layout?.base) ? widget.layou
 export const phoneOf = (widget) =>
   isObject(widget?.layout?.phone) ? widget.layout.phone : undefined;
 export const storesRows = (widget) => widget?.size === 'aspect' || widget?.size === 'rows';
+export const isVerticalDivider = (widget) =>
+  widget?.type === 'divider' && widget?.config?.direction === 'vertical';
+export const allowsRows = (widget) => storesRows(widget) || isVerticalDivider(widget);
 
 const isRows = (v) => Number.isInteger(v) && v >= 1;
 
@@ -163,7 +166,7 @@ export function fitRows(widget) {
 function tidy(widget, o) {
   const next = { ...o };
   for (const k of Object.keys(next)) if (next[k] === undefined) delete next[k];
-  if (!storesRows(widget)) delete next.rows;
+  if (!allowsRows(widget)) delete next.rows;
   return next;
 }
 export function setBase(widget, patch) {

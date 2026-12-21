@@ -6,7 +6,8 @@ export const STYLE_KEYS = {
   imageFit: ['fill', 'fit'],
   imagePlacement: ['above', 'beside'],
   radius: PX(0, 4, 8, 12, 16, 24),
-  border: ['none', 'line', 'strong', 'bottom'],
+  border: ['none', 'line', 'strong', 'bottom', 'top', 'between'],
+  borderWidth: PX(1, 2, 3, 4),
   padding: PX(0, 8, 12, 16, 24, 32),
   spacing: PX(0, 4, 8, 12, 16, 24),
   textOverImage: ['none', 'bottom'],
@@ -88,9 +89,11 @@ export const cleanStyle = (style) =>
 
 const RING = {
   none: 'inset 0 0 0 0 transparent',
-  line: 'inset 0 0 0 1px var(--color-line)',
-  strong: 'inset 0 0 0 1px var(--smart-faded)',
-  bottom: 'inset 0 -1px 0 var(--color-line)',
+  line: 'inset 0 0 0 var(--item-border-w, 1px) var(--color-line)',
+  strong: 'inset 0 0 0 var(--item-border-w, 1px) var(--smart-faded)',
+  bottom: 'inset 0 calc(var(--item-border-w, 1px) * -1) 0 var(--color-line)',
+  top: 'inset 0 var(--item-border-w, 1px) 0 var(--color-line)',
+  between: 'inset 0 0 0 0 transparent',
 };
 
 export function styleMarkup(style) {
@@ -101,10 +104,13 @@ export function styleMarkup(style) {
   put('--item-image-fit', s.imageFit && (s.imageFit === 'fit' ? 'contain' : 'cover'));
   put('--item-radius', s.radius !== undefined ? `${s.radius}px` : undefined);
   put('--item-border', s.border && RING[s.border]);
+  put('--item-border-w', s.borderWidth !== undefined ? `${s.borderWidth}px` : undefined);
   put('--item-pad', s.padding !== undefined ? `${s.padding}px` : undefined);
   put('--item-gap', s.spacing !== undefined ? `${s.spacing}px` : undefined);
   const cls = [
     s.border === 'bottom' && 'li--border-bottom',
+    s.border === 'top' && 'li--border-top',
+    s.border === 'between' && 'li--border-between',
     s.textOverImage === 'bottom' && 'li--over-bottom',
     s.hoverEffect && `li--hover-${s.hoverEffect}`,
     s.align && s.align !== 'start' && `li--align-${s.align}`,

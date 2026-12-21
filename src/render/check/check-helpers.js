@@ -1,4 +1,4 @@
-import { AREA_KEYS, storesRows } from '../layout/grid.js';
+import { AREA_KEYS, isVerticalDivider, storesRows } from '../layout/grid.js';
 import { TEMPLATE_WIDGETS, WIDGET_TYPES, widgetType } from '../../widgets/index.js';
 import { COLS, MCOLS, SIZES, ratioOf } from '../layout/index.js';
 import { checkScale } from '../layout/type.js';
@@ -12,19 +12,20 @@ export const whole = (v, min) => Number.isInteger(v) && v >= min;
 export const MAX_ROWS = 999;
 export const MAX_RATIO = 20;
 
-function checkArea(p, key, cols = COLS, rows = true, defaults = false) {
+function checkArea(p, key, cols = COLS, rows = true, defaults = false, optionalRows = false) {
   const out = [];
   const follows = isObject(p.link) && p.row === undefined;
   for (const k of ['col', 'span', 'row'])
     if (!(defaults && p[k] === undefined) && !(follows && k === 'row') && !whole(p[k], 1))
       out.push(`"${key}.${k}" must be a whole number from 1`);
   if (whole(p.row, 1) && p.row > MAX_ROWS) out.push(`"${key}.row" must be ${MAX_ROWS} or less`);
-  if (rows && !whole(p.rows, 1))
+  const checkRows = rows || (optionalRows && p.rows !== undefined);
+  if (checkRows && !whole(p.rows, 1))
     out.push(
       `"${key}.rows" must be a whole number from 1: a widget with "size": "aspect" or "rows" stores its height in rows`,
     );
-  else if (rows && p.rows > MAX_ROWS) out.push(`"${key}.rows" must be ${MAX_ROWS} or less`);
-  if (!rows && p.rows !== undefined)
+  else if (checkRows && p.rows > MAX_ROWS) out.push(`"${key}.rows" must be ${MAX_ROWS} or less`);
+  if (!rows && !optionalRows && p.rows !== undefined)
     out.push(`"${key}.rows" must be left out: an auto widget's rows are measured on the page`);
   const col = p.col ?? 1;
   if (!out.length && p.span !== undefined && col + p.span - 1 > cols)
@@ -46,6 +47,7 @@ function checkWidgetLayout(widget) {
   if (!isObject(l) || Object.keys(l).some((k) => k !== 'base' && k !== 'phone'))
     return [...out, '"layout" must be an object { base, phone? }'];
   const rows = storesRows(widget);
+  const optionalRows = !rows && isVerticalDivider(widget);
   const part = (o, key, cols, whole) => {
     if (!isObject(o)) return [`"${key}" must be an object { col, span, row, rows?, link? }`];
     const res = [];
@@ -53,7 +55,7 @@ function checkWidgetLayout(widget) {
     if (extra.length) res.push(`"${key}.${extra[0]}" must be left out (area and link only)`);
     const need = rows && (whole || o.rows !== undefined);
     if (whole || AREA_KEYS.some((k) => o[k] !== undefined))
-      res.push(...checkArea(o, key, cols, need, whole));
+      res.push(...checkArea(o, key, cols, need, whole, optionalRows));
     return res;
   };
   out.push(...part(l.base, 'layout.base', COLS, true));

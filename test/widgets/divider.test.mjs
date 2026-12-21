@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { BUILTIN_WIDGETS, widgetType } from '../../src/widgets/index.js';
 import { divider } from '../../src/widgets/divider/index.js';
 import { checkContent } from '../../src/render/check/validate.js';
-import { newWidget, newSection } from '../../src/render/layout/index.js';
+import { newWidget, newSection, renderSections, setBase } from '../../src/render/layout/index.js';
 import { roleSwatch } from '../../src/editor/lib/role-colors.js';
 
 const html = (config) => String(divider.render({ config }, { routes: [], sources: {} }, {}));
@@ -110,6 +110,54 @@ test('check accepts valid weight, direction and color, and rejects unknown value
     checkContent('pages/pag-dv01.json', page({ color: 'neon' })).join('; '),
     /config\.color.*one of line, text, accent/,
   );
+});
+
+test('vertical divider accepts rows in validation and renders at its placed row height', () => {
+  const withRows = (config, baseRows, phoneRows) => {
+    const ids = new Set();
+    const w = newWidget('divider', ids);
+    const widget = {
+      ...w,
+      config: { ...w.config, ...config },
+      layout: {
+        base: { ...w.layout.base, ...(baseRows !== undefined ? { rows: baseRows } : {}) },
+        ...(phoneRows !== undefined ? { phone: { col: 1, span: 60, row: 1, rows: phoneRows } } : {}),
+      },
+    };
+    return {
+      widget,
+      doc: {
+        version: 1,
+        kind: 'page',
+        id: 'pag-dv01',
+        sections: [newSection(ids, [widget])],
+      },
+    };
+  };
+
+  assert.deepEqual(checkContent('pages/pag-dv01.json', withRows({ direction: 'vertical' }, 20).doc), []);
+  assert.deepEqual(
+    checkContent('pages/pag-dv01.json', withRows({ direction: 'vertical' }, 20, 10).doc),
+    [],
+  );
+  assert.match(
+    checkContent('pages/pag-dv01.json', withRows({ direction: 'vertical' }, 0).doc).join('; '),
+    /layout.base.rows.*whole number from 1/,
+  );
+  assert.match(
+    checkContent('pages/pag-dv01.json', withRows({ direction: 'horizontal' }, 20).doc).join('; '),
+    /layout.base.rows.*must be left out/,
+  );
+
+  const { widget, doc } = withRows({ direction: 'vertical' }, 20);
+  const route = { id: 'pag-dv01', path: '/', page: 'page', title: '' };
+  const out = renderSections({ routes: [route], sources: {} }, route, 'pages/pag-dv01.json', doc.sections);
+  assert.match(out, /--rs:20/);
+  assert.doesNotMatch(out, /wgt--auto/);
+  assert.match(out, /aria-orientation="vertical"/);
+  assert.match(out, /divider--vertical/);
+  setBase(widget, { rows: 24 });
+  assert.equal(widget.layout.base.rows, 24);
 });
 
 test('roleSwatch resolves line, text and accent from section role colors and page palette', () => {

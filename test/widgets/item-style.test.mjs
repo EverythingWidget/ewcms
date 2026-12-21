@@ -29,6 +29,7 @@ test('the keys and their values: sizes on the 4px grid, Fill / Fit, Border as a 
     'imagePlacement',
     'radius',
     'border',
+    'borderWidth',
     'padding',
     'spacing',
     'textOverImage',
@@ -44,7 +45,8 @@ test('the keys and their values: sizes on the 4px grid, Fill / Fit, Border as a 
       k,
     );
   assert.deepEqual(STYLE_KEYS.imageFit, ['fill', 'fit']);
-  assert.deepEqual(STYLE_KEYS.border, ['none', 'line', 'strong', 'bottom']);
+  assert.deepEqual(STYLE_KEYS.border, ['none', 'line', 'strong', 'bottom', 'top', 'between']);
+  assert.deepEqual(STYLE_KEYS.borderWidth, [1, 2, 3, 4]);
   assert.deepEqual(STYLE_KEYS.textOverImage, ['none', 'bottom']);
 });
 
@@ -84,6 +86,37 @@ function items(template, content = site) {
   return { html, title: document.querySelector('[data-list-item] .li__title .ts') };
 }
 const withTpl = (tpl) => ({ ...site, templates: { ...site.templates, 'tpl-ab12': tpl } });
+
+test('border top, between, and borderWidth validate and emit markup variables', () => {
+  for (const border of ['top', 'between'])
+    assert.deepEqual(checkContent(T, tpl({ border })), [], border);
+  for (const borderWidth of [1, 2, 3, 4])
+    assert.deepEqual(checkContent(T, tpl({ border: 'top', borderWidth })), [], String(borderWidth));
+
+  const msg = (s) => checkContent(T, tpl(s)).join('; ');
+  assert.match(msg({ border: 'left' }), /style\.border must be one of/);
+  for (const bad of [0, 5, 1.5, '2'])
+    assert.match(
+      msg({ borderWidth: bad }),
+      /style\.borderWidth must be one of 1, 2, 3, 4/,
+      String(bad),
+    );
+
+  const top = styleMarkup({ border: 'top', borderWidth: 3 });
+  assert.match(top.vars, /--item-border-w:3px/);
+  assert.match(
+    top.vars,
+    /--item-border:inset 0 var\(--item-border-w, 1px\) 0 var\(--color-line\)/,
+  );
+  assert.ok(top.cls.includes('li--border-top'));
+
+  const between = styleMarkup({ border: 'between', borderWidth: 2 });
+  assert.match(between.vars, /--item-border-w:2px/);
+  assert.ok(between.cls.includes('li--border-between'));
+
+  const rendered = items('tpl-ab12', withTpl(tpl({ border: 'top', borderWidth: 4 })));
+  assert.match(rendered.html, /--item-border-w:4px/);
+});
 
 test("the title text style: each preset's title is a heading in its text style, and Duplicate keeps it", () => {
   const titles = {
