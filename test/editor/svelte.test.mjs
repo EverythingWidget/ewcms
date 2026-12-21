@@ -42,3 +42,13 @@ test('editor Svelte files compile (runes mode) without errors or warnings', { ti
   }
   assert.deepEqual(problems, [], `\n${problems.join('\n')}\n`);
 });
+
+test('group fields stack vertically with the fields gap, and halves forms keep their grid (#282)', async () => {
+  const groupCss = (await build(join(editorDir, 'svelte/fields/GroupFields.svelte'))).css.code;
+  const groupRule = groupCss.match(/\.group-fields\.svelte-[\w-]+\s*\{([^}]*)\}/)?.[1] ?? '';
+  assert.match(groupRule, /display:\s*flex/);
+  assert.match(groupRule, /flex-direction:\s*column/);
+  assert.match(groupRule, /gap:\s*var\(--gap-fields\)/);
+  const formCss = (await build(join(editorDir, 'svelte/fields/Form.svelte'))).css.code;
+  assert.match(formCss, /\.form\.form--halves\.svelte-[\w-]+ > \.group-fields\s*\{[^}]*display:\s*grid/);
+});

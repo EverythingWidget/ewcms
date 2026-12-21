@@ -385,6 +385,12 @@
 </div>
 
 <style lang="scss">
+  .group-fields {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-fields);
+  }
+
   .group-fields__line {
     margin: var(--space-1) 0;
     border: 0;

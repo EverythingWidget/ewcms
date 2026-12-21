@@ -153,10 +153,9 @@
 {/if}
 
 <style lang="scss">
-  .form--halves > :global(.group-fields) {
+  .form.form--halves > :global(.group-fields) {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: var(--gap-fields);
 
     > :global(*) {
       grid-column: 1 / -1;
