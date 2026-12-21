@@ -525,6 +525,8 @@ A hero with a title and a small line above it:
 
 #### Form
 
+Server-side form delivery for `/api/contact` (plus legacy `/tapijtkunst/contact.php` and `/mantle/contact.php` routes) lives in the unified Cloudflare Worker under `worker/contact/` (configured via `worker/contact/wrangler.jsonc`).
+
 A form with one required email field:
 
 `content/en/pages/pag-home.json`:

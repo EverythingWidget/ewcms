@@ -1,0 +1,36 @@
+{
+  "name": "ewcms-contact",
+  "main": "index.js",
+  "compatibility_date": "2026-12-21",
+  "send_email": [
+    {
+      "name": "EMAIL"
+    }
+  ],
+  "images": {
+    "binding": "IMAGES"
+  },
+  "ratelimits": [
+    {
+      "name": "RATE_LIMITER",
+      "namespace_id": "1001",
+      "simple": {
+        "limit": 5,
+        "period": 60
+      }
+    }
+  ],
+  "vars": {
+    "FROM_EMAIL": "noreply@ewcms.org",
+    "ALLOWED_ORIGINS": "*",
+    "FORM_RECIPIENTS": "{}",
+    "GENERIC_PATH": "/api/contact",
+    "TAPIJTKUNST_PATH": "/tapijtkunst/contact.php",
+    "MANTLE_PATH": "/mantle/contact.php",
+    "MANTLE_RECIPIENT": "info@mantleofpraise.nl",
+    "TAPIJTKUNST_DEBUG_RECIPIENT": "info@positron-sci-tech.com",
+    "TAPIJTKUNST_THANK_YOU_URL": "https://www.tapijtkunst.nl/bedankt",
+    "TAPIJTKUNST_DEBUG_THANK_YOU_URL": "https://www.ewcms.org/tapijtkunst/test-offerte.html?form_ok=1",
+    "TAPIJTKUNST_FALLBACK_URL": "https://www.tapijtkunst.nl"
+  }
+}

@@ -32,7 +32,7 @@ export default [
   },
   // Cloudflare Pages Functions: a worker (fetch, Request, Response, console).
   {
-    files: ['src/functions/contact.js', 'default-site/functions/**/*.js'],
+    files: ['src/functions/contact.js', 'default-site/functions/**/*.js', 'worker/**/*.js'],
     languageOptions: { globals: globals.serviceworker },
   },
   // The CLI, build scripts, the Vite plugin and preset, and the tests run in Node.
