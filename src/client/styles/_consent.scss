@@ -104,7 +104,7 @@
 
 .site-footer__consent {
   margin: 0;
-  padding: 16px 24px 24px;
+  padding: 16px 24px calc(24px + env(safe-area-inset-bottom, 0px));
   background: var(--color-background);
   color: var(--color-text);
   text-align: center;

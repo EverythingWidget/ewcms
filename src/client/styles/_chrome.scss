@@ -601,6 +601,22 @@
   .header {
     grid-template-columns: 1fr auto;
   }
+  .header__grid {
+    grid-column: 1;
+    margin-inline: 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+  }
+  .header__grid > [data-header-item='logo'],
+  .header__grid > [data-header-item='logo']:not([data-placed]) {
+    grid-column: auto;
+    grid-row: auto;
+    align-self: stretch;
+    width: max-content;
+    max-width: 100%;
+    margin-left: 0;
+  }
   .header__grid ~ .header__right {
     grid-column: 2;
   }
@@ -806,4 +822,6 @@
 .site-footer {
   position: relative;
   z-index: $z-view;
+  display: flow-root;
+  margin-bottom: 0;
 }
