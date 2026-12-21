@@ -107,7 +107,7 @@ test('check: palette, role colors, roles, slots; "none" only on fills', () => {
   assert.match(checkColors({ roleColors: { dark: { typography: { label: 4 } } } }).join(), /"roleColors\.dark\.typography" is not a role/);
   assert.deepEqual(checkColors({ roleColors: { dark: { heading: 4, templates: { 'preset:card': { heading: 2 } } } } }), [
     '"roleColors.dark.heading" is not a role (background, text, link, accent, button, buttonText, buttonSecondary, buttonSecondaryText, buttonTertiary, buttonTertiaryText, line, header, headerText, curtain, curtainText, textStyles, templates, opacity)',
-    '"roleColors.dark.templates.preset:card.heading" is not a role (background, text, link, button, buttonText, buttonSecondary, buttonSecondaryText, buttonTertiary, buttonTertiaryText, line, textStyles, opacity)',
+    '"roleColors.dark.templates.preset:card.heading" is not a role (background, text, link, accent, button, buttonText, buttonSecondary, buttonSecondaryText, buttonTertiary, buttonTertiaryText, line, textStyles, opacity)',
   ]);
   assert.equal(rolesOf({ roleColors: { dark: { button: 'none' } } }, 'dark').button, 'glass');
   assert.deepEqual(bad, [

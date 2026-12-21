@@ -161,3 +161,25 @@ test("an item in another's takes its own template's Background, never the outer 
   assert.match(rule(css, '.rc-light .tpl-in22'), /--item-bg: var\(--color-background\)/);
   assert.doesNotMatch(css, /--item-bg: inherit/);
 });
+
+test('template roleColors accent passes checkColors and emits --color-accent (#293)', async () => {
+  const { checkColors } = await import('../../src/render/theme/colors.js');
+  const theme = {
+    roleColors: {
+      dark: { templates: { 'preset:card': { accent: '#c9a27a' } } },
+    },
+  };
+  assert.deepEqual(checkColors(theme), []);
+  assert.deepEqual(
+    checkColors({ roleColors: { dark: { templates: { 'preset:card': { accent: 3 } } } } }),
+    [],
+  );
+  assert.ok(
+    checkColors({
+      roleColors: { dark: { templates: { 'preset:card': { accent: 'transparent' } } } },
+    }).some((m) => /can't be "transparent"/.test(m)),
+  );
+  const css = roleColorsCss(theme);
+  assert.match(rule(css, '.rc-dark .tpl-preset-card'), /--color-accent: #c9a27a;/);
+  assert.match(rule(css, '.rc-light .tpl-preset-card'), /--color-accent: inherit;/);
+});

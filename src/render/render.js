@@ -100,6 +100,7 @@ export function renderRoute(
       head: head(ctx, route, accent, page),
       body: html,
       lang: site.lang || 'en',
+      favicon: site.favicon || '',
       themeColor: themeColorOf(shown.theme),
       scheme: schemeOf(shown.theme),
       customCode: {

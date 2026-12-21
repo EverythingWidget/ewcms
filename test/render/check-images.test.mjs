@@ -100,3 +100,59 @@ test('an image widget pointing at a missing file fails', async () => {
     /widget 1 \(Image\): image "about\/nowhere\.jpg" is not in media\//,
   );
 });
+
+test('decorative: true in images.json allows alt: "" with no [alt] warning (#293)', async () => {
+  const { checkContent } = await import('../../src/render/check/validate.js');
+  const { img, altOf } = await import('../../src/render/helpers.js');
+
+  assert.deepEqual(
+    checkContent('images.json', {
+      version: 1,
+      images: { 'decor/flourish.png': { alt: '', decorative: true } },
+    }),
+    [],
+  );
+  assert.match(
+    checkContent('images.json', {
+      version: 1,
+      images: { 'decor/flourish.png': { alt: '', decorative: 'yes' } },
+    }).join('\n'),
+    /"decorative" must be a boolean/,
+  );
+
+  const warned = [];
+  const origWarn = console.warn;
+  console.warn = (...args) => warned.push(args.join(' '));
+  try {
+    const ctx = {
+      site: {},
+      images: {
+        'decor/flourish-293.png': { alt: '', decorative: true },
+        'decor/missing-alt-293.png': { alt: '' },
+      },
+      media: {
+        'decor/flourish-293.png': { src: '/media/decor/flourish-293.png', srcset: [], width: 100, height: 100 },
+      },
+    };
+    assert.equal(altOf(ctx, 'decor/flourish-293.png'), '');
+    assert.match(img(ctx, 'decor/flourish-293.png'), /alt=""/);
+    assert.ok(
+      !warned.some((w) => w.includes('decor/flourish-293.png')),
+      warned.join('\n'),
+    );
+
+    assert.equal(altOf(ctx, 'decor/missing-alt-293.png'), '');
+    assert.ok(
+      warned.some((w) => w.includes('[alt]') && w.includes('decor/missing-alt-293.png')),
+      warned.join('\n'),
+    );
+  } finally {
+    console.warn = origWarn;
+  }
+
+  const s = copy();
+  s.edit('content/images.json', (d) => {
+    d.images['about/x100v.jpg'] = { alt: '', decorative: true };
+  });
+  assert.deepEqual(await checkContentOf(s.root), []);
+});

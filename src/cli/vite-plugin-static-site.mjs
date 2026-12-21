@@ -70,8 +70,35 @@ export const editorShell = (shell, site = {}) =>
     () => `<title>${site.name ? `Editor · ${attr(site.name)}` : 'Editor'}</title>`,
   );
 
-const fill = (shell, { head, body, lang, themeColor, scheme, customCode }, themeMeta, site) => {
+const FAVICON_TYPES = {
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.ico': 'image/x-icon',
+  '.webp': 'image/webp',
+};
+
+export function faviconTag(publicDir, siteFavicon = '') {
+  const own = typeof siteFavicon === 'string' ? siteFavicon.trim() : '';
+  if (own) {
+    const ext = path.posix.extname(own.split(/[?#]/)[0]).toLowerCase();
+    const type = FAVICON_TYPES[ext];
+    return `<link rel="icon" href="${attr(own)}"${type ? ` type="${type}"` : ''} />`;
+  }
+  if (publicDir && fs.existsSync(path.join(publicDir, 'favicon.svg')))
+    return '<link rel="icon" href="/favicon.svg" type="image/svg+xml" />';
+  if (publicDir && fs.existsSync(path.join(publicDir, 'favicon.ico')))
+    return '<link rel="icon" href="/favicon.ico" />';
+  return '';
+}
+
+export const fill = (
+  shell,
+  { head, body, lang, favicon, themeColor, scheme, customCode },
+  themeMeta,
+  site,
+) => {
   let html = setThemeMeta(setLang(shell, lang), themeMeta, themeColor, scheme);
+  html = insert(html, '<!--site-favicon-->', faviconTag(site?.publicDir, favicon));
   if (site) html = withSiteFonts(html, site);
   html = insert(html, '<!--ssr-head-->', head);
   html = insert(html, '<!--ssr-body-->', body);

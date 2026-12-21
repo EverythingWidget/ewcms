@@ -67,6 +67,7 @@ const SITE_KINDS = {
   title: 'string',
   titleTemplate: 'string',
   description: 'string',
+  favicon: 'string',
   socialImage: 'string',
   lang: 'string',
   languages: 'array',
@@ -125,6 +126,9 @@ function checkSite(d) {
       : []),
     ...(typeof d.lang === 'string' && !LANG_CODE.test(d.lang)
       ? [`"lang" must be a language code like "en" or "nl", not "${d.lang}"`]
+      : []),
+    ...(typeof d.favicon === 'string' && d.favicon && !isSafeHref(d.favicon)
+      ? [`"favicon": ${UNSAFE_HREF}`]
       : []),
     ...Object.entries(BANNER_LOOK)
       .filter(([key, choices]) => d[key] !== undefined && !choices.includes(d[key]))
@@ -555,7 +559,9 @@ function checkAnimations(d) {
 function checkImages(d) {
   return Object.entries(d).flatMap(([k, v]) => {
     if (!isObject(v)) return [`image "${k}" must be an object`];
-    const out = optional(v, { alt: 'string', srcset: 'array' }).map((p) => `image "${k}": ${p}`);
+    const out = optional(v, { alt: 'string', decorative: 'boolean', srcset: 'array' }).map(
+      (p) => `image "${k}": ${p}`,
+    );
     if (
       v.credit !== undefined &&
       !(

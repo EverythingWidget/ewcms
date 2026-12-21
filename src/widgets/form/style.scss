@@ -33,7 +33,7 @@
   &__input {
     width: 100%;
     padding: 12px 16px;
-    border: 1px solid var(--color-line);
+    border: 1px solid var(--form-border, var(--color-line));
     border-radius: var(--radius);
     background: var(--smart-field);
     color: var(--color-text);

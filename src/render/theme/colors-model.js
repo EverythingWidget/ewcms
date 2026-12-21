@@ -38,7 +38,7 @@ export const ROLES = Object.freeze(
     { key: 'background', label: 'Background', kind: 'fill', transparent: true, template: true },
     { key: 'text', label: 'Text', kind: 'text', template: true, on: 'background', min: 4.5 },
     { key: 'link', label: 'Link', kind: 'text', template: true, on: 'background', min: 4.5 },
-    { key: 'accent', label: 'Accent', kind: 'text' },
+    { key: 'accent', label: 'Accent', kind: 'text', template: true },
     {
       key: 'button',
       label: 'Primary button',
