@@ -39,7 +39,12 @@ import { gridStyle, itemSection, itemWidgets } from './item-grid.js';
 import { templateOfPath } from './template-preview.js';
 import { detailsOf, nameOf, opensHtml, toggleHtml } from './details.js';
 import { innerItems, innerKeys } from './nested.js';
-import { enlargeProblem, innerListProblems, listChecks } from './checks.js';
+import {
+  enlargeBackgroundProblem,
+  enlargeProblem,
+  innerListProblems,
+  listChecks,
+} from './checks.js';
 import {
   CAROUSEL,
   CAROUSEL_KEYS,
@@ -88,6 +93,18 @@ const ENLARGE_ROW = {
   tab: 'layout',
   shownWhen: (config) => !isCarousel(config),
   default: false,
+};
+const ENLARGE_BACKGROUND_ROW = {
+  key: 'enlargeBackground',
+  label: 'Viewer background',
+  type: 'select',
+  options: [
+    ['dark', 'Dark'],
+    ['light', 'Light'],
+  ],
+  tab: 'layout',
+  shownWhen: (config) => !isCarousel(config) && config?.enlarge === true,
+  default: 'dark',
 };
 
 const COLUMNS = ['1', '2', '3', '4', '5', '6'];
@@ -256,6 +273,7 @@ export const list = {
     ...CAROUSEL_KEYS.map((k) => `config.${k}`),
     ...VISIBLE_KEYS.map((k) => `config.${k}`),
     'config.enlarge',
+    'config.enlargeBackground',
   ],
   templateOf: (w) => w?.config?.template,
   config: [
@@ -311,6 +329,7 @@ export const list = {
       inPlace: { on: '.list__items--grid', var: '--list-gap', value: (c) => gapOf(c) || null },
     },
     ENLARGE_ROW,
+    ENLARGE_BACKGROUND_ROW,
     ...CAROUSEL_ROWS,
   ],
   defaults: {
@@ -327,6 +346,8 @@ export const list = {
     out.push(...carouselProblems(widget.config));
     const ep = enlargeProblem(widget.config);
     if (ep) out.push(ep);
+    const ebp = enlargeBackgroundProblem(widget.config);
+    if (ebp) out.push(ebp);
     const gp = gapProblem(widget.config?.gap);
     if (gp) out.push(gp);
     const so = showOnlyProblem(widget.config?.showOnly);
@@ -505,8 +526,9 @@ export const list = {
       return { image: imageOfItem(o), credit: own.credit, creditUrl: own.creditUrl };
     };
     const photos = items.filter((_, i) => photoAt[i] >= 0).map((it) => photoOf(it));
+    const enlargeBg = c.enlargeBackground === 'light' ? 'light' : 'dark';
     const viewer = photos.length
-      ? `<dialog class="list__enlarge" data-enlarge-viewer aria-label="${esc(t(ctx, 'enlarge.viewer'))}"><button class="list__enlarge-close glass" type="button" data-enlarge-close>${esc(t(ctx, 'enlarge.close'))}</button>${carouselHtml(
+      ? `<dialog class="list__enlarge" data-enlarge-viewer data-enlarge-bg="${enlargeBg}" aria-label="${esc(t(ctx, 'enlarge.viewer'))}">${carouselHtml(
           ctx,
           {
             id: `${widget.id}-enlarge`,
@@ -516,6 +538,8 @@ export const list = {
             grid: '',
             set: { ...carouselOf({}), thumbnails: 'none' },
             t: (k, v) => t(ctx, k, v),
+            viewer: true,
+            closeLabel: t(ctx, 'enlarge.close'),
           },
         )}</dialog>`
       : '';

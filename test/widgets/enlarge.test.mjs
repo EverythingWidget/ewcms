@@ -42,11 +42,21 @@ test('a gallery with enlarge: one viewer, a slide per photo, a clickable tile pe
   assert.equal(viewers.length, 1);
   const viewer = viewers[0];
   assert.equal(viewer.getAttribute('aria-label'), 'Enlarged photos');
+  assert.equal(viewer.getAttribute('data-enlarge-bg'), 'dark');
   assert.ok(!viewer.hasAttribute('open'), 'closed until a photo is clicked');
-  assert.equal(viewer.querySelector('[data-enlarge-close]').textContent, 'Close');
+  const closeBtn = viewer.querySelector('[data-enlarge-close]');
+  assert.equal(closeBtn.getAttribute('aria-label'), 'Close');
+  assert.equal(closeBtn.textContent.trim(), '');
+  assert.ok(closeBtn.querySelector('svg'));
+  assert.ok(!closeBtn.classList.contains('glass'));
   const slides = viewer.querySelectorAll('[data-carousel] .car__slide');
   assert.equal(slides.length, people.length);
-  assert.equal(viewer.querySelectorAll('.car__arrow').length, 2);
+  const arrows = [...viewer.querySelectorAll('.car__arrow')];
+  assert.equal(arrows.length, 2);
+  for (const arrow of arrows) {
+    assert.ok(!arrow.classList.contains('glass'));
+    assert.ok(arrow.querySelector('svg'));
+  }
   assert.equal(viewer.querySelector('.car__thumbs'), null);
   slides.forEach((s, i) => {
     const im = s.querySelector('img');
@@ -120,6 +130,10 @@ test('the visitor: clicking photo 3 opens it large, the arrow keys move, Escape 
   assert.equal(active(), 1);
   car.querySelector('[data-car-next]').dispatchEvent(new window.Event('click'));
   assert.equal(active(), 2);
+  car.querySelector('[data-car-prev]').dispatchEvent(new window.Event('click'));
+  assert.equal(active(), 1);
+  car.querySelector('[data-car-next]').dispatchEvent(new window.Event('click'));
+  assert.equal(active(), 2);
   key(car, 'Escape');
   assert.ok(!viewer.hasAttribute('open'), 'Escape closes it');
   assert.equal(focused, tiles[2], 'focus goes back to photo 3');
@@ -150,8 +164,26 @@ test('checks: enlarge refused with a Carousel, on an inner List, with items that
       .filter((p) => p.level === 'error')
       .map((p) => p.message);
   assert.deepEqual(check({ enlarge: true }), []);
+  assert.deepEqual(check({ enlarge: true, enlargeBackground: 'dark' }), []);
+  assert.deepEqual(check({ enlarge: true, enlargeBackground: 'light' }), []);
   assert.deepEqual(check({ arrangement: 'grid', enlarge: true }), []);
   assert.deepEqual(bindings({ enlarge: true }), []);
+  assert.match(
+    check({ enlarge: true, enlargeBackground: 'sepia' }).join(),
+    /config\.enlargeBackground must be "dark" or "light"/,
+  );
+  assert.match(
+    check({ arrangement: 'carousel', enlargeBackground: 'light' }).join(),
+    /config\.enlargeBackground: Viewer background is for a Grid/,
+  );
+  assert.match(
+    check({ enlargeBackground: 'light' }).join(),
+    /config\.enlargeBackground: Viewer background requires Click to enlarge/,
+  );
+  assert.match(
+    check({ enlarge: false, enlargeBackground: 'dark' }).join(),
+    /config\.enlargeBackground: Viewer background requires Click to enlarge/,
+  );
   assert.match(check({ enlarge: 'yes' }).join(), /config\.enlarge must be true or false/);
   assert.match(
     check({ arrangement: 'carousel', enlarge: true }).join(),
@@ -208,6 +240,22 @@ test('checks: enlarge refused with a Carousel, on an inner List, with items that
     checkContent('templates/tpl-pers.json', outer).join(),
     /config\.enlarge: Click to enlarge is for a List on a page/,
   );
+  const outerBg = template({
+    name: 'Person',
+    clickable: false,
+    widgets: [
+      {
+        id: 'wdg-phot',
+        type: 'list',
+        source: { mode: 'property', property: 'images' },
+        config: { template: 'preset:image', enlargeBackground: 'light' },
+      },
+    ],
+  });
+  assert.match(
+    checkContent('templates/tpl-pers.json', outerBg).join(),
+    /config\.enlargeBackground: Viewer background is for a List on a page/,
+  );
 });
 
 test('a template whose items link: enlarge leaves a plain grid and says why', () => {
@@ -217,7 +265,14 @@ test('a template whose items link: enlarge leaves a plain grid and says why', ()
   assert.ok(seen.some((w) => /Click to enlarge can't use items that link or open/.test(w)));
 });
 
-test('the editor: the Click to enlarge row, shown only with Grid; Carousel drops the key', () => {
+test('enlargeBackground: dark by default, light when configured', () => {
+  const dark = render({ enlarge: true });
+  assert.equal(dark.el.querySelector('[data-enlarge-viewer]').getAttribute('data-enlarge-bg'), 'dark');
+  const light = render({ enlarge: true, enlargeBackground: 'light' });
+  assert.equal(light.el.querySelector('[data-enlarge-viewer]').getAttribute('data-enlarge-bg'), 'light');
+});
+
+test('the editor: Click to enlarge and Viewer background rows; Carousel drops both keys', () => {
   const row = WIDGET_TYPES.list.config.find((c) => c.key === 'enlarge');
   assert.equal(row.label, 'Click to enlarge');
   assert.equal(row.type, 'boolean');
@@ -226,12 +281,31 @@ test('the editor: the Click to enlarge row, shown only with Grid; Carousel drops
   assert.equal(row.shownWhen({ arrangement: 'grid' }), true);
   assert.equal(row.shownWhen({ arrangement: 'carousel' }), false);
   assert.ok(WIDGET_TYPES.list.renderOnChange.includes('config.enlarge'));
-  assert.deepEqual(withArrangement({ enlarge: true, columns: '3' }, 'carousel'), {
-    columns: '3',
-    arrangement: 'carousel',
-  });
-  assert.deepEqual(withArrangement({ enlarge: true }, 'grid'), {
+  const bgRow = WIDGET_TYPES.list.config.find((c) => c.key === 'enlargeBackground');
+  assert.equal(bgRow.label, 'Viewer background');
+  assert.equal(bgRow.type, 'select');
+  assert.equal(bgRow.tab, 'layout');
+  assert.equal(bgRow.default, 'dark');
+  assert.deepEqual(bgRow.options, [
+    ['dark', 'Dark'],
+    ['light', 'Light'],
+  ]);
+  assert.equal(bgRow.shownWhen({}), false);
+  assert.equal(bgRow.shownWhen({ arrangement: 'grid' }), false);
+  assert.equal(bgRow.shownWhen({ arrangement: 'grid', enlarge: true }), true);
+  assert.equal(bgRow.shownWhen({ enlarge: true }), true);
+  assert.equal(bgRow.shownWhen({ arrangement: 'carousel', enlarge: true }), false);
+  assert.ok(WIDGET_TYPES.list.renderOnChange.includes('config.enlargeBackground'));
+  assert.deepEqual(
+    withArrangement({ enlarge: true, enlargeBackground: 'light', columns: '3' }, 'carousel'),
+    {
+      columns: '3',
+      arrangement: 'carousel',
+    },
+  );
+  assert.deepEqual(withArrangement({ enlarge: true, enlargeBackground: 'light' }, 'grid'), {
     enlarge: true,
+    enlargeBackground: 'light',
     arrangement: 'grid',
   });
 });

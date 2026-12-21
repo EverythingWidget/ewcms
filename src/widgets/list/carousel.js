@@ -56,7 +56,14 @@ export function slideRatioOf(ctx, setting, items) {
   return rs.length ? Math.min(...rs).toFixed(4) : '4 / 5';
 }
 
-export function carouselHtml(ctx, { id, label, slides, items, grid, set, t }) {
+const CLOSE_SVG =
+  '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>';
+const PREV_SVG =
+  '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>';
+const NEXT_SVG =
+  '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>';
+
+export function carouselHtml(ctx, { id, label, slides, items, grid, set, t, viewer = false, closeLabel = '' }) {
   const n = slides.length;
   const ratioCss = slideRatioOf(ctx, set.slideRatio, items);
   const credit = (it) => String(it?.credit ?? '');
@@ -70,9 +77,14 @@ export function carouselHtml(ctx, { id, label, slides, items, grid, set, t }) {
   const visiblePhone = isCount(set.visiblePhone) ? set.visiblePhone : 1;
   const many = visible > 1 || visiblePhone > 1;
   const shown = (i) => (many ? i < visible : i === 0);
-  const arrows = set.arrows
-    ? `<button class="car__arrow car__arrow--prev glass" type="button" data-car-prev aria-controls="${id}-stage" aria-label="${esc(t('carousel.prev'))}">←</button><button class="car__arrow car__arrow--next glass" type="button" data-car-next aria-controls="${id}-stage" aria-label="${esc(t('carousel.next'))}">→</button>`
+  const arrowClass = viewer ? 'car__arrow' : 'car__arrow glass';
+  const prevArrow = set.arrows
+    ? `<button class="${arrowClass} car__arrow--prev" type="button" data-car-prev aria-controls="${id}-stage" aria-label="${esc(t('carousel.prev'))}">${viewer ? PREV_SVG : '←'}</button>`
     : '';
+  const nextArrow = set.arrows
+    ? `<button class="${arrowClass} car__arrow--next" type="button" data-car-next aria-controls="${id}-stage" aria-label="${esc(t('carousel.next'))}">${viewer ? NEXT_SVG : '→'}</button>`
+    : '';
+  const arrows = prevArrow + nextArrow;
   const counter = set.counter
     ? `<div class="car__counter" aria-live="polite" aria-atomic="true"><span class="car__current" data-car-current>01</span><span class="car__sep">/</span><span>${pad(n)}</span></div>`
     : '';
@@ -95,6 +107,18 @@ export function carouselHtml(ctx, { id, label, slides, items, grid, set, t }) {
   const views = grid
     ? `<div class="car__views glass" role="group" aria-label="${esc(t('carousel.view'))}"><button type="button" class="is-active" aria-pressed="true" data-car-view="carousel">${esc(t('carousel.carousel'))}</button><button type="button" aria-pressed="false" data-car-view="grid">${esc(t('carousel.grid'))}</button></div>`
     : '';
+  if (viewer) {
+    const closeBtn = `<button class="list__enlarge-close" type="button" data-enlarge-close aria-label="${esc(closeLabel)}">${CLOSE_SVG}</button>`;
+    return (
+      `<div class="car" data-carousel data-view="carousel" data-count="${n}" tabindex="0" role="region" aria-roledescription="${esc(t('carousel.carousel'))}" aria-label="${esc(label)}">` +
+      closeBtn +
+      `<div class="car__stage" id="${id}-stage" data-car-stage>${slides.map(slide).join('')}</div>` +
+      prevArrow +
+      nextArrow +
+      `<div class="car__bar">${counter}${creditLine}</div>` +
+      `</div>`
+    );
+  }
   return (
     `<div class="car" data-carousel data-view="carousel" data-count="${n}"${set.deepLink ? ' data-deep-link' : ''} tabindex="0" role="region" aria-roledescription="${esc(t('carousel.carousel'))}" aria-label="${esc(label)}">` +
     `<div class="car__stage" id="${id}-stage" style="--car-ratio:${ratioCss}${many ? `;--car-visible:${visible};--car-visible-phone:${visiblePhone}${set.gap ? ';--list-gap:' + set.gap : ''}` : ''}"${many ? ' data-car-many' : ''} data-car-stage>${slides.map(slide).join('')}${arrows}</div>` +
@@ -107,6 +131,9 @@ export function carouselHtml(ctx, { id, label, slides, items, grid, set, t }) {
 export function withArrangement(config, value) {
   const next = { ...(isObject(config) ? config : {}), arrangement: value };
   if (value !== 'carousel') for (const k of [...CAROUSEL_KEYS, ...VISIBLE_KEYS]) delete next[k];
-  else delete next.enlarge;
+  else {
+    delete next.enlarge;
+    delete next.enlargeBackground;
+  }
   return next;
 }

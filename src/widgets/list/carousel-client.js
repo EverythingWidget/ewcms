@@ -128,8 +128,16 @@ export function carouselControl(root) {
       );
   };
   const mode = () => root.dataset.view || 'carousel';
-  on(root.querySelector(':scope > .car__stage > [data-car-prev]'), 'click', () => go(at - 1));
-  on(root.querySelector(':scope > .car__stage > [data-car-next]'), 'click', () => go(at + 1));
+  on(
+    root.querySelector(':scope > .car__stage > [data-car-prev], :scope > [data-car-prev]'),
+    'click',
+    () => go(at - 1),
+  );
+  on(
+    root.querySelector(':scope > .car__stage > [data-car-next], :scope > [data-car-next]'),
+    'click',
+    () => go(at + 1),
+  );
   for (const b of root.querySelectorAll(':scope > .car__bar .car__thumb'))
     on(b, 'click', () => go(Number(b.dataset.goto)));
   for (const b of root.querySelectorAll(':scope > .car__bar [data-car-view]'))

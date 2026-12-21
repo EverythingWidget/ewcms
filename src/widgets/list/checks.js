@@ -17,8 +17,13 @@ export function innerListProblems(w, at, gapProblem) {
     out.push(
       `${at}.config.enlarge: Click to enlarge is for a List on a page, not a List inside an item template`,
     );
+  if (w.config?.enlargeBackground !== undefined)
+    out.push(
+      `${at}.config.enlargeBackground: Viewer background is for a List on a page, not a List inside an item template`,
+    );
   const allowed = [
     'enlarge',
+    'enlargeBackground',
     'template',
     'columns',
     'phoneColumns',
@@ -68,12 +73,26 @@ export function listChecks(content, widget, problem, deep = null, from = null) {
   enlargeChecks(content, widget, problem);
 }
 
+export const ENLARGE_BACKGROUNDS = ['dark', 'light'];
+
 export function enlargeProblem(config, at = 'config') {
   const v = isObject(config) ? config.enlarge : undefined;
   if (v === undefined) return '';
   if (typeof v !== 'boolean') return `${at}.enlarge must be true or false (Click to enlarge)`;
   if (v && config.arrangement === 'carousel')
     return `${at}.enlarge: Click to enlarge is for a Grid (a Carousel already shows its photos large)`;
+  return '';
+}
+
+export function enlargeBackgroundProblem(config, at = 'config') {
+  const v = isObject(config) ? config.enlargeBackground : undefined;
+  if (v === undefined) return '';
+  if (!ENLARGE_BACKGROUNDS.includes(v))
+    return `${at}.enlargeBackground must be "dark" or "light"`;
+  if (config.arrangement === 'carousel')
+    return `${at}.enlargeBackground: Viewer background is for a Grid with Click to enlarge (not a Carousel)`;
+  if (config.enlarge !== true)
+    return `${at}.enlargeBackground: Viewer background requires Click to enlarge ("enlarge": true)`;
   return '';
 }
 
