@@ -60,7 +60,7 @@ async function open(context) {
 const shape = (page) =>
   page.evaluate(() => {
     const li = document.querySelector('[data-list-item]');
-    const btn = li.querySelector('[data-tw="wdg-view"] .btn, .li__button .btn');
+    const btn = li.querySelector('[data-tw="wdg-view"].btn, .li__button.btn');
     return {
       tag: li.tagName,
       anchors: li.querySelectorAll('a').length,
