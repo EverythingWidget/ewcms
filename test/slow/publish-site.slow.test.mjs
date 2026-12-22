@@ -33,6 +33,7 @@ function siteRepo({ sub = '' } = {}) {
   git(dir, 'init', '-q', '-b', 'main', repo);
   assert.equal(real(git(repo, 'rev-parse', '--show-toplevel')), real(repo));
   write(root, 'content/en/footer.json', '{ "version": 1, "sections": [] }\n');
+  write(root, 'content/animations.json', '{ "version": 1, "animations": {}, "targets": {}, "transitions": {} }\n');
   write(root, 'content/en/pages/pag-home.json', page('pag-home', 'Home'));
   write(root, 'content/en/pages/pag-about.json', page('pag-about', 'About'));
   write(root, 'content/en/pages/pag-nfnd.json', page('pag-nfnd', 'Not found'));

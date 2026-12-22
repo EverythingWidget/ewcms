@@ -9,7 +9,8 @@ import { contrastWarnings, usedRoleColors } from '../render/theme/colors.js';
 import { buildImages } from './images.mjs';
 import { checkLinks } from './check-links.mjs';
 import { registerSiteWidgets } from './site-widgets.mjs';
-import { isSiteFolder, scaffoldSite, enginePin, installSite } from './scaffold.mjs';
+import { ANIMATIONS } from '../render/content/files.js';
+import { isSiteFolder, scaffoldSite, ensureAnimationsFile, enginePin, installSite } from './scaffold.mjs';
 import {
   assertNoSettingsFolder,
   walkJson,
@@ -113,6 +114,7 @@ export async function dev(root, opts = {}) {
     );
     if (made.includes('package.json')) installSite(root);
   }
+  ensureAnimationsFile(root);
   warnLang(root);
   if (opts.preview) process.env.EWCMS_PREVIEW = '1';
   await images(root, opts);
@@ -137,7 +139,19 @@ export async function dev(root, opts = {}) {
   return server;
 }
 
+function missingAnimationsMessage(site) {
+  const rel = site.contentRootRel === '.' ? ANIMATIONS : `${site.contentRootRel}/${ANIMATIONS}`;
+  return `${rel} is missing: copy it from ewcms default-site/content/animations.json`;
+}
+
+function assertAnimationsFile(root) {
+  const site = loadSiteConfig(root);
+  if (!fs.existsSync(path.join(site.contentRootDir, ANIMATIONS)))
+    throw new Error(missingAnimationsMessage(site));
+}
+
 export async function build(root, opts = {}) {
+  assertAnimationsFile(root);
   warnLang(root);
   await images(root, opts);
   const { build: viteBuild } = await import('vite');
@@ -183,7 +197,10 @@ export async function checkContentOf(root, { warnings = [], notes = [] } = {}) {
   let listedLanguages = null;
   for (const file of ROOT_FILES) {
     const abs = path.join(site.contentRootDir, file);
-    if (!fs.existsSync(abs)) continue;
+    if (!fs.existsSync(abs)) {
+      if (file === ANIMATIONS) problems.push(missingAnimationsMessage(site));
+      continue;
+    }
     try {
       const data = parseContent(fs.readFileSync(abs, 'utf8'), file);
       if (file === 'site.json' && Array.isArray(data.languages)) listedLanguages = data.languages;

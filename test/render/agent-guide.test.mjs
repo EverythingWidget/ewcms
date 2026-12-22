@@ -195,3 +195,12 @@ test('agent guide: docs/agents.md names the header, role color and List keys', (
   for (const key of ['logo', 'cta', 'roleColors', 'roleColorsName', 'phoneColumns', 'gap', '{number}'])
     assert.ok(doc.includes(key), `the guide mentions ${key}`);
 });
+
+test('agent guide: Start a site names default-site/content/ alongside theme/ and public/', () => {
+  const doc = fs.readFileSync(new URL('../../docs/agents.md', import.meta.url), 'utf8');
+  const start = doc.slice(doc.indexOf('## Start a site'), doc.indexOf('## After the check'));
+  assert.ok(start.includes('default-site/content/'), 'Start a site mentions default-site/content/');
+  assert.ok(start.includes('default-site/theme/'), 'Start a site mentions default-site/theme/');
+  assert.ok(start.includes('default-site/public/'), 'Start a site mentions default-site/public/');
+  assert.ok(start.includes('content/'), 'Start a site mentions content/ in step 1');
+});

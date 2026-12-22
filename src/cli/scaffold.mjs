@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { ENGINE, enginePath, ENGINE_VERSION, sameFile } from './engine.mjs';
-import { CONFIG_FILE, DEFAULTS } from './site-config.mjs';
+import { CONFIG_FILE, DEFAULTS, loadSiteConfig } from './site-config.mjs';
 import { repoEnv } from '../editor/server/git-env.mjs';
 import { listDir } from './list-dir.mjs';
 
@@ -161,4 +161,17 @@ export function scaffoldSite(
   }));
   edit('theme/meta.json', (meta) => ({ ...meta, name }));
   return made;
+}
+
+export function ensureAnimationsFile(root) {
+  const site = loadSiteConfig(root);
+  const dest = path.join(site.contentRootDir, 'animations.json');
+  if (fs.existsSync(dest)) return false;
+  fs.mkdirSync(path.dirname(dest), { recursive: true });
+  fs.copyFileSync(
+    path.join(DEFAULT_SITE, 'content', 'animations.json'),
+    dest,
+    fs.constants.COPYFILE_EXCL,
+  );
+  return true;
 }

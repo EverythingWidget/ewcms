@@ -35,6 +35,10 @@ function repo() {
     path.join(root, 'content/en/footer.json'),
     '{ "version": 1, "sections": [] }\n',
   );
+  fs.writeFileSync(
+    path.join(root, 'content/animations.json'),
+    '{ "version": 1, "animations": {}, "targets": {}, "transitions": {} }\n',
+  );
   fs.writeFileSync(path.join(root, 'notes.txt'), 'x\n');
   fs.writeFileSync(
     path.join(root, 'content/routes.json'),
@@ -69,6 +73,7 @@ test('publish: a git mv rename commits the new path and the removal of the old o
   assert.equal(r.status, 200, JSON.stringify(r.body));
   const files = git(origin, 'ls-tree', '-r', '--name-only', 'main').split('\n');
   assert.deepEqual(files, [
+    'content/animations.json',
     'content/en/footer.json',
     'content/en/pages/pag-bbbb.json',
     'content/en/pages/pag-home.json',
