@@ -131,6 +131,7 @@
     min-width: 0;
     padding: 0;
     border: 0;
+    border-color: transparent;
     border-radius: var(--radius-md);
     @include surface(var(--c-widget-card), $quiet: 45%);
     background: var(--c-widget-card);

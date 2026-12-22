@@ -89,6 +89,7 @@
       min-height: var(--size-row);
       padding: 0 var(--space-1) 0 0;
       border: 0;
+      border-color: transparent;
       border-radius: var(--radius-lg);
       background: var(--c-page-card);
       box-shadow: inset 0 0 0 1px transparent;

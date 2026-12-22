@@ -270,6 +270,7 @@
     min-height: var(--size-row);
     padding: 0 var(--space-1) 0 0;
     border: 0;
+    border-color: transparent;
     background: var(--c-page-card);
     box-shadow: inset 0 0 0 1px transparent;
     color: inherit;
