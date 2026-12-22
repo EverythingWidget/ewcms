@@ -19,3 +19,9 @@
 - While working, run only targeted fast tests (#127; browser tests only with Eeliya's OK), then `bun run check:changed` before landing.
 - UI tickets only: verify with `bun run editor:shot --serve ...`.
 - Land with `bun run ticket:land <N> "<subject>"`: it sets the commit author, adds `Closes #N`, runs `check:changed` on staged files, ff-merges to `main`, pushes, and deletes the branch.
+
+## Svelte MCP and skills
+
+- When creating, editing or reviewing a `.svelte` file or a `*.svelte.js` module, use the `svelte` MCP server (`.mcp.json`): call `list-sections` first, then `get-documentation` for the relevant Svelte 5 sections, and run `svelte-autofixer` on the changed file until it returns no issues or suggestions. Only call `playground-link` after user confirmation and never when code was written to project files.
+- Follow the Svelte 5 best-practices skill: `.cursor/skills/svelte-core-bestpractices/SKILL.md`.
+- While `ewcms dev` runs, Svelte DevTools is served at `/.svelte-devtools/` and its read-only MCP endpoint at `/__svelte-devtools/mcp` (via the `svelte-devtools` server in `.mcp.json`).

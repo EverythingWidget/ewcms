@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "svelte": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@sveltejs/mcp"
+      ]
+    },
+    "svelte-devtools": {
+      "command": "npx",
+      "args": [
+        "@sveltejs/vite-devtools-svelte",
+        "mcp"
+      ]
+    }
+  }
+}
