@@ -2,7 +2,7 @@
   import Input from '../controls/Input.svelte';
   import { tick } from 'svelte';
   import Dialog from './Dialog.svelte';
-  import ListItemRow from '../controls/ListItemRow.svelte';
+  import ListItemCard from '../controls/ListItemCard.svelte';
   import NewSourceForm from '../sources/NewSourceForm.svelte';
   import { ui } from '../state/ui.svelte.js';
   import { argsOf, closeDialog } from './dialogs.svelte.js';
@@ -40,7 +40,7 @@
     const row = id && dialog.querySelector(`[data-pick="${CSS.escape(id)}"]`);
     (
       row ||
-      dialog.querySelector('.list-item-row.is-selected .list-item-row__main') ||
+      dialog.querySelector('.list-item-card.is-selected .list-item-card__main') ||
       dialog.querySelector('.item-dialog__search')
     )?.focus();
   }
@@ -72,7 +72,7 @@
 </script>
 
 {#snippet row(props, editLabel, onedit)}
-  <ListItemRow tone="dialog" {...props} {editLabel} onedit={onsource ? onedit : undefined} />
+  <ListItemCard tone="dialog" {...props} {editLabel} onedit={onsource ? onedit : undefined} />
 {/snippet}
 
 <Dialog
@@ -102,7 +102,7 @@
     <div class="item-dialog__list">
       {#if !source}
         {#if none !== null}
-          <ListItemRow
+          <ListItemCard
             tone="dialog"
             icon="ban"
             name={none}
@@ -131,7 +131,7 @@
           {#if creating}
             <NewSourceForm oncreate={createSource} oncancel={() => (creating = false)} />
           {:else}
-            <ListItemRow
+            <ListItemCard
               tone="dialog"
               icon="plus"
               name="New source"

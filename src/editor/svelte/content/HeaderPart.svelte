@@ -3,7 +3,7 @@
   import Field from '../fields/Field.svelte';
   import LinkField from '../fields/LinkField.svelte';
   import Button from '../controls/Button.svelte';
-  import PageRow from './PageRow.svelte';
+  import PageCard from './PageCard.svelte';
   import Form from '../fields/Form.svelte';
   import { readFormSchema } from '../../forms/schema.js';
   import { headerFormSchema } from '../../forms/panels.js';
@@ -24,7 +24,6 @@
   import { linkKind } from '../../../render/hrefs.js';
 
   let { live, actions, tab = 'menu' } = $props();
-
 
   const sources = $derived(live.sources);
 
@@ -197,8 +196,8 @@
   function homeBlock(entry) {
     const r = routeOfEntry(entry);
     if (!r) return 'Its page has no slug';
-    if (r.id === '404') return "The 404 page can’t be the home page";
-    if (r.template) return "A [param] page can’t be the home page";
+    if (r.id === '404') return 'The 404 page can’t be the home page';
+    if (r.template) return 'A [param] page can’t be the home page';
     return '';
   }
   async function setHome(entry) {
@@ -218,7 +217,6 @@
     const list = live.get(SITE, '/social');
     return Array.isArray(list) ? list : [];
   });
-
 </script>
 
 {#snippet fields(entry, path)}
@@ -276,7 +274,7 @@
 {/snippet}
 
 {#snippet row(entry, path)}
-  <PageRow
+  <PageCard
     el="div"
     compact
     title={nameOf(entry)}
@@ -289,7 +287,10 @@
     lead="grip"
     leadLabel="Move {nameOf(entry)} (drag)"
     leadTitle="Drag to reorder"
-    unsaved={live.changed(HEADER, `/header/${path[0]}${path.length > 1 ? `/children/${path[1]}` : ''}`)}
+    unsaved={live.changed(
+      HEADER,
+      `/header/${path[0]}${path.length > 1 ? `/children/${path[1]}` : ''}`,
+    )}
     sel={open === keyOf(path)}
     lifted={lifted(path)}
     drop={path.length > 1 ? dropOf(path) : ''}
@@ -312,7 +313,7 @@
       title="Remove from menu"
       onclick={() => removeLink(path)}
     />
-  </PageRow>
+  </PageCard>
 {/snippet}
 
 {#snippet label(key, title, fallback)}
@@ -365,8 +366,8 @@
 
 {#if tab === 'menu'}
   <Hint
-    >The nav at the top and the phone menu. An item can open a dropdown. Click the menu in the preview
-    to move or resize it (it fills the header until you do).</Hint
+    >The nav at the top and the phone menu. An item can open a dropdown. Click the menu in the
+    preview to move or resize it (it fills the header until you do).</Hint
   >
   <div class="header-part__tree">
     <ul class="header-part__list">
@@ -408,23 +409,19 @@
       {popup}
       onclose={closeMenuItem}
       card={rowEl}
-      focus={() => rowEl()?.querySelector('.page-row__open')}
+      focus={() => rowEl()?.querySelector('.page-card__open')}
     >
       <div class="fields">{@render fields(openEntry, openPath)}</div>
     </Form>
   {/if}
 {:else if tab === 'style'}
   <Hint>The header on every page. Its height is rows of the grid.</Hint>
-  <Form
-    schema={headerFormSchema(live, { tab: 'style', phone: phoneView })}
-    {live}
-    transient
-  />
+  <Form schema={headerFormSchema(live, { tab: 'style', phone: phoneView })} {live} transient />
   <ul class="header-part__heights" aria-label="The header’s height at common window sizes">
-    <li><span>1440 window</span><strong>{rows ? `${px(rows, false)} px` : "Theme’s"}</strong></li>
+    <li><span>1440 window</span><strong>{rows ? `${px(rows, false)} px` : 'Theme’s'}</strong></li>
     <li>
       <span>390 phone</span><strong
-        >{rowsPhone || rows ? `${px(rowsPhone ?? rows, true)} px` : "Theme’s"}</strong
+        >{rowsPhone || rows ? `${px(rowsPhone ?? rows, true)} px` : 'Theme’s'}</strong
       >
     </li>
   </ul>

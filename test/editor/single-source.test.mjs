@@ -49,7 +49,7 @@ const RULES = [
         : undefined,
   },
   {
-    name: 'a field error is ErrorRow: no reserved error slot, no hand-written error line',
+    name: 'a field error is ErrorMessage: no reserved error slot, no hand-written error line',
     markup: [/error-slot/, /class="[^"]*widget-toolbar__err/],
     style: [/\.error-slot\b/, /\.widget-toolbar__err\b/],
   },
@@ -103,10 +103,10 @@ const RULES = [
     style: [/\.more\s*\{/],
   },
   {
-    name: 'a page row and its parts are PageRow only',
-    owners: ['content/PageRow.svelte'],
-    markup: [/class="page-row"|['"]prow['"]|class="page-row__(lead|open|title|path)/],
-    style: [/\.page-row(__lead|__open|__title|__path|__grip|__pin|__dot)?\s*\{/],
+    name: 'a page row and its parts are PageCard only',
+    owners: ['content/PageCard.svelte'],
+    markup: [/class="page-card"|['"]prow['"]|class="page-card__(lead|open|title|path)/],
+    style: [/\.page-card(__lead|__open|__title|__path|__grip|__pin|__dot)?\s*\{/],
   },
   {
     name: "a list's drop line is the drop-line mixin",
@@ -146,7 +146,7 @@ const RULES = [
   },
   {
     name: 'card chrome markup (bar, body, foot) is Card only',
-    owners: ['controls/Card.svelte'],
+    owners: ['controls/Card.svelte', 'controls/Collapsible.svelte'],
     markup: [
       /class=\{\['(?:card|collapsible)__(?:bar|clip|inner|foot|toggle|title|head)/,
       /class="(?:card|collapsible)__(?:bar|clip|inner|foot|toggle|title|head)/,
@@ -177,10 +177,10 @@ const RULES = [
     raw: [/popup\.(place|drag)\(/],
   },
   {
-    name: 'a click-to-open row with a chevron is ListItemRow (or one of the rows that stay their own)',
+    name: 'a click-to-open row with a chevron is ListItemCard (or one of the rows that stay their own)',
     owners: [
-      'controls/ListItemRow.svelte',
-      'widgets/WidgetRow.svelte',
+      'controls/ListItemCard.svelte',
+      'widgets/WidgetCard.svelte',
       'content/PagesList.svelte',
       'controls/Collapsible.svelte',
       'fields/ColorElement.svelte',
@@ -233,15 +233,15 @@ const DIR = 'src/editor/svelte';
 const RAW_BUTTON_ALLOW = {
   'controls/Button.svelte': 'the primitive: its root is the native button',
   'controls/ResetArrow.svelte': 'the shared reset arrow: its root is the native button',
-  'content/PageRow.svelte': 'the page row: its open button and grip',
+  'content/PageCard.svelte': 'the page row: its open button and grip',
   'animations/AnimLibrary.svelte': 'animations section, later pass',
-  'widgets/WidgetRow.svelte': 'widget list row (.widget-row__card), out of scope',
+  'widgets/WidgetCard.svelte': 'widget list row (.widget-card), out of scope',
   'controls/Tabs.svelte': 'inner parts of the tab list',
   'controls/SegmentedControl.svelte': 'inner segment options',
   'controls/Select.svelte': 'the combobox trigger, inner control chrome',
   'controls/Card.svelte': 'title bar toggle when a Collapsible passes toggle',
   'controls/Collapsible.svelte': 'the open/close caret',
-  'controls/ListItemRow.svelte': 'the row main button and its grip',
+  'controls/ListItemCard.svelte': 'the row main button and its grip',
   'fields/ListField.svelte': 'the row grip',
   'controls/InfoHelp.svelte': 'the help trigger that opens the note, inner control',
   'fields/ColorElement.svelte':
@@ -307,16 +307,16 @@ const LOOK_ALLOW = {
   'src/editor/styles/editor.scss': {
     button: 'the base reset (button, input, textarea): font and color from the parent',
   },
-  'src/editor/svelte/controls/ListItemRow.svelte': {
-    '.list-item-row :global(.button:focus)': 'the row box carries the focus ring; no second ring inside',
-    '.list-item-row :global(.button:focus-visible)': 'the row box carries the focus ring; no second ring inside',
+  'src/editor/svelte/controls/ListItemCard.svelte': {
+    '.list-item-card :global(.button:focus)': 'the row box carries the focus ring; no second ring inside',
+    '.list-item-card :global(.button:focus-visible)': 'the row box carries the focus ring; no second ring inside',
   },
-  'src/editor/svelte/content/PageRow.svelte': {
-    '> :global(.button)': 'page rows (.page-row): the row\'s buttons show with the row, as its grip',
+  'src/editor/svelte/content/PageCard.svelte': {
+    '> :global(.button)': 'page rows (.page-card): the row\'s buttons show with the row, as its grip',
   },
   'sandbox/kit/SectionCard.svelte': {
     '.kit-card--hover': 'sandbox kit: draws a card hovered, its buttons shown as on hover',
-    '.kit-card :global(.widget-row__card.kit-hover > .button)': 'sandbox kit: draws a widget row hovered',
+    '.kit-card :global(.widget-card.kit-hover > .button)': 'sandbox kit: draws a widget row hovered',
   },
   'src/editor/svelte/widgets/WidgetToolbar.svelte': {
     '.widget-toolbar__fit.is-on': 'toolbar toggle on-state (Full-width line): a light fill, kept as it was',

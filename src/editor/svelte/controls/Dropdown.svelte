@@ -1,7 +1,7 @@
 <script>
   import { tick } from 'svelte';
   import Popover from './Popover.svelte';
-  import OptionRow from './OptionRow.svelte';
+  import OptionListItem from './OptionListItem.svelte';
   import { firstOption, lastOption, nextOption } from './dropdown-nav.js';
 
   const uid = $props.id();
@@ -176,7 +176,7 @@
 {/if}
 
 {#snippet row(o, i)}
-  <OptionRow
+  <OptionListItem
     id={optionId(i)}
     item={o}
     on={o.value === value}

@@ -6,10 +6,10 @@ import { cleanup, document, load } from '../helpers/dom.mjs';
 let mount;
 let unmount;
 let flushSync;
-let ErrorRow;
+let ErrorMessage;
 
 before(async () => {
-  ({ Component: ErrorRow, mount, unmount, flushSync } = await load('controls/ErrorRow.svelte'));
+  ({ Component: ErrorMessage, mount, unmount, flushSync } = await load('controls/ErrorMessage.svelte'));
 });
 
 after(cleanup);
@@ -17,11 +17,11 @@ after(cleanup);
 function setup(message = '') {
   const target = document.createElement('div');
   document.body.append(target);
-  const app = mount(ErrorRow, { target, props: { message } });
+  const app = mount(ErrorMessage, { target, props: { message } });
   flushSync();
   return {
     target,
-    root: () => target.querySelector('.error-row'),
+    root: () => target.querySelector('.error-message'),
     hint: () => target.querySelector('.hint'),
     set(next) {
       app.message = next;

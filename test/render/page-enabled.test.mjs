@@ -288,7 +288,7 @@ test('pages list flags only disabled pages', () => {
     actions: { setPanel() {}, pickTarget() {}, pagesOp: async () => null },
   });
   const rowOf = (title) =>
-    target.querySelector(`.page-row:has([aria-label="Settings of ${title}"])`);
+    target.querySelector(`.page-card:has([aria-label="Settings of ${title}"])`);
   const flagged = (title) =>
     [...(rowOf(title)?.querySelectorAll('[aria-label="Disabled"]') || [])].length;
   assert.ok(rowOf('About') && rowOf('Contact'), 'rows show');

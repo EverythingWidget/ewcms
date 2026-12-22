@@ -6,7 +6,7 @@
   import InfoHelp from '../controls/InfoHelp.svelte';
   import { readingOrder } from '../../../render/layout/grid.js';
   import { widgetType } from '../../../widgets/index.js';
-  import WidgetRow from '../widgets/WidgetRow.svelte';
+  import WidgetCard from '../widgets/WidgetCard.svelte';
   import WidgetMotion from '../widgets/WidgetMotion.svelte';
   import MotionElements from '../animations/MotionElements.svelte';
   import { listDrag, rowsOf } from '../controls/list-drag.svelte.js';
@@ -110,13 +110,14 @@
   off={!on}
   unsaved={unsaved ??
     (s?.id ? live.changedItem(file, '/sections', s.id) : live.changed(file, `/sections/${at}`))}
-  class={peek && !selected ? 'is-peek' : ''}
-  foot={n ? list : onadd ? empty : undefined}
+  class={['section-card', peek && !selected && 'is-peek']}
   {selected}
   {onselect}
   onenter={onsection}
   end={n > 1 ? info : undefined}
-></Card>
+>
+  {#if n}{@render list()}{:else if onadd}{@render empty()}{/if}
+</Card>
 
 {#snippet info()}
   <InfoHelp label="About this section"
@@ -146,7 +147,7 @@
   >
     {#each widgets as widget, j (widget.id)}
       {@const mo = motion ? motionOf(widget, j) : null}
-      <WidgetRow
+      <WidgetCard
         {widget}
         onopen={() => onopen(widget.id)}
         onselect={(e) => pick(e, widget.id)}
@@ -211,10 +212,13 @@
     padding: 0 var(--space-3);
   }
 
-  :global(.card[data-card] .card__foot) {
-    gap: 0;
-    margin-top: 0;
-    padding: var(--space-2) var(--space-3) 0;
+  :global(.card.section-card) {
+    gap: var(--space-2);
+    padding-inline: var(--space-3);
+  }
+
+  :global(.card.section-card > .card__bar) {
+    margin-inline: calc(-1 * var(--space-3));
   }
 
   :global(.card[data-card] .card__title) {
@@ -227,11 +231,6 @@
 
   :global(.card[data-card].is-off) .section-card__widgets {
     opacity: var(--o-dim);
-  }
-
-  // a lifted row is drawn over the card's edge (its clip would cut it otherwise)
-  :global(.card__clip:has(.is-lifted)) {
-    overflow: visible;
   }
 
   .section-card__widgets {

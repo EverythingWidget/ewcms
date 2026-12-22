@@ -28,7 +28,7 @@
 <svelte:element
   this={el}
   class={[
-    'page-row',
+    'page-card',
     compact && 'is-compact',
     active && 'is-active',
     sel && 'is-selected',
@@ -41,38 +41,39 @@
   {#if lead === 'grip'}
     <button
       type="button"
-      class="page-row__lead page-row__grip"
+      class="page-card__lead page-card__grip"
       tabindex="-1"
       aria-label={leadLabel}
       title={leadTitle}><i class="fa-solid fa-grip-vertical" aria-hidden="true"></i></button
     >
   {:else if lead === 'pin'}
-    <span class="page-row__lead page-row__pin" title={leadTitle}
+    <span class="page-card__lead page-card__pin" title={leadTitle}
       ><i class="fa-solid fa-lock" aria-hidden="true"></i></span
     >
   {/if}
   <button
     type="button"
-    class="page-row__open"
+    class="page-card__open"
     title={openTitle}
     onclick={onopen}
     ondblclick={ondblopen}
   >
-    <span class="page-row__title">
+    <span class="page-card__title">
       {@render before?.()}
       <span>{title}</span>
       {#if home}<i
-          class="fa-solid fa-house page-row__home"
+          class="fa-solid fa-house page-card__home"
           role="img"
           title="The home page"
           aria-label="The home page"
         ></i>{/if}
       {@render after?.()}
       {#if unsaved}
-        <i class="page-row__dot" role="img" title="Unsaved changes" aria-label="Unsaved changes"></i>
+        <i class="page-card__dot" role="img" title="Unsaved changes" aria-label="Unsaved changes"
+        ></i>
       {/if}
     </span>
-    <span class={['page-row__path', pathMuted && 'is-muted']}>{path}</span>
+    <span class={['page-card__path', pathMuted && 'is-muted']}>{path}</span>
   </button>
   {@render children?.()}
 </svelte:element>
@@ -80,7 +81,7 @@
 <style lang="scss">
   @use '../../styles/mixins' as *;
 
-  .page-row {
+  .page-card {
     @include row(0);
     position: relative;
     min-height: var(--size-row);
@@ -91,11 +92,11 @@
     @include drop-line(var(--space-1));
 
     > :global(.button),
-    > .page-row__grip {
+    > .page-card__grip {
       flex: none;
     }
 
-    > .page-row__grip {
+    > .page-card__grip {
       color: var(--c-text-faint);
     }
 
@@ -122,12 +123,12 @@
       box-shadow: inset 0 0 0 1px var(--c-line-peek);
     }
 
-    &:is(:hover, :focus-within, .is-selected, .is-lifted) > .page-row__grip {
+    &:is(:hover, :focus-within, .is-selected, .is-lifted) > .page-card__grip {
       color: var(--c-text-quiet);
     }
   }
 
-  .page-row.is-lifted {
+  .page-card.is-lifted {
     z-index: 2;
     background: var(--c-card-peek);
     box-shadow:
@@ -135,7 +136,7 @@
       0 18px 40px -12px var(--c-scrim);
   }
 
-  .page-row__lead {
+  .page-card__lead {
     display: grid;
     flex: none;
     place-items: center;
@@ -149,7 +150,7 @@
     font-size: var(--fs-sm);
   }
 
-  .page-row__grip {
+  .page-card__grip {
     cursor: grab;
     touch-action: none;
 
@@ -158,11 +159,11 @@
     }
   }
 
-  .page-row__pin {
+  .page-card__pin {
     color: var(--c-text-faint);
   }
 
-  .page-row__open {
+  .page-card__open {
     display: grid;
     flex: 1;
     align-self: stretch;
@@ -184,7 +185,7 @@
     }
   }
 
-  .page-row__title {
+  .page-card__title {
     @include row(var(--space-2));
     min-width: 0;
 
@@ -198,17 +199,17 @@
       font-size: var(--fs-sm);
     }
 
-    .page-row__home {
+    .page-card__home {
       color: var(--c-page-accent);
       font-size: var(--fs-xs);
     }
   }
 
-  .page-row__dot {
+  .page-card__dot {
     @include unsaved-dot;
   }
 
-  .page-row__path {
+  .page-card__path {
     @include ellipsis;
     color: var(--c-page-accent);
 
@@ -218,36 +219,36 @@
     }
   }
 
-  .page-row.is-off {
-    .page-row__title,
-    .page-row__path,
-    .page-row__pin {
+  .page-card.is-off {
+    .page-card__title,
+    .page-card__path,
+    .page-card__pin {
       @include muted;
     }
   }
 
-  .page-row:not(:has(.page-row__lead)) .page-row__open {
+  .page-card:not(:has(.page-card__lead)) .page-card__open {
     padding-left: var(--space-3);
   }
 
-  .page-row.is-compact {
+  .page-card.is-compact {
     min-height: var(--size-control);
     border-radius: var(--radius-md);
 
-    .page-row__lead {
+    .page-card__lead {
       border-radius: var(--radius-md) 0 0 var(--radius-md);
     }
 
-    .page-row__open {
+    .page-card__open {
       line-height: var(--lh-12);
     }
 
-    .page-row__title {
+    .page-card__title {
       font-size: var(--fs-sm);
     }
 
-    .page-row__path,
-    .page-row__path.is-muted {
+    .page-card__path,
+    .page-card__path.is-muted {
       font-size: var(--fs-xs);
     }
   }

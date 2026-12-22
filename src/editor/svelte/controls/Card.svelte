@@ -8,7 +8,6 @@
     class: cls = '',
     bar,
     children,
-    foot,
     stack = false,
     danger = false,
     over,
@@ -17,8 +16,7 @@
     selected = false,
     toggle = null,
     expanded = false,
-    inert = false,
-    body = $bindable(),
+    controls = null,
     onbar = null,
     end,
     onclick = null,
@@ -63,7 +61,7 @@
         id="{uid}-head"
         class="card__head"
         aria-expanded={expanded}
-        aria-controls="{uid}-body"
+        aria-controls={controls}
         onclick={toggle}
       >
         <span class="card__title">{title}</span>
@@ -78,14 +76,7 @@
     {@render bar?.()}
     {@render end?.()}
   </div>
-  <div class="card__body" id="{uid}-body" {inert} bind:this={body}>
-    <div class="card__clip">
-      <div class="card__inner">
-        {@render children?.()}
-      </div>
-      {#if foot}<div class="card__foot">{@render foot()}</div>{/if}
-    </div>
-  </div>
+  {@render children?.()}
   {@render over?.()}
 </section>
 
@@ -95,7 +86,8 @@
   .card {
     display: flex;
     flex-direction: column;
-    padding: 0 0 var(--space-3);
+    gap: var(--space-3);
+    padding: 0 var(--space-2) var(--space-3);
     position: relative;
     border: 1px solid transparent;
     @include surface(var(--c-card), $quiet: 45%);
@@ -120,6 +112,7 @@
 
   .card__bar {
     display: flex;
+    margin: 0 calc(-1 * var(--space-2));
     padding: var(--space-3) var(--space-2) 0;
     align-items: flex-start;
     gap: var(--space-1);
@@ -178,34 +171,6 @@
     }
   }
 
-  .card__clip {
-    min-height: 0;
-    overflow: hidden;
-  }
-
-  .card__inner {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-    padding: var(--space-3) var(--space-2) 0;
-  }
-
-  .card__foot {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-    margin-top: var(--space-4);
-    padding: var(--space-3) var(--space-2) 0;
-  }
-
-  .card__inner:empty {
-    display: none;
-  }
-
-  .card__inner:empty + .card__foot {
-    margin-top: 0;
-  }
-
   .card__title::after {
     @include unsaved-dot;
     content: '';
@@ -224,7 +189,7 @@
       color: var(--c-text-quiet);
     }
 
-    &:not([data-card]) .card__body {
+    &:not([data-card]) > :not(.card__bar) {
       opacity: var(--o-dim);
     }
   }

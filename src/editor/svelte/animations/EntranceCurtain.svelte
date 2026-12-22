@@ -9,7 +9,7 @@
   import { CURTAIN, CURTAIN_ROWS, TOTAL_MAX, curtainEdits } from './entrance-curtain.js';
   import { ANIMATIONS } from '../../../render/content/files.js';
   import InfoHelp from '../controls/InfoHelp.svelte';
-  import ListItemRow from '../controls/ListItemRow.svelte';
+  import ListItemCard from '../controls/ListItemCard.svelte';
   import SettingsPopup from '../controls/SettingsPopup.svelte';
   import { createPopup } from '../../lib/widget-popup.js';
 
@@ -34,7 +34,7 @@
   const toggleSteps = () => (ui.sections[STEPS_ID] = !stepsOpen);
   const closeSteps = () => (ui.sections[STEPS_ID] = false);
   const rowEl = () =>
-    document.querySelector(`[data-popup-source="${STEPS_ID}"]`)?.querySelector('.list-item-row') ??
+    document.querySelector(`[data-popup-source="${STEPS_ID}"]`)?.querySelector('.list-item-card') ??
     null;
   const curtainSchema = $derived(
     curtainFormSchema(ANIMATIONS, CURTAIN, { total: value('/total'), ease: shared }),
@@ -59,7 +59,6 @@
       onclick={() => bridge.api?.replayCurtain?.(undefined, edit.get(edit.base) ?? true)}
     />
   </div>
-
 </div>
 
 {#snippet curtainTimeline()}
@@ -68,7 +67,7 @@
 
 <div class="entrance-curtain__fields">
   <div class="entrance-curtain__steps" data-popup-source={STEPS_ID}>
-    <ListItemRow
+    <ListItemCard
       icon="sliders"
       name="Step timings"
       meta={`8 steps · ${individual ? 'individual eases' : 'shared ease'}`}

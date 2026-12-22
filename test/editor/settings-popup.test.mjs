@@ -17,8 +17,8 @@ const rect = (left, top, width, height) => ({
 });
 const BOX = {
   'app__panel': rect(900, 0, 380, 844),
-  'widget-row__card': rect(912, 300, 356, 136),
-  'widget-row__head': rect(912, 300, 356, 48),
+  'widget-card': rect(912, 300, 356, 136),
+  'widget-card__open': rect(912, 300, 356, 48),
   card: rect(912, 200, 356, 200),
   card__bar: rect(912, 200, 356, 48),
   'settings-popup': rect(520, 300, 380, 400),
@@ -56,10 +56,10 @@ async function open(tone, extra = {}) {
   const panel = document.createElement('div');
   panel.className = 'app__panel';
   const card = document.createElement('div');
-  card.className = tone === 'widget' ? 'widget-row__card' : 'card';
-  card.setAttribute(tone === 'widget' ? 'data-widget-row' : 'data-section', 'x-1');
+  card.className = tone === 'widget' ? 'widget-card' : 'card';
+  card.setAttribute(tone === 'widget' ? 'data-widget-card' : 'data-section', 'x-1');
   const head = document.createElement('div');
-  head.className = tone === 'widget' ? 'widget-row__head' : 'card__bar';
+  head.className = tone === 'widget' ? 'widget-card__open' : 'card__bar';
   card.append(head);
   document.body.append(panel, card);
   const calls = { close: 0, focus: 0, located: [] };
@@ -137,7 +137,7 @@ test('placement: 12px left of the panel, level with its card (widget-popup.js)',
   const p = await open('widget');
   const left = BOX['app__panel'].left - GAP - POP_W;
   assert.equal(p.root().style.left, `${left}px`);
-  assert.equal(p.root().style.top, `${BOX['widget-row__card'].top}px`);
+  assert.equal(p.root().style.top, `${BOX['widget-card'].top}px`);
   await p.done();
 });
 
@@ -210,7 +210,7 @@ test('Locate asks the bridge for the section or widget by its id', async () => {
 
 test("the line: drawn by the pop-up from the card's head row, in the tone's colour, gone with it", async () => {
   for (const [tone, color, headBox] of [
-    ['widget', 'var(--c-widget-accent)', BOX['widget-row__head']],
+    ['widget', 'var(--c-widget-accent)', BOX['widget-card__open']],
     ['section', 'var(--c-section-ring)', BOX.card__bar],
   ]) {
     const p = await open(tone);

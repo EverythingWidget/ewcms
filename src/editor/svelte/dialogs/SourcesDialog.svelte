@@ -12,7 +12,7 @@
   import ExplorerHead from './ExplorerHead.svelte';
   import Dialog from './Dialog.svelte';
   import ExplorerSplit from './ExplorerSplit.svelte';
-  import ListItemRow from '../controls/ListItemRow.svelte';
+  import ListItemCard from '../controls/ListItemCard.svelte';
   import { explorerWindowWidth, isExplorerNarrow } from './explorer-split.js';
   import { ui, selectText } from '../state/ui.svelte.js';
   import InfoHelp from '../controls/InfoHelp.svelte';
@@ -115,7 +115,7 @@
 
   let itemsEl = $state();
   const ld = listDrag({
-    lists: () => [rowsOf(itemsEl, '.list-item-row')],
+    lists: () => [rowsOf(itemsEl, '.list-item-card')],
     shape: () => `${file}|${list?.length}`,
     ondrop: (d) => move(d.j, d.over.to),
     scroller: () => itemsEl,
@@ -182,7 +182,7 @@
     detailOpen = false;
     await tick();
     const back = from && dialog.querySelector(`[data-file="${CSS.escape(from)}"]`);
-    (back || dialog.querySelector('.list-item-row__main'))?.focus();
+    (back || dialog.querySelector('.list-item-card__main'))?.focus();
   }
 
   function closeDetail() {
@@ -191,7 +191,7 @@
     tick().then(() =>
       dialog
         ?.querySelector(
-          '.sources-dialog__list .list-item-row.is-selected .list-item-row__main, .sources-dialog__list .list-item-row__main',
+          '.sources-dialog__list .list-item-card.is-selected .list-item-card__main, .sources-dialog__list .list-item-card__main',
         )
         ?.focus(),
     );
@@ -227,7 +227,7 @@
     await tick();
     const at = fields.find((f) => f.key === ui.sources.property);
     const field = at && dialog.querySelector(`[data-edit="${CSS.escape(at.edit)}"]`);
-    if (!field) return void (file || dialog.querySelector('.list-item-row__main')?.focus());
+    if (!field) return void (file || dialog.querySelector('.list-item-card__main')?.focus());
     const pane = field.closest('.sources-dialog__detail');
     if (pane) {
       const top =
@@ -281,17 +281,16 @@
       <ul class="list sources-dialog__files" aria-label="Sources">
         {#each files as f (f)}
           {@const items = live.current(f)?.items}
-          <li>
-            <ListItemRow
-              tone="dialog"
-              icon="file-lines"
-              name={editorName(f)}
-              meta={Array.isArray(items) ? itemCount(items.length) : 'not a list'}
-              unsaved={fileChanged(f)}
-              data-file={f}
-              onclick={() => goTo(f)}
-            />
-          </li>
+          <ListItemCard
+            as="li"
+            tone="dialog"
+            icon="file-lines"
+            name={editorName(f)}
+            meta={Array.isArray(items) ? itemCount(items.length) : 'not a list'}
+            unsaved={fileChanged(f)}
+            data-file={f}
+            onclick={() => goTo(f)}
+          />
         {:else}
           <li>
             <Hint>No sources yet: make one with New source.</Hint>
@@ -386,7 +385,7 @@
             <div class="list sources-dialog__list-items" role="list" bind:this={itemsEl}>
               {#each list as it, i (i)}
                 {@const lifted = drag?.moving && drag.j === i}
-                <ListItemRow
+                <ListItemCard
                   tone="dialog"
                   role="listitem"
                   grip

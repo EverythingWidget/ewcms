@@ -55,12 +55,12 @@ test('dragging a widget by its grip above another in the section list changes th
     const p = await context.newPage();
     await p.goto(`${dev.url}/404/?edit&at=page`);
     await p.locator('#editor[data-ready="ok"]').waitFor({ timeout: 60000 });
-    const row = (id) => p.locator(`[data-widget-row="${id}"]`);
+    const row = (id) => p.locator(`[data-widget-card="${id}"]`);
     await row('wdg-ro03').waitFor();
     const order = () =>
       p.evaluate(() =>
-        [...document.querySelectorAll('.card[data-section="sec-ro01"] ul [data-widget-row]')].map(
-          (e) => e.dataset.widgetRow,
+        [...document.querySelectorAll('.card[data-section="sec-ro01"] ul [data-widget-card]')].map(
+          (e) => e.dataset.widgetCard,
         ),
       );
     assert.deepEqual(await order(), ['wdg-ro01', 'wdg-ro02', 'wdg-ro03']);
@@ -77,8 +77,8 @@ test('dragging a widget by its grip above another in the section list changes th
     await p.mouse.up();
     await p.waitForFunction(
       () =>
-        [...document.querySelectorAll('.card[data-section="sec-ro01"] ul [data-widget-row]')].map(
-          (e) => e.dataset.widgetRow,
+        [...document.querySelectorAll('.card[data-section="sec-ro01"] ul [data-widget-card]')].map(
+          (e) => e.dataset.widgetCard,
         )[1] === 'wdg-ro03',
       null,
       { timeout: 10000 },

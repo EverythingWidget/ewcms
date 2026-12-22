@@ -34,7 +34,7 @@
 <ol class={['motion-elements', nested && 'motion-elements--nested']}>
   {#each elements as { el, id } (el)}
     <li>
-      <div class="motion-elements__row">
+      <div class="motion-elements__card">
         <button
           type="button"
           class={[
@@ -88,7 +88,7 @@
     margin: var(--space-1) 0 0 40px;
   }
 
-  .motion-elements__row {
+  .motion-elements__card {
     position: relative;
   }
 
@@ -145,7 +145,7 @@
     @include muted;
   }
 
-  .motion-elements__row > :global(.reset-arrow) {
+  .motion-elements__card > :global(.reset-arrow) {
     position: absolute;
     top: calc(50% - 8px);
     right: var(--space-3);

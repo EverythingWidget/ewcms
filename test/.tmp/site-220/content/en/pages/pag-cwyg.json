@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "kind": "page",
+  "id": "pag-cwyg",
+  "curtainText": "Projects",
+  "meta": {
+    "description": "Websites, tools and DIY things built by Eeliya Rasta."
+  },
+  "sections": [
+    {
+      "id": "sec-ncsm",
+      "widgets": [
+        {
+          "id": "wdg-b4w8",
+          "type": "text",
+          "body": [
+            {
+              "style": "label",
+              "text": [
+                {
+                  "t": "Projects"
+                }
+              ]
+            },
+            {
+              "style": "title",
+              "text": [
+                {
+                  "t": "Projects "
+                },
+                {
+                  "property": "projects.@count"
+                }
+              ]
+            },
+            {
+              "style": "paragraph",
+              "text": [
+                {
+                  "t": "Things I build when I am not behind the camera: websites, developer tools and DIY experiments."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sec-ojv4",
+      "widgets": [
+        {
+          "id": "wdg-h6t6",
+          "type": "list",
+          "source": {
+            "mode": "all",
+            "from": "projects"
+          },
+          "config": {
+            "template": "preset:card",
+            "columns": "1"
+          },
+          "motion": {
+            "animation": "list-up",
+            "trigger": "load"
+          }
+        }
+      ]
+    }
+  ]
+}

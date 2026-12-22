@@ -129,7 +129,7 @@ kbd {
 
 .field__label::after,
 .pane__head::after,
-.list-item-row:not(:has(.list-item-row__grip)) .list-item-row__name::after {
+.list-item-card:not(:has(.list-item-card__grip)) .list-item-card__name::after {
   @include unsaved-dot;
   content: '';
   order: 1;
@@ -149,7 +149,7 @@ kbd {
 
 .field.is-unsaved .field__label::after,
 .pane__head.is-unsaved::after,
-.list-item-row.is-unsaved:not(:has(.list-item-row__grip)) .list-item-row__name::after {
+.list-item-card.is-unsaved:not(:has(.list-item-card__grip)) .list-item-card__name::after {
   visibility: visible;
 }
 
@@ -366,7 +366,7 @@ kbd {
 }
 
 // a field's error row brings its own top padding; the field's gap is the one space
-.field > :global(.error-row) {
+.field > :global(.error-message) {
   padding-top: 0;
 }
 

@@ -24,7 +24,7 @@
   import { fallback, openMedia, imageLine, thumbUrl, media } from '../state/media.svelte.js';
   import { editorName, imageKeys, imageName } from '../../lib/editor-name.js';
   import Switch from '../controls/Switch.svelte';
-  import ErrorRow from '../controls/ErrorRow.svelte';
+  import ErrorMessage from '../controls/ErrorMessage.svelte';
   import { helpId } from '../../lib/help-texts.js';
 
   let {
@@ -98,14 +98,20 @@
     )) {
       if (c.closest('.field') !== root) continue;
       if (id) c.setAttribute('aria-describedby', id);
-      else if (c.getAttribute('aria-describedby')?.startsWith('help-')) c.removeAttribute('aria-describedby');
+      else if (c.getAttribute('aria-describedby')?.startsWith('help-'))
+        c.removeAttribute('aria-describedby');
     }
   });
   // no control under the label: type none / boolean (the switch is in the label row) or a
   // choice that is no property, and no children passed
-  const hasCtrl = $derived(!!children || !(type === 'none' || type === 'boolean' || wholeChoice?.choice));
+  const hasCtrl = $derived(
+    !!children || !(type === 'none' || type === 'boolean' || wholeChoice?.choice),
+  );
 
-  const delayed = commitDelay(() => Number(debounce) || 0, (v) => put(v));
+  const delayed = commitDelay(
+    () => Number(debounce) || 0,
+    (v) => put(v),
+  );
   function commitTyped(next) {
     delayed.push(next);
   }
@@ -141,7 +147,13 @@
       ? wrap
         ? 'label'
         : 'div'
-      : image || type === 'select' || type === 'seg' || type === 'spot' || type === 'slider' || bound || chips
+      : image ||
+          type === 'select' ||
+          type === 'seg' ||
+          type === 'spot' ||
+          type === 'slider' ||
+          bound ||
+          chips
         ? 'div'
         : 'label',
   );
@@ -239,7 +251,9 @@
     if (v === CUSTOM) return onvalue(asDefault ? (own ?? '') : withSegments ? '' : (value ?? ''));
     const kept = asDefault ? own : withSegments ? undefined : value;
     const segment = segmentOfName(v.slice(2));
-    onvalue([kept === '' || kept === undefined || segment.of ? segment : { ...segment, default: kept }]);
+    onvalue([
+      kept === '' || kept === undefined || segment.of ? segment : { ...segment, default: kept },
+    ]);
   }
   const add = { insert: null };
   const addOptions = $derived([
@@ -284,9 +298,13 @@
       id={labelId}
       for={labelFor}
     >
-      {#if labelContent}<span class="field__lead">{@render labelContent()}</span>{:else if properties}<span
-          class="field__name">{label}</span
-        >{:else}{label}{/if}{#if helpContent || (help && helpButton)}<InfoHelp label="About {label}" {help} {helpPart} vars={helpVars}
+      {#if labelContent}<span class="field__lead">{@render labelContent()}</span
+        >{:else if properties}<span class="field__name">{label}</span
+        >{:else}{label}{/if}{#if helpContent || (help && helpButton)}<InfoHelp
+          label="About {label}"
+          {help}
+          {helpPart}
+          vars={helpVars}
           >{#if helpContent}{@render helpContent()}{/if}</InfoHelp
         >{/if}
       {#if reset}
@@ -327,236 +345,268 @@
       {@render actions?.()}
     </svelte:element>{/if}
   {#if view !== 'read' && hasCtrl}
-  <div class="field__ctrl" inert={view === 'inherit'}>
-  {#if children}
-    {@render children()}
-  {:else if type === 'none' || wholeChoice?.choice}
-    <!-- no control: the label row says it all (a switch in `actions`); a choice that is no
+    <div class="field__ctrl" inert={view === 'inherit'}>
+      {#if children}
+        {@render children()}
+      {:else if type === 'none' || wholeChoice?.choice}
+        <!-- no control: the label row says it all (a switch in `actions`); a choice that is no
          property (the Button's "Item's link") has no value of its own either -->
-  {:else if bound}
-    <div
-      class="field__bound"
-      id={uid}
-      aria-readonly="true"
-      title="The property {whole} (read only): give the widget a source to change it"
-    >
-      {#if image && resolved}<img
-          src={thumbUrl(resolved)}
-          alt=""
-          {@attach fallback(resolved)}
-        />{/if}
-      <span>{resolved || `{${whole}}`}</span>
-      <i class="fa-solid fa-lock" aria-hidden="true"></i>
-    </div>
-  {:else if chips}
-    <SegmentsInput
-      id={uid}
-      {value}
-      {names}
-      {label}
-      multiline={type === 'multiline'}
-      {placeholder}
-      {onfocus}
-      {onvalue}
-      ref={add}
-    />
-    {#if pickValue === MIXED && addOptions.length}
-      <span class="field__add">
-        <Select
-          compact
-          aria-label="{label}: add a property"
-          value=""
-          placeholder="+ Property"
-          options={addOptions}
-          onchange={(v) => v && add.insert?.(v)}
+      {:else if bound}
+        <div
+          class="field__bound"
+          id={uid}
+          aria-readonly="true"
+          title="The property {whole} (read only): give the widget a source to change it"
+        >
+          {#if image && resolved}<img
+              src={thumbUrl(resolved)}
+              alt=""
+              {@attach fallback(resolved)}
+            />{/if}
+          <span>{resolved || `{${whole}}`}</span>
+          <i class="fa-solid fa-lock" aria-hidden="true"></i>
+        </div>
+      {:else if chips}
+        <SegmentsInput
+          id={uid}
+          {value}
+          {names}
+          {label}
+          multiline={type === 'multiline'}
+          {placeholder}
+          {onfocus}
+          {onvalue}
+          ref={add}
         />
-      </span>
-    {/if}
-  {:else if image}
-    <div class={['field__image', !own && 'is-empty', asDefault && 'is-default']}>
-      <button
-        type="button"
-        class={['field__image-thumb', grab && 'is-grab']}
-        aria-label={own ? `Change ${label}: ${imageName(own, imageKeys(media))}` : `Choose ${label}`}
-        title={grab ? 'Drag to move (Alt+↑/↓), click to change' : undefined}
-        aria-keyshortcuts={grab ? 'Alt+ArrowUp Alt+ArrowDown' : undefined}
-        onpointerdown={grab}
-        onclick={change}
-      >
-        {#if own}
-          <img src={thumbUrl(own)} alt="" draggable="false" {@attach fallback(own)} />
-          {#if media.busy[own] !== undefined}
-            <BusyIndicator overlay />
+        {#if pickValue === MIXED && addOptions.length}
+          <span class="field__add">
+            <Select
+              compact
+              aria-label="{label}: add a property"
+              value=""
+              placeholder="+ Property"
+              options={addOptions}
+              onchange={(v) => v && add.insert?.(v)}
+            />
+          </span>
+        {/if}
+      {:else if image}
+        <div class={['field__image', !own && 'is-empty', asDefault && 'is-default']}>
+          <button
+            type="button"
+            class={['field__image-thumb', grab && 'is-grab']}
+            aria-label={own
+              ? `Change ${label}: ${imageName(own, imageKeys(media))}`
+              : `Choose ${label}`}
+            title={grab ? 'Drag to move (Alt+↑/↓), click to change' : undefined}
+            aria-keyshortcuts={grab ? 'Alt+ArrowUp Alt+ArrowDown' : undefined}
+            onpointerdown={grab}
+            onclick={change}
+          >
+            {#if own}
+              <img src={thumbUrl(own)} alt="" draggable="false" {@attach fallback(own)} />
+              {#if media.busy[own] !== undefined}
+                <BusyIndicator overlay />
+              {/if}
+            {:else if fallbackImage}
+              <img
+                class="field__image-fallback"
+                src={thumbUrl(fallbackImage)}
+                alt=""
+                draggable="false"
+                {@attach fallback(fallbackImage)}
+              />
+            {:else}
+              <i class="fa-solid fa-plus" aria-hidden="true"></i>
+            {/if}
+          </button>
+          <span class="field__image-info">
+            {#if inner && !bare}<span class="field__label">{label}</span>{/if}
+            <span
+              class="field__image-name"
+              title={own ? imageName(own, imageKeys(media)) : undefined}
+              >{own
+                ? imageName(own, imageKeys(media))
+                : fallbackImage
+                  ? imageName(fallbackImage, imageKeys(media))
+                  : asDefault
+                    ? 'No default image'
+                    : 'No image'}</span
+            >
+            {#if own}<span class="field__image-meta">{imageLine(own)}</span>{/if}
+            {#if !own && fallbackImage && fallbackNote}
+              <span class="field__image-meta field__image-meta--wrap">{fallbackNote}</span>
+            {/if}
+          </span>
+          <Button
+            variant="ghost"
+            icon="images"
+            aria-label={own ? `Change ${label} in Media` : `Choose ${label} in Media`}
+            onclick={change}
+          />
+          {#if remove || own}
+            <Button
+              variant="ghost"
+              icon="xmark"
+              aria-label="Remove {label}"
+              onclick={remove ?? (() => put(''))}
+            />
           {/if}
-        {:else if fallbackImage}
-          <img class="field__image-fallback" src={thumbUrl(fallbackImage)} alt="" draggable="false" {@attach fallback(fallbackImage)} />
-        {:else}
-          <i class="fa-solid fa-plus" aria-hidden="true"></i>
-        {/if}
-      </button>
-      <span class="field__image-info">
-        {#if inner && !bare}<span class="field__label">{label}</span>{/if}
-        <span class="field__image-name" title={own ? imageName(own, imageKeys(media)) : undefined}
-          >{own
-            ? imageName(own, imageKeys(media))
-            : fallbackImage
-              ? imageName(fallbackImage, imageKeys(media))
-              : asDefault
-                ? 'No default image'
-                : 'No image'}</span>
-        {#if own}<span class="field__image-meta">{imageLine(own)}</span>{/if}
-        {#if !own && fallbackImage && fallbackNote}
-          <span class="field__image-meta field__image-meta--wrap">{fallbackNote}</span>
-        {/if}
-      </span>
-      <Button
-        variant="ghost"
-        icon="images"
-        aria-label={own ? `Change ${label} in Media` : `Choose ${label} in Media`}
-        onclick={change}
-      />
-      {#if remove || own}
-        <Button
-          variant="ghost"
-          icon="xmark"
-          aria-label="Remove {label}"
-          onclick={remove ?? (() => put(''))}
+        </div>
+      {:else if type === 'seg'}
+        <SegmentedControl
+          {label}
+          options={options.map(([v, text, look]) =>
+            look?.icon
+              ? {
+                  value: v,
+                  icon: look.icon,
+                  label: text,
+                  title: look.title || text,
+                  off: look.off,
+                  disabled: look.disabled,
+                }
+              : look?.swatch
+                ? { value: v, text, swatch: look.swatch, off: look.off, disabled: look.disabled }
+                : { value: v, text, off: look?.off, disabled: look?.disabled, title: look?.title },
+          )}
+          value={own || unset}
+          {onfocus}
+          onchange={put}
         />
+      {:else if type === 'spot' || type === 'placement'}
+        <PlacementPicker
+          {options}
+          value={own}
+          {unset}
+          {label}
+          id={uid}
+          {axes}
+          {disabled}
+          {onfocus}
+          onchange={put}
+        />
+      {:else if type === 'divider-shape'}
+        <DividerShapePicker labelledby={labelId} value={own} onpick={put} />
+      {:else if type === 'ease'}
+        <EasePicker {gsap} value={own} compact onpick={put} />
+      {:else if type === 'code'}
+        <CodeEditor value={own} {label} onvalue={put} />
+      {:else if type === 'rich'}
+        <RichField id={uid} value={own} {label} {onfocus} onvalue={put} />
+      {:else if type === 'slider'}
+        <Slider
+          value={own}
+          {min}
+          {max}
+          {step}
+          {unit}
+          {label}
+          id={uid}
+          {disabled}
+          {onfocus}
+          onvalue={put}
+        />
+      {:else if type === 'select'}
+        <Select
+          id={uid}
+          aria-label={label}
+          value={own ?? ''}
+          placeholder={placeholder || 'Pick…'}
+          {disabled}
+          {open}
+          options={options.some((o) => o?.options)
+            ? options
+            : options.map((o) => (Array.isArray(o) ? { value: o[0], label: o[1], ...o[2] } : o))}
+          onchange={(v) => put(v)}
+        />
+      {:else if type === 'boolean'}
+        <!-- the switch is in the label row -->
+      {:else if type === 'multiline'}
+        <Input
+          as="textarea"
+          id={uid}
+          {invalid}
+          {placeholder}
+          attach={[show(own)]}
+          {onfocus}
+          onblur={commitDone}
+          {oninput}
+        />
+      {:else if type === 'number'}
+        <span class={['number-field', invalid && 'is-invalid']}>
+          <Input
+            id={uid}
+            class="number-field__input"
+            type="number"
+            aria-label={bare ? label : undefined}
+            spellcheck={false}
+            {min}
+            {max}
+            {step}
+            {placeholder}
+            {disabled}
+            bind:element={numEl}
+            attach={[show(own)]}
+            {onfocus}
+            onblur={(e) => {
+              commitDone();
+              // a typed value the field limited (e.g. past max) shows as the value kept
+              const text = String(own ?? '');
+              if (e.currentTarget.value !== text && !e.currentTarget.validity?.badInput)
+                e.currentTarget.value = text;
+            }}
+            {oninput}
+          />
+          {#if unit}<span class="number-field__unit">{unit}</span>{/if}
+          <span class="number-field__steps" role="group" aria-label="Change {label}">
+            <button
+              type="button"
+              class="number-field__step"
+              aria-label="Decrease {label}"
+              title="Decrease"
+              tabindex="-1"
+              disabled={disabled || atMin}
+              onmousedown={(e) => e.preventDefault()}
+              onclick={() => stepBy(-1)}
+              ><i class="fa-solid fa-minus" aria-hidden="true"></i></button
+            ><button
+              type="button"
+              class="number-field__step"
+              aria-label="Increase {label}"
+              title="Increase"
+              tabindex="-1"
+              disabled={disabled || atMax}
+              onmousedown={(e) => e.preventDefault()}
+              onclick={() => stepBy(1)}><i class="fa-solid fa-plus" aria-hidden="true"></i></button
+            >
+          </span>
+        </span>
+      {:else}
+        <Input
+          id={uid}
+          {invalid}
+          type={type === 'date' ? type : 'text'}
+          aria-label={bare ? label : undefined}
+          spellcheck={true}
+          list={suggestions.length ? `${uid}-list` : undefined}
+          {placeholder}
+          attach={[show(own)]}
+          {onfocus}
+          onblur={commitDone}
+          {onkeydown}
+          {oninput}
+        />
+        {#if suggestions.length}
+          <datalist id="{uid}-list">
+            {#each suggestions as s (s)}<option value={s}></option>{/each}
+          </datalist>
+        {/if}
       {/if}
     </div>
-  {:else if type === 'seg'}
-    <SegmentedControl
-      {label}
-      options={options.map(([v, text, look]) =>
-        look?.icon
-          ? { value: v, icon: look.icon, label: text, title: look.title || text, off: look.off, disabled: look.disabled }
-          : look?.swatch
-            ? { value: v, text, swatch: look.swatch, off: look.off, disabled: look.disabled }
-            : { value: v, text, off: look?.off, disabled: look?.disabled, title: look?.title },
-      )}
-      value={own || unset}
-      {onfocus}
-      onchange={put}
-    />
-  {:else if type === 'spot' || type === 'placement'}
-    <PlacementPicker
-      {options}
-      value={own}
-      {unset}
-      {label}
-      id={uid}
-      {axes}
-      {disabled}
-      {onfocus}
-      onchange={put}
-    />
-  {:else if type === 'divider-shape'}
-    <DividerShapePicker labelledby={labelId} value={own} onpick={put} />
-  {:else if type === 'ease'}
-    <EasePicker {gsap} value={own} compact onpick={put} />
-  {:else if type === 'code'}
-    <CodeEditor value={own} {label} onvalue={put} />
-  {:else if type === 'rich'}
-    <RichField id={uid} value={own} {label} {onfocus} onvalue={put} />
-  {:else if type === 'slider'}
-    <Slider value={own} {min} {max} {step} {unit} {label} id={uid} {disabled} {onfocus} onvalue={put} />
-  {:else if type === 'select'}
-    <Select
-      id={uid}
-      aria-label={label}
-      value={own ?? ''}
-      placeholder={placeholder || 'Pick…'}
-      {disabled}
-      {open}
-      options={options.some((o) => o?.options)
-        ? options
-        : options.map((o) => (Array.isArray(o) ? { value: o[0], label: o[1], ...o[2] } : o))}
-      onchange={(v) => put(v)}
-    />
-  {:else if type === 'boolean'}
-    <!-- the switch is in the label row -->
-  {:else if type === 'multiline'}
-    <Input
-      as="textarea"
-      id={uid}
-      {invalid}
-      {placeholder}
-      attach={[show(own)]}
-      {onfocus}
-      onblur={commitDone}
-      {oninput} />
-  {:else if type === 'number'}
-    <span class={['number-field', invalid && 'is-invalid']}>
-      <Input
-        id={uid}
-        class="number-field__input"
-        type="number"
-        aria-label={bare ? label : undefined}
-        spellcheck={false}
-        {min}
-        {max}
-        {step}
-        {placeholder}
-        {disabled}
-        bind:element={numEl}
-        attach={[show(own)]}
-        {onfocus}
-        onblur={(e) => {
-          commitDone();
-          // a typed value the field limited (e.g. past max) shows as the value kept
-          const text = String(own ?? '');
-          if (e.currentTarget.value !== text && !e.currentTarget.validity?.badInput) e.currentTarget.value = text;
-        }}
-        {oninput}
-      />
-      {#if unit}<span class="number-field__unit">{unit}</span>{/if}
-      <span class="number-field__steps" role="group" aria-label="Change {label}">
-        <button
-          type="button"
-          class="number-field__step"
-          aria-label="Decrease {label}"
-          title="Decrease"
-          tabindex="-1"
-          disabled={disabled || atMin}
-          onmousedown={(e) => e.preventDefault()}
-          onclick={() => stepBy(-1)}><i class="fa-solid fa-minus" aria-hidden="true"></i></button
-        ><button
-          type="button"
-          class="number-field__step"
-          aria-label="Increase {label}"
-          title="Increase"
-          tabindex="-1"
-          disabled={disabled || atMax}
-          onmousedown={(e) => e.preventDefault()}
-          onclick={() => stepBy(1)}><i class="fa-solid fa-plus" aria-hidden="true"></i></button
-        >
-      </span>
-    </span>
-  {:else}
-    <Input
-      id={uid}
-      {invalid}
-      type={type === 'date' ? type : 'text'}
-      aria-label={bare ? label : undefined}
-      spellcheck={true}
-      list={suggestions.length ? `${uid}-list` : undefined}
-      {placeholder}
-      attach={[show(own)]}
-      {onfocus}
-      onblur={commitDone}
-      {onkeydown}
-      {oninput}
-    />
-    {#if suggestions.length}
-      <datalist id="{uid}-list">
-        {#each suggestions as s (s)}<option value={s}></option>{/each}
-      </datalist>
-    {/if}
-  {/if}
-  </div>
   {/if}
   {#if hint || defaultHint}<span class="field__hint">{defaultHint || hint}</span>{/if}
-  <ErrorRow message={error} />
+  <ErrorMessage message={error} />
 </svelte:element>
 
 <style lang="scss">

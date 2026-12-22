@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "kind": "page",
+  "id": "pag-078h",
+  "curtainText": "Not found",
+  "meta": { "title": "Not found", "description": "Page not found." },
+  "sections": [
+    {
+      "id": "sec-yzyj",
+      "height": "full",
+      "widgets": [
+        {
+          "id": "wdg-89og",
+          "type": "text",
+          "body": [
+            {
+              "style": "label",
+              "text": [{ "t": "Error 404" }]
+            },
+            {
+              "style": "title",
+              "text": [{ "t": "Lost frame" }]
+            },
+            {
+              "style": "paragraph",
+              "text": [{ "t": "This page doesn't exist (yet)." }]
+            }
+          ]
+        },
+        {
+          "id": "wdg-56q5",
+          "type": "button",
+          "label": "Back home",
+          "config": {
+            "link": { "page": "pag-boha" }
+          },
+          "layout": {
+            "base": {
+              "link": { "to": "wdg-89og", "gap": 2 }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -203,7 +203,7 @@ async function sourcesWindow() {
     submit,
     type,
     flushSync,
-    names: () => [...target.querySelectorAll('.list-item-row__name')].map((e) => e.textContent.trim()),
+    names: () => [...target.querySelectorAll('.list-item-card__name')].map((e) => e.textContent.trim()),
     async done() {
       await unmount(app);
       target.remove();
@@ -243,9 +243,9 @@ test('Remove property: a property with data asks first (Cancel keeps it); an emp
     w.click(w.byText('button', 'Properties'));
     const pick = (name) =>
       w.click(
-        [...document.querySelectorAll('.list-item-row')]
+        [...document.querySelectorAll('.list-item-card')]
           .find((r) => r.textContent.includes(name))
-          .querySelector('.list-item-row__main'),
+          .querySelector('.list-item-card__main'),
       );
     const schemaKeys = () => w.live.schema('sources/people.json').properties.map((p) => p.key);
     const people = w.store.current['sources/people.json'].items;
@@ -364,15 +364,15 @@ test('the New source form: asks only for a name, creates on submit, Esc cancels'
   }
 });
 
-test('the Properties tab: every property row is a ListItemRow with a grip; picking a row shows that property in the detail pane', async () => {
+test('the Properties tab: every property row is a ListItemCard with a grip; picking a row shows that property in the detail pane', async () => {
   const w = await sourcesWindow();
   try {
     w.click(w.byText('button', 'Properties'));
-    const rows = () => [...w.q('.source-properties__list-items').querySelectorAll('.list-item-row')];
+    const rows = () => [...w.q('.source-properties__list-items').querySelectorAll('.list-item-card')];
     assert.ok(rows().length >= 2);
-    assert.ok(rows().every((r) => r.querySelector('button.list-item-row__grip')), 'a grip per property row');
-    w.click(rows()[1].querySelector('.list-item-row__main'));
-    const name = rows()[1].querySelector('.list-item-row__name').textContent.trim();
+    assert.ok(rows().every((r) => r.querySelector('button.list-item-card__grip')), 'a grip per property row');
+    w.click(rows()[1].querySelector('.list-item-card__main'));
+    const name = rows()[1].querySelector('.list-item-card__name').textContent.trim();
     assert.equal(w.q('.sources-dialog__detail .source-properties__item-title').textContent.trim(), name);
     assert.ok(rows()[1].classList.contains('is-selected'));
     assert.ok(!rows()[0].classList.contains('is-selected'));

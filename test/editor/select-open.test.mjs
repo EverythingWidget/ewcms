@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { cleanup, document, load, window } from '../helpers/dom.mjs';
 
 let Select;
-let OptionRow;
+let OptionListItem;
 let Variant;
 let mount;
 let unmount;
@@ -12,7 +12,7 @@ let createRawSnippet;
 
 before(async () => {
   ({ Component: Select, mount, unmount, flushSync } = await load('Select.svelte'));
-  ({ Component: OptionRow } = await load('OptionRow.svelte'));
+  ({ Component: OptionListItem } = await load('OptionListItem.svelte'));
   ({ Component: Variant, createRawSnippet } = await load('sandbox/kit/Variant.svelte'));
 });
 
@@ -70,12 +70,12 @@ test('a Select without open stays closed', () => {
   unmount(app);
 });
 
-test('OptionRow outside a Dropdown: custom content, the tick on the picked row, a click picks', () => {
+test('OptionListItem outside a Dropdown: custom content, the tick on the picked row, a click picks', () => {
   const picked = [];
   const option = createRawSnippet((item) => ({
     render: () => `<b class="pic">${item().label}</b>`,
   }));
-  const app = mount(OptionRow, {
+  const app = mount(OptionListItem, {
     target: document.body,
     props: { item: OPTIONS[1], on: true, option, onpick: () => picked.push('cover') },
   });
@@ -83,7 +83,7 @@ test('OptionRow outside a Dropdown: custom content, the tick on the picked row, 
   const row = document.querySelector('[role="option"]');
   assert.equal(row.querySelector('.pic').textContent, 'Cover');
   assert.equal(row.getAttribute('aria-selected'), 'true');
-  assert.ok(!row.querySelector('.option-row__check').className.includes('is-off'), 'the tick shows');
+  assert.ok(!row.querySelector('.option-list-item__check').className.includes('is-off'), 'the tick shows');
   row.click();
   assert.deepEqual(picked, ['cover']);
   unmount(app);

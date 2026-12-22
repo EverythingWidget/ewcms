@@ -1,21 +1,25 @@
 <script>
-  import ListItemRow from '../controls/ListItemRow.svelte';
+  import ListItemCard from '../controls/ListItemCard.svelte';
   import Hint from '../controls/Hint.svelte';
   import Form from '../fields/Form.svelte';
   import { customCodeFormSchema } from '../../forms/panels.js';
   import SettingsPopup from '../controls/SettingsPopup.svelte';
   import { createPopup } from '../../lib/widget-popup.js';
   import { ui, openCustomCode, closeCustomCode } from '../state/ui.svelte.js';
-  import { SITE_SLOTS, SLOT_LABELS, customCodeMeta, slotRecord, slotStored } from '../../../render/custom-code.js';
+  import {
+    SITE_SLOTS,
+    SLOT_LABELS,
+    customCodeMeta,
+    slotRecord,
+    slotStored,
+  } from '../../../render/custom-code.js';
   import { bannerOffWarning } from '../../../render/consent.js';
   import { SITE } from '../../../render/content/files.js';
 
   let { live, hint } = $props();
 
   const popup = createPopup();
-  const open = $derived(
-    ui.customCode ? ui.customCode.slot : null,
-  );
+  const open = $derived(ui.customCode ? ui.customCode.slot : null);
   const bannerOn = $derived(live.get(SITE, '/cookieBanner') === true);
   const offWarning = $derived(bannerOffWarning(live.get(SITE, '')));
 
@@ -42,7 +46,7 @@
   function card() {
     if (!open) return null;
     const wrap = document.querySelector(`[data-custom-code-slot="${CSS.escape(slotId(open))}"]`);
-    return wrap?.querySelector('.list-item-row') || wrap;
+    return wrap?.querySelector('.list-item-card') || wrap;
   }
 
   const title = $derived(open ? SLOT_LABELS[open] : '');
@@ -54,17 +58,17 @@
 {/if}
 <ul class="custom-code-slots">
   {#each SITE_SLOTS as slot (slot)}
-    <li data-custom-code-slot={slotId(slot)}>
-      <ListItemRow
-        icon="code"
-        name={SLOT_LABELS[slot]}
-        meta={customCodeMeta(live.get(SITE, `/customCode/${slot}`))}
-        go
-        unsaved={live.changed(SITE, `/customCode/${slot}`)}
-        selected={open === slot}
-        onclick={() => openSlot(slot)}
-      />
-    </li>
+    <ListItemCard
+      as="li"
+      item={{ 'data-custom-code-slot': slotId(slot) }}
+      icon="code"
+      name={SLOT_LABELS[slot]}
+      meta={customCodeMeta(live.get(SITE, `/customCode/${slot}`))}
+      go
+      unsaved={live.changed(SITE, `/customCode/${slot}`)}
+      selected={open === slot}
+      onclick={() => openSlot(slot)}
+    />
   {/each}
 </ul>
 
@@ -76,12 +80,16 @@
     icon="code"
     iconTitle="Custom code"
     showLocate={false}
-    popup={popup}
+    {popup}
     onclose={closeCustomCode}
     {card}
   >
     <Form
-      schema={customCodeFormSchema(open, { html: record(open).html, needsConsent: needsDraft }, title)}
+      schema={customCodeFormSchema(
+        open,
+        { html: record(open).html, needsConsent: needsDraft },
+        title,
+      )}
       {live}
       transient
       context={{
@@ -113,11 +121,11 @@
     list-style: none;
   }
 
-  .custom-code-slots :global(.list-item-row) {
+  .custom-code-slots :global(.list-item-card) {
     background: var(--c-code-row);
   }
 
-  .custom-code-slots :global(.list-item-row.is-selected) {
+  .custom-code-slots :global(.list-item-card.is-selected) {
     background: var(--c-lirow-sel);
     box-shadow: none;
   }

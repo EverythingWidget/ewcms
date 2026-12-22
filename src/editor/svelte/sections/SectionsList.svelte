@@ -127,7 +127,11 @@
       id={s.id}
       title="Synced · {name}"
       off
-      class={['synced-card', ui.peek?.from === 'preview' && ui.peek.id === s.id && 'is-peek']}
+      class={[
+        'section-card',
+        'synced-card',
+        ui.peek?.from === 'preview' && ui.peek.id === s.id && 'is-peek',
+      ]}
       unsaved={live.changedItem(file, '/sections', s.id)}
       selected={ui.selSections.length ? ui.selSections.includes(s.id) : ui.selSection === s.id}
       onselect={(e) => pick(e, s.id)}

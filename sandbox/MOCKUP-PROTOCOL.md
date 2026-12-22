@@ -49,7 +49,7 @@ Real Field (or any trigger) in a `Variant`; its popup open under it with `OpenPo
   import { Compare, Variant, OpenPopup } from '../kit/index.js';
   import Field from '../../src/editor/svelte/fields/Field.svelte';
   import SegmentedControl from '../../src/editor/svelte/controls/SegmentedControl.svelte';
-  import OptionRow from '../../src/editor/svelte/controls/OptionRow.svelte';
+  import OptionListItem from '../../src/editor/svelte/controls/OptionListItem.svelte';
   const OPTIONS = [
     { value: 'cover', label: 'Cover' },
     { value: 'fill', label: 'Fill' },
@@ -72,9 +72,9 @@ Real Field (or any trigger) in a `Variant`; its popup open under it with `OpenPo
       <Field label="Content box" type="select" options={OPTIONS} value="cover" onvalue={() => {}} />
       {#snippet popup()}
         {#each OPTIONS as o (o.value)}
-          <OptionRow item={o} on={o.value === 'cover'} center>
+          <OptionListItem item={o} on={o.value === 'cover'} center>
             {#snippet option(o)}<img src="data:…" alt="" /><span>{o.label}</span>{/snippet}
-          </OptionRow>
+          </OptionListItem>
         {/each}
       {/snippet}
     </OpenPopup>
@@ -86,7 +86,7 @@ Real Field (or any trigger) in a `Variant`; its popup open under it with `OpenPo
   content. With `options` it opens a `Dropdown` list.
 - **A plain Select with its list open**: `<Select open options={…} value="cover" />`, or
   `<Field type="select" open … />`. No anchor needed.
-- **Dropdown-style rows in a Popover**: `OptionRow` (`item`, `on`, `active`, `option` snippet,
+- **Popover options**: `OptionListItem` (`item`, `on`, `active`, `option` snippet,
   `center`); never copy its styles.
 - Pictures: inline `data:image/svg+xml,…` or `sampleLive` data.
 - **Kit photos** (if needed): `portrait.webp`, `landscape.webp`,

@@ -20,18 +20,9 @@
   import { defaultProperty, hasProperty, ruleOf, ID } from '../../../render/content/query.js';
   import { MATCH_TYPES } from '../../../render/content/property-types.js';
   import Hint from '../controls/Hint.svelte';
-  import ErrorRow from '../controls/ErrorRow.svelte';
+  import ErrorMessage from '../controls/ErrorMessage.svelte';
 
-  let {
-    g,
-    live,
-    base,
-    list = false,
-    shown,
-    sourceIds,
-    onsource,
-    tip: tip_ = null,
-  } = $props();
+  let { g, live, base, list = false, shown, sourceIds, onsource, tip: tip_ = null } = $props();
 
   const NO_PARAMS = 'This page’s slug has no params to match';
   const NO_SOURCES = 'No sources yet: make one with A source on a List, or in Sources (Areas)';
@@ -226,7 +217,14 @@
       options: MODES.map(([m, text]) => {
         const noParams = m === 'url' && !params.length;
         const noSources = m === 'item' && !sourceIds.length;
-        return [m, text, { off: noParams || noSources, title: noParams ? NO_PARAMS : noSources ? NO_SOURCES : undefined }];
+        return [
+          m,
+          text,
+          {
+            off: noParams || noSources,
+            title: noParams ? NO_PARAMS : noSources ? NO_SOURCES : undefined,
+          },
+        ];
       }),
       main: isMain,
       showMain: params.length > 0,
@@ -255,7 +253,8 @@
     ui.focusParam = null;
     tick().then(() => {
       const row = at.param && el.querySelector(`[data-param="${CSS.escape(at.param)}"]`);
-      const target = row?.querySelector('.select') || el.querySelector('.segmented-control__btn.is-selected');
+      const target =
+        row?.querySelector('.select') || el.querySelector('.segmented-control__btn.is-selected');
       (row || el).scrollIntoView({ block: 'center', behavior: 'smooth' });
       target?.focus({ preventScroll: true });
     });
@@ -279,12 +278,12 @@
 </div>
 
 {#snippet sourceTip()}
-  {#if tip_}{@render tip_()}{:else}<b>Source</b>: where this widget can take
-      values from instead of you typing them, e.g. a name from a list in Sources, shown where its
-      text has <b>{'{name}'}</b>. <b>Manual</b>: only what you type (most widgets).
-      <b>Item</b>: one entry you pick from a list in Sources.
-      <b>From URL</b>: the entry the page’s URL names (only on a [param] page, such as
-      /team/[person]/).{/if}
+  {#if tip_}{@render tip_()}{:else}<b>Source</b>: where this widget can take values from instead of
+    you typing them, e.g. a name from a list in Sources, shown where its text has <b>{'{name}'}</b>.
+    <b>Manual</b>: only what you type (most widgets).
+    <b>Item</b>: one entry you pick from a list in Sources.
+    <b>From URL</b>: the entry the page’s URL names (only on a [param] page, such as
+    /team/[person]/).{/if}
 {/snippet}
 
 {#snippet sourceRest()}
@@ -322,7 +321,11 @@
           <span class="widget-source__param">[{r.param}]</span>
           <span class="widget-source__eq">=</span>
           <div
-            class={['widget-source__property', r.property !== ANY && 'is-param', r.missing && 'is-missing']}
+            class={[
+              'widget-source__property',
+              r.property !== ANY && 'is-param',
+              r.missing && 'is-missing',
+            ]}
           >
             <Select
               aria-label="The property [{r.param}] matches"
@@ -340,7 +343,7 @@
         </div>
       {/each}
     </div>
-    <ErrorRow
+    <ErrorMessage
       message={missing
         ? `[${missing.param}] matches “${missing.property}”, which this source doesn’t have. Pick a property, or another source. It saves as it is; ${isMain ? 'no pages are built' : 'no item matches'} until then.`
         : ''}

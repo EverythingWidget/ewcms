@@ -7,13 +7,13 @@
 </script>
 
 {#if text}
-  <div class="error-row" transition:grow>
+  <div class="error-message" transition:grow>
     <Hint tone="error" flush>{text}</Hint>
   </div>
 {/if}
 
 <style lang="scss">
-  .error-row {
+  .error-message {
     display: flow-root;
     padding-top: var(--space-2);
   }

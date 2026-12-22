@@ -176,11 +176,13 @@
 
 {#snippet option(o)}
   {#if optionSnippet}{@render optionSnippet(o)}{:else if search}
-    <span class="select__title">{@render marked(o.label)}</span>{#if o.hint}<span class="select__path"
-        >{@render marked(o.hint)}</span
+    <span class="select__title">{@render marked(o.label)}</span>{#if o.hint}<span
+        class="select__path">{@render marked(o.hint)}</span
       >{/if}
   {:else}
-    <span class="option-row__text">{o.label}</span>{#if o.hint}<span class="option-row__hint">{o.hint}</span>{/if}
+    <span class="option-list-item__text">{o.label}</span>{#if o.hint}<span
+        class="option-list-item__hint">{o.hint}</span
+      >{/if}
   {/if}
   {#if o.note}<span class="select__note">{o.note}</span>{/if}
 {/snippet}
@@ -216,7 +218,7 @@
     anchor={button}
     {listId}
     groups={rest}
-    pinned={pinned}
+    {pinned}
     {value}
     bind:active
     align={compact ? 'end' : 'start'}

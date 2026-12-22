@@ -16,10 +16,10 @@
     class: cls = '',
     bar,
     children,
-    foot,
     stack = false,
   } = $props();
 
+  const bodyId = $props.id();
   let toggled = $state(null);
   const isOpen = $derived((key ? ui.sections[key] : toggled) ?? open);
 
@@ -82,17 +82,19 @@
   {unsaved}
   class={['collapsible', !isOpen && 'is-toggle', cls]}
   {bar}
-  {foot}
   {stack}
   {toggle}
   expanded={isOpen}
-  inert={!isOpen}
-  bind:body
+  controls={bodyId}
   onbar={barClick}
   {end}
   onclick={cardClick}
 >
-  {@render children?.()}
+  <div class="collapsible__body" id={bodyId} inert={!isOpen} bind:this={body}>
+    <div class="collapsible__clip">
+      {@render children?.()}
+    </div>
+  </div>
 </Card>
 
 <style lang="scss">
@@ -138,12 +140,28 @@
     color: var(--c-text-strong);
   }
 
-  :global(.collapsible > .card__body) {
-    display: grid;
-    grid-template-rows: 1fr;
+  :global(.card.collapsible) {
+    gap: 0;
   }
 
-  :global(.collapsible > .card__body[inert]) {
-    grid-template-rows: 0fr;
+  .collapsible__body {
+    display: grid;
+    grid-template-rows: 1fr;
+
+    &[inert] {
+      grid-template-rows: 0fr;
+    }
+  }
+
+  .collapsible__clip {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    min-height: 0;
+    overflow: hidden;
+
+    &::before {
+      content: '';
+    }
   }
 </style>

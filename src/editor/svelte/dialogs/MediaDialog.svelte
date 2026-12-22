@@ -9,7 +9,7 @@
   import Dialog from './Dialog.svelte';
   import ExplorerSplit from './ExplorerSplit.svelte';
   import { explorerWindowWidth, isExplorerNarrow } from './explorer-split.js';
-  import ListItemRow from '../controls/ListItemRow.svelte';
+  import ListItemCard from '../controls/ListItemCard.svelte';
   import Tabs from '../controls/Tabs.svelte';
   import { ui, selectText } from '../state/ui.svelte.js';
   import { closeDialog, openDialog, openSiteSettings } from './dialogs.svelte.js';
@@ -116,7 +116,9 @@
     picked = [];
     select(ui.media.key);
     await tick();
-    const tile = dialog.querySelector('.media-dialog__tile.is-selected') || dialog.querySelector('.media-dialog__tile');
+    const tile =
+      dialog.querySelector('.media-dialog__tile.is-selected') ||
+      dialog.querySelector('.media-dialog__tile');
     tile?.focus({ preventScroll: true });
     tile?.scrollIntoView({ block: 'nearest' });
   }
@@ -138,7 +140,11 @@
     if (!detailOpen) return;
     detailOpen = false;
     tick().then(() =>
-      dialog?.querySelector('.media-dialog__list .media-dialog__tile.is-selected, .media-dialog__list .media-dialog__tile')?.focus(),
+      dialog
+        ?.querySelector(
+          '.media-dialog__list .media-dialog__tile.is-selected, .media-dialog__list .media-dialog__tile',
+        )
+        ?.focus(),
     );
   }
 
@@ -273,7 +279,11 @@
   const imageForm = $derived({
     id: ['media', key].join('/'),
     title: 'Media image',
-    save: 'images.json#/images/' + String(key || '').replace(/~/g, '~0').replace(/\//g, '~1'),
+    save:
+      'images.json#/images/' +
+      String(key || '')
+        .replace(/~/g, '~0')
+        .replace(/\//g, '~1'),
     surface: 'inline',
     fields: [
       {
@@ -283,12 +293,32 @@
         type: 'multiline',
         placeholder: 'A woman in a white shirt on a balcony',
       },
-      { pointer: '/credit/name', key: 'credit.name', label: 'Credit (photographer)', type: 'text', placeholder: '(empty: none)', half: true },
-      { pointer: '/credit/source', key: 'credit.source', label: 'Credit link', type: 'text', placeholder: 'https://…', half: true },
+      {
+        pointer: '/credit/name',
+        key: 'credit.name',
+        label: 'Credit (photographer)',
+        type: 'text',
+        placeholder: '(empty: none)',
+        half: true,
+      },
+      {
+        pointer: '/credit/source',
+        key: 'credit.source',
+        label: 'Credit link',
+        type: 'text',
+        placeholder: 'https://…',
+        half: true,
+      },
     ],
   });
   const draftOf = (ptr) =>
-    ptr.endsWith('/alt') ? 'alt' : ptr.endsWith('/credit/name') ? 'name' : ptr.endsWith('/credit/source') ? 'source' : '';
+    ptr.endsWith('/alt')
+      ? 'alt'
+      : ptr.endsWith('/credit/name')
+        ? 'name'
+        : ptr.endsWith('/credit/source')
+          ? 'source'
+          : '';
   const imageLive = {
     get: (file, ptr) => {
       const at = draftOf(ptr);
@@ -306,7 +336,9 @@
   };
 
   async function saveAlt() {
-    const text = String(alt ?? '').replace(/\s+/g, ' ').trim();
+    const text = String(alt ?? '')
+      .replace(/\s+/g, ' ')
+      .trim();
     if (text === (media.images[key]?.alt || '')) return;
     try {
       await mediaOp({ op: 'alt', key, alt: text });
@@ -318,7 +350,11 @@
 
   async function saveCredit() {
     const was = media.images[key]?.credit || {};
-    const next = { ...was, name: String(credit.name ?? '').trim(), source: String(credit.source ?? '').trim() };
+    const next = {
+      ...was,
+      name: String(credit.name ?? '').trim(),
+      source: String(credit.source ?? '').trim(),
+    };
     if (next.name === (was.name || '') && next.source === (was.source || '')) return;
     try {
       await mediaOp({ op: 'credit', key, credit: next });
@@ -405,7 +441,6 @@
   />
 {/snippet}
 
-
 {#snippet pickedCount()}
   <Hint flush>{n ? `${n} picked` : 'Nothing picked'}</Hint>
 {/snippet}
@@ -436,190 +471,179 @@
   actions={multi ? foot : undefined}
   {...drop}
 >
-  <ExplorerSplit
-    columns="minmax(320px, 1fr) minmax(320px, 400px)"
-    bind:narrow
-    open={detailOpen}
-  >
+  <ExplorerSplit columns="minmax(320px, 1fr) minmax(320px, 400px)" bind:narrow open={detailOpen}>
     {#snippet head()}{@render mediaHead()}{/snippet}
     {#snippet listHead()}{@render mediaHead()}{/snippet}
     {#snippet detailHead()}{@render mediaHead('Back to images')}{/snippet}
     {#snippet listPane()}
-  <nav class="media-dialog__list" aria-label="Images">
-    <div class="row media-dialog__list-head">
-      <Tabs
-        class="media-filter"
-        role="group"
-        label="Show"
-        tabs={FILTERS}
-        value={ui.media.filter}
-        onpick={(v) => (ui.media.filter = v)}
-      />
-      <Button
-        icon="upload"
-        title={media.r2
-          ? 'Upload images to R2 (or drop them here)'
-          : 'Upload images (or drop them here)'}
-        onclick={pickFiles}
-      >
-        Upload
-      </Button>
-    </div>
-    {#if setUpR2}
-      <div class="media-dialog__setup">
-        <i class="fa-solid fa-cloud media-dialog__setup-icon" aria-hidden="true"></i>
-        <b class="media-dialog__setup-title">R2 isn’t set up yet</b>
-        <span>
-          Images on Cloudflare R2 load from your own image domain. Add these keys to
-          <code>.env.local</code> in your site, then restart <code>bun run dev</code>:
-        </span>
-        <span class="media-dialog__setup-keys">
-          <code>R2_ACCOUNT_ID</code> <code>R2_ACCESS_KEY_ID</code>
-          <code>R2_SECRET_ACCESS_KEY</code> <code>R2_BUCKET</code>
-        </span>
-        <span>Until then, Upload saves the images locally (Local).</span>
-        <a class="media-dialog__setup-link" href={R2_HELP} target="_blank" rel="noopener">
-          How to set up R2 ›
-        </a>
-      </div>
-    {/if}
-    <ul class="media-dialog__grid">
-      {#each busyUploads as job (job.id)}
-        <li class="media-dialog__tile media-dialog__tile--busy">
-          <img src={job.url} alt="" />
-          <BusyIndicator overlay size="lg" />
-        </li>
-      {/each}
-      {#each keys as k (k)}
-        <li>
-          <button
-            type="button"
-            class={[
-              'media-dialog__tile',
-              (multi ? picked.includes(k) : k === key) && 'is-selected',
-              k === current && 'is-current',
-            ]}
-            title="{imageLabel(k)} · {imageLine(k)}"
-            aria-label={imageLabel(k)}
-            aria-current={!multi && k === key}
-            aria-pressed={multi ? picked.includes(k) : undefined}
-            onclick={() => {
-              if (multi) return toggle(k);
-              select(k);
-              // opened for one choice: picking the image is using it
-              if (pick) return use();
-              if (narrow) openDetail();
-            }}
-          >
-            <img src={thumbUrl(k)} alt="" loading="lazy" {@attach fallback(k)} />
-            {#if media.busy[k] !== undefined}
-              <BusyIndicator overlay size="lg" />
-            {/if}
-            <span class="media-dialog__tile-name" aria-hidden="true"
-              >{#if imageParts(k).prefix}<span class="media-dialog__tile-dir">{imageParts(k).prefix}</span
-                >{/if}<span>{imageParts(k).base}</span></span
-            >
-            {#if multi && picked.includes(k)}
-              <span class="media-dialog__tile-num">{picked.indexOf(k) + 1}</span>
-            {/if}
-          </button>
-        </li>
-      {/each}
-    </ul>
-    {#if !keys.length && !busyUploads.length && !setUpR2}
-      <Hint>No images here yet: upload some, or drop them on this window.</Hint>
-    {/if}
-  </nav>
-    {/snippet}
-    {#snippet detailPane()}
-  <section class="media-dialog__detail">
-    {#if key && known}
-      {@const info = imageInfo(key)}
-      <header class="media-dialog__detail-head">
-        <h4 class="media-dialog__detail-title">{imageLabel(key)}</h4>
-        {#if pick}
+      <nav class="media-dialog__list" aria-label="Images">
+        <div class="row media-dialog__list-head">
+          <Tabs
+            class="media-filter"
+            role="group"
+            label="Show"
+            tabs={FILTERS}
+            value={ui.media.filter}
+            onpick={(v) => (ui.media.filter = v)}
+          />
           <Button
-            variant="primary"
-            icon="check"
-            disabled={key === current}
-            onclick={use}
+            icon="upload"
+            title={media.r2
+              ? 'Upload images to R2 (or drop them here)'
+              : 'Upload images (or drop them here)'}
+            onclick={pickFiles}
           >
-            Use this image
+            Upload
           </Button>
+        </div>
+        {#if setUpR2}
+          <div class="media-dialog__setup">
+            <i class="fa-solid fa-cloud media-dialog__setup-icon" aria-hidden="true"></i>
+            <b class="media-dialog__setup-title">R2 isn’t set up yet</b>
+            <span>
+              Images on Cloudflare R2 load from your own image domain. Add these keys to
+              <code>.env.local</code> in your site, then restart <code>bun run dev</code>:
+            </span>
+            <span class="media-dialog__setup-keys">
+              <code>R2_ACCOUNT_ID</code> <code>R2_ACCESS_KEY_ID</code>
+              <code>R2_SECRET_ACCESS_KEY</code> <code>R2_BUCKET</code>
+            </span>
+            <span>Until then, Upload saves the images locally (Local).</span>
+            <a class="media-dialog__setup-link" href={R2_HELP} target="_blank" rel="noopener">
+              How to set up R2 ›
+            </a>
+          </div>
         {/if}
-      </header>
-      <img class="media-dialog__preview" src={imageUrl(key)} alt="" {@attach fallback(key)} />
-      <Hint flush>{imageLine(key)}</Hint>
-
-      <div class="media-dialog__image-form">
-        <Form
-          schema={imageForm}
-          live={imageLive}
-          bridge={NO_BRIDGE}
-          at="media"
-          halves
-          transient={!!(pick || multi)}
-          onsave={(f) => (f.key === 'alt' ? saveAlt() : saveCredit())}
-        >
-          {#snippet lead()}{#if !media.images[key]?.alt}<b class="media-dialog__alt-missing"
-                >No alt text yet: add one</b
-              >{/if}{/snippet}
-        </Form>
-      </div>
-
-      <Field label={uses.length ? `Used in ${plural(uses.length, 'place')}` : 'Not used'}>
-        <ul class="list">
-          {#each uses as u (`${u.file}#${u.ptr}`)}
+        <ul class="media-dialog__grid">
+          {#each busyUploads as job (job.id)}
+            <li class="media-dialog__tile media-dialog__tile--busy">
+              <img src={job.url} alt="" />
+              <BusyIndicator overlay size="lg" />
+            </li>
+          {/each}
+          {#each keys as k (k)}
             <li>
-              <ListItemRow
-                tone="dialog"
-                icon="file-lines"
-                go
-                name={where(u)}
-                onclick={() => go(u)}
-              />
+              <button
+                type="button"
+                class={[
+                  'media-dialog__tile',
+                  (multi ? picked.includes(k) : k === key) && 'is-selected',
+                  k === current && 'is-current',
+                ]}
+                title="{imageLabel(k)} · {imageLine(k)}"
+                aria-label={imageLabel(k)}
+                aria-current={!multi && k === key}
+                aria-pressed={multi ? picked.includes(k) : undefined}
+                onclick={() => {
+                  if (multi) return toggle(k);
+                  select(k);
+                  // opened for one choice: picking the image is using it
+                  if (pick) return use();
+                  if (narrow) openDetail();
+                }}
+              >
+                <img src={thumbUrl(k)} alt="" loading="lazy" {@attach fallback(k)} />
+                {#if media.busy[k] !== undefined}
+                  <BusyIndicator overlay size="lg" />
+                {/if}
+                <span class="media-dialog__tile-name" aria-hidden="true"
+                  >{#if imageParts(k).prefix}<span class="media-dialog__tile-dir"
+                      >{imageParts(k).prefix}</span
+                    >{/if}<span>{imageParts(k).base}</span></span
+                >
+                {#if multi && picked.includes(k)}
+                  <span class="media-dialog__tile-num">{picked.indexOf(k) + 1}</span>
+                {/if}
+              </button>
             </li>
           {/each}
         </ul>
-      </Field>
-
-      {#if !uses.length}
-        {#if confirming}
-          <div class="confirm media-dialog__confirm">
-            Delete {imageLabel(key)}{info.storage === 'R2'
-              ? ' and all its sizes from R2'
-              : ''}?
-            <Button onclick={() => (confirming = false)}>Cancel</Button>
-            <Button variant="danger" icon="trash" disabled={busy || imageBusy} onclick={remove}>
-              Delete
-            </Button>
-          </div>
-        {:else}
-          <div class="row">
-            <Button
-              variant="danger"
-              icon="trash"
-              disabled={imageBusy}
-              title={imageBusy ? 'Busy: still making sizes' : undefined}
-              onclick={askDelete}>Delete</Button
-            >
-          </div>
+        {#if !keys.length && !busyUploads.length && !setUpR2}
+          <Hint>No images here yet: upload some, or drop them on this window.</Hint>
         {/if}
-      {/if}
-    {:else if key}
-      <Hint flush>{imageLabel(key)} is not available any more.</Hint>
-    {:else}
-      <Hint flush>
-        {multi
-          ? 'Pick the images to add, in order: each one you click gets its number. Click it again to leave it out.'
-          : pick
-            ? 'Pick an image on the left, or upload one, then Use this image.'
-            : media.r2
-              ? 'Every image the site can use: uploaded to R2, or local. Pick one to see where it is used and to edit its alt text. Drop images on this window to upload them.'
-              : HINTS[ui.media.filter] || HINTS.all}
-      </Hint>
-    {/if}
-  </section>
+      </nav>
+    {/snippet}
+    {#snippet detailPane()}
+      <section class="media-dialog__detail">
+        {#if key && known}
+          {@const info = imageInfo(key)}
+          <header class="media-dialog__detail-head">
+            <h4 class="media-dialog__detail-title">{imageLabel(key)}</h4>
+            {#if pick}
+              <Button variant="primary" icon="check" disabled={key === current} onclick={use}>
+                Use this image
+              </Button>
+            {/if}
+          </header>
+          <img class="media-dialog__preview" src={imageUrl(key)} alt="" {@attach fallback(key)} />
+          <Hint flush>{imageLine(key)}</Hint>
+
+          <div class="media-dialog__image-form">
+            <Form
+              schema={imageForm}
+              live={imageLive}
+              bridge={NO_BRIDGE}
+              at="media"
+              halves
+              transient={!!(pick || multi)}
+              onsave={(f) => (f.key === 'alt' ? saveAlt() : saveCredit())}
+            >
+              {#snippet lead()}{#if !media.images[key]?.alt}<b class="media-dialog__alt-missing"
+                    >No alt text yet: add one</b
+                  >{/if}{/snippet}
+            </Form>
+          </div>
+
+          <Field label={uses.length ? `Used in ${plural(uses.length, 'place')}` : 'Not used'}>
+            <ul class="list">
+              {#each uses as u (`${u.file}#${u.ptr}`)}
+                <ListItemCard
+                  as="li"
+                  tone="dialog"
+                  icon="file-lines"
+                  go
+                  name={where(u)}
+                  onclick={() => go(u)}
+                />
+              {/each}
+            </ul>
+          </Field>
+
+          {#if !uses.length}
+            {#if confirming}
+              <div class="confirm media-dialog__confirm">
+                Delete {imageLabel(key)}{info.storage === 'R2' ? ' and all its sizes from R2' : ''}?
+                <Button onclick={() => (confirming = false)}>Cancel</Button>
+                <Button variant="danger" icon="trash" disabled={busy || imageBusy} onclick={remove}>
+                  Delete
+                </Button>
+              </div>
+            {:else}
+              <div class="row">
+                <Button
+                  variant="danger"
+                  icon="trash"
+                  disabled={imageBusy}
+                  title={imageBusy ? 'Busy: still making sizes' : undefined}
+                  onclick={askDelete}>Delete</Button
+                >
+              </div>
+            {/if}
+          {/if}
+        {:else if key}
+          <Hint flush>{imageLabel(key)} is not available any more.</Hint>
+        {:else}
+          <Hint flush>
+            {multi
+              ? 'Pick the images to add, in order: each one you click gets its number. Click it again to leave it out.'
+              : pick
+                ? 'Pick an image on the left, or upload one, then Use this image.'
+                : media.r2
+                  ? 'Every image the site can use: uploaded to R2, or local. Pick one to see where it is used and to edit its alt text. Drop images on this window to upload them.'
+                  : HINTS[ui.media.filter] || HINTS.all}
+          </Hint>
+        {/if}
+      </section>
     {/snippet}
   </ExplorerSplit>
 </Dialog>
@@ -786,7 +810,6 @@
       filter: brightness(0.4);
     }
   }
-
 
   .media-dialog__detail {
     min-width: 0;

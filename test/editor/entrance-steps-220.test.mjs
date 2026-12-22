@@ -69,7 +69,7 @@ function setup(curtain = {}) {
   });
   flushSync();
   const row = () =>
-    [...target.querySelectorAll('.list-item-row__main')].find((b) =>
+    [...target.querySelectorAll('.list-item-card__main')].find((b) =>
       b.textContent.includes('Step timings'),
     );
   const popup = () =>

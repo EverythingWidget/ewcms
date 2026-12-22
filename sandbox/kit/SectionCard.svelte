@@ -1,7 +1,7 @@
 <!--
   A page section's card as the Content tab draws it: the real SectionCard.svelte on the sample
   live state (title row: title, unsaved dot, pen; count row: "Widgets ⌄", + Add widget,
-  move up / down, ⋯ (Hide/Show, Duplicate, Delete); its widgets inside when open, WidgetRow.svelte each).
+  move up / down, ⋯ (Hide/Show, Duplicate, Delete); its widgets inside when open, WidgetCard.svelte each).
     live      sampleLive() (one per mock)       at       its index in the sample page
     selected  the selected card (white 70% border; its buttons 100%)
     hover     drawn hovered (white 40% border; its buttons 100%)
@@ -31,7 +31,7 @@
 
   // a widget row drawn hovered (its buttons 100%)
   const rowHover = (el) => {
-    el.querySelectorAll('.widget-row__card')[hoverRow]?.classList.add('kit-hover');
+    el.querySelectorAll('.widget-card')[hoverRow]?.classList.add('kit-hover');
   };
 </script>
 
@@ -67,7 +67,7 @@
   .kit-card--hover :global(.card > .card__bar .button),
   .kit-card--hover :global(.card .line > *),
   .kit-card--hover :global(.card .line .button),
-  .kit-card :global(.widget-row__card.kit-hover > .button) {
+  .kit-card :global(.widget-card.kit-hover > .button) {
     opacity: 1;
   }
 </style>

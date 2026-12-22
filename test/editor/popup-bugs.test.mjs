@@ -36,9 +36,9 @@ test("PopupConnector: a widget row's line starts at the middle of its head, not 
   window.innerWidth = 1000;
   window.innerHeight = 800;
   const panel = at(add(document.body, 'app__panel'), rect(600, 0, 400, 800));
-  const row = at(add(panel, 'widget-row__card', { 'data-widget-row': 'wdg-1' }), rect(612, 200, 376, 136));
-  at(add(row, 'widget-row__head'), rect(612, 200, 376, 48));
-  at(add(row, 'widget-row__body'), rect(612, 248, 376, 88));
+  const row = at(add(panel, 'widget-card', { 'data-widget-card': 'wdg-1' }), rect(612, 200, 376, 136));
+  at(add(row, 'widget-card__open'), rect(612, 200, 376, 48));
+  at(add(row, 'widget-card__body'), rect(612, 248, 376, 88));
   const pop = at(add(document.body, 'settings-popup'), rect(200, 100, 380, 500));
   at(add(pop, 'settings-popup__head'), rect(200, 100, 380, 56));
   const app = mount(Component, { target: document.body, props: { kind: 'widget', id: 'wdg-1' } });

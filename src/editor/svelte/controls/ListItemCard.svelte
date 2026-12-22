@@ -28,6 +28,8 @@
     editLabel = '',
     removeLabel = '',
     role = undefined,
+    as = 'div',
+    item = {},
     ...rest
   } = $props();
 
@@ -53,28 +55,28 @@
   }
 
   function controlOf(el) {
-    if (el.closest?.('.list-item-row__grip')) return '.list-item-row__grip';
-    const actions = el.closest?.('.list-item-row__actions');
+    if (el.closest?.('.list-item-card__grip')) return '.list-item-card__grip';
+    const actions = el.closest?.('.list-item-card__actions');
     if (actions) {
       const btns = [...actions.querySelectorAll('.button')];
       const i = btns.findIndex((b) => b === el || b.contains(el));
-      return i >= 0 ? { actions: i } : '.list-item-row__main';
+      return i >= 0 ? { actions: i } : '.list-item-card__main';
     }
-    return '.list-item-row__main';
+    return '.list-item-card__main';
   }
 
   function focusControl(row, which) {
     if (which && typeof which === 'object' && 'actions' in which) {
-      const btns = row.querySelectorAll('.list-item-row__actions .button');
-      return (btns[which.actions] || row.querySelector('.list-item-row__main'))?.focus();
+      const btns = row.querySelectorAll('.list-item-card__actions .button');
+      return (btns[which.actions] || row.querySelector('.list-item-card__main'))?.focus();
     }
-    return (row.querySelector(which) || row.querySelector('.list-item-row__main'))?.focus();
+    return (row.querySelector(which) || row.querySelector('.list-item-card__main'))?.focus();
   }
 
   async function onKey(e) {
     if (e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
       if (!grip || !onmove) return;
-      if (!e.target.closest?.('.list-item-row__grip')) return;
+      if (!e.target.closest?.('.list-item-card__grip')) return;
       e.preventDefault();
       e.stopPropagation();
       const to = index + (e.key === 'ArrowUp' ? -1 : 1);
@@ -82,7 +84,7 @@
       onmove(index, to);
       const row = e.currentTarget; // null once the event is done, so keep it before the await
       await tick();
-      listRoot(row)?.querySelector(`[data-lirow="${to}"] .list-item-row__grip`)?.focus();
+      listRoot(row)?.querySelector(`[data-lirow="${to}"] .list-item-card__grip`)?.focus();
       return;
     }
     if (menu) return;
@@ -90,7 +92,7 @@
     const row = e.currentTarget;
     const list = listRoot(row);
     if (!list) return;
-    const rows = [...list.querySelectorAll('.list-item-row')];
+    const rows = [...list.querySelectorAll('.list-item-card')];
     const i = rows.indexOf(row);
     const next = rows[i + (e.key === 'ArrowUp' ? -1 : 1)];
     if (!next) return;
@@ -99,17 +101,19 @@
   }
 </script>
 
-<div
+<svelte:element
+  this={as}
+  {...item}
   class={[
-    'list-item-row',
-    tone === 'dialog' && 'list-item-row--dialog',
+    'list-item-card',
+    tone === 'dialog' && 'list-item-card--dialog',
     selected && 'is-selected',
     active && 'is-active',
     update && 'is-update',
     unsaved && 'is-unsaved',
     soon && 'is-soon-row',
     lifted && 'is-lifted',
-    menu && 'list-item-row--menu',
+    menu && 'list-item-card--menu',
     dropClass,
   ]}
   style:translate={dragY != null ? `0 ${dragY}px` : null}
@@ -117,12 +121,12 @@
   role={menu ? undefined : role}
   onkeydown={onKey}
 >
-  {#if unsaved}<span class="list-item-row__dot" aria-hidden="true"></span>{/if}
+  {#if unsaved}<span class="list-item-card__dot" aria-hidden="true"></span>{/if}
 
   {#if grip}
     <button
       type="button"
-      class="list-item-row__grip"
+      class="list-item-card__grip"
       aria-label="Move: {name} (drag, or Alt+↑/↓)"
       title="Drag to reorder (or Alt+↑/↓)"
       onpointerdown={(e) => ongrab?.(e)}
@@ -130,22 +134,24 @@
     >
   {/if}
 
-  <button type="button" class="list-item-row__main" disabled={soon} role={menuRole} {...rest}>
+  <button type="button" class="list-item-card__main" disabled={soon} role={menuRole} {...rest}>
     {#if fa}
-      <span class="list-item-row__lead list-item-row__lead--icon"
+      <span class="list-item-card__lead list-item-card__lead--icon"
         ><i class="fa-solid {fa}" aria-hidden="true"></i></span
       >
     {:else if !menu || lead}
-      <span class="list-item-row__lead">{lead}</span>
+      <span class="list-item-card__lead">{lead}</span>
     {/if}
-    <span class="list-item-row__text">
-      <span class="list-item-row__name">{#if !grip}<span class="list-item-row__label">{name}</span>{:else}{name}{/if}</span>
-      {#if meta}<span class="list-item-row__meta">{meta}</span>{/if}
+    <span class="list-item-card__text">
+      <span class="list-item-card__name"
+        >{#if !grip}<span class="list-item-card__label">{name}</span>{:else}{name}{/if}</span
+      >
+      {#if meta}<span class="list-item-card__meta">{meta}</span>{/if}
     </span>
   </button>
 
   {#if trailing}
-    <div class="list-item-row__actions">
+    <div class="list-item-card__actions">
       {#if onedit}
         <Button
           variant="ghost"
@@ -165,18 +171,18 @@
       {#if soon}
         <SoonTag />
       {:else if go}
-        <span class="list-item-row__go" aria-hidden="true"
+        <span class="list-item-card__go" aria-hidden="true"
           ><i class="fa-solid fa-chevron-right"></i></span
         >
       {/if}
     </div>
   {/if}
-</div>
+</svelte:element>
 
 <style lang="scss">
   @use '../../styles/mixins' as *;
 
-  .list-item-row {
+  .list-item-card {
     position: relative;
     display: flex;
     align-items: stretch;
@@ -217,14 +223,14 @@
         box-shadow: inset 0 0 0 1px var(--c-widget-accent);
       }
 
-      .list-item-row__lead,
-      .list-item-row__meta {
+      .list-item-card__lead,
+      .list-item-card__meta {
         color: var(--c-widget-accent);
       }
     }
 
     &.is-soon-row {
-      @include soon-row('.list-item-row__lead, .list-item-row__name');
+      @include soon-row('.list-item-card__lead, .list-item-card__name');
     }
 
     &.is-lifted {
@@ -241,16 +247,16 @@
       @include focus-ring;
     }
 
-    &:has(.list-item-row__grip) {
+    &:has(.list-item-card__grip) {
       padding-left: var(--space-1);
     }
 
-    &:has(.list-item-row__actions) {
+    &:has(.list-item-card__actions) {
       padding-right: var(--space-2);
     }
   }
 
-  .list-item-row__actions {
+  .list-item-card__actions {
     display: flex;
     flex: none;
     align-items: center;
@@ -259,7 +265,7 @@
     margin-left: var(--space-1);
   }
 
-  .list-item-row__grip {
+  .list-item-card__grip {
     display: grid;
     flex: none;
     place-items: center;
@@ -278,7 +284,7 @@
     }
   }
 
-  .list-item-row__main {
+  .list-item-card__main {
     @include row(0);
     flex: 1;
     min-width: 0;
@@ -294,17 +300,17 @@
     cursor: pointer;
   }
 
-  .list-item-row__main:focus,
-  .list-item-row__main:focus-visible,
-  .list-item-row__grip:focus,
-  .list-item-row__grip:focus-visible,
-  .list-item-row :global(.button:focus),
-  .list-item-row :global(.button:focus-visible) {
+  .list-item-card__main:focus,
+  .list-item-card__main:focus-visible,
+  .list-item-card__grip:focus,
+  .list-item-card__grip:focus-visible,
+  .list-item-card :global(.button:focus),
+  .list-item-card :global(.button:focus-visible) {
     outline: none;
     box-shadow: none;
   }
 
-  .list-item-row__lead {
+  .list-item-card__lead {
     display: grid;
     flex: none;
     place-items: center;
@@ -315,7 +321,7 @@
     line-height: 1;
   }
 
-  .list-item-row__text {
+  .list-item-card__text {
     display: grid;
     flex: 1;
     align-self: stretch;
@@ -326,18 +332,18 @@
     line-height: var(--lh-20);
   }
 
-  .list-item-row__name {
+  .list-item-card__name {
     @include ellipsis;
     color: var(--c-text-strong);
     font-weight: var(--fw-medium);
   }
 
-  .list-item-row__meta {
+  .list-item-card__meta {
     @include ellipsis;
     @include muted;
   }
 
-  .list-item-row__go {
+  .list-item-card__go {
     display: grid;
     flex: none;
     place-items: center;
@@ -347,16 +353,16 @@
     font-size: var(--fs-2xs);
   }
 
-  .list-item-row :global(.button) {
+  .list-item-card :global(.button) {
     align-self: center;
     flex: none;
   }
 
-  .list-item-row {
-    @include row-actions('.list-item-row__actions > :global(.button)');
+  .list-item-card {
+    @include row-actions('.list-item-card__actions > :global(.button)');
   }
 
-  .list-item-row__dot {
+  .list-item-card__dot {
     @include unsaved-dot;
     position: absolute;
     top: calc(50% - var(--size-unsaved) / 2);
@@ -365,26 +371,26 @@
     z-index: 2;
   }
 
-  .list-item-row:not(:has(.list-item-row__grip)) > .list-item-row__dot {
+  .list-item-card:not(:has(.list-item-card__grip)) > .list-item-card__dot {
     display: none;
   }
 
-  .list-item-row:not(:has(.list-item-row__grip)) .list-item-row__name {
+  .list-item-card:not(:has(.list-item-card__grip)) .list-item-card__name {
     @include row(var(--space-2));
     width: fit-content;
     max-width: 100%;
   }
 
-  .list-item-row__label {
+  .list-item-card__label {
     @include ellipsis;
     min-width: 0;
   }
 
-  .list-item-row:has(.list-item-row__grip) .list-item-row__dot {
+  .list-item-card:has(.list-item-card__grip) .list-item-card__dot {
     left: calc(var(--space-1) + 24px + (var(--space-2) - var(--size-unsaved)) / 2);
   }
 
-  .list-item-row--dialog {
+  .list-item-card--dialog {
     min-height: 0;
     padding: 0;
     background: none;
@@ -400,15 +406,15 @@
       box-shadow: none;
     }
 
-    &:has(.list-item-row__grip) {
+    &:has(.list-item-card__grip) {
       padding-left: var(--space-1);
     }
 
-    &:has(.list-item-row__actions) {
+    &:has(.list-item-card__actions) {
       padding-right: var(--space-2);
     }
 
-    .list-item-row__main {
+    .list-item-card__main {
       display: grid;
       grid-template-columns: auto minmax(0, 1fr);
       align-items: center;
@@ -421,30 +427,30 @@
       color: var(--c-text);
     }
 
-    &:has(.list-item-row__grip) .list-item-row__main {
+    &:has(.list-item-card__grip) .list-item-card__main {
       padding-left: var(--space-2);
     }
 
-    &:has(.list-item-row__actions) .list-item-row__main {
+    &:has(.list-item-card__actions) .list-item-card__main {
       padding-right: var(--space-1);
     }
 
-    .list-item-row__lead {
+    .list-item-card__lead {
       grid-row: 1 / 3;
       width: auto;
       font-size: var(--fs-xs);
     }
 
-    .list-item-row__lead--icon {
+    .list-item-card__lead--icon {
       font-size: var(--fs-md);
     }
 
-    .list-item-row__text {
+    .list-item-card__text {
       display: contents;
     }
 
-    .list-item-row__name,
-    .list-item-row__meta {
+    .list-item-card__name,
+    .list-item-card__meta {
       grid-column: 2;
       font-size: inherit;
       font-weight: inherit;
@@ -452,16 +458,16 @@
       color: inherit;
     }
 
-    .list-item-row__name {
+    .list-item-card__name {
       color: var(--c-text);
     }
 
-    .list-item-row__meta {
+    .list-item-card__meta {
       @include muted;
     }
   }
 
-  .list-item-row--menu {
+  .list-item-card--menu {
     min-height: 0;
     padding: 0;
     border-radius: var(--radius-md);
@@ -475,7 +481,7 @@
       color: var(--c-text-strong);
     }
 
-    .list-item-row__main {
+    .list-item-card__main {
       @include row(var(--space-2));
       box-sizing: border-box;
       height: var(--size-control);
@@ -489,23 +495,23 @@
       line-height: var(--lh-16);
     }
 
-    .list-item-row__text {
+    .list-item-card__text {
       @include row(var(--space-2));
       padding: 0;
       font-size: inherit;
       line-height: inherit;
     }
 
-    .list-item-row__name {
+    .list-item-card__name {
       color: inherit;
       font-weight: inherit;
     }
 
-    .list-item-row__meta {
+    .list-item-card__meta {
       font-size: var(--fs-xs);
     }
 
-    .list-item-row__actions {
+    .list-item-card__actions {
       position: absolute;
       top: 0;
       right: var(--space-2);
@@ -514,7 +520,7 @@
       pointer-events: none;
     }
 
-    .list-item-row__go {
+    .list-item-card__go {
       width: auto;
       font-size: var(--fs-xs);
     }

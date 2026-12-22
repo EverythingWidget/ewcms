@@ -1,7 +1,7 @@
 <script>
   import { tick } from 'svelte';
   import Button from '../controls/Button.svelte';
-  import PageRow from './PageRow.svelte';
+  import PageCard from './PageCard.svelte';
   import AreaHead from '../shell/AreaHead.svelte';
   import Field from '../fields/Field.svelte';
   import { openAddPage, openPageSettings } from '../dialogs/dialogs.svelte.js';
@@ -102,7 +102,7 @@
     ld.grab(e, {
       j,
       top:
-        e.currentTarget.closest('.page-row').getBoundingClientRect().top -
+        e.currentTarget.closest('.page-card').getBoundingClientRect().top -
         root.getBoundingClientRect().top,
     });
   const drag = $derived(ld.drag);
@@ -204,7 +204,7 @@
 {#snippet row(r, j = -1)}
   {@const lifted = j >= 0 && drag?.moving && drag.j === j}
   {@const tag = tagOf(r)}
-  <PageRow
+  <PageCard
     title={r.title}
     path={r.part ? r.sub : r.path}
     pathMuted={r.part}
@@ -382,7 +382,7 @@
         </div>
       {/if}
     {/if}
-  </PageRow>
+  </PageCard>
 {/snippet}
 
 {#snippet slot()}
@@ -473,7 +473,7 @@
     list-style: none;
   }
 
-  .pages-list__rows > :global(.page-row.is-lifted) {
+  .pages-list__rows > :global(.page-card.is-lifted) {
     position: absolute;
     inset-inline: 0;
   }

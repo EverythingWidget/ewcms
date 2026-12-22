@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "kind": "page",
+  "id": "pag-h6eg",
+  "main": "wdg-gbxt",
+  "sections": [
+    {
+      "id": "sec-gaii",
+      "height": "full",
+      "width": "full",
+      "widgets": [
+        {
+          "id": "wdg-gbxt",
+          "type": "list",
+          "source": {
+            "mode": "url",
+            "where": {
+              "op": "and",
+              "rules": [{ "param": "place", "property": "id" }]
+            }
+          },
+          "config": { "template": "preset:plain", "columns": "1" }
+        }
+      ]
+    }
+  ]
+}

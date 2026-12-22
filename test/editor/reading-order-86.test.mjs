@@ -88,7 +88,7 @@ async function cards() {
     mount(Component, { target, props: { live, file, at, onselect() {}, onsection() {}, onopen() {} } });
   flushSync();
   const card = (id) => target.querySelector(`.card[data-section="${id}"]`);
-  const row = (id) => target.querySelector(`[data-widget-row="${id}"]`);
+  const row = (id) => target.querySelector(`[data-widget-card="${id}"]`);
   return { card, row, flushSync };
 }
 

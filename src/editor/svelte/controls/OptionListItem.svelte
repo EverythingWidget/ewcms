@@ -16,7 +16,7 @@
 <div
   {id}
   class={[
-    'option-row__opt',
+    'option-list-item__opt',
     on && 'is-on',
     active && 'is-active',
     item.disabled && 'is-off',
@@ -28,15 +28,16 @@
   {onpointerdown}
   onclick={onpick}
 >
-  <span class={['option-row__lab', center && 'is-center']}>
-    {#if option}{@render option(item, on)}{:else}<span class="option-row__text">{item.label}</span
-      >{#if item.hint}<span class="option-row__hint">{item.hint}</span>{/if}{/if}
+  <span class={['option-list-item__lab', center && 'is-center']}>
+    {#if option}{@render option(item, on)}{:else}<span class="option-list-item__text"
+        >{item.label}</span
+      >{#if item.hint}<span class="option-list-item__hint">{item.hint}</span>{/if}{/if}
   </span>
-  <i class={['fa-solid fa-check option-row__check', !on && 'is-off']} aria-hidden="true"></i>
+  <i class={['fa-solid fa-check option-list-item__check', !on && 'is-off']} aria-hidden="true"></i>
 </div>
 
 <style lang="scss">
-  .option-row__opt {
+  .option-list-item__opt {
     display: flex;
     align-items: center;
     gap: var(--space-2);
@@ -75,20 +76,20 @@
       column-gap: var(--space-2);
       padding-block: var(--space-1);
 
-      .option-row__lab {
+      .option-list-item__lab {
         flex-direction: column;
         align-items: stretch;
         gap: 0;
       }
 
-      .option-row__check {
+      .option-list-item__check {
         grid-column: 2;
         grid-row: 1 / span 2;
       }
     }
   }
 
-  .option-row__lab {
+  .option-list-item__lab {
     flex: 1;
     min-width: 0;
     display: flex;
@@ -101,22 +102,22 @@
     }
   }
 
-  .option-row__text,
-  .option-row__lab > :not(.option-row__hint) {
+  .option-list-item__text,
+  .option-list-item__lab > :not(.option-list-item__hint) {
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
-  .option-row__hint {
+  .option-list-item__hint {
     flex: none;
     margin-inline-start: auto;
     color: var(--c-text-quiet);
     font-size: var(--fs-xs);
   }
 
-  .option-row__check {
+  .option-list-item__check {
     flex: none;
     width: 12px;
     color: var(--c-accent);

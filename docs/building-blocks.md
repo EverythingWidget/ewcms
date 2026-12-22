@@ -11,7 +11,7 @@ appear only there (`local/no-raw-tokens`). Sizes and gaps are multiples of 4px
 and stylelint do not already hold:
 
 - **Nothing jumps.** A hint, marker or dot that appears must not push anything. Reserve its
-  room (hidden while off), or open it from height 0 (`ErrorRow`).
+  room (hidden while off), or open it from height 0 (`ErrorMessage`).
 - **Calm, dark, quiet chrome.** Parts are told apart by shade, not lines. Surfaces are solid,
   never translucent or blurred.
 - **No storage paths in the chrome** (`content/…`, `media/…`). Use `editorName` /
@@ -64,7 +64,7 @@ and stylelint do not already hold:
   <script>import Input from './controls/Input.svelte';</script>
   <Input bind:value={title} aria-label="Title" />
   ```
-- **…a control of its own, or something at the end of the label row**: `Field` slots. `children` (the control under the label row), `actions` (a switch or button at the row's end), `labelContent`, `wrap`, `labelId` / `labelFor`; also `hint` (a line under), `error` (a validation ErrorRow under it), `help` (the (i) group key from `help-texts.js`, after the label) with `helpPart`, `helpButton={false}` (shares its group's (i), draws none) and `helpContent` (a snippet for the (i)), `reset` (when passed, its 24px, `--size-label`, is always reserved, hidden when off), `bare`. `<Field label="Language" labelFor="{uid}-lang"><Select id="{uid}-lang" … /></Field>` (`SiteSettingsPanel`)
+- **…a control of its own, or something at the end of the label row**: `Field` slots. `children` (the control under the label row), `actions` (a switch or button at the row's end), `labelContent`, `wrap`, `labelId` / `labelFor`; also `hint` (a line under), `error` (a validation ErrorMessage under it), `help` (the (i) group key from `help-texts.js`, after the label) with `helpPart`, `helpButton={false}` (shares its group's (i), draws none) and `helpContent` (a snippet for the (i)), `reset` (when passed, its 24px, `--size-label`, is always reserved, hidden when off), `bare`. `<Field label="Language" labelFor="{uid}-lang"><Select id="{uid}-lang" … /></Field>` (`SiteSettingsPanel`)
   ```svelte
   <script>import Field from './fields/Field.svelte'; import Select from './controls/Select.svelte';</script>
   <Field label="Language" labelFor="lang" hint="The site language.">
@@ -100,11 +100,11 @@ and stylelint do not already hold:
   <Select value={lang} options={languages} onchange={(v) => set('lang', v)} />
   <Select open value={lang} options={languages} />
   ```
-- **A dropdown list of options**: `Dropdown.svelte`. The one option list: a `Popover` with `tip={false}` (4px gap, no tip), `width="fit"` (at least the trigger, as wide as the content, at most the pane minus 16px), `align` `start` (the default) or `end` (a compact Select). Arrow keys, Home and End; a `#3CF` tick in a reserved 12px slot on the right edge of every row; the selected tint `--c-dropdown-on` (`#14272d`). `header` and `option` snippets (Select's search and the Style list's typography). Select and the widget toolbar's Style list use it. Every row is an `OptionRow.svelte` (`item`, `on`, `active`, `option`, `center`, `onpick`): put rows in any `Popover` for a list with your own content, never hand-copy the row styles. `<Dropdown open={open} anchor={btn} options={…} value={value} onpick={pick} />`
+- **A dropdown list of options**: `Dropdown.svelte`. The one option list: a `Popover` with `tip={false}` (4px gap, no tip), `width="fit"` (at least the trigger, as wide as the content, at most the pane minus 16px), `align` `start` (the default) or `end` (a compact Select). Arrow keys, Home and End; a `#3CF` tick in a reserved 12px slot on the right edge of every row; the selected tint `--c-dropdown-on` (`#14272d`). `header` and `option` snippets (Select's search and the Style list's typography). Select and the widget toolbar's Style list use it. Every row is an `OptionListItem.svelte` (`item`, `on`, `active`, `option`, `center`, `onpick`): put rows in any `Popover` for a list with your own content, never hand-copy the row styles. `<Dropdown open={open} anchor={btn} options={…} value={value} onpick={pick} />`
   ```svelte
-  <script>import Dropdown from './controls/Dropdown.svelte'; import OptionRow from './controls/OptionRow.svelte';</script>
+  <script>import Dropdown from './controls/Dropdown.svelte'; import OptionListItem from './controls/OptionListItem.svelte';</script>
   <Dropdown open={open} anchor={btn} options={OPTIONS} value={value} onpick={pick} onclose={close} />
-  <OptionRow item={OPTIONS[0]} on={value === 'a'} onpick={pick} />
+  <OptionListItem item={OPTIONS[0]} on={value === 'a'} onpick={pick} />
   ```
 - **A floating panel from a button (a picker, a grid, a ratio list, a help note)**: `Popover.svelte`. Anchored, kept on screen, closes on outside click / Esc. `<Popover open={open} anchor={btn} label="Aspect ratio" onclose={() => (open = false)}>…</Popover>`. `wholeTrigger`: with a tip, start below the whole trigger, not just its one icon (a wide button). `tone="default"` (the usual surface) or `tone="info"` (InfoHelp: fill `--c-help-note`, ring `--c-help-note-ring`; the tip follows those tokens, no hard-coded hex). `align` is `start`, `center` (the default), or `end`, then clamped 8px inside the pane (the panel, the dialog it is in, or the window). `width` is a px value (190 by default), `"anchor"` (the trigger's width, at least `min`), or `"fit"` (at least the trigger, as wide as the content, at most the pane minus 16px). Pickers built on it: `PlacementPicker.svelte`, `EasePicker.svelte`, `ColorPickerPopover.svelte`. InfoHelp's note is one of these (`tone="info"`, `width={232}`). The section toolbar's ⋯ menu is one too (`role="menu"`, `align="end"`, `width={200}`, tip on).
   ```svelte
@@ -134,10 +134,10 @@ and stylelint do not already hold:
   <Hint>Edits apply to: {scope}.</Hint>
   <Hint tone="warn">{warning}</Hint>
   ```
-- **A field validation error**: `ErrorRow.svelte`. A `Hint` (`tone="error"`) that opens from height 0 when there is a message and closes when it goes (`grow`, `--dur-base`; nothing reserved, no extra field gap when empty). Reduced motion: no animation. On a Field, pass `error={message}` (GroupFields does this from `errorHint`). Elsewhere, `<ErrorRow message={msg} />`. Never a reserved `.error-slot` or a hand-written error line under a field.
+- **A field validation error**: `ErrorMessage.svelte`. A `Hint` (`tone="error"`) that opens from height 0 when there is a message and closes when it goes (`grow`, `--dur-base`; nothing reserved, no extra field gap when empty). Reduced motion: no animation. On a Field, pass `error={message}` (GroupFields does this from `errorHint`). Elsewhere, `<ErrorMessage message={msg} />`. Never a reserved `.error-slot` or a hand-written error line under a field.
   ```svelte
-  <script>import ErrorRow from './controls/ErrorRow.svelte';</script>
-  <ErrorRow message={msg} />
+  <script>import ErrorMessage from './controls/ErrorMessage.svelte';</script>
+  <ErrorMessage message={msg} />
   ```
 - **An action button**: `Button.svelte`. Five looks, `variant` default (filled, uppercase) / primary (the main action, light) / danger (red: Delete, Discard) / ghost (no fill at rest, normal text color `--c-text`; hover `--field-hover` and white text; 32px, `--size-control`, 8px radius, `--radius-md`; labelled or icon-only, sentence case) / link (an inline underlined text link, as written: a hint, a source’s name in the editor such as `People`). An icon and no visible text is automatically a 32×32 square, in any look; its accessible name is `aria-label` (or `title`). `wide` (a boolean, separate from the look) is full width: the empty section’s Add widget, SectionsList Add section, and Popover menu rows, which are left-aligned when they have `role="menuitem"`. There is no size prop and no separate icon-only or filled-square prop. Height comes from context: outside a field label a Button is `--size-control` (32px); a field's label row (`.field__label`) is exactly `--size-label` (24px) and sets `--btn-height` to that, and Button reads `--btn-height` for its height and its icon-only width. So every button in a label — Replay, Detach, the motion-field ghost icons, the source link (link look, 16px underlined text, in a 24px-tall box, centred) — is 24px, with no size prop. The label's reset arrow is the same 24×24 ghost hit area (no fill at rest, `--field-hover` on hover, small glyph; its slot is always reserved). The (i) stays 16px, the unsaved dot 6px, and a Switch in the label stays 16px. A card or row delete confirm is a normal Cancel, then the shared danger Button with the text Delete, and it opens with the focus on Cancel; no hand-written button styles. `<Button variant="ghost" icon="copy" aria-label="Duplicate {r.title}" onclick={dup} />`. A raw `<button>` is only for the inside of another control (a tab, a segment, a grip, a picker cell); the allowlist and the reasons are in `test/editor/single-source.test.mjs`.
   ```svelte
@@ -207,20 +207,20 @@ and stylelint do not already hold:
     {#snippet item(it, i)}<span>{nameOf(it)}</span>{/snippet}
   </ListField>
   ```
-- **A click-to-open row**: `ListItemRow.svelte`. One row: an icon or a number, the name, a meta line, and a chevron when it opens a panel or jumps to a place (`go`). `tone` `area` (the areas list, Theme, Header / Footer) or `dialog` (Sources, Media, the item picker, Preview). Options: a grip (`listDrag`), an edit button, a remove button. The › is last. Without a grip, the unsaved dot sits after the name in room that is always reserved (it used to sit in the left padding, on the icon). Heads stay `BackHead.svelte`, `AreaHead.svelte`. Custom code slots (`CustomCodeSlots.svelte`, Site settings) are ListItemRows; the editor itself is `CodeEditor.svelte` (`prism-code-editor`) inside a `SettingsPopup`. The rest fill on those rows is `--c-code-row`; the open row uses `--c-lirow-sel`. `PopupConnector` finds the open row via `data-popup-source` (the menu tree) or `data-custom-code-slot`.
+- **A click-to-open row**: `ListItemCard.svelte`. One row: an icon or a number, the name, a meta line, and a chevron when it opens a panel or jumps to a place (`go`). `tone` `area` (the areas list, Theme, Header / Footer) or `dialog` (Sources, Media, the item picker, Preview). Options: a grip (`listDrag`), an edit button, a remove button. The › is last. Without a grip, the unsaved dot sits after the name in room that is always reserved (it used to sit in the left padding, on the icon). Heads stay `BackHead.svelte`, `AreaHead.svelte`. Custom code slots (`CustomCodeSlots.svelte`, Site settings) are ListItemCards; the editor itself is `CodeEditor.svelte` (`prism-code-editor`) inside a `SettingsPopup`. The rest fill on those rows is `--c-code-row`; the open row uses `--c-lirow-sel`. `PopupConnector` finds the open row via `data-popup-source` (the menu tree) or `data-custom-code-slot`.
   ```svelte
-  <script>import ListItemRow from './controls/ListItemRow.svelte';</script>
-  <ListItemRow tone="area" icon="palette" name="Theme" meta="Colors and type" go />
+  <script>import ListItemCard from './controls/ListItemCard.svelte';</script>
+  <ListItemCard tone="area" icon="palette" name="Theme" meta="Colors and type" go />
   ```
 - **A "New source" form**: `NewSourceForm.svelte`. A name and Create source / Cancel (Esc cancels); `oncreate(name)` and `oncancel`. The Sources dialog and the source picker (`ItemDialog`) both show it, so a source is made one way: `ui.createSource(name)` → `POST /__editor/sources` (`sourcesOp`, `src/editor/lib/source-edit.js`).
   ```svelte
   <script>import NewSourceForm from './sources/NewSourceForm.svelte';</script>
   <NewSourceForm oncreate={createSource} oncancel={() => (creating = false)} />
   ```
-- **A page row (the flat Pages list, the header menu tree)**: `PageRow.svelte`. The 48px warm row (`--c-page-card`): a lead (`grip` or `pin`), the name over its path, `home` (a house), `unsaved` (the dot), then its buttons (`children`, faded by `row-actions`). `compact` is the 32px row of the menu tree (11/10px text, `--radius-md`). `before` / `after` snippets put an icon or a tag around the name. A list's drop line is the `drop-line` mixin (`drop`: `ld.dropAt(j)`). No other file makes `.page-row` markup or its look (`test/editor/single-source.test.mjs`).
+- **A page row (the flat Pages list, the header menu tree)**: `PageCard.svelte`. The 48px warm row (`--c-page-card`): a lead (`grip` or `pin`), the name over its path, `home` (a house), `unsaved` (the dot), then its buttons (`children`, faded by `row-actions`). `compact` is the 32px row of the menu tree (11/10px text, `--radius-md`). `before` / `after` snippets put an icon or a tag around the name. A list's drop line is the `drop-line` mixin (`drop`: `ld.dropAt(j)`). No other file makes `.page-card` markup or its look (`test/editor/single-source.test.mjs`).
   ```svelte
-  <script>import PageRow from './content/PageRow.svelte';</script>
-  <PageRow el="div" compact lead="grip" title="About" path="/about/" ondblopen={openIt} />
+  <script>import PageCard from './content/PageCard.svelte';</script>
+  <PageCard el="div" compact lead="grip" title="About" path="/about/" ondblopen={openIt} />
   ```
 - **A page's slug (and a [param] page's source)**: `SlugField.svelte`. The Slug input, typed whole (`people/anna`, `people/[person]`), with its note or error under it; a slug with a `[param]` adds the Source picker next to it. `children` go at the end of the input row (page settings' Change button). Add page and page settings (`PageSlug.svelte`) use it; the check is `slugProblem` in `render/content/files.js`, never a second one (`test/editor/page-slug.test.mjs`).
   ```svelte
@@ -246,7 +246,7 @@ and stylelint do not already hold:
   goneIfEmpty: ['label', 'config.link'], // src/widgets/button/index.js
   ```
 
-- **A list row's action buttons, faint at rest**: the `row-actions` mixin in `src/editor/styles/_mixins.scss`. Include it on the row and name its action Buttons (not the drag grip, not the list's Add). Rest is `--c-text-faint`; while the row is hovered, focused, selected or lifted they go to `--c-text`. Used by Pages (`.page-row`), WidgetRow (`.widget-row__card`, Replay), ListItemRow (edit, remove), ListField (the item bar's Remove) and ImageList (the image card's Media and ✕). The sand active fill is nearly `#4f4f4d`, so an `.is-active` row sets `--row-actions-bg` to that fill and rest becomes `--c-text` mixed 26% into it. Disabled buttons keep Button's `--o-disabled`. Guard: `test/editor/single-source.test.mjs`.
+- **A list row's action buttons, faint at rest**: the `row-actions` mixin in `src/editor/styles/_mixins.scss`. Include it on the row and name its action Buttons (not the drag grip, not the list's Add). Rest is `--c-text-faint`; while the row is hovered, focused, selected or lifted they go to `--c-text`. Used by Pages (`.page-card`), WidgetCard (`.widget-card`, Replay), ListItemCard (edit, remove), ListField (the item bar's Remove) and ImageList (the image card's Media and ✕). The sand active fill is nearly `#4f4f4d`, so an `.is-active` row sets `--row-actions-bg` to that fill and rest becomes `--c-text` mixed 26% into it. Disabled buttons keep Button's `--o-disabled`. Guard: `test/editor/single-source.test.mjs`.
 
   ```scss
   @use '../styles/mixins' as *;
@@ -298,7 +298,7 @@ Use the one named; a new third copy makes the cleanup bigger. (From the duplicat
   isn't a range (Rows, Scroll, the motion numbers until they move). The curtain timeline and the
   color picker keep their own sliders (the hue bar could take the shared track once it has a
   vertical, boxless form).
-- ~~**List rows.**~~ A click-to-open row is `ListItemRow` (`tone` area or dialog); `ExplorerRow`,
+- ~~**List rows.**~~ A click-to-open row is `ListItemCard` (`tone` area or dialog); `ExplorerRow`,
   `AreaCard` and Sources' `.srow` are gone. A new value list is still `ListField`. ListField
   can use the same chrome later (not this change).
 - **Color wells.** `ColorSlot` (a 64px card) and `ColorElement`'s role swatches (compact) both open
@@ -337,8 +337,8 @@ synced section editors: that fixture has no templates or synced sections.
 | Screen (UI label) | URL (after `/<page>/?edit`) | Main files |
 |---|---|---|
 | Areas list | (none) | `src/editor/areas.js`, `src/editor/svelte/shell/AreaList.svelte` |
-| Pages list | `&at=pages` | `src/editor/svelte/content/ContentPanel.svelte`, `src/editor/svelte/content/PagesList.svelte`, `src/editor/svelte/content/PageRow.svelte` |
-| Page › Sections | `&at=page` | `src/editor/svelte/content/PageHead.svelte`, `src/editor/svelte/sections/SectionToolbar.svelte`, `src/editor/svelte/sections/SectionsList.svelte`, `src/editor/svelte/sections/SectionCard.svelte`, `src/editor/svelte/widgets/WidgetRow.svelte` |
+| Pages list | `&at=pages` | `src/editor/svelte/content/ContentPanel.svelte`, `src/editor/svelte/content/PagesList.svelte`, `src/editor/svelte/content/PageCard.svelte` |
+| Page › Sections | `&at=page` | `src/editor/svelte/content/PageHead.svelte`, `src/editor/svelte/sections/SectionToolbar.svelte`, `src/editor/svelte/sections/SectionsList.svelte`, `src/editor/svelte/sections/SectionCard.svelte`, `src/editor/svelte/widgets/WidgetCard.svelte` |
 | Page › Page motion | `&at=page&form=pag-lyos/motion` | `src/editor/svelte/content/PageMotionPanel.svelte` |
 | Page › Style | `&at=page&form=pag-lyos/style` | `src/editor/svelte/content/PageStylePanel.svelte` |
 | Header › Menu / Elements / Style | `&at=header&form=header/menu`, `&at=header&form=header/elements`, `&at=header&form=header/style` | `src/editor/svelte/content/HeaderPart.svelte`, `src/editor/svelte/content/ContentPanel.svelte` |

@@ -37,7 +37,7 @@
       {#each items as fields, i (i)}
         <!-- svelte-ignore a11y_no_static_element_interactions -->
         <div
-          class={['image-list__row', drag?.j === i && drag.moving && 'is-lifted', dropAt(i)]}
+          class={['image-list__card', drag?.j === i && drag.moving && 'is-lifted', dropAt(i)]}
           style:translate={drag?.j === i && drag.moving ? `0 ${drag.dy}px` : null}
           data-prow={i}
           onkeydown={(e) => nudge(e, i)}
@@ -66,7 +66,7 @@
     @include stack(var(--space-5));
   }
 
-  .image-list__row {
+  .image-list__card {
     position: relative;
     @include stack(var(--space-3));
     border-radius: var(--radius-md);

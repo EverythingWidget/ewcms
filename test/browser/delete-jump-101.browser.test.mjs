@@ -91,7 +91,7 @@ test('deleting a leader with the preview on Phone: every remaining widget stays 
   try {
     await p.goto(dev.url + '/about/?edit&at=page');
     await p.locator('#editor[data-ready="ok"]').waitFor({ timeout: 60000 });
-    await p.locator('[data-widget-row="wdg-ab0h"]').waitFor();
+    await p.locator('[data-widget-card="wdg-ab0h"]').waitFor();
     const before = await bothViews(p, 'Phone');
     assert.equal(Object.keys(before.Desktop).length, SECTION.length);
     const expected = {
@@ -100,9 +100,9 @@ test('deleting a leader with the preview on Phone: every remaining widget stays 
     };
     delete expected.Desktop['wdg-ab0h'];
     delete expected.Phone['wdg-ab0h'];
-    await p.locator('[data-widget-row="wdg-ab0h"] button').first().click();
+    await p.locator('[data-widget-card="wdg-ab0h"] button').first().click();
     await p.locator('button[aria-label^="Delete"]').first().click();
-    await p.locator('[data-widget-row="wdg-ab0h"]').waitFor({ state: 'detached' });
+    await p.locator('[data-widget-card="wdg-ab0h"]').waitFor({ state: 'detached' });
     await previewFrame(p).waitForSelector('[data-widget="wdg-ab0h"]', { state: 'detached' });
     const after = await bothViews(p, 'Phone', expected);
     for (const view of ['Desktop', 'Phone']) {

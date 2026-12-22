@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "kind": "page",
+  "id": "pag-rugs",
+  "curtainText": "Places",
+  "meta": { "description": "Places and architecture photographed by Eeliya Rasta." },
+  "sections": [
+    {
+      "id": "sec-jrwb",
+      "widgets": [
+        {
+          "id": "wdg-erex",
+          "type": "text",
+          "body": [
+            {
+              "style": "label",
+              "text": [{ "t": "Photography / Places" }]
+            },
+            {
+              "style": "title",
+              "text": [{ "t": "Places " }, { "property": "places.@count" }]
+            },
+            {
+              "style": "paragraph",
+              "text": [
+                {
+                  "t": "Buildings, streets and castles. What is left when the people walk out of frame."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sec-v6rg",
+      "widgets": [
+        {
+          "id": "wdg-syyw",
+          "type": "list",
+          "source": { "mode": "all", "from": "places" },
+          "config": { "template": "preset:card", "columns": "2" },
+          "motion": { "animation": "grid-reveal", "trigger": "load", "delay": 0.3 }
+        }
+      ]
+    }
+  ]
+}

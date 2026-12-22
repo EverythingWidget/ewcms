@@ -2,7 +2,7 @@
   import { PROPERTY_FITS } from '../../../render/content/property-types.js';
   import Hint from '../controls/Hint.svelte';
   import Button from '../controls/Button.svelte';
-  import ListItemRow from '../controls/ListItemRow.svelte';
+  import ListItemCard from '../controls/ListItemCard.svelte';
   import InfoHelp from '../controls/InfoHelp.svelte';
   import Dropdown from '../controls/Dropdown.svelte';
   import LinkField from '../fields/LinkField.svelte';
@@ -67,7 +67,10 @@
   ];
   const bodyRef = $derived(where ? { file: where.file, ptr: `${where.base}/body` } : null);
 
-  const track = trackWidget(() => bridge, () => where?.id);
+  const track = trackWidget(
+    () => bridge,
+    () => where?.id,
+  );
   const box = $derived(track.box);
   const place = $derived(track.place);
   const dragging = $derived(track.dragging);
@@ -374,13 +377,19 @@
     icon="plus"
     class={['widget-toolbar__property', open === 'property' && 'is-open']}
     disabled={!editing}
-    title={"A property of the item it shows, or how many a source has, at the caret: or type {name}"}
+    title={'A property of the item it shows, or how many a source has, at the caret: or type {name}'}
     onclick={(e) => toggle('property', e)}><span>Property</span></Button
   >
 {/snippet}
 
 <div
-  class={['widget-toolbar', pos?.flip && 'is-below', !shown && 'is-hidden', dragging && 'is-dragging', moving && 'is-moving']}
+  class={[
+    'widget-toolbar',
+    pos?.flip && 'is-below',
+    !shown && 'is-hidden',
+    dragging && 'is-dragging',
+    moving && 'is-moving',
+  ]}
   style:left="{pos?.x ?? 0}px"
   style:top="{pos?.y ?? 0}px"
   aria-hidden={!shown}
@@ -399,90 +408,93 @@
       aria-label="Widget"
     >
       <div class="widget-toolbar__row">
-      {#if hasText && !editing}
-        <Button
-          variant="ghost"
-          icon="pen"
-          title="Edit its text (or just type, or double-click it); Esc or a click outside ends"
-          onclick={() => bridge.editWidget(where.id)}><span>Edit text</span></Button
-        >
-      {/if}
-      {#if editing}
-        <span class="widget-toolbar__anchor" bind:this={styleBtn}>
+        {#if hasText && !editing}
           <Button
             variant="ghost"
-            class={['widget-toolbar__style', open === 'style' && 'is-open']}
-            title="Style of this line: Title, Heading, Paragraph, Label… (the whole line)"
-            aria-label="Style: {styleLabel(style)}"
-            aria-haspopup="listbox"
-            aria-expanded={open === 'style'}
-            onclick={(e) => toggle('style', e)}
-            ><i class="fa-solid fa-heading widget-toolbar__style-icon" aria-hidden="true"></i><span
-              >{styleLabel(style)}</span
-            ><i class="fa-solid fa-chevron-down widget-toolbar__caret" aria-hidden="true"></i></Button
+            icon="pen"
+            title="Edit its text (or just type, or double-click it); Esc or a click outside ends"
+            onclick={() => bridge.editWidget(where.id)}><span>Edit text</span></Button
           >
-        </span>
-      {/if}
-      <div class="widget-toolbar__rest">
+        {/if}
         {#if editing}
-        {#if canFit}
-          <Button
-            variant="ghost"
-            icon="arrows-left-right-to-line"
-            class={['widget-toolbar__fit', isFit && 'is-on']}
-            aria-label="Full-width line"
-            aria-pressed={isFit}
-            title={isFit
-              ? "Full-width line on: this line’s text is sized to fill the widget’s width. Click: its style’s size"
-              : "Full-width line: size this line’s text to fill the widget’s width"}
-            onclick={fitLine}
-          />
+          <span class="widget-toolbar__anchor" bind:this={styleBtn}>
+            <Button
+              variant="ghost"
+              class={['widget-toolbar__style', open === 'style' && 'is-open']}
+              title="Style of this line: Title, Heading, Paragraph, Label… (the whole line)"
+              aria-label="Style: {styleLabel(style)}"
+              aria-haspopup="listbox"
+              aria-expanded={open === 'style'}
+              onclick={(e) => toggle('style', e)}
+              ><i class="fa-solid fa-heading widget-toolbar__style-icon" aria-hidden="true"
+              ></i><span>{styleLabel(style)}</span><i
+                class="fa-solid fa-chevron-down widget-toolbar__caret"
+                aria-hidden="true"
+              ></i></Button
+            >
+          </span>
         {/if}
-        {#each ALIGN_BUTTONS as [a, label] (a)}
-          <Button
-            variant="ghost"
-            icon="align-{a}"
-            class={['widget-toolbar__align', lineAlign === a && 'is-on']}
-            aria-label={label}
-            aria-pressed={lineAlign === a}
-            title="{label}: this line"
-            onclick={() => alignLine(a)}
-          />
-        {/each}
-          {@render marksText()}
-        {/if}
-      </div>
+        <div class="widget-toolbar__rest">
+          {#if editing}
+            {#if canFit}
+              <Button
+                variant="ghost"
+                icon="arrows-left-right-to-line"
+                class={['widget-toolbar__fit', isFit && 'is-on']}
+                aria-label="Full-width line"
+                aria-pressed={isFit}
+                title={isFit
+                  ? 'Full-width line on: this line’s text is sized to fill the widget’s width. Click: its style’s size'
+                  : 'Full-width line: size this line’s text to fill the widget’s width'}
+                onclick={fitLine}
+              />
+            {/if}
+            {#each ALIGN_BUTTONS as [a, label] (a)}
+              <Button
+                variant="ghost"
+                icon="align-{a}"
+                class={['widget-toolbar__align', lineAlign === a && 'is-on']}
+                aria-label={label}
+                aria-pressed={lineAlign === a}
+                title="{label}: this line"
+                onclick={() => alignLine(a)}
+              />
+            {/each}
+            {@render marksText()}
+          {/if}
+        </div>
       </div>
       <div class="widget-toolbar__row">
-      {#if editing}{@render marksProperty()}{/if}
-      <div class="widget-toolbar__rest">
-      {#if hasText && level === 0}<span class="widget-toolbar__div" aria-hidden="true"></span>{/if}
-      <Button
-        variant="ghost"
-        icon="up-down"
-        class={['widget-toolbar__auto', auto && 'is-on']}
-        aria-label="Auto height"
-        aria-pressed={auto}
-        title={auto
-          ? 'Auto height: as tall as its content (click: fixed rows)'
-          : 'Auto height: off (click: as tall as its content)'}
-        onclick={toggleAuto}
-      />
-      <InfoHelp label="About Size"
-        ><b>Auto height</b> (this switch): as tall as its content; it grows with its text. Off, its
-        height is a fixed number of rows (Layout tab: <b>Rows</b>, or <b>Aspect</b>: its width × a
-        ratio). Auto height and Aspect widgets resize only from their sides. A widget that grows
-        covers the ones under it unless they are linked to it.</InfoHelp
-      >
-      <span class="widget-toolbar__size">{sizeText}</span>
-      <InfoHelp label="About the grid"
-        ><b>The grid</b>: a section is 120 columns wide on Desktop, 60 on Phone; rows are cells as
-        tall as they are wide. It shows while a widget is selected. Drag the widget to move it, its
-        handles to resize it: it snaps to the cells. Arrow keys nudge it (Shift: 5).
-        <b>Shift+Arrow</b> also pushes the linked widgets below: that is how you make room between
-        sections. Esc deselects. Here: width × height · row × column.</InfoHelp
-      >
-      </div>
+        {#if editing}{@render marksProperty()}{/if}
+        <div class="widget-toolbar__rest">
+          {#if hasText && level === 0}<span class="widget-toolbar__div" aria-hidden="true"
+            ></span>{/if}
+          <Button
+            variant="ghost"
+            icon="up-down"
+            class={['widget-toolbar__auto', auto && 'is-on']}
+            aria-label="Auto height"
+            aria-pressed={auto}
+            title={auto
+              ? 'Auto height: as tall as its content (click: fixed rows)'
+              : 'Auto height: off (click: as tall as its content)'}
+            onclick={toggleAuto}
+          />
+          <InfoHelp label="About Size"
+            ><b>Auto height</b> (this switch): as tall as its content; it grows with its text. Off,
+            its height is a fixed number of rows (Layout tab: <b>Rows</b>, or <b>Aspect</b>: its
+            width × a ratio). Auto height and Aspect widgets resize only from their sides. A widget
+            that grows covers the ones under it unless they are linked to it.</InfoHelp
+          >
+          <span class="widget-toolbar__size">{sizeText}</span>
+          <InfoHelp label="About the grid"
+            ><b>The grid</b>: a section is 120 columns wide on Desktop, 60 on Phone; rows are cells
+            as tall as they are wide. It shows while a widget is selected. Drag the widget to move
+            it, its handles to resize it: it snaps to the cells. Arrow keys nudge it (Shift: 5).
+            <b>Shift+Arrow</b> also pushes the linked widgets below: that is how you make room between
+            sections. Esc deselects. Here: width × height · row × column.</InfoHelp
+          >
+        </div>
       </div>
     </div>
 
@@ -503,8 +515,12 @@
           >
         {/snippet}
         {#snippet option(o)}
-          <span class={['widget-toolbar__style', `widget-toolbar__style--${o.value}`]}>{o.label}</span>
-          <span class="option-row__hint">{o.value === 'label' ? 'CAPS · P' : o.tag.toUpperCase()}</span>
+          <span class={['widget-toolbar__style', `widget-toolbar__style--${o.value}`]}
+            >{o.label}</span
+          >
+          <span class="option-list-item__hint"
+            >{o.value === 'label' ? 'CAPS · P' : o.tag.toUpperCase()}</span
+          >
         {/snippet}
       </Dropdown>
     {:else if open}
@@ -518,7 +534,9 @@
           popUp && 'is-up',
         ]}
         onkeydown={open === 'property' ? menuKeys : undefined}
-        style="{open === 'property' && trail.length === 2 ? 'width: 360px; ' : ''}left: {anchor}px; max-height: {popMax ? `${popMax}px` : 'none'}"
+        style="{open === 'property' && trail.length === 2
+          ? 'width: 360px; '
+          : ''}left: {anchor}px; max-height: {popMax ? `${popMax}px` : 'none'}"
       >
         {#if open === 'link'}
           <div class="widget-toolbar__link">
@@ -550,13 +568,13 @@
           {/snippet}
           {#snippet row(name, hint)}
             <Button variant="ghost" onclick={() => insert({ property: name })} wide role="menuitem"
-              ><span class="widget-toolbar__chip">{`{${name}}`}</span><span class="widget-toolbar__hint"
-                >{hint}</span
+              ><span class="widget-toolbar__chip">{`{${name}}`}</span><span
+                class="widget-toolbar__hint">{hint}</span
               ></Button
             >
           {/snippet}
           {#snippet go(name, hint, to)}
-            <ListItemRow
+            <ListItemCard
               tone="menu"
               {name}
               meta={hint}
@@ -656,8 +674,7 @@
     @include surface(var(--c-card));
     background: var(--c-card);
     color: var(--c-text);
-    box-shadow:
-      0 8px 24px var(--black-a40);
+    box-shadow: 0 8px 24px var(--black-a40);
   }
 
   .widget-toolbar__row,
@@ -770,8 +787,7 @@
     padding: var(--space-2);
     border-radius: var(--radius-md);
     background: var(--c-card);
-    box-shadow:
-      0 8px 24px var(--black-a40);
+    box-shadow: 0 8px 24px var(--black-a40);
 
     &.is-link {
       @include surface(var(--c-card));

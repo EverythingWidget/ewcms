@@ -5,7 +5,7 @@
   import { tick } from 'svelte';
   import Field from '../fields/Field.svelte';
   import InfoHelp from '../controls/InfoHelp.svelte';
-  import ListItemRow from '../controls/ListItemRow.svelte';
+  import ListItemCard from '../controls/ListItemCard.svelte';
   import { listDrag, rowsOf } from '../controls/list-drag.svelte.js';
   import { moveAt, movedIndex } from '../../lib/reorder.js';
   import { schemaFile, sourceIdOf } from '../../../render/content/files.js';
@@ -106,7 +106,7 @@
   }
   let propsEl = $state();
   const pd = listDrag({
-    lists: () => [rowsOf(propsEl, '.list-item-row')],
+    lists: () => [rowsOf(propsEl, '.list-item-card')],
     shape: () => `${file}|props|${props.length}`,
     ondrop: (d) => movePropertyTo(d.j, d.over.to),
     scroller: () => propsEl,
@@ -164,7 +164,7 @@
   <div class="list source-properties__list-items" role="list" bind:this={propsEl}>
     {#each props as f, i (f.key)}
       {@const lifted = pdrag?.moving && pdrag.j === i}
-      <ListItemRow
+      <ListItemCard
         tone="dialog"
         role="listitem"
         grip

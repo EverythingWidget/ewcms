@@ -86,14 +86,14 @@ function setup() {
     flushSync();
   };
   const rowOf = (label) =>
-    [...target.querySelectorAll('.page-row')].find(
-      (r) => r.querySelector('.page-row__title > span').textContent === label,
+    [...target.querySelectorAll('.page-card')].find(
+      (r) => r.querySelector('.page-card__title > span').textContent === label,
     );
   return { target, sets, ops, app, fire, rowOf };
 }
 
 const titles = (el) =>
-  [...el.querySelectorAll(':scope > li > .page-row .page-row__title > span')].map((s) => s.textContent);
+  [...el.querySelectorAll(':scope > li > .page-card .page-card__title > span')].map((s) => s.textContent);
 
 test('the tree: top links in order, dropdown links nested under their item', () => {
   const f = setup();
@@ -102,13 +102,13 @@ test('the tree: top links in order, dropdown links nested under their item', () 
   const kids = top.querySelectorAll(':scope > li')[1].querySelector('.header-part__kids');
   assert.deepEqual(titles(kids), ['People', 'Places']);
   assert.equal(top.querySelectorAll('.header-part__kids').length, 1);
-  assert.equal(f.rowOf('People').querySelector('.page-row__path').textContent, '/photography/people/');
+  assert.equal(f.rowOf('People').querySelector('.page-card__path').textContent, '/photography/people/');
   assert.equal(
-    f.rowOf('Instagram').querySelector('.page-row__path').textContent,
+    f.rowOf('Instagram').querySelector('.page-card__path').textContent,
     'https://instagram.com/eeliya',
   );
-  assert.ok(f.rowOf('Home').querySelector('.page-row__home'), 'the "/" row has the house');
-  assert.equal(f.target.querySelectorAll('.page-row__home').length, 1);
+  assert.ok(f.rowOf('Home').querySelector('.page-card__home'), 'the "/" row has the house');
+  assert.equal(f.target.querySelectorAll('.page-card__home').length, 1);
   assert.ok(f.rowOf('Photography').querySelector('[aria-label="Add a link inside Photography"]'));
   assert.equal(f.rowOf('People').querySelector('[aria-label^="Add a link inside"]'), null);
   unmount(f.app);
@@ -117,7 +117,7 @@ test('the tree: top links in order, dropdown links nested under their item', () 
 test("double-clicking a row opens that link's settings, in the page tone", () => {
   const f = setup();
   assert.equal(document.querySelector('.settings-popup'), null);
-  f.fire(f.rowOf('People').querySelector('.page-row__open'), 'dblclick');
+  f.fire(f.rowOf('People').querySelector('.page-card__open'), 'dblclick');
   const pop = document.querySelector('.settings-popup');
   assert.ok(pop, 'a settings pop-up');
   assert.ok(pop.classList.contains('settings-popup--page'));
@@ -129,22 +129,22 @@ test("double-clicking a row opens that link's settings, in the page tone", () =>
 
 test('Set as home page: the "home" pages op for its page; not offered on the home link', async () => {
   const f = setup();
-  f.fire(f.rowOf('Home').querySelector('.page-row__open'), 'dblclick');
+  f.fire(f.rowOf('Home').querySelector('.page-card__open'), 'dblclick');
   assert.equal(document.querySelector('.settings-popup .header-part__sethome'), null);
-  f.fire(f.rowOf('About').querySelector('.page-row__open'), 'dblclick');
+  f.fire(f.rowOf('About').querySelector('.page-card__open'), 'dblclick');
   const btn = document.querySelector('.settings-popup .header-part__sethome button');
   assert.equal(btn.disabled, false);
   f.fire(btn, 'click');
   await new Promise((r) => setTimeout(r, 0));
   assert.deepEqual(f.ops, [{ op: 'home', id: 'pag-abou' }]);
-  f.fire(f.rowOf('Photography').querySelector('.page-row__open'), 'dblclick');
+  f.fire(f.rowOf('Photography').querySelector('.page-card__open'), 'dblclick');
   assert.equal(document.querySelector('.settings-popup .header-part__sethome button').disabled, false);
   unmount(f.app);
 });
 
 test("a dropdown's 'all' link field says where the link is: at the top", () => {
   const f = setup();
-  f.fire(f.rowOf('Photography').querySelector('.page-row__open'), 'dblclick');
+  f.fire(f.rowOf('Photography').querySelector('.page-card__open'), 'dblclick');
   const labels = [...document.querySelectorAll('.settings-popup .field__label')].map((l) => l.textContent);
   const all = labels.find((t) => /dropdown/.test(t) && /Link to the page/.test(t));
   assert.ok(all, labels.join(' | '));
@@ -180,7 +180,7 @@ const esc = (el) => {
 
 test('a menu item popup is the open form (form=mn-…), with no Locate; Esc closes it and the form', () => {
   const f = setup();
-  f.fire(f.rowOf('People').querySelector('.page-row__open'), 'dblclick');
+  f.fire(f.rowOf('People').querySelector('.page-card__open'), 'dblclick');
   assert.equal(ui.form, 'mn-peop');
   const pop = document.querySelector('.settings-popup');
   assert.equal(pop.querySelector('[aria-label="Show it in the preview"]'), null);
@@ -213,7 +213,7 @@ test('an old menu item with no id opens its popup but stays out of the URL', () 
   try {
     ui.form = '';
     const f = setup();
-    f.fire(f.rowOf('(no label)').querySelector('.page-row__open'), 'dblclick');
+    f.fire(f.rowOf('(no label)').querySelector('.page-card__open'), 'dblclick');
     assert.ok(document.querySelector('.settings-popup'), 'its popup');
     assert.equal(ui.form, '');
     unmount(f.app);
