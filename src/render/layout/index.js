@@ -10,6 +10,7 @@ import { COLS, baseOf, isVerticalDivider, phoneAreaOf, placeOf, setBase, showOnO
 import { spaceBelowOf } from './space.js';
 import { linkOf, settledAreas } from './links.js';
 import { placeClass, placeVars } from './place.js';
+import { withRootAttrs } from './root-attrs.js';
 import { backgroundClass, backgroundVars, renderBackground } from './background.js';
 import { contentPath, FOOTER } from '../content/files.js';
 import {
@@ -266,10 +267,13 @@ function renderWidgetHere(ctx, route, file, section, at, j, widget, siblings, le
   const data = resolveWidget(widget, t, { ...scope, placeholders: editable });
   if (!editable && typeof t.skipPublic === 'function' && t.skipPublic(data)) return '';
   const marker = editable ? ` data-widget="${esc(widget.id)}"` : '';
-  // Published pages have no data-widget. data-lead is what a follower resolves.
   const lead = !editable && leads?.has(widget) ? ` data-lead="${esc(widget.id)}"` : '';
   const hidden = widget.config?.enabled === false ? ' hidden' : '';
-  return `<div class="${widgetClass(widget)}"${marker}${lead} style="${widgetVars(widget, siblings)}"${linkAttrs(widget, siblings)}${motionAttrs(widget)}${noValue}${hidden}>${t.render(data, ctx, api)}</div>`;
+  return withRootAttrs(t.render(data, ctx, api), {
+    cls: widgetClass(widget),
+    style: widgetVars(widget, siblings),
+    attrs: `${marker}${lead}${linkAttrs(widget, siblings)}${motionAttrs(widget)}${noValue}${hidden}`,
+  });
 }
 
 function followedWidgets(list) {

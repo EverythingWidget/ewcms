@@ -177,16 +177,14 @@ export const text = {
     const card = cardStyle(s.config);
     return html`<div class="text${card ? ' text--card' : ''}"${
       card ? ` style="${esc(card)}"` : ''
-    }>
-      <div class="text__body" ${widget.ed('body', 'rich', { inline: true })}>
-        ${renderBody(body, {
-          value,
-          known,
-          href: (link) => hrefOf(ctx, link, 'a text link') || '#',
-          attrs,
-          placeholder: editable ? PLACEHOLDER : '',
-        })}
-      </div>
+    } ${widget.ed('body', 'rich', { inline: true })}>
+      ${renderBody(body, {
+        value,
+        known,
+        href: (link) => hrefOf(ctx, link, 'a text link') || '#',
+        attrs,
+        placeholder: editable ? PLACEHOLDER : '',
+      })}
     </div>`;
   },
 };

@@ -80,7 +80,7 @@ test('registry: every widget type has a label, an icon and renders its defaults'
       assert.doesNotMatch(out, new RegExp(`wgt--${type}`), type);
     } else {
       const size = widget.size === 'aspect' ? 'aspect' : widget.size === 'rows' ? 'rows' : 'auto';
-      assert.match(out, new RegExp(`<div class="wgt wgt--${type} wgt--${size}"`), type);
+      assert.match(out, new RegExp(`<[a-z]+[^>]*class="wgt wgt--${type} wgt--${size}\\b`), type);
     }
     assert.deepEqual(
       checkContent(F, { version: 1, kind: 'page', id: 'pag-t006', sections: list }),
@@ -128,7 +128,7 @@ test("the public page: a leader names itself (data-lead), so its followers' link
   };
   const free = { ...newWidget('button', ids), id: 'wdg-ld03' };
   const out = renderSections(ctxOf(page), page, F, [newSection(ids, [text, button, free])]);
-  assert.match(out, /class="wgt wgt--text[^"]*" data-lead="wdg-ld01"/);
+  assert.match(out, /class="wgt wgt--text[^"]*"[^>]*data-lead="wdg-ld01"/);
   assert.match(out, /data-link="wdg-ld01 2"/);
   const followed = new Set([...out.matchAll(/data-m?link="(wdg-\w+) /g)].map((m) => m[1]));
   const named = new Set([...out.matchAll(/data-lead="(wdg-\w+)"/g)].map((m) => m[1]));
@@ -163,7 +163,7 @@ test('render: sections are grids, widgets carry their area; off is left out (the
   assert.match(out, /<section class="sec" style="--rows:5;--mrows:3">/);
   assert.match(
     out,
-    /<div class="wgt wgt--text wgt--auto" style="--c:3;--s:10;--r:2;--rs:4;--z:2;--mc:1;--ms:60;--mr:2;--mrs:2">/,
+    /<div class="wgt wgt--text wgt--auto text"[^>]*style="--c:3;--s:10;--r:2;--rs:4;--z:2;--mc:1;--ms:60;--mr:2;--mrs:2">/,
   );
   assert.match(out, /<section id="our-people" class="sec sec--h-full sec--full"/);
   assert.doesNotMatch(out, /Two/);
@@ -172,7 +172,7 @@ test('render: sections are grids, widgets carry their area; off is left out (the
   setEditable(true);
   const ed = renderSections(ctxOf(page), page, F, list);
   setEditable(false);
-  assert.match(ed, /style="--c:1;--s:120;--r:1;--rs:1;--mc:1;--ms:60;--mr:1;--mrs:1" hidden>[\s\S]*Two/);
+  assert.match(ed, /style="--c:1;--s:120;--r:1;--rs:1;--mc:1;--ms:60;--mr:1;--mrs:1"[^>]* hidden>[\s\S]*Two/);
   assert.match(ed, /data-sec="[^"]+" style="--rows:1;--mrows:1" hidden>[\s\S]*Three/);
   assert.ok(ed.indexOf('One') < ed.indexOf('Two') && ed.indexOf('Two') < ed.indexOf('Three'));
   const phone = [section([widget('text', { phone: { col: 1, span: 24, row: 1, rows: 2 } })])];
@@ -192,7 +192,7 @@ test('render: sections are grids, widgets carry their area; off is left out (the
   const lo = renderSections(ctxOf(page), page, F, linked);
   assert.match(
     lo,
-    /class="wgt wgt--text wgt--auto"[^>]*" data-link="wdg-lead -3" data-mlink="wdg-lead -2"/,
+    /class="wgt wgt--text wgt--auto text"[^>]* data-link="wdg-lead -3" data-mlink="wdg-lead -2"/,
   );
   const wide = [
     section([widget('text', { layout: { base: { col: 116, span: 10, row: 1, rows: 1 } } })]),

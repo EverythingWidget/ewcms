@@ -240,7 +240,7 @@ test('a template Text is edited in the preview, like a page Text: no Style/Text 
   const from = withTemplate(card({ preview: { from: 'people' } }));
   const { route, content } = templatePreview(from, 'tpl-ab12');
   const { document } = parseHTML(`<body>${renderRoute(route, content, { editable: true }).body}`);
-  const title = document.querySelector('[data-tw] [data-edit-type="rich"]');
+  const title = document.querySelector('[data-tw][data-edit-type="rich"]');
   assert.ok(title, 'template Text has a rich data-edit in the preview');
   assert.match(
     title.getAttribute('data-edit'),

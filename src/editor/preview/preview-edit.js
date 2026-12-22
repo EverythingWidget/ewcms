@@ -245,7 +245,7 @@ export function createEdit({ store, emit, clicks, reveal, markApplied, beforeEdi
     return (edit && doc?.querySelector(`[data-edit="${CSS.escape(edit)}"]`)) || null;
   }
 
-  const richOf = (w) => w?.querySelector('[data-edit-inline][data-edit-type="rich"]') || null;
+  const richOf = (w) => (w?.matches?.('[data-edit-inline][data-edit-type="rich"]') ? w : w?.querySelector('[data-edit-inline][data-edit-type="rich"]') || null);
 
   function startRich(el, x, y) {
     if (rich?.el === el) return;

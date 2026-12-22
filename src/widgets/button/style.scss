@@ -1,28 +1,19 @@
-.buttonwidget {
+.wgt--button.btn {
   min-width: 0;
   min-height: 0;
   max-width: 100%;
   max-height: 100%;
   overflow: hidden;
-  > .btn {
-    min-width: 0;
-    min-height: 0;
-    max-width: 100%;
-    max-height: 100%;
-    overflow: hidden;
-  }
+  place-self: var(--pv, start) var(--ph, start);
 }
-.buttonwidget--wrap > .btn {
+.btn.buttonwidget--wrap {
   white-space: normal;
   > span:first-child {
     min-width: 0;
     overflow-wrap: anywhere;
   }
 }
-.wgt--fill > .buttonwidget {
-  display: flex;
-  > .btn {
-    flex: 1;
-    justify-content: center;
-  }
+.wgt--button.wgt--fill {
+  place-self: stretch;
+  justify-content: center;
 }

@@ -111,7 +111,7 @@ test('accessibility: a labelled carousel region, "n of total" slides, others ine
   assert.equal(thumbs[0].getAttribute('aria-current'), 'true');
   assert.ok(!thumbs[1].hasAttribute('aria-current'));
   assert.equal(car.querySelector('.car__counter').getAttribute('aria-live'), 'polite');
-  assert.equal(el.querySelector('.list').getAttribute('data-arrangement'), 'carousel');
+  assert.equal(el.getAttribute('data-arrangement'), 'carousel');
 });
 
 test('settings: counter, arrows, thumbnails none, the fixed slide ratio', () => {
@@ -230,7 +230,7 @@ test('the person template: {back}, a carousel of the images beside the title on 
   assert.deepEqual(checkContent('templates/tpl-pers.json', t), []);
   const { el, seen } = render({ config: { template: 'tpl-pers' }, tpl: t });
   assert.deepEqual(seen, []);
-  const back = el.querySelector('.li__back a');
+  const back = el.querySelector('a.li__back');
   assert.ok(back, 'a back button');
   assert.equal(back.getAttribute('href'), sourcePage(base, 'people'));
   assert.ok(back.getAttribute('href'));

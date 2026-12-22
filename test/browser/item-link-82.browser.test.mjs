@@ -51,7 +51,7 @@ test(
         return page.evaluate(() => {
           const items = document.querySelector('.list__items');
           const li = items.querySelector('[data-list-item]');
-          const sec = li.querySelector('.sec--item');
+          const sec = li.matches('.sec--item') ? li : li.querySelector('.sec--item');
           return {
             itemTag: li.tagName,
             itemHref: li.querySelector('.li__link')?.getAttribute('href'),

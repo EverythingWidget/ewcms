@@ -34,7 +34,8 @@ import { hrefOf } from '../../render/hrefs.js';
 import { hasLinkProperty } from './item-link.js';
 import { showOnlyItems, showOnlyOf, showOnlyProblem } from './show-only.js';
 import { presetStyle, styleMarkup } from './item-style.js';
-import { itemGridHtml } from './item-grid-render.js';
+import { itemGridBody, itemGridVars } from './item-grid-render.js';
+import { withRootAttrs } from '../../render/layout/root-attrs.js';
 import { gridStyle, itemSection, itemWidgets } from './item-grid.js';
 import { templateOfPath } from './template-preview.js';
 import { detailsOf, nameOf, opensHtml, toggleHtml } from './details.js';
@@ -118,9 +119,8 @@ export const gapProblem = (gap) =>
 const PHONE_COLUMNS = ['1', '2', '3', '4', '5', '6'];
 
 function linkOnTitleOrCover(body, hrefAttr, coverLabel) {
-  // A title that already contains an <a> is left alone: the browser splits a nested link.
   const title =
-    /<div class="li__w li__(?:title|name)[^"]*"[^>]*>(?:(?!<a[\s>])[\s\S])*?<\/div>\s*<\/div>\s*<\/div>/.exec(
+    /<div class="[^"]*\bli__(?:title|name)\b[^"]*"[^>]*>(?:(?!<a[\s>])[\s\S])*?<\/div>/.exec(
       body,
     );
   if (!title) {
@@ -174,7 +174,7 @@ function itemWidget(w, ctx, scope, { hide, api, cls = '' }) {
       ed: () => '',
     });
     return {
-      html: `<div class="li__w li__inner${w.role ? ` li__${w.role}` : ''}">${out}</div>`,
+      html: withRootAttrs(out, { cls: `li__inner${w.role ? ` li__${w.role}` : ''}` }),
       missing: [],
     };
   }
@@ -183,7 +183,7 @@ function itemWidget(w, ctx, scope, { hide, api, cls = '' }) {
   const data = resolveWidget(w, def, { ...scope, placeholders: editable });
   const out = def.render(data, ctx, { ...api, scopeItems: scope.items, ed: api.ed || (() => '') });
   return {
-    html: `<div class="li__w${w.role ? ` li__${w.role}` : ''}${cls}"${gone.attr}>${out}</div>`,
+    html: withRootAttrs(out, { cls: `${w.role ? `li__${w.role}` : ''}${cls}`, attrs: gone.attr }),
     missing: gone.all ? gone.missing : [],
   };
 }
@@ -410,7 +410,6 @@ export const list = {
     const look = styleMarkup(siteTpl ? gridStyle(siteTpl.style) : presetStyle(preset.id));
     const tplClass = templateClass(siteTpl ? c.template : preset.id);
     const liClass = ['li', `li--${shape}`, tplClass, ...look.cls].join(' ');
-    const liStyle = look.vars ? ` style="${esc(look.vars)}"` : '';
     const imageFirst = !opens && !siteTpl && preset.imageFirst && template[0]?.type === 'image';
     const siteTemplate = !!siteTpl;
     const wantsEnlarge =
@@ -476,19 +475,25 @@ export const list = {
       const parts = all.slice(0, template.length);
       const [first, ...rest] = parts;
       const open = opens && i === 0 && (editable || dw.config?.open === 'first');
+      const directGrid = siteTemplate && !opens;
+      const needsTextWrap =
+        imageFirst && (look.cls.includes('li--over-bottom') || look.cls.includes('li--beside'));
       const inner = opens
         ? opensHtml(
             `${widget.id}-${i + 1}`,
-            itemGridHtml(template, parts, itemSec),
-            itemGridHtml(detailsTpl, all.slice(template.length), detailsSec),
+            { body: itemGridBody(template, parts), style: itemGridVars(template, itemSec) },
+            {
+              body: itemGridBody(detailsTpl, all.slice(template.length)),
+              style: itemGridVars(detailsTpl, detailsSec),
+            },
             open,
             nameOf(dw.config?.screenReaderName, numbered),
           )
-        : siteTemplate
-          ? itemGridHtml(template, parts, itemSec)
-          : imageFirst
+        : directGrid
+          ? itemGridBody(template, parts)
+          : needsTextWrap
             ? `${first}<div class="li__text">${rest.join('')}</div>`
-            : `<div class="li__text">${parts.join('')}</div>`;
+            : parts.join('');
       let body = inner;
       if (linked) {
         body = linkOnTitleOrCover(
@@ -502,11 +507,12 @@ export const list = {
         : '';
       const photo = photoAt[i];
       if (photo >= 0) {
-        // hidden until the client shows it, so without JavaScript the grid stays a grid.
         body += `<button class="li__enlarge" type="button" data-enlarge="${photo}" aria-haspopup="dialog" aria-label="${esc(t(ctx, 'enlarge.open', { n: photo + 1 }))}" hidden></button>`;
       }
-      // A div, not an <a>: a nested link is split by the browser and breaks the item's grid.
-      return `<div class="${liClass}${linked ? ' li--link' : ''}${opens ? ' li--opens' : ''}${photo >= 0 ? ' li--enlarge' : ''}"${liStyle}${opensAttr} data-list-item data-anim-item>${body}</div>`;
+      const gridVars = directGrid ? itemGridVars(template, itemSec) : '';
+      const combinedVars = [look.vars, gridVars].filter(Boolean).join(';');
+      const itemStyleAttr = combinedVars ? ` style="${esc(combinedVars)}"` : '';
+      return `<div class="${liClass}${directGrid ? ' sec sec--item' : ''}${linked ? ' li--link' : ''}${opens ? ' li--opens' : ''}${photo >= 0 ? ' li--enlarge' : ''}"${itemStyleAttr}${opensAttr} data-list-item data-anim-item>${body}</div>`;
     });
     if (!editable)
       for (const [name, n] of missingCountByName)

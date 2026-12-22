@@ -29,7 +29,7 @@ export const button = {
       label: 'Link',
       type: 'link',
       newTab: true,
-      inPlace: { on: '.buttonwidget .btn', href: true },
+      inPlace: { on: '.btn', href: true },
       inTemplate: {
         properties: true,
         value: (w) => (Array.isArray(w.config?.link) ? w.config.link : []),
@@ -58,7 +58,7 @@ export const button = {
         ['tertiary', 'Tertiary'],
       ],
       inPlace: {
-        on: '.buttonwidget .btn',
+        on: '.btn',
         classes: [
           ['btn--secondary', 'secondary'],
           ['btn--tertiary', 'tertiary'],
@@ -86,7 +86,7 @@ export const button = {
         ['wrap', 'Wrap'],
         ['clip', 'Clip'],
       ],
-      inPlace: { on: '.buttonwidget', class: 'buttonwidget--wrap', when: 'wrap' },
+      inPlace: { on: '.btn', class: 'buttonwidget--wrap', when: 'wrap' },
     },
   ],
   defaults: {
@@ -103,13 +103,9 @@ export const button = {
     const style = ['secondary', 'tertiary'].includes(s.config?.style)
       ? ` btn--${s.config.style}`
       : '';
-    return html` <div class="buttonwidget${wrap}">
-      ${
-        href
-          ? html`<a class="btn glass${style}" href="${esc(href)}" ${newTabAttrs(s.config?.link, href)}>${label}</a>`
-          : html`<span class="btn glass${style}">${label}</span>`
-      }
-    </div>`;
+    return href
+      ? html`<a class="btn glass${style}${wrap}" href="${esc(href)}" ${newTabAttrs(s.config?.link, href)}>${label}</a>`
+      : html`<span class="btn glass${style}${wrap}">${label}</span>`;
   },
 };
 

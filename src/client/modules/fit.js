@@ -30,7 +30,7 @@ export function fitFactor(room, widths, indents = []) {
 
 const lastFit = new WeakMap();
 export function fitOne(el) {
-  const body = el.querySelector('.text__body') || el.firstElementChild;
+  const body = el.matches('.text') ? el : el.querySelector('.text__body, .text') || el.firstElementChild;
   if (!body) return;
   const cs = getComputedStyle(body);
   const room = body.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);

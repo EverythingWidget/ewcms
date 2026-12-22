@@ -247,10 +247,7 @@ export const form = {
     const checkboxes = fields.filter((f) => f.type === 'checkbox').map((f) => esc(f.name));
     const label = (f, i) =>
       html`<span ${widget.ed(['fields', i, 'label'])}>${esc(f.label || f.name)}</span>${f.required ? html`<span class="cform__req" aria-hidden="true"> *</span>` : ''}`;
-    return html` <div class="formwidget">
-      ${s.title ? html`<h2 class="formwidget__title" ${widget.ed('title')}>${esc(s.title)}</h2>` : ''}
-      ${s.body ? html`<p class="formwidget__intro" ${widget.ed('body', 'multiline')}>${esc(s.body)}</p>` : ''}
-      <form class="cform" id="${id}" method="post" action="${esc(action)}"${mode === 'email' ? ' enctype="text/plain"' : ''} data-contact="${mode}"${msg('success')}${msg('error')}${msg('required')}${msg('invalid')}${msg('sending')}${thanks ? ` data-thank-you-page="${esc(thanks)}"` : ''}>
+    const formEl = html`<form class="cform" id="${id}" method="post" action="${esc(action)}"${mode === 'email' ? ' enctype="text/plain"' : ''} data-contact="${mode}"${msg('success')}${msg('error')}${msg('required')}${msg('invalid')}${msg('sending')}${thanks ? ` data-thank-you-page="${esc(thanks)}"` : ''}>
         ${fields.map((f, i) =>
           f.type === 'radio'
             ? radios(f, `${id}-${esc(f.name)}`, label(f, i))
@@ -289,7 +286,12 @@ export const form = {
           ${email && mode !== 'email' ? html`<a class="cform__alt muted" href="mailto:${esc(email)}">${esc(email)}</a>` : ''}
         </div>
         <p class="cform__status" role="status" aria-live="polite" tabindex="-1"></p>
-      </form>
+      </form>`;
+    if (!s.title && !s.body) return formEl;
+    return html`<div class="formwidget">
+      ${s.title ? html`<h2 class="formwidget__title" ${widget.ed('title')}>${esc(s.title)}</h2>` : ''}
+      ${s.body ? html`<p class="formwidget__intro" ${widget.ed('body', 'multiline')}>${esc(s.body)}</p>` : ''}
+      ${formEl}
     </div>`;
   },
 };

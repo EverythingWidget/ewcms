@@ -83,7 +83,7 @@ export const detailsOf = (tpl) => itemWidgets(tpl).find((w) => w?.type === 'deta
 export const toggleHtml = (w) =>
   w?.config?.icon === 'none'
     ? ''
-    : `<div class="li__w li__toggle" aria-hidden="true"><i></i><i></i></div>`;
+    : `<div class="li__toggle" aria-hidden="true"><i></i><i></i></div>`;
 
 export function nameOf(segments, item) {
   if (typeof segments === 'string') return segments;
@@ -102,11 +102,15 @@ export function nameOf(segments, item) {
 
 export function opensHtml(id, summary, details, open, name = '') {
   const label = name ? ` aria-label="${esc(name)}"` : '';
+  const sum = typeof summary === 'string' ? { body: summary, style: '' } : summary;
+  const det = typeof details === 'string' ? { body: details, style: '' } : details;
+  const sumCls = sum.style ? ' sec sec--item' : '';
+  const sumStyle = sum.style ? ` style="${esc(sum.style)}"` : '';
+  const detCls = det.style ? ' sec sec--item' : '';
+  const detStyle = det.style ? ` style="${esc(det.style)}"` : '';
   return (
-    `<div class="li__text li__opens">` +
-    `<div class="li__summary" id="${id}-s" role="button" tabindex="0" aria-expanded="${open}" aria-controls="${id}-d"${label}>${summary}</div>` +
-    `<div class="li__details" id="${id}-d" role="region" aria-labelledby="${id}-s"${open ? '' : ' inert'}><div class="li__details-in">${details}</div></div>` +
-    `</div>`
+    `<div class="li__summary${sumCls}" id="${id}-s" role="button" tabindex="0" aria-expanded="${open}" aria-controls="${id}-d"${label}${sumStyle}>${sum.body}</div>` +
+    `<div class="li__details" id="${id}-d" role="region" aria-labelledby="${id}-s"${open ? '' : ' inert'}><div class="li__details-in${detCls}"${detStyle}>${det.body}</div></div>`
   );
 }
 

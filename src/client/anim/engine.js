@@ -77,7 +77,7 @@ export function resolveWidget(el) {
 }
 
 function widgetTargets(el, spec) {
-  return { targets: spec.children ? [...el.querySelectorAll(spec.children)] : [...el.children] };
+  return { targets: spec.children ? [...el.querySelectorAll(spec.children)] : [el] };
 }
 
 function assignKeys(els, page = pageKey()) {

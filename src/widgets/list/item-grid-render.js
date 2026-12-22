@@ -7,6 +7,7 @@ import {
   widgetLinks,
   widgetVars,
 } from '../../render/layout/index.js';
+import { withRootAttrs } from '../../render/layout/root-attrs.js';
 
 export function itemRows(widgets, section = {}) {
   const s = { widgets: widgets || [] };
@@ -20,15 +21,19 @@ export function itemRows(widgets, section = {}) {
   };
 }
 
-// Widgets with their own phone area only. The rest use the desktop rows, halved, not the page's phone stack.
 function rowsFromOwnPhoneAreas(widgets) {
   return phoneRowsOf({ widgets: widgets.filter((w) => w?.layout?.phone) });
 }
 
-export function itemGridHtml(widgets, parts, section = {}, cls = '') {
+export function itemGridVars(widgets, section = {}) {
+  const { rows, mrows, min, mmin } = itemRows(widgets || [], section);
+  const mins = (min ? `;--minrows:${min}` : '') + (mmin ? `;--mminrows:${mmin}` : '');
+  return `--rows:${rows};--mrows:${mrows}${mins}`;
+}
+
+export function itemGridBody(widgets, parts) {
   const ws = widgets || [];
-  const { rows, mrows, min, mmin } = itemRows(ws, section);
-  const body = ws
+  return ws
     .map((w, i) => {
       if (!parts[i]) return '';
       const links = Object.entries(widgetLinks(w))
@@ -37,9 +42,15 @@ export function itemGridHtml(widgets, parts, section = {}, cls = '') {
         .join('');
       const id = typeof w.id === 'string' ? ` data-tw="${esc(w.id)}"` : '';
       const hidden = w.config?.enabled === false ? ' hidden' : '';
-      return `<div class="${widgetClass(w)}" style="${widgetVars(w, ws, false)}"${id}${links}${hidden}>${parts[i]}</div>`;
+      return withRootAttrs(parts[i], {
+        cls: widgetClass(w),
+        style: widgetVars(w, ws, false),
+        attrs: `${id}${links}${hidden}`,
+      });
     })
     .join('');
-  const mins = (min ? `;--minrows:${min}` : '') + (mmin ? `;--mminrows:${mmin}` : '');
-  return `<div class="sec sec--item${cls}" style="--rows:${rows};--mrows:${mrows}${mins}">${body}</div>`;
+}
+
+export function itemGridHtml(widgets, parts, section = {}, cls = '') {
+  return `<div class="sec sec--item${cls}" style="${itemGridVars(widgets, section)}">${itemGridBody(widgets, parts)}</div>`;
 }

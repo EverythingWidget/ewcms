@@ -42,7 +42,7 @@ function readSection(sec, phone, row, css) {
   const items = [];
   const els = new Map();
   for (const el of widgetsOf(sec)) {
-    if (el.hidden || el.classList.contains(phone ? 'wgt--m-hidden' : 'wgt--d-hidden')) continue;
+    if (el.hidden || el.hasAttribute('hidden') || el.classList.contains(phone ? 'wgt--m-hidden' : 'wgt--d-hidden')) continue;
     const area = areaOfEl(el, phone);
     const id = el.dataset.widget || el.dataset.tw || el.dataset.lead || `b${els.size}`;
     const kind = el.classList.contains('wgt--aspect')

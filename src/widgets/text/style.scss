@@ -1,16 +1,15 @@
 .text {
   min-width: 0;
-}
-.text__body {
   display: grid;
   gap: 20px;
+  align-content: start;
   overflow-wrap: break-word;
   > .ts--label + .ts,
   > .ts--title + .ts {
     margin-top: -4px;
   }
 }
-.text__body a {
+.text a {
   color: var(--color-link);
   text-decoration: underline;
   text-underline-offset: 0.15em;
@@ -18,7 +17,7 @@
     color: var(--smart-link-hover);
   }
 }
-.text__body s {
+.text s {
   text-decoration: line-through;
 }
 .ts-quote {
@@ -41,7 +40,7 @@
     padding-left: 1.6em;
   }
 }
-.text__body {
+.text {
   > [data-list] + [data-list] {
     margin-top: calc(0.4em - 20px);
   }

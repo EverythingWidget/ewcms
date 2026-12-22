@@ -28,7 +28,15 @@
   }
 }
 
-.wgt--social-icons:not(.wgt--auto) .social-icons {
+.wgt--social-icons {
+  place-self: var(--pv, start) var(--ph, start);
+}
+
+.wgt--social-icons.wgt--fill {
+  place-self: stretch;
+}
+
+.wgt--social-icons:not(.wgt--auto) {
   flex-wrap: nowrap;
   height: 100%;
 

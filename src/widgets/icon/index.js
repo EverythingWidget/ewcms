@@ -71,7 +71,7 @@ export const icon = {
     const color = COLORS.includes(s?.config?.color) ? s.config.color : 'accent';
     const label = typeof s?.label === 'string' ? s.label.trim() : '';
     const a11y = label ? html`role="img" aria-label="${esc(label)}"` : 'aria-hidden="true"';
-    return html`<div class="icon-widget icon-widget--${size} icon-widget--${color}" data-icon="${name}" data-size="${size}" data-color="${color}"><svg class="icon-widget__svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ${a11y}>${ICONS[name].body}</svg></div>`;
+    return html`<svg class="icon-widget icon-widget--${size} icon-widget--${color} icon-widget__svg" data-icon="${name}" data-size="${size}" data-color="${color}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ${a11y}>${ICONS[name].body}</svg>`;
   },
 };
 

@@ -20,6 +20,7 @@ export function settingAt(store, edit) {
 }
 
 export function ownElements(node, on) {
+  if (node.matches?.(on)) return [node];
   return [...node.querySelectorAll(on)].filter((el) => {
     const outer = el.parentElement?.closest(on);
     return !outer || !node.contains(outer);
@@ -32,7 +33,11 @@ function setLink(el, url) {
   let changed = false;
   if (el.localName !== tag) {
     node = el.ownerDocument.createElement(tag);
-    node.className = el.className;
+    for (const attr of el.attributes) {
+      if (attr.name !== 'href' && attr.name !== 'target' && attr.name !== 'rel') {
+        node.setAttribute(attr.name, attr.value);
+      }
+    }
     node.append(...el.childNodes);
     el.replaceWith(node);
     changed = true;

@@ -23,12 +23,10 @@ export const image = {
       ? []
       : ['"src" is missing: pick an image (a media/ path or R2 key), or bind a property: [{ "property": "image" }]'],
   render: (s, ctx, widget) =>
-    html` <div class="imagewidget">
-      <figure class="imagewidget__figure">
-        ${s.src ? img(ctx, s.src, { sizes: sizes('100vw', '60vw'), priority: !!widget.top, attrs: widget.ed('src', 'image') }) : ''}
-        ${s.caption ? html`<figcaption class="label muted">${esc(s.caption)}</figcaption>` : ''}
-      </figure>
-    </div>`,
+    html`<figure class="imagewidget__figure">
+      ${s.src ? img(ctx, s.src, { sizes: sizes('100vw', '60vw'), priority: !!widget.top, attrs: widget.ed('src', 'image') }) : ''}
+      ${s.caption ? html`<figcaption class="label muted">${esc(s.caption)}</figcaption>` : ''}
+    </figure>`,
 };
 
 export default image;

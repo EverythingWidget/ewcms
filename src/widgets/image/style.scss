@@ -1,12 +1,11 @@
-.imagewidget {
-  &__figure {
-    display: grid;
-    gap: 12px;
-    max-width: 960px;
-    img {
-      width: 100%;
-      height: auto;
-      border-radius: var(--radius);
-    }
+.imagewidget__figure {
+  display: grid;
+  gap: 12px;
+  max-width: 960px;
+  margin: 0;
+  img {
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius);
   }
 }

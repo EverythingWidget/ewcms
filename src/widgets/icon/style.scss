@@ -1,10 +1,14 @@
 .icon-widget {
   --icon-size: 28px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  display: block;
+  width: var(--icon-size);
+  height: var(--icon-size);
   color: var(--color-accent);
-  line-height: 0;
+  flex-shrink: 0;
+}
+
+.wgt--icon {
+  place-self: var(--pv, start) var(--ph, start);
 }
 
 .icon-widget--small {
@@ -31,21 +35,11 @@
   color: var(--color-accent);
 }
 
-.icon-widget__svg {
-  display: block;
-  width: var(--icon-size);
-  height: var(--icon-size);
-  flex-shrink: 0;
-}
-
-.wgt--icon:not(.wgt--auto) .icon-widget {
-  width: 100%;
+.wgt--icon:not(.wgt--auto),
+.wgt--icon.wgt--fill {
+  place-self: stretch;
+  width: auto;
   height: 100%;
-
-  .icon-widget__svg {
-    width: auto;
-    height: 100%;
-    max-width: 100%;
-    aspect-ratio: 1;
-  }
+  max-width: 100%;
+  aspect-ratio: 1;
 }

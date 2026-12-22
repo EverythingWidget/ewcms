@@ -125,13 +125,13 @@ const sizedContent = (size) => {
 };
 
 test('a Social icons widget renders medium icons by default', () => {
-  const box = widgetOf(pageDoc(sizedContent())).querySelector('.social-icons');
+  const box = widgetOf(pageDoc(sizedContent()));
   assert.equal(box.getAttribute('data-size'), 'medium');
 });
 
 test('a Social icons widget renders the chosen small, medium or large size', () => {
   for (const size of ['small', 'medium', 'large']) {
-    const box = widgetOf(pageDoc(sizedContent(size))).querySelector('.social-icons');
+    const box = widgetOf(pageDoc(sizedContent(size)));
     assert.equal(box.getAttribute('data-size'), size);
   }
 });

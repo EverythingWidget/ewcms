@@ -73,7 +73,7 @@ export const STYLE_BUTTONS = [
 ];
 const styleButtonRules = (scopes, roles) =>
   STYLE_BUTTONS.flatMap(([style, fillKey, textKey]) => {
-    const at = (el) => scopes.map((sc) => `${sc} .buttonwidget .btn.btn--${style}${el}`).join(', ');
+    const at = (el) => scopes.map((sc) => `${sc} .btn.btn--${style}${el}`).join(', ');
     const fill = roles[fillKey];
     const mode = buttonModeOf(fill);
     const v = (k) => `var(${roleOf(k).css})`;

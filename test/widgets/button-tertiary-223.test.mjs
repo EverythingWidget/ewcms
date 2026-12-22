@@ -15,10 +15,10 @@ test('a theme without the new button keys builds, passes the check, and gets the
     assert.equal(r.buttonTertiaryText, r.buttonText);
   }
   const css = roleColorsCss({});
-  const sec = ':root .buttonwidget .btn.btn--secondary, .rc-darkest .buttonwidget .btn.btn--secondary';
+  const sec = ':root .btn.btn--secondary, .rc-darkest .btn.btn--secondary';
   assert.match(rule(css, sec.replaceAll('.btn--secondary', '.btn--secondary::before')), /background: transparent; box-shadow: inset 0 0 0 1px var\(--color-button-secondary-text\)/);
   assert.match(rule(css, sec), /color: var\(--color-button-secondary-text\)/);
-  const ter = ':root .buttonwidget .btn.btn--tertiary, .rc-darkest .buttonwidget .btn.btn--tertiary';
+  const ter = ':root .btn.btn--tertiary, .rc-darkest .btn.btn--tertiary';
   assert.match(rule(css, ter.replaceAll('.btn--tertiary', '.btn--tertiary::before')), /background: transparent; box-shadow: none/);
   assert.match(rule(css, ter), /color: var\(--color-button-tertiary-text\)/);
   assert.match(rule(css, ter.replaceAll('.btn--tertiary', '.btn--tertiary:hover::before')), /color-mix\(in oklab, var\(--color-button-tertiary-text\) 8%, transparent\)/);
@@ -56,10 +56,10 @@ test('the new keys are accepted in a role colors set and a template entry, and t
   });
   assert.match(rule(css, '.rc-light'), /--color-button-secondary: var\(--palette-2\);/);
   assert.match(rule(css, '.rc-light'), /--color-button-tertiary: transparent;/);
-  assert.match(rule(css, '.rc-light .buttonwidget .btn.btn--secondary::before'), /background: var\(--color-button-secondary\); box-shadow: none/);
-  assert.match(rule(css, '.rc-light .buttonwidget .btn.btn--tertiary::before'), /background: var\(--glass-fill\);/);
+  assert.match(rule(css, '.rc-light .btn.btn--secondary::before'), /background: var\(--color-button-secondary\); box-shadow: none/);
+  assert.match(rule(css, '.rc-light .btn.btn--tertiary::before'), /background: var\(--glass-fill\);/);
   assert.match(rule(css, '.rc-light .tpl-preset-card'), /--color-button-tertiary: var\(--palette-3\)/);
-  assert.match(rule(css, '.rc-light .tpl-preset-card .buttonwidget .btn.btn--tertiary::before'), /background: var\(--color-button-tertiary\)/);
+  assert.match(rule(css, '.rc-light .tpl-preset-card .btn.btn--tertiary::before'), /background: var\(--color-button-tertiary\)/);
 });
 
 test('low contrast between a new text role and its fill, or Background when transparent, is reported', () => {

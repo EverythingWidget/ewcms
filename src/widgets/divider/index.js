@@ -51,7 +51,7 @@ export const divider = {
     const color = COLORS.includes(s.config?.color) ? ` divider__line--${s.config.color}` : '';
     const wrap = vertical ? ' divider--vertical' : '';
     const orient = vertical ? ' aria-orientation="vertical"' : '';
-    return html`<div class="divider${wrap}"><hr class="divider__line${weight}${color}"${orient} /></div>`;
+    return html`<hr class="divider__line${wrap}${weight}${color}"${orient} />`;
   },
 };
 

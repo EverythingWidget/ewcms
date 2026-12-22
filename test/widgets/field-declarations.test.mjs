@@ -21,6 +21,6 @@ test("the built-ins declare what was the editor's list: kept blanks, a CSS varia
   assert.equal(gap.value({ gap: 3 }), 3);
   assert.deepEqual(
     { ...config('button', 'textOverflow').inPlace },
-    { on: '.buttonwidget', class: 'buttonwidget--wrap', when: 'wrap' },
+    { on: '.btn', class: 'buttonwidget--wrap', when: 'wrap' },
   );
 });

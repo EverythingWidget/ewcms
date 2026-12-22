@@ -119,9 +119,9 @@ test('Button Text: Wrap | Clip in the Layout tab; Wrap a class, Clip (unset) as 
   );
   const ctx = { routes: [], sources: {} };
   const html = (config) => button.render({ label: 'Go', config }, ctx, { ed: () => '' });
-  assert.match(html({ textOverflow: 'wrap' }), /class="buttonwidget buttonwidget--wrap"/);
+  assert.match(html({ textOverflow: 'wrap' }), /\bbuttonwidget--wrap\b/);
   for (const config of [{}, { textOverflow: 'clip' }])
-    assert.match(html(config), /class="buttonwidget"/);
+    assert.doesNotMatch(html(config), /\bbuttonwidget--wrap\b/);
   const { newWidget, newSection } = await import('../../src/render/layout/index.js');
   const ids = new Set();
   const w = newWidget('button', ids);

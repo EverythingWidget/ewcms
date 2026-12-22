@@ -99,8 +99,9 @@ test('markup: the summary is a button with aria-expanded / aria-controls, the de
     assert.equal(d.getAttribute('role'), 'region');
     assert.equal(d.getAttribute('aria-labelledby'), s.id);
     assert.ok(d.hasAttribute('inert'));
+    assert.ok(s.classList.contains('sec--item'));
     assert.ok(
-      s.querySelector('.sec--item > .wgt[data-tw="wdg-dets"] .li__toggle[aria-hidden="true"]'),
+      s.querySelector(':scope > .wgt.li__toggle[data-tw="wdg-dets"][aria-hidden="true"]'),
     );
     assert.equal(s.querySelector('.li__number').textContent.trim(), String(i + 1).padStart(2, '0'));
     assert.ok(d.querySelector('.sec--item > .wgt[data-tw="wdg-pho0"] img'));

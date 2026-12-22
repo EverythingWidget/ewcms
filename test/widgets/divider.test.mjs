@@ -34,48 +34,48 @@ test('divider is a built-in widget', () => {
 
 test('a Divider renders a horizontal rule by default, thin unless medium or thick', () => {
   for (const config of [undefined, {}, { weight: 'thin' }, { direction: 'horizontal', color: 'line' }])
-    assert.equal(html(config), '<div class="divider"><hr class="divider__line" /></div>');
+    assert.equal(html(config), '<hr class="divider__line" />');
   assert.equal(
     html({ weight: 'medium' }),
-    '<div class="divider"><hr class="divider__line divider__line--medium" /></div>',
+    '<hr class="divider__line divider__line--medium" />',
   );
   assert.equal(
     html({ weight: 'thick' }),
-    '<div class="divider"><hr class="divider__line divider__line--thick" /></div>',
+    '<hr class="divider__line divider__line--thick" />',
   );
 });
 
 test('color adds text or accent modifier and falls back to default on unknown values', () => {
   assert.equal(
     html({ color: 'text' }),
-    '<div class="divider"><hr class="divider__line divider__line--text" /></div>',
+    '<hr class="divider__line divider__line--text" />',
   );
   assert.equal(
     html({ color: 'accent' }),
-    '<div class="divider"><hr class="divider__line divider__line--accent" /></div>',
+    '<hr class="divider__line divider__line--accent" />',
   );
   assert.equal(
     html({ color: 'neon' }),
-    '<div class="divider"><hr class="divider__line" /></div>',
+    '<hr class="divider__line" />',
   );
 });
 
 test('vertical direction adds modifier and aria-orientation while keeping weight and color', () => {
   assert.equal(
     html({ direction: 'vertical' }),
-    '<div class="divider divider--vertical"><hr class="divider__line" aria-orientation="vertical" /></div>',
+    '<hr class="divider__line divider--vertical" aria-orientation="vertical" />',
   );
   assert.equal(
     html({ direction: 'vertical', weight: 'medium', color: 'accent' }),
-    '<div class="divider divider--vertical"><hr class="divider__line divider__line--medium divider__line--accent" aria-orientation="vertical" /></div>',
+    '<hr class="divider__line divider--vertical divider__line--medium divider__line--accent" aria-orientation="vertical" />',
   );
   assert.equal(
     html({ direction: 'vertical', weight: 'thick', color: 'text' }),
-    '<div class="divider divider--vertical"><hr class="divider__line divider__line--thick divider__line--text" aria-orientation="vertical" /></div>',
+    '<hr class="divider__line divider--vertical divider__line--thick divider__line--text" aria-orientation="vertical" />',
   );
   assert.equal(
     html({ direction: 'diagonal' }),
-    '<div class="divider"><hr class="divider__line" /></div>',
+    '<hr class="divider__line" />',
   );
 });
 

@@ -185,16 +185,48 @@ function applyLayout(
     const node = el.querySelector(`[data-widget="${widget?.id}"]`);
     if (!node || node.closest('[data-sec]') !== el) continue;
     const cls = widgetClass(widget);
-    const wasNode = node.className + '|' + node.style.cssText + node.hidden;
-    node.className = cls;
-    const kept = ['--fr', '--frs']
-      .map((v) => [v, node.style.getPropertyValue(v)])
-      .filter(([, x]) => x)
-      .map(([v, x]) => `;${v}:${x}`)
+    const wasCls = node.getAttribute('class') || '';
+    const wasStyle = node.style.cssText;
+    const wasHidden = node.hasAttribute('hidden');
+    const ownCls = wasCls
+      .split(/\s+/)
+      .filter((c) => c && c !== 'wgt' && !c.startsWith('wgt--'));
+    const nextCls = [...cls.split(/\s+/), ...ownCls].join(' ');
+    if (wasCls !== nextCls) node.setAttribute('class', nextCls);
+    const layoutVarNames = new Set([
+      '--c',
+      '--s',
+      '--r',
+      '--rs',
+      '--z',
+      '--ar',
+      '--fit',
+      '--pos',
+      '--ph',
+      '--pv',
+      '--mc',
+      '--ms',
+      '--mr',
+      '--mrs',
+    ]);
+    const kept = (node.getAttribute('style') || '')
+      .split(';')
+      .map((d) => d.trim())
+      .filter((d) => {
+        if (!d) return false;
+        const prop = d.split(':')[0].trim();
+        return prop && !layoutVarNames.has(prop);
+      })
+      .map((d) => `;${d}`)
       .join('');
     node.style.cssText = widgetVars(widget, s.widgets) + kept;
-    node.hidden = widget.config?.enabled === false;
-    if (node.className + '|' + node.style.cssText + node.hidden !== wasNode) touched.layout = true;
+    node.toggleAttribute('hidden', widget.config?.enabled === false);
+    if (
+      (node.getAttribute('class') || '') !== wasCls ||
+      node.style.cssText !== wasStyle ||
+      node.hasAttribute('hidden') !== wasHidden
+    )
+      touched.layout = true;
     for (const [name, value] of Object.entries(widgetLinks(widget, s.widgets)))
       if (setAttr(node, name, value)) touched.layout = true;
     if (applyConfig(node, widget, { href })) touched.layout = true;

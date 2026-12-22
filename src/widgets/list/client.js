@@ -44,7 +44,7 @@ export default function listClient(el) {
   if (!list) return cars.length ? () => cars.forEach((f) => f()) : undefined;
   const links = () => [
     ...list.querySelectorAll(
-      ':scope > .li--link .li__link, :scope > .li > .li__opens > .li__summary, :scope > .li > .li__enlarge',
+      ':scope > .li--link .li__link, :scope > .li > .li__summary, :scope > .li > .li__enlarge',
     ),
   ];
   const colsOf = () => Math.max(1, Number(list.dataset.cols) || 1);

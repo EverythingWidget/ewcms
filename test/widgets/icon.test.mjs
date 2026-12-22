@@ -55,8 +55,8 @@ test('Icon widget is registered in WIDGET_TYPES and supported in item templates'
 
 test('Icon widget renders inline SVG with currentColor, aria-hidden, default size and accent color', () => {
   const w = renderIconWidget();
-  const box = w.querySelector('.icon-widget');
-  const svg = box.querySelector('svg');
+  const box = w;
+  const svg = w.tagName.toLowerCase() === 'svg' ? w : w.querySelector('svg');
   assert.ok(svg);
   assert.equal(svg.getAttribute('stroke'), 'currentColor');
   assert.equal(svg.getAttribute('aria-hidden'), 'true');
@@ -68,7 +68,7 @@ test('Icon widget renders inline SVG with currentColor, aria-hidden, default siz
 
 test('Icon widget supports optional accessible label with role="img"', () => {
   const w = renderIconWidget({ icon: 'shield-check' }, { label: 'Verified protection' });
-  const svg = w.querySelector('svg');
+  const svg = w;
   assert.equal(svg.getAttribute('aria-hidden'), null);
   assert.equal(svg.getAttribute('role'), 'img');
   assert.equal(svg.getAttribute('aria-label'), 'Verified protection');
@@ -79,16 +79,16 @@ test('Icon widget renders each curated icon, size option, and color role', () =>
   for (const name of ICON_NAMES) {
     assert.ok(ICONS[name]?.body, name);
     const w = renderIconWidget({ icon: name });
-    const box = w.querySelector('.icon-widget');
+    const box = w;
     assert.equal(box.getAttribute('data-icon'), name);
-    assert.ok(box.querySelector('svg').innerHTML.length > 0, name);
+    assert.ok(box.innerHTML.length > 0, name);
   }
   for (const size of ['small', 'medium', 'large']) {
-    const box = renderIconWidget({ size }).querySelector('.icon-widget');
+    const box = renderIconWidget({ size });
     assert.equal(box.getAttribute('data-size'), size);
   }
   for (const color of ['text', 'muted', 'accent']) {
-    const box = renderIconWidget({ color }).querySelector('.icon-widget');
+    const box = renderIconWidget({ color });
     assert.equal(box.getAttribute('data-color'), color);
   }
 });

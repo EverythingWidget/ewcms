@@ -194,7 +194,7 @@ test('a List with config.template "tpl-…" renders the template, from any sourc
   assert.ok(items[0].classList.contains('tpl-ab12'));
   const row = list({ template: 'tpl-ab12' }, {}, withTemplate(card({ basedOn: 'preset:row' }))).el;
   assert.ok(!row.querySelector('.li--beside'));
-  assert.equal(row.querySelector('.li').getAttribute('style'), null);
+  assert.doesNotMatch(row.querySelector('.li').getAttribute('style') || '', /--item-/);
   assert.ok(!seen.some((w) => /missing/.test(w)), seen.join());
   const topics = list({ template: 'tpl-ab12' }, { source: { mode: 'all', from: 'topics' } }, ctx).el;
   assert.deepEqual(texts(topics, '[data-list-item] .li__title'), ['People', 'Places']);

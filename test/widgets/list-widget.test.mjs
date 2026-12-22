@@ -78,22 +78,25 @@ test('each preset renders its own shape', () => {
   assert.equal(card.tagName, 'DIV');
   assert.ok(card.classList.contains('li--link'));
   assert.ok(card.classList.contains('li--card'));
-  assert.equal(card.firstElementChild.className, 'li__w li__image');
+  assert.ok(card.firstElementChild.classList.contains('li__image'));
+  assert.equal(card.querySelector('.li__w'), null);
   assert.deepEqual(
-    [...card.querySelector('.li__text').children].map((c) => c.className),
-    ['li__link li__w li__title', 'li__w li__facts'],
+    [...card.children].map((c) => [...c.classList].find((n) => /^li__(image|title|facts)$/.test(n))),
+    ['li__image', 'li__title', 'li__facts'],
   );
+  assert.equal(card.children[1].tagName, 'A');
+  assert.ok(card.children[1].classList.contains('li__link'));
   assert.ok(card.querySelector('.li__image img'));
   const p0 = people[0];
   assert.equal(card.querySelector('.li__facts').textContent.trim(), `${p0.role} · ${p0.location}`);
   const plain = shape('preset:plain').first;
   assert.equal(plain.tagName, 'DIV');
   assert.deepEqual(
-    [...plain.querySelector('.li__text').children].map((c) => c.className),
-    ['li__w li__title', 'li__w li__body', 'li__w li__button'],
+    [...plain.children].map((c) => [...c.classList].find((n) => /^li__(image|title|body|button)$/.test(n))),
+    ['li__image', 'li__title', 'li__body', 'li__button'],
   );
   assert.equal(
-    plain.querySelector('.li__button a').getAttribute('href'),
+    plain.querySelector('a.li__button').getAttribute('href'),
     card.querySelector('.li__link').getAttribute('href'),
   );
   assert.equal(plain.querySelector('.li__body').textContent.trim(), p0.body);
@@ -192,7 +195,7 @@ test('Grid; columns and gap; Row preset defaults to 1 column', () => {
   assert.ok(items.classList.contains('list__items--grid'));
   assert.equal(items.getAttribute('data-cols'), '4');
   assert.match(items.getAttribute('style'), /--list-gap:3(;|$)/);
-  assert.ok(![...grid.el.querySelector('.list').classList].some((c) => c.startsWith('list--gap')));
+  assert.ok(![...grid.el.classList].some((c) => c.startsWith('list--gap')));
   const flush = list({ columns: '4' }).el.querySelector('.list__items');
   assert.doesNotMatch(flush.getAttribute('style'), /--list-gap/);
   const gw = { ...newWidget('list', new Set()), id: 'wdg-gap1' };
@@ -306,10 +309,12 @@ test('presets are data: link and imageFirst on the entry decide the item', () =>
         .classList.contains('li--link'),
       true,
     );
-    card.imageFirst = false;
-    const first = list({ template: 'preset:card' }).el.querySelector('[data-list-item]');
-    assert.equal(first.firstElementChild.className, 'li__text');
-    assert.ok(first.querySelector('.li__text > .li__image'));
+    const row = PRESETS.find((p) => p.id === 'preset:row');
+    row.imageFirst = false;
+    const first = list({ template: 'preset:row' }).el.querySelector('[data-list-item]');
+    assert.equal(first.querySelector('.li__text'), null);
+    assert.ok(first.firstElementChild.classList.contains('li__image'));
+    row.imageFirst = true;
   } finally {
     plain.link = false;
     card.imageFirst = true;
@@ -629,10 +634,7 @@ test('no property mapping: no hook, a leftover config.properties is ignored', ()
 
 test('no heading, no See all: a leftover heading or config.seeAll renders nothing', () => {
   const old = list({ seeAll: true }, { heading: 'Models' });
-  assert.equal(
-    old.el.querySelector('.list').firstElementChild.className.split(' ')[0],
-    'list__items',
-  );
+  assert.equal(old.el.firstElementChild.className.split(' ')[0], 'list__items');
   assert.doesNotMatch(old.html, /list__head|section__|See all|>Models</);
   assert.equal(WIDGET_TYPES.list.settings, undefined);
   assert.ok(!WIDGET_TYPES.list.config.some((c) => c.key === 'seeAll'));

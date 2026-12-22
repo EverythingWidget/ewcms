@@ -9,7 +9,7 @@ export function shownRows(doc, ids, { phone = false } = {}) {
   if (!win || win.matchMedia(PHONE_MQ).matches !== phone) return out;
   for (const id of ids) {
     const el = doc.querySelector(selectorOf(id));
-    if (!el || el.hidden) continue;
+    if (!el || el.hidden || el.hasAttribute('hidden')) continue;
     const st = win.getComputedStyle(el);
     const row = parseInt(
       el.style.getPropertyValue('--fr') || st.getPropertyValue(phone ? '--mr' : '--r'),
