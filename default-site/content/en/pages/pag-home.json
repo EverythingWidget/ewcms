@@ -245,66 +245,6 @@
       ]
     },
     {
-      "id": "sec-sh14",
-      "widgets": [
-        {
-          "id": "wdg-sh13",
-          "type": "text",
-          "body": [
-            {
-              "style": "label",
-              "text": [
-                {
-                  "t": "Widget"
-                }
-              ]
-            },
-            {
-              "style": "subheading",
-              "text": [
-                {
-                  "t": "Hero"
-                }
-              ]
-            }
-          ],
-          "layout": {
-            "base": {
-              "col": 1,
-              "span": 64,
-              "row": 1
-            },
-            "phone": {
-              "col": 1,
-              "span": 60,
-              "row": 1
-            }
-          }
-        },
-        {
-          "type": "hero",
-          "style": "scattered",
-          "title": "Your name",
-          "eyebrow": "A short line",
-          "body": "A subline under the title.",
-          "images": [],
-          "id": "wdg-sh12",
-          "layout": {
-            "base": {
-              "col": 1,
-              "span": 64,
-              "row": 4
-            },
-            "phone": {
-              "col": 1,
-              "span": 60,
-              "row": 4
-            }
-          }
-        }
-      ]
-    },
-    {
       "id": "sec-sh17",
       "widgets": [
         {

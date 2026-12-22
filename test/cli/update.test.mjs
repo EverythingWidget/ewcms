@@ -52,9 +52,9 @@ test('newest tag, the site dependency, changelog lines', () => {
     ref: 'v0.1.36',
     text: 'Image fit',
   });
-  assert.deepEqual(changeLine('fa15000abc', 'Hero title wraps'), {
+  assert.deepEqual(changeLine('fa15000abc', 'Page title wraps'), {
     ref: 'fa15000',
-    text: 'Hero title wraps',
+    text: 'Page title wraps',
   });
 });
 

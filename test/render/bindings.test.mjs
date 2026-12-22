@@ -119,10 +119,6 @@ test('resolveWidget: bound fields and config links resolved; an unbound widget i
   assert.equal(out.config.link, noor.id);
   assert.deepEqual(bound.title, [{ property: 'title' }]);
   assert.equal(propertyTypeOf(t.settings[0]), 'text');
-  assert.equal(
-    propertyTypeOf(WIDGET_TYPES.hero.settings.find((f) => f.key === 'images')),
-    'images',
-  );
   assert.equal(propertyTypeOf(WIDGET_TYPES.form.settings.find((f) => f.key === 'fields')), null);
   assert.equal(propertyTypeOf({ key: 'link', type: 'link' }, { config: true }), 'link');
   assert.ok(

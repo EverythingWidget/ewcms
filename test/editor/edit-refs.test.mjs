@@ -17,10 +17,10 @@ const page = () => ({
       widgets: [
         { id: 'wdg-btn1', type: 'button', label: 'Go', config: { link: { href: '/about/' } } },
         {
-          id: 'wdg-hero',
-          type: 'hero',
-          title: 'Noor',
-          images: [{ src: 'people/noor-vermeer/02.jpg', x: 1, y: 1, w: 10 }],
+          id: 'wdg-img1',
+          type: 'image',
+          src: 'people/noor-vermeer/02.jpg',
+          caption: 'Noor',
         },
       ],
     },
@@ -51,7 +51,7 @@ test('pointer get, set and remove take a section or widget id, and a numeric ind
   set(data, '/sections/sec-aaaa/widgets/wdg-gone/label', 'No');
   assert.equal(data.sections[0].widgets.length, 2);
 
-  remove(data, '/sections/sec-aaaa/widgets/wdg-hero');
+  remove(data, '/sections/sec-aaaa/widgets/wdg-img1');
   assert.deepEqual(
     data.sections[0].widgets.map((w) => w.id),
     ['wdg-btn1'],
@@ -91,11 +91,8 @@ test('dev HTML, the content panel and image uses share one section and widget re
     `${file}#/sections/sec-aaaa/widgets/wdg-btn1/label`,
   ]);
   assert.ok(
-    attrs('wdg-hero', 'data-edit').includes(`${file}#/sections/sec-aaaa/widgets/wdg-hero/title`),
-  );
-  assert.ok(
-    attrs('wdg-hero', 'data-edit').includes(
-      `${file}#/sections/sec-aaaa/widgets/wdg-hero/images/0/src`,
+    attrs('wdg-img1', 'data-edit').includes(
+      `${file}#/sections/sec-aaaa/widgets/wdg-img1/src`,
     ),
   );
   assert.deepEqual(attrs('wdg-bind', 'data-bound'), [
@@ -127,7 +124,7 @@ test('dev HTML, the content panel and image uses share one section and widget re
     (u) => u.file === file,
   );
   const jump = `${use.file}#${use.ptr}`;
-  assert.equal(jump, `${file}#/sections/sec-aaaa/widgets/wdg-hero/images/0/src`);
+  assert.equal(jump, `${file}#/sections/sec-aaaa/widgets/wdg-img1/src`);
   assert.equal(
     document.querySelector(`[data-edit="${jump}"]`)?.dataset.editType,
     'image',
@@ -141,10 +138,10 @@ test('dev HTML, the content panel and image uses share one section and widget re
   store.set(file, '/sections/sec-aaaa/widgets/wdg-btn1/label', 'On', { source: 'panel' });
   assert.equal(patchTexts(view, store, edits, write), true);
   assert.equal(document.querySelector('[data-widget="wdg-btn1"] [data-edit]').textContent, 'On');
-  store.set(file, '/sections/0/widgets/1/title', 'Eve', { source: 'panel' });
+  store.set(file, '/sections/0/widgets/0/label', 'Eve', { source: 'panel' });
   assert.equal(patchTexts(view, store, edits, write), true);
   assert.equal(
-    document.querySelector(`[data-edit="${file}#/sections/sec-aaaa/widgets/wdg-hero/title"]`)
+    document.querySelector(`[data-edit="${file}#/sections/sec-aaaa/widgets/wdg-btn1/label"]`)
       .textContent,
     'Eve',
   );

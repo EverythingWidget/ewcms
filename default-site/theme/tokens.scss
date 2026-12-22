@@ -22,9 +22,6 @@
   --shade-78: rgb(0 0 0 / 0.78);
   --shade-80: rgb(0 0 0 / 0.8);
   --shade-90: rgb(0 0 0 / 0.9);
-  // the hero's text over its image (.hero--behind): over an image, not a role colors
-  --hero-fg: #fff;
-  --hero-muted: rgb(255 255 255 / 0.72);
 
   --f-display: 'Momo Trust Display', 'Didot', 'Times New Roman', serif;
   // the body and UI text (the body, a Label, the chrome): any font, here a mono one
@@ -84,8 +81,8 @@
 
   // @optional: the look's finer tokens. Each has the engine's default, shown here as a comment
   // (today's look: a theme without them looks as before); uncomment a line to change it. ewcms
-  // check doesn't ask for them. inherit: what is around it (a hero's colours, the body's weight);
-  // var(--muted): that token where the text is (a hero sets its own).
+  // check doesn't ask for them. inherit: what is around it (the body's weight);
+  // var(--muted): that token where the text is.
 
   // a phone's (≤ 480px) Title and Heading size: with the width, capped at their max (it may go
   // under the min)

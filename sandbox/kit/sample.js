@@ -12,7 +12,7 @@ export const FILE = 'pages/pag-smph.json';
 /** A widget: widget('wdg-1', 'grid', 'People'), for your own sampleLive([...]) pages. */
 export const widget = (id, type, title) => ({ id, type, ...(title && { title }) });
 export const SECTIONS = [
-  { id: 'sec-1', name: 'Eeliya Rasta', widgets: [widget('wdg-1', 'hero')] },
+  { id: 'sec-1', name: 'Eeliya Rasta', widgets: [widget('wdg-1', 'text')] },
   { id: 'sec-2', widgets: [widget('wdg-2', 'text')] },
   { id: 'sec-3', name: 'Work', widgets: [widget('wdg-3', 'grid', 'People'), widget('wdg-4', 'button')] },
   { id: 'sec-4', widgets: [widget('wdg-5', 'list', 'Albums')] },

@@ -16,21 +16,6 @@ const fresh = () => {
 };
 const FT = 'content/pages/t.json';
 
-test('an added Hero: all columns, 68 rows (Rows); other widgets still 40 × 6', () => {
-  const store = createStore();
-  store.load({ [F]: { version: 1, kind: 'page', id: 'pag-t143', sections: [] } });
-  addSection(store, F);
-  const hero = addWidget(store, F, 0, 'hero');
-  assert.deepEqual(hero.layout.base, { col: 1, span: COLS, row: 1, rows: 68 });
-  assert.equal(hero.size, 'rows');
-  const text = addWidget(store, F, 0, 'image');
-  assert.equal(text.layout.base.span, 40);
-  assert.equal(text.layout.base.rows, 6);
-  addSection(store, F, 'hero');
-  assert.equal(store.current[F].sections[1].widgets[0].layout.base.span, COLS);
-  assert.deepEqual(checkContent(F, store.current[F]), []);
-});
-
 test('added widgets: col 1, below the lowest one as shown, never on top of each other', () => {
   const store = fresh();
   addSection(store, F, 'image');
@@ -50,11 +35,11 @@ test('added widgets: col 1, below the lowest one as shown, never on top of each 
   assert.deepEqual(checkContent(F, store.current[F]), []);
 });
 
-test('added text, button, form, lists: Auto (no rows); image and hero as before', () => {
+test('added text, button, form, lists: Auto (no rows); image as before', () => {
   const store = createStore();
   store.load({ [FT]: { version: 1, kind: 'page', id: 'pag-t047', sections: [] } });
   addSection(store, FT, 'text');
-  for (const t of ['button', 'form', 'list', 'image', 'hero']) addWidget(store, FT, 0, t);
+  for (const t of ['button', 'form', 'list', 'image']) addWidget(store, FT, 0, t);
   const ws = store.current[FT].sections[0].widgets;
   const by = Object.fromEntries(ws.map((w) => [w.type, w]));
   for (const t of ['text', 'button', 'form', 'list']) {
@@ -63,7 +48,6 @@ test('added text, button, form, lists: Auto (no rows); image and hero as before'
   }
   assert.equal(by.image.size, 'rows');
   assert.equal(by.image.layout.base.rows, 6);
-  assert.equal(by.hero.layout.base.rows, 68);
   const rows = [...settledAreas(ws).values()].map((p) => p.row);
   assert.equal(new Set(rows).size, rows.length);
   assert.deepEqual(checkContent(FT, store.current[FT]), []);
@@ -302,4 +286,10 @@ test('duplicating with both views measured: the copy is 2 rows below its origina
   assert.equal(made.layout.phone.row, 52, 'Phone: shown row 50 + 2');
   assert.deepEqual(list.filter((w) => w.id !== copy), before, 'no other widget changes');
   assert.deepEqual(checkContent(F, store.current[F]), []);
+});
+
+test('the widget picker does not offer Hero', async () => {
+  const { WIDGET_TYPES } = await import('../../src/widgets/index.js');
+  const types = Object.values(WIDGET_TYPES);
+  assert.equal(types.some((t) => t.type === 'hero' || t.label === 'Hero'), false);
 });

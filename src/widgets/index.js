@@ -5,7 +5,6 @@ import video from './video/index.js';
 import embed from './embed/index.js';
 import button from './button/index.js';
 import form from './form/index.js';
-import hero from './hero/index.js';
 import list from './list/index.js';
 import divider from './divider/index.js';
 import socialIcons from './social-icons/index.js';
@@ -21,7 +20,6 @@ export const BUILTIN_WIDGETS = Object.freeze([
   embed,
   button,
   form,
-  hero,
   list,
   divider,
   socialIcons,

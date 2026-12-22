@@ -169,74 +169,6 @@ function parallax(el, spec, ctx) {
   }
 }
 
-function scatter(el, spec, { reduce }) {
-  const items = [...el.querySelectorAll('[data-depth]')].filter((i) => i.offsetParent !== null);
-  if (reduce || !items.length) return;
-  const hero = el.closest('[data-hero]') || el;
-  const hb = hero.getBoundingClientRect();
-  const cx = hb.left + hb.width / 2;
-  const cy = hb.top + hb.height / 2;
-  const { intro, drift, scroll } = spec;
-  const rnd = gsap.utils.random;
-
-  items.forEach((item, i) => {
-    const depth = parseFloat(item.dataset.depth) || 0.5;
-    const b = item.getBoundingClientRect();
-    const frame = item.querySelector('.scatter__frame');
-    gsap.from(frame, {
-      x: (cx - (b.left + b.width / 2)) * 0.75,
-      y: (cy - (b.top + b.height / 2)) * 0.75,
-      scale: intro.fromScale,
-      rotation: rnd(-10, 10),
-      autoAlpha: 0,
-      duration: intro.duration,
-      ease: intro.ease,
-      delay: intro.delay + i * intro.stagger,
-    });
-    gsap.to(item.querySelector('.scatter__drift'), {
-      x: rnd(-drift.amplitudePx, drift.amplitudePx),
-      y: rnd(-drift.amplitudePx, drift.amplitudePx),
-      rotation: rnd(-drift.rotationDeg, drift.rotationDeg),
-      duration: rnd(drift.minDurationSec, drift.maxDurationSec),
-      ease: 'sine.inOut',
-      yoyo: true,
-      repeat: -1,
-      delay: intro.delay + intro.duration * 0.6,
-    });
-    gsap.to(item, {
-      y: () => -window.innerHeight * (scroll.distanceVh / 100) * depth,
-      ease: 'none',
-      scrollTrigger: {
-        trigger: hero,
-        start: 'top top',
-        end: 'bottom top',
-        scrub: true,
-        invalidateOnRefresh: true,
-      },
-    });
-  });
-}
-
-function heroTitle(el, spec, { reduce, onCleanup }) {
-  if (reduce) return;
-  const s = SplitText.create(el, { type: 'chars,words', mask: 'words', ...splitOpts(el) });
-  onCleanup(() => s.revert());
-  gsap.fromTo(s.chars, spec.from, tweenVars(spec, spec.to));
-  const hero = el.closest('[data-hero]') || el;
-  const fromScroll = Object.fromEntries(
-    Object.keys(spec.scroll).map((k) => [
-      k,
-      k === 'autoAlpha' || k === 'opacity' || k === 'scale' ? 1 : 0,
-    ]),
-  );
-  gsap.fromTo(el, fromScroll, {
-    ...spec.scroll,
-    ease: 'none',
-    immediateRender: false,
-    scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true },
-  });
-}
-
 function hoverPreview(el, spec, { reduce, onCleanup }) {
   const list = document.querySelector(`[data-project-list="${el.dataset.previewFor}"]`);
   if (!list || !finePointer()) {
@@ -329,8 +261,6 @@ export const types = {
   split,
   'scrub-words': scrubWords,
   parallax,
-  scatter,
-  'hero-title': heroTitle,
   'hover-preview': hoverPreview,
 };
 

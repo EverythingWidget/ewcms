@@ -223,48 +223,6 @@ export const GROUPS = {
       ],
     ],
   ],
-  scatter: [
-    [
-      'Intro burst',
-      [
-        {
-          kind: 'pair',
-          label: 'Duration (s) / ease',
-          paths: [
-            ['intro', 'duration'],
-            ['intro', 'ease'],
-          ],
-          max: 4,
-          step: 0.05,
-        },
-        n(['intro', 'stagger'], 'Stagger (s)', 0.4, 0.005),
-        n(['intro', 'delay'], 'Delay (s)', 2, 0.05),
-        n(['intro', 'fromScale'], 'From scale', 1.5, 0.01),
-      ],
-    ],
-    [
-      'Drift',
-      [
-        n(['drift', 'amplitudePx'], 'Amplitude', 60, 1, 'px'),
-        n(['drift', 'rotationDeg'], 'Rotation', 15, 0.1, '°'),
-        n(['drift', 'minDurationSec'], 'Min duration (s)', 20, 0.5),
-        n(['drift', 'maxDurationSec'], 'Max duration (s)', 20, 0.5),
-      ],
-    ],
-    ['Scroll', [n(['scroll', 'distanceVh'], 'Fly-off distance', 150, 1, '%vh')]],
-  ],
-  'hero-title': [
-    TIMING,
-    'from',
-    'to',
-    [
-      'On scroll',
-      [
-        n(['scroll', 'scale'], 'End scale', 1.5, 0.01),
-        n(['scroll', 'autoAlpha'], 'End opacity', 1, 0.01),
-      ],
-    ],
-  ],
   'hover-preview': [
     [
       'Preview',

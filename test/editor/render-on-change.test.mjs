@@ -44,7 +44,7 @@ const two = () => [
     id: 'sec-aaaa',
     widgets: [
       { id: 'wdg-bttn', type: 'button', label: 'Go', config: { link: { href: '/about/' } } },
-      { id: 'wdg-hero', type: 'hero', title: 'Noor', eyebrow: 'Hi', body: '' },
+      { id: 'wdg-form', type: 'form', title: 'Write', body: 'Hi', fields: [{ name: 'email', label: 'Email', type: 'email' }] },
       { id: 'wdg-capt', type: 'image', src: '', caption: 'Hello' },
     ],
   },
@@ -213,11 +213,11 @@ test('renderKeyOf: only what is listed, or bound to an item, changes it', () => 
   const list = { id: 'wdg-l', type: 'list', source: { mode: 'all', from: 'people' }, config: {} };
   assert.notEqual(key({ ...list, config: { template: 'preset:row' } }), key(list));
   assert.equal(key({ ...list, config: { gap: 3 } }), key(list));
-  const hero = { id: 'wdg-h', type: 'hero', title: 'Noor' };
-  assert.equal(key({ ...hero, title: 'Noor V' }), key(hero));
-  assert.equal(key({ ...hero, title: '' }), key(hero));
-  assert.notEqual(key({ ...hero, title: undefined }), key(hero));
-  assert.notEqual(key({ ...hero, images: [{ src: 'a.jpg' }] }), key(hero));
+  const form = { id: 'wdg-f', type: 'form', title: 'Write', fields: [{ name: 'email', label: 'Email', type: 'email' }] };
+  assert.notEqual(key({ ...form, title: 'Write us' }), key(form));
+  assert.notEqual(key({ ...form, title: '' }), key(form));
+  assert.notEqual(key({ ...form, title: undefined }), key(form));
+  assert.notEqual(key({ ...form, fields: [{ name: 'email', label: 'Email', type: 'email' }, { name: 'msg', label: 'Msg', type: 'text' }] }), key(form));
   assert.equal(key({ type: 'quote', text: 'a' }), key({ type: 'quote', text: 'b' }));
 });
 
@@ -298,7 +298,7 @@ test('a link set with no edit (undo, redo, a rebase) is put in place too', () =>
   assert.equal(p.view.querySelector('[data-widget="wdg-bttn"] a').getAttribute('href'), '/about/');
 });
 
-test('what is listed still renders: an image, a caption, the hero style, a new widget', () => {
+test('what is listed still renders: an image, a caption, form fields, a new widget', () => {
   const edit = (ptr, v) => {
     const p = preview();
     p.store.set(F, ptr, v, { source: 'panel' });
@@ -306,8 +306,7 @@ test('what is listed still renders: an image, a caption, the hero style, a new w
   };
   assert.deepEqual(edit('/sections/0/widgets/2/caption', 'Bye'), ['sec-aaaa']);
   assert.deepEqual(edit('/sections/0/widgets/2/src', 'places/x/01.jpg'), ['sec-aaaa']);
-  assert.deepEqual(edit('/sections/0/widgets/1/style', 'behind'), ['sec-aaaa']);
-  assert.deepEqual(edit('/sections/0/widgets/1/images', [{ src: 'a.jpg', x: 1, y: 1, w: 1 }]), [
+  assert.deepEqual(edit('/sections/0/widgets/1/fields', [{ name: 'email', label: 'Email', type: 'email' }, { name: 'msg', label: 'Msg', type: 'text' }]), [
     'sec-aaaa',
   ]);
   assert.deepEqual(edit('/sections/1/background', { image: 'a.jpg' }), ['sec-bbbb']);
@@ -416,12 +415,12 @@ test('the site name and the header labels are written in place, no reload', () =
   const { document } = parseHTML(
     '<header data-header><a class="header__logo" href="/" aria-label="Noor, home">Noor</a></header>' +
       '<main data-router-view data-page-file="pages/pag-boha.json">' +
-      '<section data-sec="sec-a"><div data-widget="wdg-h"><span data-edit="pages/pag-boha.json#/sections/sec-a/widgets/wdg-h/title" data-edit-type="words">Noor</span></div></section></main>',
+      '<section data-sec="sec-a"></section></main>',
   );
   const store = createStore();
   store.load({
     ...files,
-    [F]: { sections: [{ id: 'sec-a', widgets: [{ id: 'wdg-h', type: 'hero' }] }] },
+    [F]: { sections: [{ id: 'sec-a', widgets: [] }] },
   });
   store.set(LANG_SITE, '/name', 'Eve Noor', { source: 'panel' });
   const write = (el, v) => (el.textContent = String(v));
@@ -431,7 +430,6 @@ test('the site name and the header labels are written in place, no reload', () =
     document.querySelector('.header__logo').getAttribute('aria-label'),
     'Eve Noor, home',
   );
-  assert.equal(document.querySelector('[data-widget="wdg-h"] span').textContent, 'Eve Noor');
   const logo = document.querySelector('.header__logo');
   logo.innerHTML = '<img src="x.png">';
   store.set(LANG_SITE, '/name', 'Eve', { source: 'panel' });

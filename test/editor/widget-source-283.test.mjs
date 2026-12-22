@@ -82,7 +82,7 @@ function sourceInfo(target) {
 }
 
 test('single widget shows From URL, Item and Manual with the explanation inside the info button', () => {
-  const { target, done } = mountSource(WidgetSource, 'hero', false);
+  const { target, done } = mountSource(WidgetSource, 'text', false);
   assert.deepEqual(labels(target), ['From URL', 'Item', 'Manual']);
   const info = sourceInfo(target);
   assert.match(info, /Manual/);

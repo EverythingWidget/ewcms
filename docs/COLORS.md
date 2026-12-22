@@ -17,8 +17,7 @@ section picks another role colors.
 
 Overriding colors is the exception: don't set a `--color-*`, `--smart-*` or `--palette-*`
 yourself, and keep color literals out of `theme/tokens.scss` (it holds what is fixed by design:
-fonts, radius, easing, `--error`, the shades `--shade-*` and the text over an image `--hero-fg`,
-`--hero-muted`). To change a color, change the palette or one of the role colors in `content/theme.json`.
+fonts, radius, easing, `--error` and the shades `--shade-*`). To change a color, change the palette or one of the role colors in `content/theme.json`.
 
 ## The palette: `--palette-1` … `--palette-5`
 

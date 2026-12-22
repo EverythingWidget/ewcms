@@ -10,7 +10,6 @@ export const CORE_STRINGS = Object.freeze({
     phone: 'Phone',
   },
   tag: { placeholder: 'Placeholder' },
-  hero: { scroll: 'Scroll' },
   carousel: {
     carousel: 'Carousel',
     slide: 'Slide',

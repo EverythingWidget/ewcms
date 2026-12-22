@@ -3,12 +3,10 @@ import assert from 'node:assert/strict';
 const { BUILTIN_WIDGETS, TEMPLATE_WIDGETS, templateFields, widgetType } =
   await import('../../src/widgets/index.js');
 const { pageTitle } = await import('../../src/render/content/routes.js');
-const { storedDefaults, omitDefaults } = await import('../../src/render/theme/defaults.js');
-const { checkContent } = await import('../../src/render/check/validate.js');
 
 const NAMES = [...BUILTIN_WIDGETS, ...TEMPLATE_WIDGETS].map((t) => t.type);
 test('the places that checked a widget name ask its declaration instead', () => {
-  assert.deepEqual(NAMES, ['text', 'image', 'map', 'video', 'embed', 'button', 'form', 'hero', 'list', 'divider', 'social-icons', 'icon', 'details']);
+  assert.deepEqual(NAMES, ['text', 'image', 'map', 'video', 'embed', 'button', 'form', 'list', 'divider', 'social-icons', 'icon', 'details']);
 });
 
 test("a page's title: its first widget whose type gives one (a Text's first title line)", () => {
@@ -17,48 +15,12 @@ test("a page's title: its first widget whose type gives one (a Text's first titl
   const page = (...widgets) => ({ sections: [{ id: 'sec-aaaa', widgets }] });
   assert.equal(pageTitle(page(title([{ t: 'About' }]))), 'About');
   assert.equal(
-    pageTitle(page({ id: 'wdg-bbbb', type: 'hero', title: 'X' }, title([{ t: 'Second' }]))),
+    pageTitle(page({ id: 'wdg-bbbb', type: 'button', label: 'X' }, title([{ t: 'Second' }]))),
     'Second',
   );
   const plain = { id: 'wdg-cccc', type: 'text', body: [{ style: 'paragraph', text: [{ t: 'p' }] }] };
   assert.equal(pageTitle(page(plain, title([{ t: 'Next' }]))), 'Next');
   assert.equal(pageTitle(page(plain)), undefined);
-});
-
-test("the Hero's images: stored defaults and the phone check, declared on the setting", () => {
-  const images = widgetType('hero').settings.find((f) => f.key === 'images');
-  assert.deepEqual(images.itemDefaults, { name: 'image', values: { layer: 'back' } });
-  assert.equal(typeof images.check, 'function');
-  const data = (ps) => ({
-    version: 1,
-    kind: 'page',
-    id: 'pag-aaaa',
-    sections: [{ id: 'sec-aaaa', widgets: [{ id: 'wdg-aaaa', type: 'hero', title: 'x', images: ps }] }],
-  });
-  const F = 'pages/pag-home.json';
-  assert.deepEqual(storedDefaults(F, data([{ src: 'a.jpg', layer: 'back' }])), [
-    'section 1, widget 1 image 1: "layer" is the default ("back"): leave it out',
-  ]);
-  assert.deepEqual(
-    omitDefaults(F, data([{ src: 'a.jpg', layer: 'back' }])).sections[0].widgets[0].images,
-    [{ src: 'a.jpg' }],
-  );
-  const problems = checkContent(
-    F,
-    data([
-      { src: 'a.jpg', phone: { x: '1' } },
-      { src: 'b', phone: 5 },
-    ]),
-  );
-  assert.ok(
-    problems.includes('section 1, widget 1 (Hero): "images.0.phone.x" must be a number'),
-    problems.join('\n'),
-  );
-  assert.ok(
-    problems.includes(
-      'section 1, widget 1 (Hero): "images.1.phone" must be null (hidden on phones) or { x?, y?, w? }',
-    ),
-  );
 });
 
 test('the editor: a hint, the item-template rows and a drawing, each declared', () => {
@@ -91,7 +53,6 @@ test('the editor: a hint, the item-template rows and a drawing, each declared', 
     embed: null,
     button: { missing: true, join: false, fields: ['label', 'config/link'] },
     form: null,
-    hero: null,
     divider: null,
     'social-icons': null,
     icon: {

@@ -110,8 +110,8 @@ test('#255: header, section, page, layout and template writes keep omitted defau
   const section = sectionFormSchema(live, { file: page, at: 0, id: 'sec-bbbb', title: 'Section 1' });
   assert.deepEqual(formSchemaProblems(section), []);
   const name = section.tabs[0].fields[0];
-  writeFormField(live, { ...name, file: page, ptr: '/sections/0/name' }, 'Hero');
-  assert.equal(live.get(page, '/sections/0/name'), 'Hero');
+  writeFormField(live, { ...name, file: page, ptr: '/sections/0/name' }, 'Intro');
+  assert.equal(live.get(page, '/sections/0/name'), 'Intro');
   writeFormField(live, { ...name, file: page, ptr: '/sections/0/name' }, '  ');
   assert.equal(live.get(page, '/sections/0/name'), undefined);
 

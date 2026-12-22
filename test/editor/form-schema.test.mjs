@@ -139,15 +139,12 @@ for (const def of [...BUILTIN_WIDGETS, ...TEMPLATE_WIDGETS]) {
 }
 
 test('#171: a widget list is expanded from its content, as the editor shows it', () => {
-  const w = { type: 'hero', id: 'wdg-bbbb', images: [{ src: 'a.jpg' }, { src: 'b.jpg' }] };
+  const w = { type: 'form', id: 'wdg-bbbb', fields: [{ name: 'email', label: 'Email' }, { name: 'msg', label: 'Message' }] };
   const schema = widgetFormSchema(w);
   const list = schema.tabs[0].fields.find((f) => f.list);
-  assert.equal(list.pointer, '/images');
+  assert.equal(list.pointer, '/fields');
   assert.equal(list.items.length, 2);
-  assert.deepEqual(
-    list.items[1].map((f) => f.pointer),
-    ['/images/1/src', '/images/1/link'],
-  );
+  assert.ok(list.items[1].some((f) => f.pointer === '/fields/1/label'));
 });
 
 test('#171: a hint uses the same constant as ewcms check', () => {

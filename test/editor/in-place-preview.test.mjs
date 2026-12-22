@@ -215,8 +215,8 @@ function patchPage() {
   const { document } = parseHTML(
     `<div data-router-view data-page-file="${F}"><section data-sec="sec-a">` +
       `<div data-widget="wdg-b"><div class="buttonwidget"><a class="btn glass" href="/x"><span data-edit="${F}#/sections/0/widgets/0/label">Go</span></a></div></div>` +
-      `<div data-widget="wdg-h"><span data-edit="${F}#/sections/0/widgets/1/title" data-edit-type="words"><span>Noor</span></span>` +
-      `<span data-edit="${F}#/sections/0/widgets/1/eyebrow">Hi</span></div>` +
+      `<div data-widget="wdg-f"><h3 data-edit="${F}#/sections/0/widgets/1/title">Write</h3>` +
+      `<p data-edit="${F}#/sections/0/widgets/1/body">Hi</p></div>` +
       `</section></div>`,
   );
   const store = createStore();
@@ -227,7 +227,7 @@ function patchPage() {
           id: 'sec-a',
           widgets: [
             { id: 'wdg-b', type: 'button', label: 'Go', config: { link: { href: '/x' } } },
-            { id: 'wdg-h', type: 'hero', title: 'Noor', eyebrow: 'Hi' },
+            { id: 'wdg-f', type: 'form', title: 'Write', body: 'Hi', fields: [{ name: 'email', label: 'Email' }] },
           ],
         },
       ],
@@ -259,7 +259,7 @@ test('a label typed in its popup is patched into its element: no section render'
   assert.equal(patchTexts(view, store, set('0/label', 'Go on!'), write), true);
   assert.equal(view.querySelector('[data-widget="wdg-b"] span').textContent, 'Go on!');
   assert.deepEqual(stale(), []);
-  assert.equal(patchTexts(view, store, set('1/eyebrow', 'Hello'), write), true);
+  assert.equal(patchTexts(view, store, set('1/body', 'Hello'), write), true);
   assert.deepEqual(stale(), []);
 });
 
@@ -273,7 +273,7 @@ test('what the patch cannot show renders the section as before (G13)', () => {
   assert.equal(patchTexts(p.view, p.store, p.set('0/label', 'Go on'), p.write), true);
   assert.deepEqual(p.stale(), []);
   p = patchPage();
-  assert.equal(patchTexts(p.view, p.store, p.set('1/images', [{ src: 'a.jpg' }]), p.write), false);
+  assert.equal(patchTexts(p.view, p.store, p.set('1/fields', [{ name: 'a', label: 'A' }]), p.write), false);
   assert.deepEqual(p.stale(), ['sec-a']);
   p = patchPage();
   assert.equal(patchTexts(p.view, p.store, p.set('0/label', ''), p.write), true);
@@ -286,7 +286,7 @@ test('what the patch cannot show renders the section as before (G13)', () => {
   assert.equal(patchTexts(p.view, p.store, p.set('1/title', 'Noor V'), p.write), true);
   assert.deepEqual(p.stale(), []);
   p = patchPage();
-  assert.equal(patchTexts(p.view, p.store, p.set('1/body', 'More'), p.write), false);
+  assert.equal(patchTexts(p.view, p.store, p.set('1/submit', 'Send now'), p.write), false);
   assert.equal(patchTexts(p.view, p.store, null, p.write), false);
 });
 

@@ -24,7 +24,6 @@ html.__ed-arrange [data-widget], html.__ed-arrange [data-widget] *:not([contente
 [data-bound-missing] { opacity: .4; }
 /* a Text widget with no text: its placeholder, drawn while the line is empty (not stored, never on the site) */
 [data-placeholder]:has(> br:only-child)::before { content: attr(data-placeholder); color: ${T.placeholder}; pointer-events: none; }
-html.__ed-arrange .hero__title { z-index: 5; }
 html.__ed-arrange :is([data-header], [data-footer]):not([data-ed-open]) *, html.__ed-arrange:has([data-ed-open]) [data-router-view] * { pointer-events: none !important; }
 html.__ed-arrange :is([data-header], [data-footer]):not([data-ed-open]) { pointer-events: none; }
 html.__ed-arrange :is([data-header], [data-footer])[data-ed-open]::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: ${T.zOverlay}; box-shadow: inset 0 0 0 1px ${T.black}, inset 0 0 0 3px ${T.white}; }

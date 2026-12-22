@@ -46,10 +46,11 @@ const page = () => ({
           config: { link: { href: '/x' } },
         },
         {
-          id: 'wdg-hero',
-          type: 'hero',
-          title: 'Noor',
-          eyebrow: 'Hi',
+          id: 'wdg-form',
+          type: 'form',
+          title: 'Write',
+          body: 'Hi',
+          fields: [{ name: 'email', label: 'Email', type: 'email' }],
           layout: { base: { col: 31, span: 60, row: 1 } },
         },
         {

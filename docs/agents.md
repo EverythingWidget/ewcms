@@ -91,8 +91,7 @@ Run the check after each step.
 
 - **Every file** is a JSON object whose first key is `"version": 1`. No comments: keys
   starting with `_` are refused. JSON has no trailing commas.
-- **Unknown keys are refused.** A key a page, section, widget, text line or run, form field, hero
-  image, social link, site.json, header.json, theme.json, routes.json or (with a schema file) a
+- **Unknown keys are refused.** A key a page, section, widget, text line or run, form field, social link, site.json, header.json, theme.json, routes.json or (with a schema file) a
   source item doesn't know (a misspelled `titel` for `title`, `rol` for `role`) is a check
   error: remove it, or rename it.
 - **Values that reach the page are checked.** `site.url` is a full https:// address, `lang` a
@@ -469,14 +468,13 @@ and its text shows the item's properties:
 }
 ```
 
-### Map, hero, form, image and a filtered List
+### Map, form, image and a filtered List
 
 One of each common widget, each as a whole page file:
 
 | Widget | Note | Example |
 | ------ | ---- | ------- |
 | Map | `address` is an address or a Google Maps link | [Map](#map) |
-| Hero |  | [Hero](#hero) |
 | Form | field types: `text`, `email`, `tel`, `textarea`, `select`, `date`, `number`, `checkbox`, `radio`; optional `config.thankYouPage` | [Form](#form) |
 | Image | `src` is a path inside `media/` | [Image](#image) |
 | List, some items only | `config.showOnly` on a List with `"source": { "mode": "all", "from": "people" }` | [List, some items only](#list-some-items-only) |
@@ -497,28 +495,6 @@ A map of an address:
       "id": "sec-hero",
       "widgets": [
         {"id": "wdg-map1", "type": "map", "address": "Dam 1, Amsterdam"}
-      ]
-    }
-  ]
-}
-```
-
-#### Hero
-
-A hero with a title and a small line above it:
-
-`content/en/pages/pag-home.json`:
-
-```json
-{
-  "version": 1,
-  "kind": "page",
-  "id": "pag-home",
-  "sections": [
-    {
-      "id": "sec-hero",
-      "widgets": [
-        {"id": "wdg-hero", "type": "hero", "title": "North Studio", "eyebrow": "Design studio"}
       ]
     }
   ]

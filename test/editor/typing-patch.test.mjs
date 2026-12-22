@@ -16,7 +16,6 @@ const read = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8')
 const base = JSON.parse(read('test/fixtures/site-a/content/en/pages/pag-boha.json'));
 
 const widgets = () => [
-  { id: 'wdg-hero', type: 'hero', title: 'Noor', eyebrow: 'Photographer', body: 'One\nTwo' },
   { id: 'wdg-bttn', type: 'button', label: 'Go', config: { link: { href: '/about/' } } },
   {
     id: 'wdg-form',
@@ -79,35 +78,26 @@ function typing(j, key, steps) {
   return p;
 }
 
-test("the hero's name (words) is patched: its words and its longest word (--hero-word)", () => {
-  typing(0, 'title', ['Noor V', 'Noor Visser', 'Noor Visserman-de Jong', 'N']);
-});
-
-test('an emptied text is patched where the widget keeps its element (hero, button)', () => {
-  typing(0, 'eyebrow', ['Image', '', 'P', 'Images']);
-  typing(0, 'body', ['One', '', 'A\nB']);
-  typing(0, 'title', ['', 'Eve']);
-  typing(1, 'label', ['', 'G', 'Go on']);
-  typing(1, 'label', [undefined, 'Go']);
-  typing(0, 'eyebrow', [undefined, 'Photographer']);
-  typing(0, 'body', [undefined, 'One']);
+test('an emptied text is patched where the widget keeps its element (button)', () => {
+  typing(0, 'label', ['', 'G', 'Go on']);
+  typing(0, 'label', [undefined, 'Go']);
 });
 
 test('a List gap typed is patched (--list-gap, left out at 0), the rows flowed again', () => {
-  const p = typing(3, 'config/gap', [3, 0, 1]);
+  const p = typing(2, 'config/gap', [3, 0, 1]);
   assert.equal(p.layouts(), 3);
 });
 
 test("a Button's Text Wrap/Clip is patched (its declared class, buttonwidget--wrap)", () => {
-  const p = typing(1, 'config/textOverflow', ['wrap', undefined, 'wrap', 'clip']);
+  const p = typing(0, 'config/textOverflow', ['wrap', undefined, 'wrap', 'clip']);
   assert.equal(p.layouts(), 4);
 });
 
 test("what the render shows differently when emptied still renders: a Form's texts", () => {
   for (const key of ['title', 'body', 'submit', 'fields/0/label']) {
     const p = preview();
-    assert.equal(p.set(`2/${key}`, 'Typed'), true, key);
-    assert.equal(p.set(`2/${key}`, ''), false, `${key} emptied`);
+    assert.equal(p.set(`1/${key}`, 'Typed'), true, key);
+    assert.equal(p.set(`1/${key}`, ''), false, `${key} emptied`);
     assert.deepEqual(p.stale(), ['sec-tst1']);
   }
   const html = rendered(
@@ -119,6 +109,6 @@ test("what the render shows differently when emptied still renders: a Form's tex
 
 test('a patched edit leaves nothing for a section pass to render', () => {
   const p = preview();
-  assert.equal(p.set('0/title', 'Eve Noor'), true);
+  assert.equal(p.set('0/label', 'Go now'), true);
   assert.deepEqual(p.stale(), []);
 });

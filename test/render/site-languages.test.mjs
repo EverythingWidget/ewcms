@@ -1139,3 +1139,16 @@ test('ewcms check: footer ids, a page with no route, and a link missing /<lang>/
     'content/en: internal links without the /en/ prefix: "/over-ons/" in footer.json, "/" in footer.json',
   );
 });
+
+test('default-site passes ewcms check and renders', async () => {
+  const root = fileURLToPath(new URL('../../default-site', import.meta.url));
+  const problems = await checkContentOf(root);
+  assert.deepEqual(problems, []);
+  const content = loadContent(root);
+  const routes = buildRoutes(content).routes.filter((r) => !r.redirect);
+  assert.ok(routes.length > 0);
+  for (const r of routes) {
+    const rendered = renderRoute(r, content);
+    assert.ok(rendered.body.length > 0, r.path);
+  }
+});

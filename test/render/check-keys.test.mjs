@@ -168,15 +168,6 @@ test('a form field with "requried" fails; a good field passes', () => {
   assert.deepEqual(problems(page([form(field({ required: true }))])), []);
 });
 
-test('a hero image with "alt" fails; a good image passes', () => {
-  const hero = (image) => ({ id: 'wdg-h001', type: 'hero', images: [image] });
-  has(
-    problems(page([hero({ src: 'a.jpg', alt: 'x' })])),
-    /images\.0: "alt" is not a hero image key \(.*\): remove it, or rename it to one of those/,
-  );
-  assert.ok(!problems(page([hero({ src: 'a.jpg' })])).some((p) => /hero image key/.test(p)));
-});
-
 test('a negative layer fails under a section background, not in a section without one', () => {
   const widget = (layer) => text({ layer });
   const bg = { background: { image: 'a.jpg' } };
@@ -211,4 +202,15 @@ test('type sizes of 0.01 or 100000 fail; the line height too; sane ones pass', (
   has(theme({ max: 100000 }), /typography\.heading\.max must be from 4 to 500 \(px\)/);
   has(theme({ line: 40 }), /typography\.heading\.line must be from 0.5 to 4/);
   assert.deepEqual(theme({ min: 30, max: 120, line: 0.9 }), []);
+});
+
+test('a hero widget is not rendered and ewcms check reports it is not a widget type', async () => {
+  const { renderSections } = await import('../../src/render/layout/index.js');
+  const found = await checked(HOME, (d) => {
+    d.sections[0].widgets.push({ id: 'wdg-h001', type: 'hero', title: 'Hidden' });
+  });
+  has(found, /"hero" is not a widget type/);
+  const heroPage = page([{ id: 'wdg-h001', type: 'hero', title: 'Hidden' }]);
+  const html = renderSections({ site: { name: 'S' }, images: {}, routes: [], sources: {} }, heroPage, 'pages/pag-home.json', heroPage.sections);
+  assert.doesNotMatch(html, /wdg-h001|Hidden/);
 });

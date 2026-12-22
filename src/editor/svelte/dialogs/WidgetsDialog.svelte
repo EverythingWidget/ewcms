@@ -240,24 +240,6 @@
       grid-template-columns: repeat(3, 1fr);
     }
 
-    .widgets-dialog__shape--scatter {
-      position: absolute;
-      width: 16%;
-      aspect-ratio: 3 / 4;
-    }
-
-    .widgets-dialog__shape--scatter-1 {
-      top: 12%;
-      left: 8%;
-    }
-    .widgets-dialog__shape--scatter-2 {
-      top: 8%;
-      right: 10%;
-    }
-    .widgets-dialog__shape--scatter-3 {
-      bottom: 8%;
-      left: 40%;
-    }
 
     .widgets-dialog__shape--centered {
       position: relative;

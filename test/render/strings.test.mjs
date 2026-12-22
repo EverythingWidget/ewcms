@@ -26,16 +26,14 @@ test('a site with its own strings renders them; without, the English defaults', 
   const route = getRoutes(base).find((r) => r.page === 'home');
   const en = renderRoute(route, base).body;
   assert.match(en, />Skip to content</);
-  assert.match(en, />Scroll</);
   assert.match(en, /aria-label="Menu"/);
   assert.match(en, /data-open-label="Close"/);
   const nl = {
     ...base,
-    strings: { ...base.strings, page: { skip: 'Naar de inhoud' }, hero: { scroll: 'Scrol' } },
+    strings: { ...base.strings, page: { skip: 'Naar de inhoud' } },
   };
   const out = renderRoute(route, nl).body;
   assert.match(out, />Naar de inhoud</);
-  assert.match(out, /<i><\/i>Scrol</);
   assert.doesNotMatch(out, /Skip to content/);
 });
 

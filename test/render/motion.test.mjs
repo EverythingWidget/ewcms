@@ -138,9 +138,9 @@ test('editor: a widget layer over its animation, inherit and keep', () => {
 test('widget elements: shape, attributes; defaults and comments are refused', async () => {
   const { checkMotion, motionAttrs } = await import('../../src/render/layout/motion.js');
   const { omitDefaults, storedDefaults } = await import('../../src/render/theme/defaults.js');
-  assert.deepEqual(checkMotion({ elements: { 'hero.title': { animation: 'x', delay: 0.2 } } }), []);
-  assert.deepEqual(checkMotion({ elements: { 'hero.title': { from: {} } } }), [
-    '"motion.elements.hero.title.from" must be left out: only duration, ease, delay, stagger, trigger, start, end, scrub can be set',
+  assert.deepEqual(checkMotion({ elements: { 'list.title': { animation: 'x', delay: 0.2 } } }), []);
+  assert.deepEqual(checkMotion({ elements: { 'list.title': { from: {} } } }), [
+    '"motion.elements.list.title.from" must be left out: only duration, ease, delay, stagger, trigger, start, end, scrub can be set',
   ]);
   assert.deepEqual(checkMotion({ delay: 1, elements: { a: { delay: 1 } } }), [
     '"motion.animation" must be set when the widget sets its own timing',
@@ -162,4 +162,10 @@ test('widget elements: shape, attributes; defaults and comments are refused', as
   assert.deepEqual(checkContent(F, { ...omitDefaults(F, page), _comment: 'x' }), [
     '"_comment": no comments in content (docs/agents.md documents the shape)',
   ]);
+});
+
+test('scatter and hero-title animation types are not available in the editor', async () => {
+  const { GROUPS } = await import('../../src/editor/svelte/animations/motion.js');
+  assert.equal('scatter' in GROUPS, false);
+  assert.equal('hero-title' in GROUPS, false);
 });

@@ -254,7 +254,7 @@ test('the pop-up: Arrangement, Columns, Gap in Layout; Content has Preset and Wh
     ['grid', 'Grid'],
     ['carousel', 'Carousel'],
   ]);
-  assert.ok(!layoutParts('hero').includes('options'));
+  assert.ok(!layoutParts('form').includes('options'));
 });
 
 

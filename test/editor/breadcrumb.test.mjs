@@ -63,7 +63,7 @@ function makeLive(extra = {}) {
           id: 'sec-1',
           widgets: [
             { id: 'wdg-text', type: 'text' },
-            { id: 'wdg-named', type: 'text', name: 'Hero intro' },
+            { id: 'wdg-named', type: 'text', name: 'Page intro' },
           ],
         },
         {
@@ -188,7 +188,7 @@ test('renders page, section, widget, widget popup, section popup, and page setti
 
   showWidget('wdg-named', false);
   flushSync();
-  assert.equal(bar.text(), 'Areas → Pages → About → Section 1 → Hero intro');
+  assert.equal(bar.text(), 'Areas → Pages → About → Section 1 → Page intro');
 
   openSectionPopup('sec-1');
   ui.form = 'sec-1/layout';

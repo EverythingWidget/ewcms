@@ -139,9 +139,9 @@ const WHERE_FILES = {
         id: 'sec-home',
         widgets: [
           {
-            id: 'wdg-h',
-            type: 'hero',
-            images: [{ src: 'a.jpg' }, { src: 'b.jpg' }, { src: 'c.jpg' }],
+            id: 'wdg-f',
+            type: 'form',
+            fields: [{ name: 'a', label: 'A' }, { name: 'b', label: 'B' }, { name: 'c', label: 'C' }],
           },
         ],
       },
@@ -163,12 +163,12 @@ test('editorWhere: where a value is, in editor terms', () => {
     'About › Section 1 › Image',
   );
   assert.equal(
-    w('pages/pag-home.json', '/sections/0/widgets/0/images/2/src'),
-    'Home › Section 1 › Hero › Image 3',
+    w('pages/pag-home.json', '/sections/0/widgets/0/fields/2/label'),
+    'Home › Section 1 › Contact form',
   );
   assert.equal(
-    w('pages/pag-home.json', '/sections/sec-home/widgets/wdg-h/images/2/src'),
-    'Home › Section 1 › Hero › Image 3',
+    w('pages/pag-home.json', '/sections/sec-home/widgets/wdg-f/fields/2/label'),
+    'Home › Section 1 › Contact form',
   );
   assert.equal(w('sources/people.json', '/items/0/cover'), 'People › Noor Vermeer › Cover photo');
   assert.equal(w('site.json', '/socialImage'), 'Site settings › Social image');

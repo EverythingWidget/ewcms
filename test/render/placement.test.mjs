@@ -145,7 +145,7 @@ test('Button Text: Clip, the default, writes no textOverflow (Wrap writes wrap)'
   const opt = button.config.find((c) => c.key === 'textOverflow');
   assert.equal(choiceValue(opt, 'clip'), undefined);
   assert.equal(choiceValue(opt, 'wrap'), 'wrap');
-  for (const type of ['button', 'list', 'text', 'image', 'hero', 'form'])
+  for (const type of ['button', 'list', 'text', 'image', 'form'])
     for (const c of layoutOptions(type).filter((o) => o.type === 'seg' && o.default))
       assert.equal(choiceValue(c, c.default), undefined, `${type} ${c.key}`);
   assert.equal(choiceValue({ type: 'select', default: '1' }, '1'), '1');

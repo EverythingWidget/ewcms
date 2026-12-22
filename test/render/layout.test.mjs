@@ -205,7 +205,6 @@ test('render: only a Text widget is edited inline (data-edit-inline); the others
     section([
       widget('text'),
       widget('button', { label: 'Go', config: { link: { href: '/x' } } }),
-      widget('hero', { title: 'Noor', eyebrow: 'Photographer', body: 'Hi' }),
       widget('form', {
         title: 'Write',
         submit: 'Send',
@@ -224,11 +223,8 @@ test('render: only a Text widget is edited inline (data-edit-inline); the others
     assert.ok(out.includes(`<span data-edit="${ref(1, 'label')}">Go</span>`));
     for (const [i, key] of [
       [2, 'title'],
-      [2, 'eyebrow'],
-      [2, 'body'],
-      [3, 'title'],
-      [3, 'submit'],
-      [3, 'fields/0/label'],
+      [2, 'submit'],
+      [2, 'fields/0/label'],
     ])
       assert.ok(out.includes(`data-edit="${ref(i, key)}"`), key);
   } finally {

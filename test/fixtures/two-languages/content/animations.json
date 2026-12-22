@@ -134,45 +134,6 @@
       "scrub": true,
       "speedPct": 10
     },
-    "scatter-drift": {
-      "type": "scatter",
-      "intro": {
-        "duration": 1.6,
-        "ease": "expo.out",
-        "stagger": 0.07,
-        "delay": 0.15,
-        "fromScale": 0.6
-      },
-      "drift": {
-        "amplitudePx": 14,
-        "rotationDeg": 2.5,
-        "minDurationSec": 5,
-        "maxDurationSec": 9
-      },
-      "scroll": {
-        "distanceVh": 55
-      }
-    },
-    "hero-title": {
-      "type": "hero-title",
-      "split": "chars",
-      "from": {
-        "yPercent": 120,
-        "rotate": 6
-      },
-      "to": {
-        "yPercent": 0,
-        "rotate": 0
-      },
-      "duration": 1.6,
-      "stagger": 0.045,
-      "delay": 0.25,
-      "scroll": {
-        "scale": 0.82,
-        "autoAlpha": 0.15
-      },
-      "ease": "expo.out"
-    },
     "hover-preview": {
       "type": "hover-preview",
       "glideSec": 0.45,
@@ -255,18 +216,6 @@
     }
   },
   "targets": {
-    "hero.images": {
-      "animation": "scatter-drift"
-    },
-    "hero.title": {
-      "animation": "fade-in"
-    },
-    "hero.meta": {
-      "animation": "fade-up",
-      "trigger": "load",
-      "delay": 1.1,
-      "duration": 1.2
-    },
     "section.label": {
       "animation": "fade-up",
       "duration": 0.9

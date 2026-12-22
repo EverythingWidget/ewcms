@@ -72,10 +72,10 @@ async function open(tone, extra = {}) {
     props: {
       tone,
       id: 'x-1',
-      title: 'Hero title',
-      label: 'Hero',
+      title: 'Section title',
+      label: 'Intro',
       icon: tone === 'widget' ? 'star' : 'grip-lines',
-      iconTitle: 'Hero',
+      iconTitle: 'Intro',
       bridge: {
         doc: {
           querySelector(sel) {
@@ -124,8 +124,8 @@ test('tones: widget and section pop-ups are one dialog, named after what it edit
     const r = p.root();
     assert.equal(document.querySelectorAll('.settings-popup').length, 1);
     assert.equal(r.getAttribute('role'), 'dialog');
-    assert.equal(r.getAttribute('aria-label'), 'Hero settings');
-    assert.equal(r.querySelector('.settings-popup__name').textContent, 'Hero title');
+    assert.equal(r.getAttribute('aria-label'), 'Intro settings');
+    assert.equal(r.querySelector('.settings-popup__name').textContent, 'Section title');
     assert.ok(r.querySelector(`.settings-popup__icon.fa-${tone === 'widget' ? 'star' : 'grip-lines'}`));
     assert.equal(r.querySelector('.settings-popup__body .inner').textContent, 'inside', 'the content');
     await p.done();

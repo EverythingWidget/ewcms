@@ -30,7 +30,6 @@ test('each type: what its Layout tab shows (its definition)', () => {
     text: ['size', 'position', 'link', 'placement', 'layer'],
     button: ['size', 'position', 'link', 'options', 'box', 'placement', 'layer'],
     image: ['size', 'position', 'link', 'box', 'placement', 'layer'],
-    hero: ['size', 'position', 'link', 'layer'],
     form: ['size', 'position', 'link', 'layer'],
     map: ['size', 'position', 'link', 'layer'],
     video: ['size', 'position', 'link', 'layer'],
