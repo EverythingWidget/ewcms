@@ -6,13 +6,13 @@ protocol also says which way to mock: by default the real editor in the agent's 
 sandbox kit for brand-new UI that has no real home yet.
 
 Dev-only page for trying editor UI fast, with the editor's real styles (`editor.scss`, tokens,
-fonts), Font Awesome icons and Svelte components. Never built (`vite.js`, the preset, builds
+fonts), Font Awesome icons and Svelte components. Never built (`src/cli/vite.js`, the preset, builds
 `index.html` only).
 
 What is in git: the builder (this folder's `main.js`, `Viewer.svelte`, `sandbox.scss`, the kit
 in `kit/` with its demo `kit/demo.svelte`, `scripts/mock-serve.mjs`, `scripts/mock-api.mjs`,
-`scripts/mock.mjs`). What is not: the mocks themselves. `sandbox/mocks/` (and
-`sandbox/history/`, `sandbox/thumbs/`) are git-ignored and live only on the machine that makes
+`scripts/mock.mjs`). What is not: the mocks themselves. `src/editor/sandbox/mocks/` (and
+`src/editor/sandbox/history/`, `src/editor/sandbox/thumbs/`) are git-ignored and live only on the machine that makes
 them.
 
 ## Serve
@@ -29,16 +29,16 @@ The same on Windows, macOS and Linux (plain Node, no shell). A Vite dev server w
 `/sandbox/` lists the mocks newest first (name, last changed), plus the kit's demo
 (`kit-demo`, tracked). The viewer (the list, and the bar with "← Mocks" over a mock) has its own
 plain look (`viewer.css`, `Viewer.svelte`: black, the system font, no editor tokens or components);
-the editor's styles, icons and panel load only on a mock page, for the mock. Click one to open it live. A new `sandbox/mocks/*.svelte` appears by
+the editor's styles, icons and panel load only on a mock page, for the mock. Click one to open it live. A new `src/editor/sandbox/mocks/*.svelte` appears by
 itself, and edits to an open mock hot-reload. Each mock has a delete button, and **Delete older
 than N days** removes every mock last changed before then (both ask first).
 
 Deletes go through `POST /__mocks/delete` (dev server only, `scripts/mock-api.mjs`): JSON only,
 this page's origin only, and only a plain `<name>.svelte` / `.html` directly in
-`sandbox/mocks/`. The path is resolved and checked, so `../`, absolute paths, subfolders and
+`src/editor/sandbox/mocks/`. The path is resolved and checked, so `../`, absolute paths, subfolders and
 other files are refused.
 
 ## A mock
 
-`sandbox/mocks/<name>.svelte` (or `<name>.html`), built from the real components. How to make,
+`src/editor/sandbox/mocks/<name>.svelte` (or `<name>.html`), built from the real components. How to make,
 view and shoot one: [MOCKUP-PROTOCOL.md](MOCKUP-PROTOCOL.md).

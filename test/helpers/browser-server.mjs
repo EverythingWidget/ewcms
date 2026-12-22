@@ -220,7 +220,7 @@ function freePort() {
 export async function devServer(root) {
   const port = await freePort();
   const { ownViteCache } = await import('./vite-cache.mjs');
-  const dev = spawn('bun', ['bin/ewcms.mjs', 'dev', '--root', root, '--port', String(port)], {
+  const dev = spawn('bun', ['src/cli/bin.mjs', 'dev', '--root', root, '--port', String(port)], {
     cwd: repo,
     stdio: ['ignore', 'pipe', 'pipe'],
     detached: true,

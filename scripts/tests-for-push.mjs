@@ -5,14 +5,14 @@
 // A slow test (*.slow.test.mjs: real git, a build, a server or bun) or a browser test
 // (*.browser.test.mjs) names the app files it checks on a "// covers: a/b.mjs, some/folder/"
 // line. It runs when the push changes one of them (a folder entry ends in /) or the test file
-// itself. test/tools runs when the push changes scripts/, sandbox/ or bin/. A new branch (remote
+// itself. test/tools runs when the push changes scripts/, src/editor/sandbox/ or src/cli/bin.mjs. A new branch (remote
 // sha all zeros) is compared with origin/main.
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const TOOL_DIRS = ['scripts/', 'sandbox/', 'bin/'];
+const TOOL_DIRS = ['scripts/', 'src/editor/sandbox/', 'src/cli/bin.mjs'];
 // a change to these can change how any test runs, so every gated test runs
 const RUN_ALL = new Set(['package.json', 'bun.lock', 'bunfig.toml']);
 const ZERO = /^0+$/;

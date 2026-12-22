@@ -13,14 +13,14 @@ A **site** is only its own things; ewcms is everything else:
 | `content/` (JSON), `media/` (source images)      | `src/render` (render, routes, validation), `src/client` (browser JS and styles)  |
 | `theme/` (tokens, fonts, `meta.json`)            | `src/editor` (the editor app and its dev-server endpoints in `server/`)          |
 | `public/`, `ewcms.config.mjs`, `package.json`    | `src/cli` (command, Vite plugin, build, images, R2), `src/functions` (contact)  |
-| optional `widgets/`, `functions/api/contact.js`  | `default-site/`, `index.html`, `bin/ewcms.mjs`, `vite.js`, `sandbox/` (mock kit) |
+| optional `widgets/`, `functions/api/contact.js`  | `default-site/`, `src/render/shell/index.html`, `src/cli/bin.mjs`, `src/cli/vite.js`, `src/editor/sandbox/` (mock kit) |
 
 The file map is in [AGENTS.md](AGENTS.md).
 
 ## Getting started
 
 ewcms needs **Bun 1.4 or newer** everywhere, a site's machine too (https://bun.sh). Node is not
-needed: started by Node, `bin/ewcms.mjs` runs itself again with bun. `bun install` writes
+needed: started by Node, `src/cli/bin.mjs` runs itself again with bun. `bun install` writes
 `bun.lock` (commit it). **Delete `package-lock.json` before the first `bun install`**: when bun
 migrates it, the install can fail with `Integrity check failed for tarball: ewcms`.
 

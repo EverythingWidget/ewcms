@@ -18,7 +18,7 @@ bun .cursor/skills/verify-ewcms/scripts/launch.mjs
 ```
 
 - Copies the frozen test site `test/fixtures/site-b` to `$VERIFY_RUN/site` (default `<tmp>/verify-ewcms-run`) and links `ewcms` into its `node_modules` (the fixture's own widget imports `ewcms`).
-- Starts `bun bin/ewcms.mjs dev --root <copy> --port <free port from 5391> --no-images`, detached, log in `$VERIFY_RUN/dev.log`, pid and url in `$VERIFY_RUN/state.json`.
+- Starts `bun src/cli/bin.mjs dev --root <copy> --port <free port from 5391> --no-images`, detached, log in `$VERIFY_RUN/dev.log`, pid and url in `$VERIFY_RUN/state.json`.
 - Ready = the editor is drawn (`data-ready="ok"`), not just the port. Last line: `READY url=… run=… evidence=… pid=…`. Cold start 5 to 60 s.
 - Env: `VERIFY_PORT` (fixed port; fails if taken), `VERIFY_RUN` (run folder), `VERIFY_EVIDENCE` (proof folder), `VERIFY_REPO` (checkout, default the one holding this skill), `CHROME` (Chrome path, default the installed Google Chrome).
 - Refuses to start when a run is already up. To run two side by side, give the second its own `VERIFY_RUN`. Never drive an editor you did not start (other agents and the tests run editors on 5173 and up and 5392).

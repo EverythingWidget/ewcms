@@ -7,25 +7,20 @@
   "license": "MIT",
   "repository": "github:EverythingWidget/ewcms",
   "bin": {
-    "ewcms": "bin/ewcms.mjs"
+    "ewcms": "./src/cli/bin.mjs"
   },
   "exports": {
-    ".": "./index.js",
-    "./vite": "./vite.js",
+    ".": "./src/index.js",
+    "./vite": "./src/cli/vite.js",
     "./widget-api": "./src/widgets/widget-api.js",
     "./functions/contact": "./src/functions/contact.js",
     "./stylelint-config": "./stylelint.config.mjs",
     "./package.json": "./package.json"
   },
   "files": [
-    "bin",
-    "sandbox",
     "scripts",
     "src",
     "default-site",
-    "index.html",
-    "index.js",
-    "vite.js",
     "stylelint.config.mjs"
   ],
   "scripts": {
@@ -35,10 +30,10 @@
     "test:quiet": "bun test --parallel --only-failures --path-ignore-patterns 'test/tools/**' --path-ignore-patterns '**/*.browser.test.mjs' --path-ignore-patterns '**/*.slow.test.mjs'",
     "test:slow": "bun test '.slow.test.mjs'",
     "test:browser": "bun test '.browser.test.mjs'",
-    "lint": "bunx --bun eslint . && bunx --bun stylelint \"{src,default-site,sandbox}/**/*.{scss,svelte}\"",
-    "lint:fix": "bunx --bun eslint . --fix && bunx --bun stylelint \"{src,default-site,sandbox}/**/*.{scss,svelte}\" --fix",
+    "lint": "bunx --bun eslint . && bunx --bun stylelint \"{src,default-site}/**/*.{scss,svelte}\"",
+    "lint:fix": "bunx --bun eslint . --fix && bunx --bun stylelint \"{src,default-site}/**/*.{scss,svelte}\" --fix",
     "postinstall": "bun scripts/hooks.mjs && playwright install chromium",
-    "dev": "bun bin/ewcms.mjs dev --root test/fixtures/site-b",
+    "dev": "bun src/cli/bin.mjs dev --root test/fixtures/site-b",
     "mock": "bun scripts/mock.mjs",
     "mock:serve": "bun scripts/mock-serve.mjs",
     "mock:push": "bun scripts/mock-push.mjs",
@@ -81,5 +76,6 @@
   },
   "engines": {
     "bun": ">=1.4.0"
-  }
+  },
+  "main": "./src/index.js"
 }

@@ -120,7 +120,7 @@ test(
     assert.ok(holder, 'the test holds 5300');
     const proc = spawn(
       'bun',
-      ['bin/ewcms.mjs', 'dev', '--root', 'test/fixtures/site-b', '--port', 'auto', '--yes'],
+      ['src/cli/bin.mjs', 'dev', '--root', 'test/fixtures/site-b', '--port', 'auto', '--yes'],
       {
         cwd: enginePath(),
         stdio: ['ignore', 'pipe', 'pipe'],

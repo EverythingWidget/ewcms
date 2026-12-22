@@ -100,7 +100,7 @@ const built = new Map();
 
 async function build(name) {
   if (built.has(name)) return built.get(name);
-  const path = isAbsolute(name) || /^(src|sandbox)\//.test(name)
+  const path = isAbsolute(name) || /^src\//.test(name)
     ? name
     : name.includes('/')
       ? `src/editor/svelte/${name}`

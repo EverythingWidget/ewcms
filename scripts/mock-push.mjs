@@ -1,12 +1,12 @@
 /**
- * Write mockups into sandbox/mocks/ in one step, then confirm the mock server sees them.
+ * Write mockups into src/editor/sandbox/mocks/ in one step, then confirm the mock server sees them.
  *
  *   <base64 tar.gz of .svelte/.html files> | bun run mock:push -- [--rm name1,name2]
  *   (or: bun scripts/mock-push.mjs [--rm …] < file.b64)
  *
  *   --rm   optional, comma-separated mock names (without .svelte) to delete first
  *
- * Mocks stay local (git-ignored). Writes and deletes are limited to sandbox/mocks/ (names are
+ * Mocks stay local (git-ignored). Writes and deletes are limited to src/editor/sandbox/mocks/ (names are
  * reduced to their base name). Plain Node (zlib + a small tar reader): no bash, tar or curl,
  * so the same in PowerShell, cmd and WSL.
  */

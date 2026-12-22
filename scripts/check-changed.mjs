@@ -4,7 +4,7 @@ import path from 'node:path';
 import { gitOrThrow } from './ticket-git.mjs';
 
 const lintableExtensions = ['.js', '.mjs', '.cjs', '.svelte'];
-const styleRoots = ['src/', 'default-site/', 'sandbox/'];
+const styleRoots = ['src/', 'default-site/'];
 const browserTest = /\.browser\.test\.mjs$/;
 const fastTest = /^test\/.*\.test\.mjs$/;
 

@@ -1,4 +1,4 @@
-// covers: bin/ewcms.mjs, src/cli/engine.mjs, test/helpers/temp-dir.mjs
+// covers: src/cli/bin.mjs, src/cli/engine.mjs, test/helpers/temp-dir.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -8,7 +8,7 @@ import { enginePath, ENGINE_VERSION } from '../../src/cli/engine.mjs';
 import { tempDir } from '../helpers/temp-dir.mjs';
 
 const node = ['/usr/bin/node', '/usr/local/bin/node', '/bin/node'].find((p) => fs.existsSync(p));
-const bin = enginePath('bin', 'ewcms.mjs');
+const bin = enginePath('src', 'cli', 'bin.mjs');
 
 test(
   'node running the ewcms command gets the same output and exit code as bun',
@@ -49,7 +49,7 @@ function workspace() {
     JSON.stringify({ private: true, workspaces: ['ewcms', 'sites/*'] }),
   );
   const engine = path.join(dir, 'ewcms');
-  for (const d of ['bin', 'src'])
+  for (const d of ['src'])
     fs.cpSync(enginePath(d), path.join(engine, d), { recursive: true });
   fs.copyFileSync(enginePath('package.json'), path.join(engine, 'package.json'));
   const site = path.join(dir, 'sites', 'site-x');
@@ -60,7 +60,7 @@ function workspace() {
   );
   fs.symlinkSync(engine, path.join(site, 'node_modules', 'ewcms'), 'junction');
   fs.symlinkSync(
-    path.join('..', 'ewcms', 'bin', 'ewcms.mjs'),
+    path.join('..', 'ewcms', 'src', 'cli', 'bin.mjs'),
     path.join(site, 'node_modules', '.bin', 'ewcms'),
   );
   return { dir, site };

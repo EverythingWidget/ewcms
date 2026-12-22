@@ -93,7 +93,8 @@ const RULES = [
     check: ({ markup: m }) => {
       for (const t of m.matchAll(/<(input|textarea|div)\b([^>]*?)\/?>/gs))
         if (/\btf__input\b/.test(t[2])) return `a hand-written <${t[1]}> with tf__input`;
-      if (/<(div|span)\b[^>]*contenteditable[^>]*field__input/.test(m)) return 'a contenteditable field__input';
+      if (/<(div|span)\b[^>]*contenteditable[^>]*field__input/.test(m))
+        return 'a contenteditable field__input';
     },
   },
   {
@@ -191,11 +192,19 @@ const RULES = [
   },
   {
     name: 'a slider is the shared Slider: no hand-written range input or role="slider"',
-    owners: ['controls/Slider.svelte', 'fields/ColorPicker.svelte', 'animations/EntranceCurtainTimeline.svelte'],
+    owners: [
+      'controls/Slider.svelte',
+      'fields/ColorPicker.svelte',
+      'animations/EntranceCurtainTimeline.svelte',
+    ],
     check: ({ raw }) =>
       raw
         .split('\n')
-        .some((line) => /type=["'{]?\s*["']?range\b|role=["']slider["']/.test(line) && !/\[type="range"\]/.test(line))
+        .some(
+          (line) =>
+            /type=["'{]?\s*["']?range\b|role=["']slider["']/.test(line) &&
+            !/\[type="range"\]/.test(line),
+        )
         ? 'a hand-written slider: use Field type="slider"'
         : undefined,
   },
@@ -203,15 +212,23 @@ const RULES = [
 
 for (const rule of RULES)
   test(rule.name, () => {
-    const scope = SOURCES.filter((s) => (rule.in ? rule.in.includes(s.name) : !rule.owners?.includes(s.name)));
+    const scope = SOURCES.filter((s) =>
+      rule.in ? rule.in.includes(s.name) : !rule.owners?.includes(s.name),
+    );
     if (rule.in) assert.equal(scope.length, rule.in.length, 'a file the rule names is gone');
-    for (const o of rule.owners ?? []) assert.ok(FILES.includes(o), `owner ${o} is gone: fix the rule`);
+    for (const o of rule.owners ?? [])
+      assert.ok(FILES.includes(o), `owner ${o} is gone: fix the rule`);
     assert.ok(scope.length > 0, 'the rule scanned no file');
     const problems = [];
     for (const { name, text } of scope) {
-      const parts = { markup: markup(text), style: (rule.prepare ?? ((x) => x))(styles(text)), raw: text };
+      const parts = {
+        markup: markup(text),
+        style: (rule.prepare ?? ((x) => x))(styles(text)),
+        raw: text,
+      };
       for (const kind of ['markup', 'style', 'raw'])
-        for (const re of rule[kind] ?? []) if (re.test(parts[kind])) problems.push(`${name}: ${kind} ${re}`);
+        for (const re of rule[kind] ?? [])
+          if (re.test(parts[kind])) problems.push(`${name}: ${kind} ${re}`);
       const why = rule.check?.(parts);
       if (why) problems.push(`${name}: ${why}`);
     }
@@ -230,266 +247,273 @@ test('every <Switch> has a name: a label or labelledby', () => {
 });
 
 {
-const DIR = 'src/editor/svelte';
-const RAW_BUTTON_ALLOW = {
-  'controls/Button.svelte': 'the primitive: its root is the native button',
-  'controls/ResetArrow.svelte': 'the shared reset arrow: its root is the native button',
-  'content/PageCard.svelte': 'the page card: its open button and grip',
-  'animations/AnimLibrary.svelte': 'animations section, later pass',
-  'widgets/WidgetCard.svelte': 'widget card (.widget-card), out of scope',
-  'controls/Tabs.svelte': 'inner parts of the tab list',
-  'controls/SegmentedControl.svelte': 'inner segment options',
-  'controls/Select.svelte': 'the combobox trigger, inner control chrome',
-  'controls/Card.svelte': 'title bar toggle when a Collapsible passes toggle',
-  'controls/Collapsible.svelte': 'the open/close caret',
-  'controls/ListItem.svelte': 'the list item main button and its grip',
-  'fields/ListField.svelte': 'the list item grip',
-  'controls/InfoHelp.svelte': 'the help trigger that opens the note, inner control',
-  'fields/ColorElement.svelte':
-    'swatches, custom well, opacity stepper, field reset, fold header — colour wells / inner field chrome',
-  'fields/ColorSlot.svelte': 'the colour well / picker thumb',
-  'fields/Field.svelte': 'reset, image thumb, and number steppers — inner Field chrome',
-  'fields/RichField.svelte': 'compact 28x28 rich-text toolbar icon buttons and inline link bar Apply button',
-  'fields/RoleColorsPicker.svelte': 'the role list items of the radio group, picker cells',
-  'fields/PlacementPicker.svelte': 'the placement picker toggle and its grid cells',
-  'animations/EasePicker.svelte': 'the ease picker toggle and its option cells',
-  'dialogs/MediaDialog.svelte': 'media picker tiles',
-  'dialogs/WidgetsDialog.svelte': 'widget-type picker tiles',
-  'sources/SourceField.svelte': 'the field trigger, like Select’s combobox',
-  'animations/EntranceCurtainTimeline.svelte': 'the timeline drag handle',
-  'content/PageHead.svelte': 'crumbs and the preview picker (unique typography chrome, not a generic action)',
-  'dialogs/ExplorerHead.svelte': 'window crumb chrome, same as PageHead',
-  'shell/Breadcrumb.svelte': 'breadcrumb path links, same crumb chrome as PageHead',
-  'animations/MotionElements.svelte': 'list items and a 16px field-style reset',
-};
+  const DIR = 'src/editor/svelte';
+  const RAW_BUTTON_ALLOW = {
+    'controls/Button.svelte': 'the primitive: its root is the native button',
+    'controls/ResetArrow.svelte': 'the shared reset arrow: its root is the native button',
+    'content/PageCard.svelte': 'the page card: its open button and grip',
+    'animations/AnimLibrary.svelte': 'animations section, later pass',
+    'widgets/WidgetCard.svelte': 'widget card (.widget-card), out of scope',
+    'controls/Tabs.svelte': 'inner parts of the tab list',
+    'controls/SegmentedControl.svelte': 'inner segment options',
+    'controls/Select.svelte': 'the combobox trigger, inner control chrome',
+    'controls/Card.svelte': 'title bar toggle when a Collapsible passes toggle',
+    'controls/Collapsible.svelte': 'the open/close caret',
+    'controls/ListItem.svelte': 'the list item main button and its grip',
+    'fields/ListField.svelte': 'the list item grip',
+    'controls/InfoHelp.svelte': 'the help trigger that opens the note, inner control',
+    'fields/ColorElement.svelte':
+      'swatches, custom well, opacity stepper, field reset, fold header — colour wells / inner field chrome',
+    'fields/ColorSlot.svelte': 'the colour well / picker thumb',
+    'fields/Field.svelte': 'reset, image thumb, and number steppers — inner Field chrome',
+    'fields/RichField.svelte':
+      'compact 28x28 rich-text toolbar icon buttons and inline link bar Apply button',
+    'fields/RoleColorsPicker.svelte': 'the role list items of the radio group, picker cells',
+    'fields/PlacementPicker.svelte': 'the placement picker toggle and its grid cells',
+    'animations/EasePicker.svelte': 'the ease picker toggle and its option cells',
+    'dialogs/MediaDialog.svelte': 'media picker tiles',
+    'dialogs/WidgetsDialog.svelte': 'widget-type picker tiles',
+    'sources/SourceField.svelte': 'the field trigger, like Select’s combobox',
+    'animations/EntranceCurtainTimeline.svelte': 'the timeline drag handle',
+    'content/PageHead.svelte':
+      'crumbs and the preview picker (unique typography chrome, not a generic action)',
+    'dialogs/ExplorerHead.svelte': 'window crumb chrome, same as PageHead',
+    'shell/Breadcrumb.svelte': 'breadcrumb path links, same crumb chrome as PageHead',
+    'animations/MotionElements.svelte': 'list items and a 16px field-style reset',
+  };
 
+  function files(dir) {
+    return readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+      const p = join(dir, e.name);
+      if (e.isDirectory()) return files(p);
+      return e.name.endsWith('.svelte') ? [p] : [];
+    });
+  }
 
-function files(dir) {
-  return readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
-    const p = join(dir, e.name);
-    if (e.isDirectory()) return files(p);
-    return e.name.endsWith('.svelte') ? [p] : [];
+  test('every raw <button> is inside an allowlisted control, each with a reason', () => {
+    const hits = [];
+    const seen = new Set();
+    for (const p of files(DIR)) {
+      const name = p
+        .slice(DIR.length + 1)
+        .split('\\')
+        .join('/');
+      const n = (markup(readFileSync(p, 'utf8')).match(/<button\b/g) || []).length;
+      if (!n) continue;
+      seen.add(name);
+      if (!RAW_BUTTON_ALLOW[name]) hits.push(`${name}: ${n} raw <button> (not allowlisted)`);
+    }
+    assert.deepEqual(hits, []);
+    const missing = Object.keys(RAW_BUTTON_ALLOW).filter((f) => !seen.has(f));
+    assert.deepEqual(missing, [], 'allowlist entry with no raw <button> (drop it or fix the scan)');
+    for (const [f, reason] of Object.entries(RAW_BUTTON_ALLOW)) {
+      assert.ok(typeof reason === 'string' && reason.trim(), `${f}: needs a one-line reason`);
+    }
   });
 }
 
-
-test('every raw <button> is inside an allowlisted control, each with a reason', () => {
-  const hits = [];
-  const seen = new Set();
-  for (const p of files(DIR)) {
-    const name = p.slice(DIR.length + 1).split('\\').join('/');
-    const n = (markup(readFileSync(p, 'utf8')).match(/<button\b/g) || []).length;
-    if (!n) continue;
-    seen.add(name);
-    if (!RAW_BUTTON_ALLOW[name]) hits.push(`${name}: ${n} raw <button> (not allowlisted)`);
-  }
-  assert.deepEqual(hits, []);
-  const missing = Object.keys(RAW_BUTTON_ALLOW).filter((f) => !seen.has(f));
-  assert.deepEqual(missing, [], 'allowlist entry with no raw <button> (drop it or fix the scan)');
-  for (const [f, reason] of Object.entries(RAW_BUTTON_ALLOW)) {
-    assert.ok(typeof reason === 'string' && reason.trim(), `${f}: needs a one-line reason`);
-  }
-});
-}
-
 {
-function walkFiles(dir, out = []) {
-  for (const e of readdirSync(dir, { withFileTypes: true })) {
-    const p = join(dir, e.name);
-    if (e.isDirectory()) {
-      if (e.name === 'node_modules' || e.name === 'mocks') continue;
-      walkFiles(p, out);
-    } else if (/\.(svelte|scss|css|js|mjs|md)$/.test(e.name)) out.push(p);
+  function walkFiles(dir, out = []) {
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      const p = join(dir, e.name);
+      if (e.isDirectory()) {
+        if (e.name === 'node_modules' || e.name === 'mocks') continue;
+        walkFiles(p, out);
+      } else if (/\.(svelte|scss|css|js|mjs|md)$/.test(e.name)) out.push(p);
+    }
+    return out;
   }
-  return out;
-}
 
-const LOOK_ALLOW = {
-  'src/editor/styles/editor.scss': {
-    button: 'the base reset (button, input, textarea): font and color from the parent',
-  },
-  'src/editor/svelte/controls/ListItem.svelte': {
-    '.list-item :global(.button:focus)': 'the list item box carries the focus ring; no second ring inside',
-    '.list-item :global(.button:focus-visible)': 'the list item box carries the focus ring; no second ring inside',
-  },
-  'sandbox/kit/SectionCard.svelte': {
-    '.kit-card--hover': 'sandbox kit: draws a card hovered, its buttons shown as on hover',
-    '.kit-card :global(.widget-card.kit-hover > .button)': 'sandbox kit: draws a widget card hovered',
-  },
-  'src/editor/svelte/widgets/WidgetToolbar.svelte': {
-    '.widget-toolbar__fit.is-on': 'toolbar toggle on-state (Full-width line): a light fill, kept as it was',
-    '.widget-toolbar__align.is-on': 'toolbar toggle on-state (line alignment): same look as Full-width line',
-    '.widget-toolbar__auto.is-on': 'toolbar toggle on-state (Auto height): kept as it was',
-  },
-};
+  const LOOK_ALLOW = {
+    'src/editor/styles/editor.scss': {
+      button: 'the base reset (button, input, textarea): font and color from the parent',
+    },
+    'src/editor/svelte/controls/ListItem.svelte': {
+      '.list-item :global(.button:focus)':
+        'the list item box carries the focus ring; no second ring inside',
+      '.list-item :global(.button:focus-visible)':
+        'the list item box carries the focus ring; no second ring inside',
+    },
+    'src/editor/sandbox/kit/SectionCard.svelte': {
+      '.kit-card--hover': 'sandbox kit: draws a card hovered, its buttons shown as on hover',
+      '.kit-card :global(.widget-card.kit-hover > .button)':
+        'sandbox kit: draws a widget card hovered',
+    },
+    'src/editor/svelte/widgets/WidgetToolbar.svelte': {
+      '.widget-toolbar__fit.is-on':
+        'toolbar toggle on-state (Full-width line): a light fill, kept as it was',
+      '.widget-toolbar__align.is-on':
+        'toolbar toggle on-state (line alignment): same look as Full-width line',
+      '.widget-toolbar__auto.is-on': 'toolbar toggle on-state (Auto height): kept as it was',
+    },
+  };
 
-
-test('no hand-written button look outside Button.svelte', () => {
-  const look =
-    /(?:^|[\s;{])(background(?:-color)?|color|border(?:-[a-z]+)?|box-shadow|border-radius|height|min-height|opacity|font(?:-[a-z]+)?|text-transform|letter-spacing|padding(?:-[a-z]+)?)\s*:/;
-  const isBtn = (sel) =>
-    /\.button\b/.test(sel) || /(?:^|[\s>+~])button(?:$|[\s.:#[>+~])/.test(sel);
-  const hits = [];
-  const used = new Set();
-  for (const p of [...walkFiles('src/editor'), ...walkFiles('sandbox/kit')].map((f) => f.split('\\').join('/'))) {
-    if (p.endsWith('controls/Button.svelte')) continue;
-    const s = readFileSync(p, 'utf8');
-    const styles = [...s.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]);
-    if (p.endsWith('.scss') || p.endsWith('.css')) styles.push(s);
-    for (const css of styles) {
-      const clean = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
-      for (const m of clean.matchAll(/([^{}]*)\{([^{}]*)\}/g)) {
-        const selectors = m[1]
-          .split(',')
-          .map((x) => x.trim().replace(/\s+/g, ' '))
-          .filter(isBtn);
-        if (!selectors.length || !look.test(m[2])) continue;
-        for (const sel of selectors) {
-          const allowed = Object.keys(LOOK_ALLOW[p] || {}).find((k) => sel.includes(k));
-          if (allowed) used.add(`${p}|${allowed}`);
-          else hits.push(`${p}: ${sel}`);
+  test('no hand-written button look outside Button.svelte', () => {
+    const look =
+      /(?:^|[\s;{])(background(?:-color)?|color|border(?:-[a-z]+)?|box-shadow|border-radius|height|min-height|opacity|font(?:-[a-z]+)?|text-transform|letter-spacing|padding(?:-[a-z]+)?)\s*:/;
+    const isBtn = (sel) =>
+      /\.button\b/.test(sel) || /(?:^|[\s>+~])button(?:$|[\s.:#[>+~])/.test(sel);
+    const hits = [];
+    const used = new Set();
+    for (const p of [...walkFiles('src/editor')].map((f) => f.split('\\').join('/'))) {
+      if (p.endsWith('controls/Button.svelte')) continue;
+      const s = readFileSync(p, 'utf8');
+      const styles = [...s.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]);
+      if (p.endsWith('.scss') || p.endsWith('.css')) styles.push(s);
+      for (const css of styles) {
+        const clean = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+        for (const m of clean.matchAll(/([^{}]*)\{([^{}]*)\}/g)) {
+          const selectors = m[1]
+            .split(',')
+            .map((x) => x.trim().replace(/\s+/g, ' '))
+            .filter(isBtn);
+          if (!selectors.length || !look.test(m[2])) continue;
+          for (const sel of selectors) {
+            const allowed = Object.keys(LOOK_ALLOW[p] || {}).find((k) => sel.includes(k));
+            if (allowed) used.add(`${p}|${allowed}`);
+            else hits.push(`${p}: ${sel}`);
+          }
         }
       }
     }
-  }
-  assert.deepEqual(hits, []);
-  const stale = [];
-  for (const [p, sels] of Object.entries(LOOK_ALLOW))
-    for (const k of Object.keys(sels)) if (!used.has(`${p}|${k}`)) stale.push(`${p}: ${k}`);
-  assert.deepEqual(stale, [], 'allowlist entry no longer matches a rule');
-});
-}
-
-{
-const read = (f) => readFileSync(f, 'utf8');
-
-function files(dir) {
-  return readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
-    const p = join(dir, e.name);
-    if (e.isDirectory()) return files(p);
-    return /\.(svelte|scss)$/.test(e.name) ? [p] : [];
+    assert.deepEqual(hits, []);
+    const stale = [];
+    for (const [p, sels] of Object.entries(LOOK_ALLOW))
+      for (const k of Object.keys(sels)) if (!used.has(`${p}|${k}`)) stale.push(`${p}: ${k}`);
+    assert.deepEqual(stale, [], 'allowlist entry no longer matches a rule');
   });
 }
 
-function noComments(src) {
-  return src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
-}
+{
+  const read = (f) => readFileSync(f, 'utf8');
 
-function styleOf(src, file) {
-  if (file.endsWith('.scss')) return src;
-  return [...src.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join('\n');
-}
+  function files(dir) {
+    return readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+      const p = join(dir, e.name);
+      if (e.isDirectory()) return files(p);
+      return /\.(svelte|scss)$/.test(e.name) ? [p] : [];
+    });
+  }
 
-const ALLOWED = new Set(['0', '1', 'var(--o-disabled)', 'var(--o-dim)']);
+  function noComments(src) {
+    return src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+  }
 
-const ALLOW = [];
+  function styleOf(src, file) {
+    if (file.endsWith('.scss')) return src;
+    return [...src.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join('\n');
+  }
 
-const PROP = /(?:^|[\s;{])opacity\s*:\s*([^;}]+)/g;
+  const ALLOWED = new Set(['0', '1', 'var(--o-disabled)', 'var(--o-dim)']);
 
+  const ALLOW = [];
 
-test('no raw opacity in src/editor svelte/scss other than 0, 1, --o-disabled or --o-dim', () => {
-  const hits = [];
-  const used = new Set();
-  for (const f of files('src/editor')) {
-    const css = noComments(styleOf(read(f), f));
-    for (const m of css.matchAll(/([^{}]*)\{([^{}]*)\}/g)) {
-      const sel = m[1].replace(/\s+/g, ' ').trim();
-      const body = m[2];
-      for (const p of body.matchAll(PROP)) {
-        const value = p[1].trim();
-        if (ALLOWED.has(value)) continue;
-        const allow = ALLOW.find((a) => a.file === f && a.value === value && sel.includes(a.sel));
-        if (allow) {
-          used.add(`${allow.file}|${allow.sel}|${allow.value}`);
-          continue;
+  const PROP = /(?:^|[\s;{])opacity\s*:\s*([^;}]+)/g;
+
+  test('no raw opacity in src/editor svelte/scss other than 0, 1, --o-disabled or --o-dim', () => {
+    const hits = [];
+    const used = new Set();
+    for (const f of files('src/editor')) {
+      const css = noComments(styleOf(read(f), f));
+      for (const m of css.matchAll(/([^{}]*)\{([^{}]*)\}/g)) {
+        const sel = m[1].replace(/\s+/g, ' ').trim();
+        const body = m[2];
+        for (const p of body.matchAll(PROP)) {
+          const value = p[1].trim();
+          if (ALLOWED.has(value)) continue;
+          const allow = ALLOW.find((a) => a.file === f && a.value === value && sel.includes(a.sel));
+          if (allow) {
+            used.add(`${allow.file}|${allow.sel}|${allow.value}`);
+            continue;
+          }
+          hits.push(`${f}: ${sel || '(block)'} { opacity: ${value} }`);
         }
-        hits.push(`${f}: ${sel || '(block)'} { opacity: ${value} }`);
       }
     }
-  }
-  assert.deepEqual(hits, []);
-  const stale = ALLOW.filter((a) => !used.has(`${a.file}|${a.sel}|${a.value}`)).map(
-    (a) => `${a.file}: ${a.sel} ${a.value}`,
-  );
-  assert.deepEqual(stale, [], 'allowlist entry no longer matches a rule');
-  for (const a of ALLOW) {
-    assert.ok(typeof a.why === 'string' && a.why.trim(), `${a.file}: needs a one-line reason`);
-  }
-});
-}
-
-{
-
-const read = (f) => readFileSync(f, 'utf8');
-
-function files(dir, ext) {
-  return readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
-    const p = join(dir, e.name);
-    if (e.isDirectory()) return files(p, ext);
-    return ext.test(e.name) ? [p] : [];
+    assert.deepEqual(hits, []);
+    const stale = ALLOW.filter((a) => !used.has(`${a.file}|${a.sel}|${a.value}`)).map(
+      (a) => `${a.file}: ${a.sel} ${a.value}`,
+    );
+    assert.deepEqual(stale, [], 'allowlist entry no longer matches a rule');
+    for (const a of ALLOW) {
+      assert.ok(typeof a.why === 'string' && a.why.trim(), `${a.file}: needs a one-line reason`);
+    }
   });
 }
 
-function noComments(src) {
-  return src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
-}
+{
+  const read = (f) => readFileSync(f, 'utf8');
 
-function styleOf(src, file) {
-  if (file.endsWith('.scss')) return src;
-  return [...src.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join('\n');
-}
-
-const RAW = /(?:^|[^\w-])(?:transition|animation)(?:-duration)?\s*:[^;{}]*?(?<![\w-])(\d*\.?\d+)s\b/gi;
-
-test('no raw <n>s duration in a transition or animation in src/editor svelte/scss', () => {
-  const hits = [];
-  for (const f of files('src/editor', /\.(svelte|scss)$/)) {
-    if (f === 'src/editor/styles/_tokens.scss') continue;
-    const css = noComments(styleOf(read(f), f));
-    for (const m of css.matchAll(RAW)) hits.push(`${f}: ${m[0].trim().slice(0, 80)}`);
+  function files(dir, ext) {
+    return readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+      const p = join(dir, e.name);
+      if (e.isDirectory()) return files(p, ext);
+      return ext.test(e.name) ? [p] : [];
+    });
   }
-  assert.deepEqual(hits, []);
-});
 
-test('no raw duration in the editor motion code (GSAP: duration: 0.35)', () => {
-  const SITE_ANIMATION_DEFAULTS = ['src/editor/svelte/widgets/WidgetMotion.svelte'];
-  const hits = [];
-  for (const f of files('src/editor', /\.(js|svelte)$/)) {
-    if (SITE_ANIMATION_DEFAULTS.includes(f)) continue;
-    let src = noComments(read(f));
-    if (f.endsWith('.svelte')) src = src.replace(/<style\b[^>]*>[\s\S]*?<\/style>/g, '');
-    for (const m of src.matchAll(/\bduration:\s*(?:(?!0\b)\d*\.?\d+\b|['"]\d*\.?\d+m?s['"])/g)) hits.push(`${f}: ${m[0]}`);
+  function noComments(src) {
+    return src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
   }
-  assert.deepEqual(hits, []);
-});
+
+  function styleOf(src, file) {
+    if (file.endsWith('.scss')) return src;
+    return [...src.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join('\n');
+  }
+
+  const RAW =
+    /(?:^|[^\w-])(?:transition|animation)(?:-duration)?\s*:[^;{}]*?(?<![\w-])(\d*\.?\d+)s\b/gi;
+
+  test('no raw <n>s duration in a transition or animation in src/editor svelte/scss', () => {
+    const hits = [];
+    for (const f of files('src/editor', /\.(svelte|scss)$/)) {
+      if (f === 'src/editor/styles/_tokens.scss') continue;
+      const css = noComments(styleOf(read(f), f));
+      for (const m of css.matchAll(RAW)) hits.push(`${f}: ${m[0].trim().slice(0, 80)}`);
+    }
+    assert.deepEqual(hits, []);
+  });
+
+  test('no raw duration in the editor motion code (GSAP: duration: 0.35)', () => {
+    const SITE_ANIMATION_DEFAULTS = ['src/editor/svelte/widgets/WidgetMotion.svelte'];
+    const hits = [];
+    for (const f of files('src/editor', /\.(js|svelte)$/)) {
+      if (SITE_ANIMATION_DEFAULTS.includes(f)) continue;
+      let src = noComments(read(f));
+      if (f.endsWith('.svelte')) src = src.replace(/<style\b[^>]*>[\s\S]*?<\/style>/g, '');
+      for (const m of src.matchAll(/\bduration:\s*(?:(?!0\b)\d*\.?\d+\b|['"]\d*\.?\d+m?s['"])/g))
+        hits.push(`${f}: ${m[0]}`);
+    }
+    assert.deepEqual(hits, []);
+  });
 }
 
 {
-test('no hand-written item-action button color outside the mixin', () => {
-  const files = [
-    ...svelteNames()
-      .filter((f) => f.endsWith('.svelte'))
-      .map((f) => 'src/editor/svelte/' + f),
-    ...readdirSync('src/editor/styles')
-      .filter((f) => f.endsWith('.scss') && f !== '_mixins.scss')
-      .map((f) => 'src/editor/styles/' + f),
-  ];
-  const copies = [];
-  for (const f of files) {
-    const css = read(f)
-      .replace(/\/\*[\s\S]*?\*\//g, '')
-      .replace(/\/\/.*$/gm, '')
-      .replace(/@include item-actions\([^)]*\)/g, '');
-    for (const m of css.matchAll(/([^{}]*)\{([^{}]*)\}/g)) {
-      const sel = m[1];
-      const body = m[2];
-      if (!/\.button\b/.test(sel)) continue;
-      if (!/color\s*:\s*var\(--c-text-faint\)/.test(body)) continue;
-      copies.push(`${f}: ${sel.trim().replace(/\s+/g, ' ').slice(0, 120)}`);
+  test('no hand-written item-action button color outside the mixin', () => {
+    const files = [
+      ...svelteNames()
+        .filter((f) => f.endsWith('.svelte'))
+        .map((f) => 'src/editor/svelte/' + f),
+      ...readdirSync('src/editor/styles')
+        .filter((f) => f.endsWith('.scss') && f !== '_mixins.scss')
+        .map((f) => 'src/editor/styles/' + f),
+    ];
+    const copies = [];
+    for (const f of files) {
+      const css = read(f)
+        .replace(/\/\*[\s\S]*?\*\//g, '')
+        .replace(/\/\/.*$/gm, '')
+        .replace(/@include item-actions\([^)]*\)/g, '');
+      for (const m of css.matchAll(/([^{}]*)\{([^{}]*)\}/g)) {
+        const sel = m[1];
+        const body = m[2];
+        if (!/\.button\b/.test(sel)) continue;
+        if (!/color\s*:\s*var\(--c-text-faint\)/.test(body)) continue;
+        copies.push(`${f}: ${sel.trim().replace(/\s+/g, ' ').slice(0, 120)}`);
+      }
     }
-  }
-  assert.deepEqual(copies, []);
-});
+    assert.deepEqual(copies, []);
+  });
 }
 
 test('re-render decisions live in renderOnChange only: no editor file renders a field by itself', () => {
@@ -546,7 +570,11 @@ const NOT_IN = [
     name: 'auto-follow is written only by the editor place / move, never when a page loads',
     files: under('src', /\.(m?js|svelte)$/).filter(
       (f) =>
-        !['src/render/layout/auto-follow.js', 'src/render/layout/index.js', 'src/editor/overlay/layout-ops.js'].includes(f),
+        ![
+          'src/render/layout/auto-follow.js',
+          'src/render/layout/index.js',
+          'src/editor/overlay/layout-ops.js',
+        ].includes(f),
     ),
     forbid: /autoFollowLink|autoFollowUnder|applyAutoFollow|from ['"].*auto-follow/,
     min: 100,
@@ -567,7 +595,11 @@ const NOT_IN = [
   },
   {
     name: 'one fill name: no --item-fill anywhere',
-    files: ['src/widgets/list/style.scss', 'src/widgets/list/item-style.js', 'src/render/theme/colors.js'],
+    files: [
+      'src/widgets/list/style.scss',
+      'src/widgets/list/item-style.js',
+      'src/render/theme/colors.js',
+    ],
     forbid: /--item-fill/,
     min: 3,
   },
@@ -589,7 +621,10 @@ const NOT_IN = [
   {
     name: 'the editor loads, saves, checks the status and publishes only through the data layer',
     files: under('src/editor', /\.(m?js|svelte)$/).filter(
-      (f) => !f.startsWith('src/editor/data/') && !f.startsWith('src/editor/server/'),
+      (f) =>
+        !f.startsWith('src/editor/data/') &&
+        !f.startsWith('src/editor/server/') &&
+        !f.startsWith('src/editor/sandbox/'),
     ),
     forbid:
       /fetch\([^)]*__editor\/(content|save|status|publish)|json\(\s*['"`]\/__editor\/(content|save|status|publish)|\bsource\.(load|saveDev|status|publish)\(|\bsaveDev\b/,
@@ -621,11 +656,19 @@ const ONLY_IN = [
       [/tagHtml\(/, ['src/editor/overlay/overlay.js', 'src/editor/overlay/widget-tag.js']],
       [
         /import \{[^}]*\b(nearest|linesOf)\b[^}]*\} from '[^']*geometry/,
-        ['src/editor/overlay/overlay-drag.js', 'src/editor/overlay/overlay-rows.js', 'src/editor/overlay/overlay-select.js'],
+        [
+          'src/editor/overlay/overlay-drag.js',
+          'src/editor/overlay/overlay-rows.js',
+          'src/editor/overlay/overlay-select.js',
+        ],
       ],
       [
         /data-header-menu|data-header-grid/,
-        ['src/editor/overlay/header-menu.js', 'src/editor/overlay/overlay.js', 'src/editor/theme-vars.js'],
+        [
+          'src/editor/overlay/header-menu.js',
+          'src/editor/overlay/overlay.js',
+          'src/editor/theme-vars.js',
+        ],
       ],
       [/['"`]--re['"`:]/, ['src/editor/overlay/overlay-drag.js']],
       [/HEADER, ['"`]\/menuArea['"`]/, ['src/editor/overlay/header-menu.js']],
@@ -642,16 +685,31 @@ for (const rule of ONLY_IN)
   });
 
 test('iframe markup is written only by the embed widget renderer', () => {
-  const files = under('src/widgets', /\.(js|scss)$/).filter((f) => !/\/embed\/(render|parse)\.js$/.test(f));
+  const files = under('src/widgets', /\.(js|scss)$/).filter(
+    (f) => !/\/embed\/(render|parse)\.js$/.test(f),
+  );
   assert.ok(files.length >= 10, `only ${files.length} files scanned`);
-  assert.deepEqual(files.filter((f) => /<iframe\b/.test(read(f))), []);
+  assert.deepEqual(
+    files.filter((f) => /<iframe\b/.test(read(f))),
+    [],
+  );
 });
 
 test('Publish never forces, skips hooks, stashes, resets or cleans', () => {
   const files = ['src/editor/server/site-git.mjs', 'src/editor/server/local-data-layer.mjs'];
   for (const rel of files) {
     const code = noComments(read(rel));
-    for (const bad of [/--force/, /--no-verify/, /--tags/, /'--hard'/, /'clean'/, /'stash'/, /'-f'/, /'checkout'/, /'--autostash'/])
+    for (const bad of [
+      /--force/,
+      /--no-verify/,
+      /--tags/,
+      /'--hard'/,
+      /'clean'/,
+      /'stash'/,
+      /'-f'/,
+      /'checkout'/,
+      /'--autostash'/,
+    ])
       assert.doesNotMatch(code, bad, rel);
   }
 });
@@ -721,8 +779,13 @@ test('#317: no hand-built .list-item markup or styles outside ListItem.svelte', 
     for (const p of listItemProblems(text)) problems.push(`${name}: ${p}`);
   }
   assert.deepEqual(problems, []);
-  assert.ok(listItemProblems('<div class="list-item"><span class="list-item__name">Row</span></div>').length > 0);
-  assert.ok(listItemProblems("<div class={['list-item', selected && 'is-selected']}>Row</div>").length > 0);
+  assert.ok(
+    listItemProblems('<div class="list-item"><span class="list-item__name">Row</span></div>')
+      .length > 0,
+  );
+  assert.ok(
+    listItemProblems("<div class={['list-item', selected && 'is-selected']}>Row</div>").length > 0,
+  );
   assert.ok(listItemProblems('<style>.list-item { gap: 8px; }</style>').length > 0);
   assert.deepEqual(listItemProblems('<style>:global(.list-item) { gap: 8px; }</style>'), []);
 });

@@ -1,4 +1,4 @@
-// covers: bin/, vite.js, index.html, default-site/, src/cli/, src/render/, src/client/, test/helpers/temp-dir.mjs
+// covers: default-site/, src/cli/, src/render/, src/client/, test/helpers/temp-dir.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, cpSync, rmSync, writeFileSync } from 'node:fs';
@@ -29,7 +29,7 @@ test("a real build leaves $', $& and $$ in Custom code as written", { timeout: 2
     writeFileSync(siteFile, `${JSON.stringify(siteJson, null, 2)}\n`);
     execFileSync(
       process.execPath,
-      [path.join(root, 'bin/ewcms.mjs'), 'build', '--root', dir, '--no-images'],
+      [path.join(root, 'src/cli/bin.mjs'), 'build', '--root', dir, '--no-images'],
       {
         env: { ...process.env, EWCMS_ENGINE: root },
         cwd: dir,
@@ -64,7 +64,7 @@ test('the editor write path stores { html, needsConsent }; a build keeps a gated
     writeFileSync(siteFile, `${JSON.stringify(siteJson, null, 2)}\n`);
     execFileSync(
       process.execPath,
-      [path.join(root, 'bin/ewcms.mjs'), 'build', '--root', dir, '--no-images'],
+      [path.join(root, 'src/cli/bin.mjs'), 'build', '--root', dir, '--no-images'],
       {
         env: { ...process.env, EWCMS_ENGINE: root },
         cwd: dir,

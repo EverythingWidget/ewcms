@@ -506,7 +506,7 @@ A map of an address:
 
 #### Form
 
-Server-side form delivery for `/api/contact` (plus legacy `/tapijtkunst/contact.php` and `/mantle/contact.php` routes) lives in the unified Cloudflare Worker under `worker/contact/` (configured via `worker/contact/wrangler.jsonc`).
+Server-side form delivery for `/api/contact` (plus legacy `/tapijtkunst/contact.php` and `/mantle/contact.php` routes) lives in the unified Cloudflare Worker under `src/worker/contact/` (configured via `src/worker/contact/wrangler.jsonc`).
 
 A form with one required email field:
 

@@ -1,5 +1,5 @@
 import { createServer } from 'vite';
-import { siteConfig } from '../../vite.js';
+import { siteConfig } from '../../src/cli/vite.js';
 import { SITE_B } from '../fixtures/index.mjs';
 import { ownViteCache } from './vite-cache.mjs';
 

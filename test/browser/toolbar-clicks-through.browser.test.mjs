@@ -1,4 +1,4 @@
-// covers: bin/, vite.js, src/cli/, scripts/browser-path.mjs, test/helpers/browser-server.mjs, src/editor/svelte/widgets/WidgetToolbar.svelte
+// covers: src/cli/, scripts/browser-path.mjs, test/helpers/browser-server.mjs, src/editor/svelte/widgets/WidgetToolbar.svelte
 /* global document */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

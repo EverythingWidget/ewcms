@@ -4,7 +4,7 @@
     widget   { id, type, title?, config? }   config.enabled === false: hidden (faint, eye-slash)
 -->
 <script>
-  import WidgetCard from '../../src/editor/svelte/widgets/WidgetCard.svelte';
+  import WidgetCard from '../../svelte/widgets/WidgetCard.svelte';
 
   let { widget } = $props();
 </script>

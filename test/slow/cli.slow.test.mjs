@@ -1,4 +1,4 @@
-// covers: src/cli/, bin/ewcms.mjs, default-site/, test/helpers/temp-dir.mjs
+// covers: src/cli/, default-site/, test/helpers/temp-dir.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -143,7 +143,7 @@ test('check: a warning for a theme that misses tokens of the look, none for a wh
 });
 
 test('bin: ewcms --version and usage', () => {
-  const bin = enginePath('bin', 'ewcms.mjs');
+  const bin = enginePath('src', 'cli', 'bin.mjs');
   const version = JSON.parse(fs.readFileSync(enginePath('package.json'), 'utf8')).version;
   assert.equal(
     execFileSync(process.execPath, [bin, '--version'], { encoding: 'utf8' }).trim(),
@@ -251,7 +251,7 @@ test('the pin of a new site: the running engine (a checkout, a bun install), els
 
 test('ewcms dev --help prints the help, exits 0, opens no port and creates no files in the cwd', async () => {
   const { spawnSync } = await import('node:child_process');
-  const bin = enginePath('bin', 'ewcms.mjs');
+  const bin = enginePath('src', 'cli', 'bin.mjs');
   for (const flag of ['--help', '-h']) {
     const dir = tempDir('cli-help-test-');
     const r = spawnSync(process.execPath, [bin, 'dev', flag], { cwd: dir, encoding: 'utf8', timeout: 20000 });

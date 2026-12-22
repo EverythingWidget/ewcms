@@ -1,28 +1,11 @@
-/**
- * The Vite preset for an ewcms site (import from 'ewcms/vite'): the whole dev server and build
- * config, from the site's root. `ewcms dev` / `ewcms build` use it as is; a site that needs more
- * keeps a vite.config.js of its own:
- *
- *   import { siteConfig } from 'ewcms/vite';
- *   export default siteConfig({ root: import.meta.dirname }); // then Vite's mergeConfig for more
- *
- * The public site is built from index.html (the site's own, or the engine's template); the
- * editor (src/editor/index.html) and the mock sandbox (sandbox/) are dev only, served from the
- * engine's folder.
- */
 import path from 'node:path';
 import { svelte, vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import { svelteDevtools } from '@sveltejs/vite-devtools-svelte';
-import staticSite, { engineSveltePlugin } from './src/cli/vite-plugin-static-site.mjs';
-import { mocksPlugin } from './scripts/mock-api.mjs';
-import { loadSiteConfig } from './src/cli/site-config.mjs';
+import staticSite, { engineSveltePlugin } from './vite-plugin-static-site.mjs';
+import { mocksPlugin } from '../../scripts/mock-api.mjs';
+import { loadSiteConfig } from './site-config.mjs';
 import fs from 'node:fs';
-import { ENGINE, enginePath, posixPath } from './src/cli/engine.mjs';
-
-/**
- * 'ewcms', 'ewcms/widget-api', …: always this engine's files (package.json exports), whichever
- * copy of ewcms node_modules has next to the site (a site's widgets import ewcms/widget-api).
- */
+import { ENGINE, enginePath, posixPath } from './engine.mjs';
 function engineAliases() {
   const { exports } = JSON.parse(fs.readFileSync(enginePath('package.json'), 'utf8'));
   return Object.entries(exports)
@@ -34,8 +17,6 @@ function engineAliases() {
 }
 
 export { staticSite, engineSveltePlugin, mocksPlugin };
-
-/** Vite's config for the site at `root` (default: the working folder). */
 export function siteConfig({ root = process.cwd() } = {}) {
   root = path.resolve(root);
   // the site's folders (ewcms.config.mjs): public files and the build
@@ -52,11 +33,11 @@ export function siteConfig({ root = process.cwd() } = {}) {
       staticSite(),
       svelteDevtools(),
       engineSveltePlugin(),
-      // Svelte is editor-only (src/editor/svelte, and the editor's mock sandbox: sandbox/). The public site never imports it.
+      // Svelte is editor-only (src/editor/svelte, and the editor's mock sandbox: src/editor/sandbox/). The public site never imports it.
       // vitePreprocess: components can use <style lang="scss">. Runes mode everywhere (also for a
       // component that uses none); test/editor/svelte.test.mjs compiles with the same options.
       svelte({
-        include: [`${engine}/src/editor/**/*.svelte`, `${engine}/sandbox/**/*.svelte`],
+        include: [`${engine}/src/editor/**/*.svelte`],
         preprocess: vitePreprocess(),
         compilerOptions: { runes: true },
         // the engine's svelte.config.js, if any, not the site's working folder's

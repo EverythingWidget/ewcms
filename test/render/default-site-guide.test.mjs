@@ -25,7 +25,7 @@ test('the default home page shows only built-in widgets', () => {
 });
 
 test('the default site passes ewcms check with no problems or warnings', () => {
-  const run = spawnSync(process.execPath, ['bin/ewcms.mjs', 'check', '--root', site], {
+  const run = spawnSync(process.execPath, ['src/cli/bin.mjs', 'check', '--root', site], {
     cwd: repo,
     encoding: 'utf8',
   });

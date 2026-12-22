@@ -1,7 +1,7 @@
 <!--
   The editor's side panel, App.svelte's markup with its own styles (styles.js): the header
   (status line | Edit / Done | Publish), then the area open (no tabs on top: the areas list,
-  ../../src/editor/areas.js): in Pages a page open, its head (PageHead.svelte's look: ← title /
+  ../../areas.js): in Pages a page open, its head (PageHead.svelte's look: ← title /
   path; page: { title, path }, false hides it) and its tabs (the real Tabs); the scroll body
   (.app__body) and the footer (Desktop | Phone; undo, redo in edit).
     area     the area open: 'pages' (a page open, default) or any other ('areas' for the list,
@@ -13,9 +13,9 @@
     phone    the Phone cell on                       children the body
 -->
 <script>
-  import Button from '../../src/editor/svelte/controls/Button.svelte';
-  import Tabs from '../../src/editor/svelte/controls/Tabs.svelte';
-  import SegmentedControl from '../../src/editor/svelte/controls/SegmentedControl.svelte';
+  import Button from '../../svelte/controls/Button.svelte';
+  import Tabs from '../../svelte/controls/Tabs.svelte';
+  import SegmentedControl from '../../svelte/controls/SegmentedControl.svelte';
   import { APP } from './styles.js';
 
   let {

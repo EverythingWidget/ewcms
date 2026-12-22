@@ -1,10 +1,10 @@
-// covers: src/cli/, vite.js, test/helpers/temp-dir.mjs
+// covers: src/cli/, test/helpers/temp-dir.mjs
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import http from 'node:http';
 import { createServer } from 'vite';
-import { siteConfig } from '../../vite.js';
+import { siteConfig } from '../../src/cli/vite.js';
 import { enginePath } from '../../src/cli/engine.mjs';
 import { tempDir } from '../helpers/temp-dir.mjs';
 

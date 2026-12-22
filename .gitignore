@@ -13,13 +13,13 @@ public/media
 # Cloudflare wrangler: local secrets for functions/
 .dev.vars
 # the mock sandbox's mocks, their history and thumbnails: local to the machine that makes them
-# (the kit, the viewer and sandbox/kit/demo.svelte are tracked)
-sandbox/mocks/
-sandbox/history/
-sandbox/thumbs/
+# (the kit, the viewer and src/editor/sandbox/kit/demo.svelte are tracked)
+src/editor/sandbox/mocks/
+src/editor/sandbox/history/
+src/editor/sandbox/thumbs/
 # the test fixture sites keep their media manifest (test/fixtures/index.mjs)
 !test/fixtures/*/.generated
-sandbox/.mock-server.pid
+src/editor/sandbox/.mock-server.pid
 .mock-base
 # ...and not the theme layers the dev server writes next to it
 test/fixtures/*/.generated/theme-layers/

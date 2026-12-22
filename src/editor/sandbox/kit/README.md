@@ -23,7 +23,7 @@ widget cards), that component's own styles, read from its source and compiled in
 ## Example
 
 ```svelte
-<!-- sandbox/mocks/my-idea.svelte -->
+<!-- src/editor/sandbox/mocks/my-idea.svelte -->
 <script>
   import { Compare, Variant, SectionCard, sampleLive } from '../kit/index.js';
   const live = sampleLive();
@@ -48,7 +48,7 @@ with the editor's own `src/editor/lib/page-entries.js`, so nothing is copied:
 ```svelte
 <script>
   import { EditorState } from '../kit/index.js';
-  import PagesList from '../../src/editor/svelte/content/PagesList.svelte';
+  import PagesList from '../../svelte/content/PagesList.svelte';
   const actions = { pickTarget() {}, setPanel() {}, pagesOp: async () => ({}) };
 </script>
 

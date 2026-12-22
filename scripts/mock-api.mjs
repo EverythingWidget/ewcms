@@ -1,7 +1,7 @@
 /**
- * The mock sandbox's local files (dev only): sandbox/mocks/<name>.svelte or .html, which live on
- * the machine that makes them (git-ignored). Lists them for the viewer (sandbox/Viewer.svelte)
- * and deletes them, never anything outside sandbox/mocks/: a name is one plain file name, its
+ * The mock sandbox's local files (dev only): src/editor/sandbox/mocks/<name>.svelte or .html, which live on
+ * the machine that makes them (git-ignored). Lists them for the viewer (src/editor/sandbox/Viewer.svelte)
+ * and deletes them, never anything outside src/editor/sandbox/mocks/: a name is one plain file name, its
  * resolved path must sit directly in the folder.
  *
  *   GET  /__mocks/list                         [{ name, file, mtime }] newest first
@@ -15,8 +15,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { enginePath } from '../src/cli/engine.mjs';
 
-// the engine's sandbox/mocks/ (git-ignored there), whichever site the dev server runs
-export const MOCKS_DIR = enginePath('sandbox', 'mocks');
+// the engine's src/editor/sandbox/mocks/ (git-ignored there), whichever site the dev server runs
+export const MOCKS_DIR = enginePath('src', 'editor', 'sandbox', 'mocks');
 const EXT = /\.(svelte|html)$/;
 const NAME = /^[\w.-]+$/;
 
@@ -48,7 +48,7 @@ export function deleteMock(dir, name) {
   if (typeof name !== 'string') throw new Error('No mock name');
   const files = EXT.test(name) ? [name] : [`${name}.svelte`, `${name}.html`];
   const paths = files.map((f) => mockPath(dir, f));
-  if (paths.some((p) => !p)) throw new Error(`Not a mock in sandbox/mocks/: ${name}`);
+  if (paths.some((p) => !p)) throw new Error(`Not a mock in src/editor/sandbox/mocks/: ${name}`);
   const gone = paths.filter((p) => fs.existsSync(p) && fs.lstatSync(p).isFile());
   if (!gone.length) throw new Error(`No mock "${name}"`);
   for (const p of gone) fs.rmSync(p);
@@ -137,4 +137,4 @@ export function mocksPlugin(dir = MOCKS_DIR) {
 export const MOCK_PORT = 5199;
 
 /** Where `bun run mock` writes the PID of the dev server it started (git-ignored). */
-export const PID_FILE = enginePath('sandbox', '.mock-server.pid');
+export const PID_FILE = enginePath('src', 'editor', 'sandbox', '.mock-server.pid');

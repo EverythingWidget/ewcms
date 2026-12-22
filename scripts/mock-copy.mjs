@@ -1,10 +1,10 @@
 /**
- * An agent's standing mockup clone of origin/main (sandbox/MOCKUP-PROTOCOL.md §1):
+ * An agent's standing mockup clone of origin/main (src/editor/sandbox/MOCKUP-PROTOCOL.md §1):
  *
  *   bun run mock:copy -- <dir>          the first time: git clone origin/main at <dir> and bun install;
  *                                       after that: reuse it (no clone, no install)
  *   bun run mock:copy -- <dir> --reset  start a new mockup: fetch, reset --hard origin/main, clean -fd;
- *                                       keeps node_modules, sandbox/mocks/ and shots; bun install only
+ *                                       keeps node_modules, src/editor/sandbox/mocks/ and shots; bun install only
  *                                       when bun.lock changed
  *   bun run mock:copy -- <dir> --check  say whether origin/main moved since the clone was last reset
  *   bun run mock:copy -- <dir> --patch  print the copy's full diff against origin/main, new untracked
@@ -367,7 +367,7 @@ git('fetch', '-q', 'origin');
 // written in place below
 git('reset', '-q', '--mixed', 'origin/main');
 withIndexTree((tree) => syncInPlace(tree));
-// -fd, not -fdx: ignored files stay (node_modules, sandbox/mocks/, shots)
+// -fd, not -fdx: ignored files stay (node_modules, src/editor/sandbox/mocks/, shots)
 git('clean', '-q', '-fd');
 const lockAfter = existsSync(lock) ? readFileSync(lock, 'utf8') : '';
 const installed = lockBefore !== lockAfter || !existsSync(resolve(root, 'node_modules'));
@@ -396,10 +396,10 @@ if (applyPath) {
     process.exit(1);
   }
 }
-const mocks = resolve(root, 'sandbox/mocks');
+const mocks = resolve(root, 'src/editor/sandbox/mocks');
 const left = existsSync(mocks) ? readdirSync(mocks).filter((n) => n !== '.gitkeep') : [];
 if (left.length)
   console.log(
-    `sandbox/mocks/ still has ${left.length} file(s), kept: ${left.join(', ')}\n` +
-      'Once a mockup is decided, delete its files from sandbox/mocks/ (MOCKUP-PROTOCOL.md §3).',
+    `src/editor/sandbox/mocks/ still has ${left.length} file(s), kept: ${left.join(', ')}\n` +
+      'Once a mockup is decided, delete its files from src/editor/sandbox/mocks/ (MOCKUP-PROTOCOL.md §3).',
   );

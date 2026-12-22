@@ -32,12 +32,12 @@ and stylelint do not already hold:
    change, then using it. Never add a "just this once" copy.
 3. **Every cleanup ships a guard test** (`test/editor/single-source.test.mjs`): no other file makes that markup or styles that look.
 4. **Nothing moves.** A migration keeps the look pixel for pixel; screenshot before and after
-   (`bun run mock -- <name>`, `sandbox/MOCKUP-PROTOCOL.md`) and say what changed if anything must.
+   (`bun run mock -- <name>`, `src/editor/sandbox/MOCKUP-PROTOCOL.md`) and say what changed if anything must.
 5. This list can't go stale: `test/editor/building-blocks.test.mjs` fails when a component that three or
    more editor files import is not named here, or this file names one that is gone.
 6. **Every entry has a tiny example: copy it, don't read the component's source.** Import paths
    are from `src/editor/svelte/` (`./fields/Field.svelte`); from a mock use
-   `../../src/editor/svelte/fields/Field.svelte`. The same test checks each example: its imports resolve
+   `../../svelte/fields/Field.svelte`. The same test checks each example: its imports resolve
    and every prop it uses is one the component declares, so a renamed or removed prop turns it red
    until the example is fixed.
 7. **Class names: the block is the component's file name** (`Field.svelte` → `.field`, `.field__label`;

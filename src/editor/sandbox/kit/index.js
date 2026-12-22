@@ -1,4 +1,4 @@
-// The mock kit: import what a mock needs from here (sandbox/kit/README.md).
+// The mock kit: import what a mock needs from here (src/editor/sandbox/kit/README.md).
 export { default as Panel } from './Panel.svelte';
 export { default as SectionCard } from './SectionCard.svelte';
 export { default as WidgetCard } from './WidgetCard.svelte';

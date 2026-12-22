@@ -1,4 +1,4 @@
-// covers: bin/, src/cli/, src/widgets/widget-api.js, test/helpers/temp-dir.mjs
+// covers: src/cli/, src/widgets/widget-api.js, test/helpers/temp-dir.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -66,13 +66,12 @@ function workspace({ workspaces = ['ewcms', 'sites/*'] } = {}) {
   fs.mkdirSync(site, { recursive: true });
   fs.writeFileSync(path.join(site, 'package.json'), JSON.stringify({ name: 'a' }));
   const copy = path.join(site, 'node_modules', 'ewcms');
-  fs.mkdirSync(path.join(copy, 'bin'), { recursive: true });
   fs.mkdirSync(path.join(copy, 'src', 'cli'), { recursive: true });
   fs.writeFileSync(
     path.join(copy, 'package.json'),
     JSON.stringify({ name: 'ewcms', version: '0.0.0' }),
   );
-  fs.copyFileSync(enginePath('bin', 'ewcms.mjs'), path.join(copy, 'bin', 'ewcms.mjs'));
+  fs.copyFileSync(enginePath('src', 'cli', 'bin.mjs'), path.join(copy, 'src', 'cli', 'bin.mjs'));
   fs.copyFileSync(
     enginePath('src', 'cli', 'locate.mjs'),
     path.join(copy, 'src', 'cli', 'locate.mjs'),
@@ -92,7 +91,7 @@ test('locate: a site in a workspace runs the workspace ewcms, else its own', () 
 
 test("bin: the copy in the site's node_modules hands over to the workspace ewcms", () => {
   const { site, copy } = workspace();
-  const out = execFileSync(process.execPath, [path.join(copy, 'bin', 'ewcms.mjs'), '--version'], {
+  const out = execFileSync(process.execPath, [path.join(copy, 'src', 'cli', 'bin.mjs'), '--version'], {
     cwd: site,
     encoding: 'utf8',
     env: { ...process.env, EWCMS_VERBOSE: '1' },
@@ -145,11 +144,11 @@ test('resolve plugin: the engine installed in a site\'s node_modules runs its ow
   const site = fs.realpathSync(tempDir('ewcms-installed-'));
   const copy = path.join(site, 'node_modules', 'ewcms');
   fs.mkdirSync(copy, { recursive: true });
-  for (const name of ['bin', 'src', 'package.json'])
+  for (const name of ['src', 'package.json'])
     fs.cpSync(enginePath(name), path.join(copy, name), { recursive: true });
   fs.symlinkSync(enginePath('node_modules'), path.join(copy, 'node_modules'), 'junction');
   fs.writeFileSync(path.join(site, 'package.json'), JSON.stringify({ name: 'site' }));
-  const out = execFileSync('bun', [path.join(copy, 'bin', 'ewcms.mjs'), '--version'], {
+  const out = execFileSync('bun', [path.join(copy, 'src', 'cli', 'bin.mjs'), '--version'], {
     cwd: site,
     encoding: 'utf8',
   });

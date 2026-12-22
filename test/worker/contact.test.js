@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import worker from '../../worker/contact/index.js';
-import { MAX_TOTAL_ATTACHMENT_BYTES } from '../../worker/contact/images.js';
+import worker from '../../src/worker/contact/index.js';
+import { MAX_TOTAL_ATTACHMENT_BYTES } from '../../src/worker/contact/images.js';
 
 function createEmailMock({ shouldFail = false, returnError = false } = {}) {
   const sent = [];
