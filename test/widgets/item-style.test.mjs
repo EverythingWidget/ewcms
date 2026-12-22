@@ -175,3 +175,82 @@ test("the shadow: every preset shows the theme's --item-shadow (no override in i
     assert.doesNotMatch(items(id).html, /--item-shadow/, id);
   }
 });
+
+test('custom template applies imageFit and imageRatio while keeping other GRID_STYLE_KEYS dropped', () => {
+  const fitTpl = template({
+    name: 'Logo',
+    style: {
+      imageRatio: '16/9',
+      imageFit: 'fit',
+      imagePlacement: 'above',
+      border: 'none',
+      padding: 16,
+      spacing: 8,
+    },
+    widgets: onGrid([{ type: 'image', role: 'image', src: [{ property: 'image' }] }]),
+  });
+  const fitRendered = items('tpl-ab12', withTpl(fitTpl));
+  const { document: fitDoc } = parseHTML(`<!doctype html><html><body>${fitRendered.html}</body></html>`);
+  const fitLi = fitDoc.querySelector('[data-list-item]');
+  const fitStyle = fitLi.getAttribute('style') || '';
+  assert.match(fitStyle, /--item-image-fit:contain/);
+  assert.match(fitStyle, /--item-image-ratio:16 \/ 9/);
+  assert.doesNotMatch(fitStyle, /--item-pad:/);
+  assert.doesNotMatch(fitStyle, /--item-gap:/);
+
+  const fillTpl = template({
+    name: 'Logo fill',
+    style: { imageFit: 'fill', imageRatio: '4/3' },
+    widgets: onGrid([{ type: 'image', role: 'image', src: [{ property: 'image' }] }]),
+  });
+  const fillRendered = items('tpl-ab12', withTpl(fillTpl));
+  const { document: fillDoc } = parseHTML(`<!doctype html><html><body>${fillRendered.html}</body></html>`);
+  const fillStyle = fillDoc.querySelector('[data-list-item]').getAttribute('style') || '';
+  assert.match(fillStyle, /--item-image-fit:cover/);
+  assert.match(fillStyle, /--item-image-ratio:4 \/ 3/);
+});
+
+test('custom template image widget with its own size/aspect keeps its own aspect setting', () => {
+  const aspectTpl = template({
+    name: 'Square in 16/9',
+    style: { imageRatio: '16/9', imageFit: 'fit' },
+    widgets: onGrid([
+      {
+        type: 'image',
+        role: 'image',
+        size: 'aspect',
+        aspect: '1:1',
+        src: [{ property: 'image' }],
+      },
+    ]),
+  });
+  const withPhoto = {
+    ...withTpl(aspectTpl),
+    sources: {
+      ...site.sources,
+      people: site.sources.people.map((p) => ({ ...p, image: 'media/sample.jpg' })),
+    },
+  };
+  const rendered = items('tpl-ab12', withPhoto);
+  const { document } = parseHTML(`<!doctype html><html><body>${rendered.html}</body></html>`);
+  const li = document.querySelector('[data-list-item]');
+  const wgt = li.querySelector('.wgt--image');
+  assert.match(li.getAttribute('style') || '', /--item-image-fit:contain/);
+  assert.match(li.getAttribute('style') || '', /--item-image-ratio:16 \/ 9/);
+  assert.match(wgt.getAttribute('style') || '', /--ar:1 \/ 1/);
+});
+
+test('preset item output keeps its imageRatio and imageFit markup unchanged', () => {
+  const card = items('preset:card');
+  const { document: cardDoc } = parseHTML(`<!doctype html><html><body>${card.html}</body></html>`);
+  assert.match(
+    cardDoc.querySelector('[data-list-item]').getAttribute('style') || '',
+    /--item-image-ratio:4 \/ 5/,
+  );
+
+  const imgPreset = items('preset:image');
+  const { document: imgDoc } = parseHTML(`<!doctype html><html><body>${imgPreset.html}</body></html>`);
+  const imgStyle = imgDoc.querySelector('[data-list-item]').getAttribute('style') || '';
+  assert.match(imgStyle, /--item-image-ratio:4 \/ 5/);
+  assert.match(imgStyle, /--item-image-fit:cover/);
+});

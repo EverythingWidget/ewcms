@@ -892,6 +892,7 @@
   .wgt--aspect .li__image img,
   .wgt:not(.wgt--auto) .li__image img {
     aspect-ratio: auto;
+    object-fit: var(--fit, var(--item-image-fit, cover));
   }
 }
 

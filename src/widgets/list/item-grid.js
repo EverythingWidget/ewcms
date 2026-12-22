@@ -15,8 +15,6 @@ export const ITEM_WIDGETS = '/sections/0/widgets';
 export const GRID_STYLE_KEYS = [
   'padding',
   'spacing',
-  'imageRatio',
-  'imageFit',
   'imagePlacement',
   'textOverImage',
   'align',
