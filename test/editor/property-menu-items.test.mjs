@@ -9,7 +9,7 @@ const open = async () => {
   const t = await mountToolbar({ path: '/photography/people/noor-vermeer/', id: 'wdg-uzz2', rich: {} });
   t.click(t.q('.widget-toolbar__property'));
   const pop = t.q('.widget-toolbar__pop');
-  const rows = (text) => [...pop.querySelectorAll('[role=menuitem]')].filter((r) => r.textContent.includes(text));
+  const menuItems = (text) => [...pop.querySelectorAll('[role=menuitem]')].filter((r) => r.textContent.includes(text));
   const press = (el, key) => {
     const e = new window.Event('keydown', { bubbles: true, cancelable: true });
     e.key = key;
@@ -18,34 +18,34 @@ const open = async () => {
     t.flushSync();
   };
   const focused = () => document.activeElement?.textContent.replace(/\s+/g, ' ').trim() ?? '';
-  return { ...t, pop, rows, press, focused };
+  return { ...t, pop, menuItems, press, focused };
 };
 
-test('clicking a Data sets row opens that set; clicking an item row opens its fields; the drill-in rows are menu items', async () => {
+test('clicking a Data sets menu item opens that set; clicking an item menu item opens its fields; the drill-in menu items are menu items', async () => {
   const m = await open();
-  assert.equal(m.rows('people').length, 1, 'the Data sets row is a menu item');
-  m.click(m.rows('people')[0]);
-  assert.equal(m.rows('{people.@count}').length, 1);
-  assert.equal(m.rows('noor-vermeer').length, 1, 'the item row is a menu item');
-  m.click(m.rows('noor-vermeer')[0]);
-  assert.equal(m.rows('{people.noor-vermeer.title}').length, 1);
+  assert.equal(m.menuItems('people').length, 1, 'the Data sets menu item is a menu item');
+  m.click(m.menuItems('people')[0]);
+  assert.equal(m.menuItems('{people.@count}').length, 1);
+  assert.equal(m.menuItems('noor-vermeer').length, 1, 'the item menu item is a menu item');
+  m.click(m.menuItems('noor-vermeer')[0]);
+  assert.equal(m.menuItems('{people.noor-vermeer.title}').length, 1);
 });
 
-test('Enter on a focused Data sets row opens that set; Enter on a focused item row opens its fields', async () => {
+test('Enter on a focused Data sets menu item opens that set; Enter on a focused item menu item opens its fields', async () => {
   const m = await open();
-  m.rows('people')[0].focus();
-  m.press(m.rows('people')[0], 'Enter');
-  assert.equal(m.rows('{people.@count}').length, 1);
-  m.rows('noor-vermeer')[0].focus();
-  m.press(m.rows('noor-vermeer')[0], 'Enter');
-  assert.equal(m.rows('{people.noor-vermeer.title}').length, 1);
+  m.menuItems('people')[0].focus();
+  m.press(m.menuItems('people')[0], 'Enter');
+  assert.equal(m.menuItems('{people.@count}').length, 1);
+  m.menuItems('noor-vermeer')[0].focus();
+  m.press(m.menuItems('noor-vermeer')[0], 'Enter');
+  assert.equal(m.menuItems('{people.noor-vermeer.title}').length, 1);
 });
 
-test('arrow keys move between the field rows and the drill-in rows', async () => {
+test('arrow keys move between the field menu items and the drill-in menu items', async () => {
   const m = await open();
   const items = [...m.pop.querySelectorAll('[role=menuitem]')];
   const peopleAt = items.findIndex((r) => r.textContent.trim().startsWith('people'));
-  assert.ok(peopleAt > 0, 'field rows come before the Data sets rows');
+  assert.ok(peopleAt > 0, 'field menu items come before the Data sets menu items');
   const last = items[peopleAt - 1];
   const lastText = last.textContent.replace(/\s+/g, ' ').trim();
   last.focus();
@@ -58,8 +58,8 @@ test('arrow keys move between the field rows and the drill-in rows', async () =>
   m.press(document.activeElement, 'ArrowUp');
   assert.equal(m.focused(), lastText);
 
-  m.click(m.rows('people')[0]);
-  m.rows('{people.@count}')[0].focus();
+  m.click(m.menuItems('people')[0]);
+  m.menuItems('{people.@count}')[0].focus();
   m.press(document.activeElement, 'ArrowDown');
   assert.match(m.focused(), /^Noor Vermeer/);
   m.press(document.activeElement, 'ArrowUp');

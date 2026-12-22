@@ -68,7 +68,7 @@ function setup(curtain = {}) {
     },
   });
   flushSync();
-  const row = () =>
+  const card = () =>
     [...target.querySelectorAll('.card__main')].find((b) =>
       b.textContent.includes('Step timings'),
     );
@@ -83,7 +83,7 @@ function setup(curtain = {}) {
   return {
     store,
     target,
-    row,
+    card,
     popup,
     click,
     done: () => {
@@ -102,20 +102,20 @@ const labels = (root) =>
 
 test('#220: Step timings opens a popup with the step controls and closes again', () => {
   const c = setup();
-  assert.ok(c.row(), 'Step timings row');
+  assert.ok(c.card(), 'Step timings card');
   assert.equal(c.popup(), undefined);
   assert.ok(!labels(c.target).includes('Curtain in (s)'));
 
-  c.click(c.row());
+  c.click(c.card());
   const pop = c.popup();
   assert.ok(pop, 'popup opens');
   const inPopup = labels(pop);
   for (const l of ['Curtain in (s)', 'Text stays (s)', 'Curtain out starts (s)'])
     assert.ok(inPopup.includes(l), `${l} in popup`);
 
-  c.click(c.row());
+  c.click(c.card());
   assert.equal(c.popup(), undefined);
-  c.click(c.row());
+  c.click(c.card());
   c.popup().querySelector('[aria-label="Close"]').click();
   flushSync();
   assert.equal(c.popup(), undefined);
@@ -124,16 +124,16 @@ test('#220: Step timings opens a popup with the step controls and closes again',
 
 test('#220: the Step timings meta says shared or individual eases', () => {
   const shared = setup();
-  assert.match(shared.row().textContent.replace(/\s+/g, ' '), /8 steps · shared ease/);
+  assert.match(shared.card().textContent.replace(/\s+/g, ' '), /8 steps · shared ease/);
   shared.done();
   const individual = setup({ easeMode: 'individual' });
-  assert.match(individual.row().textContent.replace(/\s+/g, ' '), /8 steps · individual eases/);
+  assert.match(individual.card().textContent.replace(/\s+/g, ' '), /8 steps · individual eases/);
   individual.done();
 });
 
 test('#220: editing a step in the popup updates animations.json', () => {
   const c = setup();
-  c.click(c.row());
+  c.click(c.card());
   const input = [...c.popup().querySelectorAll('input')].find(
     (i) => i.getAttribute('aria-label') === 'Text in starts (s)',
   );

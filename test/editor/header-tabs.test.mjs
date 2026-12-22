@@ -30,9 +30,9 @@ test('Header › Style has the role colors picker; picking writes theme.json hea
   document.body.append(target);
   mount(Component, { target, props: { live, actions: {}, tab: 'style' } });
   flushSync();
-  const rows = [...target.querySelectorAll('[aria-label="Role colors"] [role="radio"]')];
-  assert.equal(rows.length, 5, 'the 5 role colors');
-  rows[1].dispatchEvent(new window.Event('click', { bubbles: true, cancelable: true }));
+  const listItems = [...target.querySelectorAll('[aria-label="Role colors"] [role="radio"]')];
+  assert.equal(listItems.length, 5, 'the 5 role colors');
+  listItems[1].dispatchEvent(new window.Event('click', { bubbles: true, cancelable: true }));
   flushSync();
   assert.equal(store.get(T, '/header/roleColorsName'), 'light');
   assert.equal(store.get(H, '/roleColorsName'), undefined);

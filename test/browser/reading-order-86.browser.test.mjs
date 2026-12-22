@@ -55,8 +55,8 @@ test('dragging a widget by its grip above another in the section list changes th
     const p = await context.newPage();
     await p.goto(`${dev.url}/404/?edit&at=page`);
     await p.locator('#editor[data-ready="ok"]').waitFor({ timeout: 60000 });
-    const row = (id) => p.locator(`[data-widget-card="${id}"]`);
-    await row('wdg-ro03').waitFor();
+    const widgetCard = (id) => p.locator(`[data-widget-card="${id}"]`);
+    await widgetCard('wdg-ro03').waitFor();
     const order = () =>
       p.evaluate(() =>
         [...document.querySelectorAll('.card[data-section="sec-ro01"] ul [data-widget-card]')].map(
@@ -65,8 +65,8 @@ test('dragging a widget by its grip above another in the section list changes th
       );
     assert.deepEqual(await order(), ['wdg-ro01', 'wdg-ro02', 'wdg-ro03']);
 
-    const grip = await row('wdg-ro03').locator('[title="Drag to change reading order"]').boundingBox();
-    const target = await row('wdg-ro02').boundingBox();
+    const grip = await widgetCard('wdg-ro03').locator('[title="Drag to change reading order"]').boundingBox();
+    const target = await widgetCard('wdg-ro02').boundingBox();
     await p.mouse.move(grip.x + grip.width / 2, grip.y + grip.height / 2);
     await p.mouse.down();
     for (let i = 1; i <= 12; i++)

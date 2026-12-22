@@ -74,8 +74,8 @@ test("renaming a slug keeps the page: same id and file, the menu's link, and it 
   const at = getRoutes(content).find((x) => x.pid === 'pag-abou');
   assert.equal(at.path, '/studio/about/');
   const files = readContentDir(root);
-  const row = pageCards(files).find((x) => x.id === 'pag-abou');
-  assert.deepEqual([row.slug, row.path, row.linked], ['studio/about', '/studio/about/', true]);
+  const card = pageCards(files).find((x) => x.id === 'pag-abou');
+  assert.deepEqual([card.slug, card.path, card.linked], ['studio/about', '/studio/about/', true]);
   const entry = pageEntries(files, getRoutes(contentOf(files))).find((e) => e.pid === 'pag-abou');
   assert.equal(entry.path, '/studio/about/');
 });

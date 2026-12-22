@@ -145,7 +145,7 @@ test('pick, hover and peek: the preview and panel sides kept apart', async () =>
   assert.deepEqual([ui.widget, ui.link, ui.selection, ui.picked], [null, null, null, null]);
 });
 
-test('openElement (a row in the Sections tree) opens its motion editor, the widget stays', async () => {
+test('openElement (a card in the Sections tree) opens its motion editor, the widget stays', async () => {
   const { ui, openElement, clearAnim, selectWidgets } = await loadUi();
   ui.panel = 'pages';
   ui.mode = 'edit';

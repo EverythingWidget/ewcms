@@ -48,14 +48,14 @@ test('a Select given open shows its list at once, the picked option marked, and 
   flushSync();
   await new Promise((r) => setTimeout(r, 0));
   flushSync();
-  const rows = [...document.querySelectorAll('[role="option"]')];
+  const listItems = [...document.querySelectorAll('[role="option"]')];
   assert.deepEqual(
-    rows.map((r) => r.textContent.trim()),
+    listItems.map((r) => r.textContent.trim()),
     ['Contain', 'Cover', 'Fill'],
   );
-  assert.equal(rows[1].getAttribute('aria-selected'), 'true');
+  assert.equal(listItems[1].getAttribute('aria-selected'), 'true');
   assert.equal(document.querySelector('[role="combobox"]').getAttribute('aria-expanded'), 'true');
-  rows[2].click();
+  listItems[2].click();
   flushSync();
   assert.deepEqual(changed, ['fill']);
   assert.equal(document.querySelectorAll('[role="option"]').length, 0, 'picking closes the list');
@@ -70,7 +70,7 @@ test('a Select without open stays closed', () => {
   unmount(app);
 });
 
-test('OptionListItem outside a Dropdown: custom content, the tick on the picked row, a click picks', () => {
+test('OptionListItem outside a Dropdown: custom content, the tick on the picked list item, a click picks', () => {
   const picked = [];
   const option = createRawSnippet((item) => ({
     render: () => `<b class="pic">${item().label}</b>`,
@@ -80,11 +80,11 @@ test('OptionListItem outside a Dropdown: custom content, the tick on the picked 
     props: { item: OPTIONS[1], on: true, option, onpick: () => picked.push('cover') },
   });
   flushSync();
-  const row = document.querySelector('[role="option"]');
-  assert.equal(row.querySelector('.pic').textContent, 'Cover');
-  assert.equal(row.getAttribute('aria-selected'), 'true');
-  assert.ok(!row.querySelector('.option-list-item__check').className.includes('is-off'), 'the tick shows');
-  row.click();
+  const listItem = document.querySelector('[role="option"]');
+  assert.equal(listItem.querySelector('.pic').textContent, 'Cover');
+  assert.equal(listItem.getAttribute('aria-selected'), 'true');
+  assert.ok(!listItem.querySelector('.option-list-item__check').className.includes('is-off'), 'the tick shows');
+  listItem.click();
   assert.deepEqual(picked, ['cover']);
   unmount(app);
 });
