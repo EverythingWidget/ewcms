@@ -1,5 +1,5 @@
 <script>
-  import ListItemCard from '../controls/ListItemCard.svelte';
+  import Card from '../controls/Card.svelte';
   import Hint from '../controls/Hint.svelte';
   import Form from '../fields/Form.svelte';
   import { customCodeFormSchema } from '../../forms/panels.js';
@@ -46,7 +46,7 @@
   function card() {
     if (!open) return null;
     const wrap = document.querySelector(`[data-custom-code-slot="${CSS.escape(slotId(open))}"]`);
-    return wrap?.querySelector('.list-item-card') || wrap;
+    return wrap?.querySelector('.card') || wrap;
   }
 
   const title = $derived(open ? SLOT_LABELS[open] : '');
@@ -58,17 +58,18 @@
 {/if}
 <ul class="custom-code-slots">
   {#each SITE_SLOTS as slot (slot)}
-    <ListItemCard
-      as="li"
-      item={{ 'data-custom-code-slot': slotId(slot) }}
-      icon="code"
-      name={SLOT_LABELS[slot]}
-      meta={customCodeMeta(live.get(SITE, `/customCode/${slot}`))}
-      go
-      unsaved={live.changed(SITE, `/customCode/${slot}`)}
-      selected={open === slot}
-      onclick={() => openSlot(slot)}
-    />
+    <li data-custom-code-slot={slotId(slot)}>
+      <Card
+        as="div"
+        icon="code"
+        name={SLOT_LABELS[slot]}
+        meta={customCodeMeta(live.get(SITE, `/customCode/${slot}`))}
+        go
+        unsaved={live.changed(SITE, `/customCode/${slot}`)}
+        selected={open === slot}
+        onclick={() => openSlot(slot)}
+      />
+    </li>
   {/each}
 </ul>
 
@@ -121,11 +122,11 @@
     list-style: none;
   }
 
-  .custom-code-slots :global(.list-item-card) {
+  .custom-code-slots :global(.card) {
     background: var(--c-code-row);
   }
 
-  .custom-code-slots :global(.list-item-card.is-selected) {
+  .custom-code-slots :global(.card.is-selected) {
     background: var(--c-lirow-sel);
     box-shadow: none;
   }

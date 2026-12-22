@@ -7,7 +7,7 @@ let flushSync;
 let Row;
 
 before(async () => {
-  ({ Component: Row, mount, flushSync } = await load('ListItemCard.svelte'));
+  ({ Component: Row, mount, flushSync } = await load('ListItem.svelte'));
 });
 after(cleanup);
 
@@ -21,7 +21,7 @@ function setup(props) {
     mount(Row, { target: li, props: { name: `Row ${i}`, index: i, length: 2, onmove: (a, b) => moves.push([a, b]), ...props } });
   });
   flushSync();
-  const rows = [...list.querySelectorAll('.list-item-card')];
+  const rows = [...list.querySelectorAll('.list-item')];
   // linkedom has no KeyboardEvent
   const press = (el, key, extra = {}) => {
     const ev = Object.assign(new window.Event('keydown', { bubbles: true, cancelable: true }), { key, ...extra });
@@ -82,5 +82,5 @@ test('grip, main button and the edit / remove buttons are siblings in the row, t
   assert.match(buttons[3].getAttribute('aria-label'), /^Remove/);
   const go = setup({ go: true }).rows[0];
   assert.equal(go.querySelectorAll('button').length, 1, 'the › is no button: only the main button');
-  assert.ok(go.querySelector('.list-item-card__go'), 'the › shows when there is nothing else');
+  assert.ok(go.querySelector('.list-item__go'), 'the › shows when there is nothing else');
 });

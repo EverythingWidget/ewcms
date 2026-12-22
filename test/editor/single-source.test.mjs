@@ -177,9 +177,10 @@ const RULES = [
     raw: [/popup\.(place|drag)\(/],
   },
   {
-    name: 'a click-to-open row with a chevron is ListItemCard (or one of the rows that stay their own)',
+    name: 'a click-to-open row with a chevron is ListItem (or one of the rows that stay their own)',
     owners: [
-      'controls/ListItemCard.svelte',
+      'controls/ListItem.svelte',
+      'controls/Card.svelte',
       'widgets/WidgetCard.svelte',
       'content/PagesList.svelte',
       'controls/Collapsible.svelte',
@@ -241,7 +242,7 @@ const RAW_BUTTON_ALLOW = {
   'controls/Select.svelte': 'the combobox trigger, inner control chrome',
   'controls/Card.svelte': 'title bar toggle when a Collapsible passes toggle',
   'controls/Collapsible.svelte': 'the open/close caret',
-  'controls/ListItemCard.svelte': 'the row main button and its grip',
+  'controls/ListItem.svelte': 'the row main button and its grip',
   'fields/ListField.svelte': 'the row grip',
   'controls/InfoHelp.svelte': 'the help trigger that opens the note, inner control',
   'fields/ColorElement.svelte':
@@ -307,12 +308,9 @@ const LOOK_ALLOW = {
   'src/editor/styles/editor.scss': {
     button: 'the base reset (button, input, textarea): font and color from the parent',
   },
-  'src/editor/svelte/controls/ListItemCard.svelte': {
-    '.list-item-card :global(.button:focus)': 'the row box carries the focus ring; no second ring inside',
-    '.list-item-card :global(.button:focus-visible)': 'the row box carries the focus ring; no second ring inside',
-  },
-  'src/editor/svelte/content/PageCard.svelte': {
-    '> :global(.button)': 'page rows (.page-card): the row\'s buttons show with the row, as its grip',
+  'src/editor/svelte/controls/ListItem.svelte': {
+    '.list-item :global(.button:focus)': 'the row box carries the focus ring; no second ring inside',
+    '.list-item :global(.button:focus-visible)': 'the row box carries the focus ring; no second ring inside',
   },
   'sandbox/kit/SectionCard.svelte': {
     '.kit-card--hover': 'sandbox kit: draws a card hovered, its buttons shown as on hover',

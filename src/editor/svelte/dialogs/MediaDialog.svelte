@@ -9,7 +9,7 @@
   import Dialog from './Dialog.svelte';
   import ExplorerSplit from './ExplorerSplit.svelte';
   import { explorerWindowWidth, isExplorerNarrow } from './explorer-split.js';
-  import ListItemCard from '../controls/ListItemCard.svelte';
+  import ListItem from '../controls/ListItem.svelte';
   import Tabs from '../controls/Tabs.svelte';
   import { ui, selectText } from '../state/ui.svelte.js';
   import { closeDialog, openDialog, openSiteSettings } from './dialogs.svelte.js';
@@ -597,7 +597,7 @@
           <Field label={uses.length ? `Used in ${plural(uses.length, 'place')}` : 'Not used'}>
             <ul class="list">
               {#each uses as u (`${u.file}#${u.ptr}`)}
-                <ListItemCard
+                <ListItem
                   as="li"
                   tone="dialog"
                   icon="file-lines"

@@ -2,7 +2,7 @@
   import Input from '../controls/Input.svelte';
   import { tick } from 'svelte';
   import Dialog from './Dialog.svelte';
-  import ListItemCard from '../controls/ListItemCard.svelte';
+  import ListItem from '../controls/ListItem.svelte';
   import { plural } from '../../lib/format.js';
   import { isParam, paramsOf } from '../../../render/content/files.js';
   import { mainProblem } from '../../../render/layout/source.js';
@@ -57,7 +57,7 @@
   async function focus() {
     await tick();
     (
-      dialog.querySelector('.list-item-card.is-selected .list-item-card__main') ||
+      dialog.querySelector('.list-item.is-selected .list-item__main') ||
       dialog.querySelector('.preview-dialog__search')
     )?.focus();
   }
@@ -120,7 +120,7 @@
       {/if}
       <div class="preview-dialog__list">
         {#each rows as r, i (r.path)}
-          <ListItemCard
+          <ListItem
             tone="dialog"
             lead={String(i + 1).padStart(2, '0')}
             name={r.params[param]}

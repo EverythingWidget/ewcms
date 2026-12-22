@@ -2,7 +2,7 @@
   import { PROPERTY_FITS } from '../../../render/content/property-types.js';
   import Hint from '../controls/Hint.svelte';
   import Button from '../controls/Button.svelte';
-  import ListItemCard from '../controls/ListItemCard.svelte';
+  import ListItem from '../controls/ListItem.svelte';
   import InfoHelp from '../controls/InfoHelp.svelte';
   import Dropdown from '../controls/Dropdown.svelte';
   import LinkField from '../fields/LinkField.svelte';
@@ -574,7 +574,7 @@
             >
           {/snippet}
           {#snippet go(name, hint, to)}
-            <ListItemCard
+            <ListItem
               tone="menu"
               {name}
               meta={hint}

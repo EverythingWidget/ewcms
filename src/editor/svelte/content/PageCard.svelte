@@ -1,6 +1,7 @@
 <script>
+  import Card from '../controls/Card.svelte';
+
   let {
-    el = 'li',
     title,
     path = '',
     pathMuted = false,
@@ -25,15 +26,15 @@
   } = $props();
 </script>
 
-<svelte:element
-  this={el}
+<Card
+  as="div"
+  {off}
+  selected={sel}
   class={[
     'page-card',
     compact && 'is-compact',
     active && 'is-active',
-    sel && 'is-selected',
     lifted && 'is-lifted',
-    off && 'is-off',
     drop,
   ]}
   {...rest}
@@ -76,31 +77,26 @@
     <span class={['page-card__path', pathMuted && 'is-muted']}>{path}</span>
   </button>
   {@render children?.()}
-</svelte:element>
+</Card>
 
 <style lang="scss">
   @use '../../styles/mixins' as *;
 
-  .page-card {
+  :global(.card.page-card) {
     @include row(0);
-    position: relative;
+    flex-direction: row;
     min-height: var(--size-row);
-    padding-right: var(--space-1);
+    padding: 0 var(--space-1) 0 0;
+    border: 0;
     border-radius: var(--radius-lg);
     background: var(--c-page-card);
     box-shadow: inset 0 0 0 1px transparent;
     @include drop-line(var(--space-1));
+    @include row-actions('> :global(.button)');
 
-    > :global(.button),
-    > .page-card__grip {
+    > :global(.button) {
       flex: none;
     }
-
-    > .page-card__grip {
-      color: var(--c-text-faint);
-    }
-
-    @include row-actions('> :global(.button)');
 
     &:is(:hover, :focus-within) {
       box-shadow: inset 0 0 0 1px var(--c-line-hover);
@@ -123,17 +119,27 @@
       box-shadow: inset 0 0 0 1px var(--c-line-peek);
     }
 
-    &:is(:hover, :focus-within, .is-selected, .is-lifted) > .page-card__grip {
-      color: var(--c-text-quiet);
+    &.is-lifted {
+      z-index: 2;
+      background: var(--c-card-peek);
+      box-shadow:
+        inset 0 0 0 1px var(--c-line-peek),
+        0 18px 40px -12px var(--c-scrim);
+    }
+
+    &.is-compact {
+      min-height: var(--size-control);
+      border-radius: var(--radius-md);
     }
   }
 
-  .page-card.is-lifted {
-    z-index: 2;
-    background: var(--c-card-peek);
-    box-shadow:
-      inset 0 0 0 1px var(--c-line-peek),
-      0 18px 40px -12px var(--c-scrim);
+  :global(.card.page-card) > .page-card__grip {
+    flex: none;
+    color: var(--c-text-faint);
+  }
+
+  :global(.card.page-card:is(:hover, :focus-within, .is-selected, .is-lifted)) > .page-card__grip {
+    color: var(--c-text-quiet);
   }
 
   .page-card__lead {
@@ -219,7 +225,7 @@
     }
   }
 
-  .page-card.is-off {
+  :global(.card.page-card.is-off) {
     .page-card__title,
     .page-card__path,
     .page-card__pin {
@@ -227,14 +233,11 @@
     }
   }
 
-  .page-card:not(:has(.page-card__lead)) .page-card__open {
+  :global(.card.page-card:not(:has(.page-card__lead))) .page-card__open {
     padding-left: var(--space-3);
   }
 
-  .page-card.is-compact {
-    min-height: var(--size-control);
-    border-radius: var(--radius-md);
-
+  :global(.card.page-card.is-compact) {
     .page-card__lead {
       border-radius: var(--radius-md) 0 0 var(--radius-md);
     }

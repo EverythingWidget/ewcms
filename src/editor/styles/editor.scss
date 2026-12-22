@@ -129,7 +129,8 @@ kbd {
 
 .field__label::after,
 .pane__head::after,
-.list-item-card:not(:has(.list-item-card__grip)) .list-item-card__name::after {
+.card--entry .card__name::after,
+.list-item:not(:has(.list-item__grip)) .list-item__name::after {
   @include unsaved-dot;
   content: '';
   order: 1;
@@ -149,7 +150,8 @@ kbd {
 
 .field.is-unsaved .field__label::after,
 .pane__head.is-unsaved::after,
-.list-item-card.is-unsaved:not(:has(.list-item-card__grip)) .list-item-card__name::after {
+.card--entry.is-unsaved .card__name::after,
+.list-item.is-unsaved:not(:has(.list-item__grip)) .list-item__name::after {
   visibility: visible;
 }
 

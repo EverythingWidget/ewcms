@@ -153,7 +153,7 @@
       element: 'menu-link:' + open,
     },
   );
-  const rowEl = () =>
+  const cardEl = () =>
     document.querySelector(`[data-popup-source="menu-link:${CSS.escape(open ?? '')}"]`);
 
   function addLink(path) {
@@ -273,9 +273,8 @@
   {/if}
 {/snippet}
 
-{#snippet row(entry, path)}
+{#snippet card(entry, path)}
   <PageCard
-    el="div"
     compact
     title={nameOf(entry)}
     path={pathOf(entry)}
@@ -376,7 +375,7 @@
           class={['header-part__node', lifted([i]) && 'is-lifted', dropOf([i])]}
           style:translate={lifted([i]) ? `0 ${drag.dy}px` : null}
         >
-          {@render row(it, [i])}
+          {@render card(it, [i])}
           {#if it.children?.length}
             <ul class="header-part__list header-part__kids">
               {#each it.children as c, j (j)}
@@ -384,7 +383,7 @@
                   class={['header-part__node', j === it.children.length - 1 && 'is-last']}
                   style:translate={lifted([i, j]) ? `0 ${drag.dy}px` : null}
                 >
-                  {@render row(c, [i, j])}
+                  {@render card(c, [i, j])}
                 </li>
               {/each}
             </ul>
@@ -408,8 +407,8 @@
       transient={!openEntry?.id}
       {popup}
       onclose={closeMenuItem}
-      card={rowEl}
-      focus={() => rowEl()?.querySelector('.page-card__open')}
+      card={cardEl}
+      focus={() => cardEl()?.querySelector('.page-card__open')}
     >
       <div class="fields">{@render fields(openEntry, openPath)}</div>
     </Form>

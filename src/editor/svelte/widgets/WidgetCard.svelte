@@ -1,5 +1,6 @@
 <script>
   import Button from '../controls/Button.svelte';
+  import Card from '../controls/Card.svelte';
   import { nameOf } from '../fields/content-groups.js';
   import { grow } from '../../lib/grow.js';
   import { widgetType } from '../../../widgets/index.js';
@@ -28,79 +29,83 @@
 </script>
 
 <li
-  class={[
-    'widget-card',
-    !on && 'is-off',
-    open && 'is-open',
-    blocked && 'is-blocked',
-    hot && 'is-hot',
-    lifted && 'is-lifted',
-    drop,
-  ]}
+  class={['widget-card__item', lifted && 'is-lifted', drop]}
   style:translate={lifted ? `0 ${dy}px` : null}
   data-row
-  data-widget-card={widget?.id}
-  onpointerenter={() => onhover?.(true)}
-  onpointerleave={() => onhover?.(false)}
 >
-  <span
-    class="widget-card__grip"
-    title="Drag to change reading order"
-    aria-hidden="true"
-    onpointerdown={ongrab}><i class="fa-solid fa-grip-vertical"></i></span
+  <Card
+    as="div"
+    off={!on}
+    class={[
+      'widget-card',
+      open && 'is-open',
+      blocked && 'is-blocked',
+      hot && 'is-hot',
+      lifted && 'is-lifted',
+    ]}
+    data-widget-card={widget?.id}
+    onpointerenter={() => onhover?.(true)}
+    onpointerleave={() => onhover?.(false)}
   >
-  {#if motion?.elements}
+    <span
+      class="widget-card__grip"
+      title="Drag to change reading order"
+      aria-hidden="true"
+      onpointerdown={ongrab}><i class="fa-solid fa-grip-vertical"></i></span
+    >
+    {#if motion?.elements}
+      <button
+        type="button"
+        class="widget-card__toggle"
+        aria-expanded={motion.expanded}
+        aria-label="Animated elements of {label}"
+        title={motion.expanded ? 'Hide its animated elements' : 'Show its animated elements'}
+        onclick={motion.ontoggle}
+        ><i
+          class={['fa-solid fa-chevron-right widget-card__caret', motion.expanded && 'is-open']}
+          aria-hidden="true"
+        ></i></button
+      >
+    {/if}
     <button
       type="button"
-      class="widget-card__toggle"
-      aria-expanded={motion.expanded}
-      aria-label="Animated elements of {label}"
-      title={motion.expanded ? 'Hide its animated elements' : 'Show its animated elements'}
-      onclick={motion.ontoggle}
-      ><i
-        class={['fa-solid fa-chevron-right widget-card__caret', motion.expanded && 'is-open']}
-        aria-hidden="true"
-      ></i></button
+      class="widget-card__open"
+      title="Double-click to open {label}"
+      aria-haspopup="dialog"
+      aria-expanded={open}
+      onclick={(e) => !blocked && onselect?.(e)}
+      ondblclick={(e) => {
+        e.stopPropagation();
+        if (blocked || e.ctrlKey || e.metaKey || e.shiftKey) return;
+        onopen();
+      }}
+      onkeydown={(e) => {
+        if (e.key !== 'Enter') return;
+        e.preventDefault();
+        onopen();
+      }}
     >
-  {/if}
-  <button
-    type="button"
-    class="widget-card__open"
-    title="Double-click to open {label}"
-    aria-haspopup="dialog"
-    aria-expanded={open}
-    onclick={(e) => !blocked && onselect?.(e)}
-    ondblclick={(e) => {
-      e.stopPropagation();
-      if (blocked || e.ctrlKey || e.metaKey || e.shiftKey) return;
-      onopen();
-    }}
-    onkeydown={(e) => {
-      if (e.key !== 'Enter') return;
-      e.preventDefault();
-      onopen();
-    }}
-  >
-    <span>{label}</span>
-    {#if name}<span class="widget-card__name">{name}</span>{/if}
-  </button>
-  {#if motion}
-    <span class="widget-card__anim">{motion.animation || 'none'}</span>
-    <Button
-      variant="ghost"
-      icon="play"
-      class="widget-card__play"
-      aria-label="Replay"
-      disabled={!motion.animation}
-      onclick={motion.onreplay}
-    />
-  {/if}
-  {#if note}<span class="widget-card__note"
-      ><i class="fa-solid fa-up-down" aria-hidden="true"></i>Shown above the {note} on the page</span
-    >{/if}
-  {#if body}
-    <div class="widget-card__body" transition:grow>{@render body()}</div>
-  {/if}
+      <span>{label}</span>
+      {#if name}<span class="widget-card__name">{name}</span>{/if}
+    </button>
+    {#if motion}
+      <span class="widget-card__anim">{motion.animation || 'none'}</span>
+      <Button
+        variant="ghost"
+        icon="play"
+        class="widget-card__play"
+        aria-label="Replay"
+        disabled={!motion.animation}
+        onclick={motion.onreplay}
+      />
+    {/if}
+    {#if note}<span class="widget-card__note"
+        ><i class="fa-solid fa-up-down" aria-hidden="true"></i>Shown above the {note} on the page</span
+      >{/if}
+    {#if body}
+      <div class="widget-card__body" transition:grow>{@render body()}</div>
+    {/if}
+  </Card>
 </li>
 {#if after}
   <li class="widget-card__after" transition:grow>{@render after()}</li>
@@ -109,16 +114,27 @@
 <style lang="scss">
   @use '../../styles/mixins' as *;
 
-  .widget-card {
+  .widget-card__item {
     position: relative;
-    display: flex;
-    flex-wrap: wrap;
+    @include drop-line(var(--space-2));
+
+    &.is-lifted {
+      z-index: 2;
+    }
+  }
+
+  :global(.card.widget-card) {
+    flex-flow: row wrap;
     align-items: center;
+    gap: 0;
     column-gap: var(--space-1);
     min-width: 0;
+    padding: 0;
+    border: 0;
     border-radius: var(--radius-md);
     @include surface(var(--c-widget-card), $quiet: 45%);
     background: var(--c-widget-card);
+    @include row-actions(':global(.widget-card__play)');
 
     &:hover,
     &.is-hot {
@@ -136,6 +152,12 @@
       :global(*) {
         cursor: not-allowed;
       }
+    }
+
+    &.is-lifted {
+      box-shadow:
+        inset 0 0 0 1px var(--c-widget-line-hover),
+        0 12px 28px -12px var(--c-scrim);
     }
   }
 
@@ -174,10 +196,10 @@
     &:focus-visible {
       @include focus-ring;
     }
+  }
 
-    .is-off & {
-      color: var(--c-text-faint);
-    }
+  :global(.card.widget-card.is-off) .widget-card__open {
+    color: var(--c-text-faint);
   }
 
   .widget-card__grip {
@@ -195,10 +217,10 @@
     &:hover {
       color: var(--c-text);
     }
+  }
 
-    .is-lifted & {
-      cursor: grabbing;
-    }
+  :global(.card.widget-card.is-lifted) .widget-card__grip {
+    cursor: grabbing;
   }
 
   .widget-card__toggle {
@@ -243,27 +265,9 @@
     text-transform: none;
   }
 
-  .widget-card {
-    @include row-actions(':global(.widget-card__play)');
-  }
-
   :global(.widget-card__play) {
     flex: none;
     margin-right: var(--space-2);
-  }
-
-  .widget-card.is-lifted {
-    z-index: 2;
-  }
-
-  .widget-card.is-lifted {
-    box-shadow:
-      inset 0 0 0 1px var(--c-widget-line-hover),
-      0 12px 28px -12px var(--c-scrim);
-  }
-
-  .widget-card {
-    @include drop-line(var(--space-2));
   }
 
   .widget-card__note {
@@ -271,7 +275,6 @@
     flex: 1 0 100%;
     align-items: center;
     gap: var(--space-2);
-    // 30px: lines the note up with the row name, as in the approved mockup
     // stylelint-disable-next-line local/grid-4px
     margin: calc(-1 * var(--space-1)) var(--space-2) calc(var(--space-2) - 1px) 30px;
     color: var(--c-text-quiet);
@@ -281,9 +284,9 @@
 
   .widget-card__name {
     color: var(--c-widget-accent);
+  }
 
-    .is-off & {
-      color: var(--c-text-faint);
-    }
+  :global(.card.widget-card.is-off) .widget-card__name {
+    color: var(--c-text-faint);
   }
 </style>

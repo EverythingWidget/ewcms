@@ -1,6 +1,7 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createStore } from '../../src/editor/store.js';
+import { routed } from '../helpers/routed.mjs';
 import { cleanup, document, load, loadModule, window } from '../helpers/dom.mjs';
 
 after(cleanup);
@@ -56,18 +57,23 @@ async function sectionCard() {
 
 test('a section card is a section-card whose widget list sits directly inside it, with no wrappers', async () => {
   const card = await sectionCard();
+  assert.ok(card.classList.contains('card'));
   assert.ok(card.classList.contains('section-card'));
   const list = card.querySelector('ul');
   assert.equal(list.parentElement, card);
   assert.equal(card.querySelector(WRAPPERS), null);
 });
 
-test('a widget card is one li, the card itself, with no inner card or head', async () => {
+test('a widget card sits inside its li and is built by the shared Card', async () => {
   const card = await sectionCard();
   const widget = card.querySelector('[data-widget-card="wdg-c1"]');
-  assert.equal(widget.tagName, 'LI');
+  const li = widget.parentElement;
+  assert.equal(li.tagName, 'LI');
+  assert.equal(li.classList.contains('card'), false);
+  assert.equal(widget.tagName, 'DIV');
+  assert.ok(widget.classList.contains('card'));
   assert.ok(widget.classList.contains('widget-card'));
-  assert.equal(widget.querySelector('.widget-card__card, .widget-card__head, li'), null);
+  assert.equal(widget.querySelector('.widget-row__card, .widget-row__head, li'), null);
   assert.ok(widget.querySelector('.widget-card__open'));
 });
 
@@ -103,7 +109,10 @@ test('a widget card shows its body inside itself', async () => {
   });
   flushSync();
   const settings = ul.querySelector('.anim-settings');
-  assert.equal(settings.closest('li').dataset.widgetCard, 'wdg-b1');
+  const widget = settings.closest('.card.widget-card');
+  assert.equal(widget.dataset.widgetCard, 'wdg-b1');
+  assert.equal(widget.parentElement.tagName, 'LI');
+  assert.equal(widget.parentElement.classList.contains('card'), false);
 });
 
 test('a collapsible card opens and closes, its content hidden while closed', async () => {
@@ -126,18 +135,110 @@ test('a collapsible card opens and closes, its content hidden while closed', asy
   assert.equal(hidden(), false);
 });
 
-test('a list item card asked to be a list item is itself the li', async () => {
-  const { Component, mount, flushSync } = await load('controls/ListItemCard.svelte');
+test('page cards, template cards, header menu cards and area list cards sit inside li with class card', async () => {
+  stubWindow();
+  const store = createStore();
+  store.load(
+    routed({
+      home: {
+        version: 1,
+        kind: 'page',
+        id: 'pag-home',
+        meta: { title: 'Home', description: 'x' },
+        sections: [],
+      },
+      'templates/tpl-aaaa.json': {
+        version: 1,
+        kind: 'item-template',
+        id: 'tpl-aaaa',
+        meta: { title: 'Post' },
+        sections: [],
+      },
+      'header.json': { header: [{ id: 'mn-1', page: 'pag-home' }] },
+      'en/header.json': { labels: { 'mn-1': 'Home' } },
+      'site.json': { languages: ['en'] },
+    }),
+  );
+  const { createLive } = await loadModule('state/live.svelte.js');
+  const { ui } = await loadModule('state/ui.svelte.js');
+  const prevPages = ui.pages;
+  ui.pages = [{ kind: 'item-template', id: 'tpl-aaaa', title: 'Post', uses: [] }];
+  const live = createLive(store);
+  const actions = { setPanel() {}, openPage() {}, pagesOp: async () => ({}) };
+
+  const pages = await load('content/PagesList.svelte');
+  const pagesTarget = fresh();
+  pages.mount(pages.Component, { target: pagesTarget, props: { live, actions, area: 'pages' } });
+  pages.flushSync();
+  const pageCards = [...pagesTarget.querySelectorAll('[data-pages] .card.page-card')];
+  assert.ok(pageCards.length > 0);
+  for (const c of pageCards) {
+    assert.equal(c.parentElement.tagName, 'LI');
+    assert.equal(c.parentElement.classList.contains('card'), false);
+  }
+
+  const tplTarget = fresh();
+  pages.mount(pages.Component, { target: tplTarget, props: { live, actions, area: 'templates' } });
+  pages.flushSync();
+  const tplCards = [...tplTarget.querySelectorAll('[data-templates] .card.page-card')];
+  assert.ok(tplCards.length > 0);
+  for (const c of tplCards) {
+    assert.equal(c.parentElement.tagName, 'LI');
+    assert.equal(c.parentElement.classList.contains('card'), false);
+  }
+
+  const header = await load('content/HeaderPart.svelte');
+  const headerTarget = fresh();
+  header.mount(header.Component, { target: headerTarget, props: { live, actions, tab: 'menu' } });
+  header.flushSync();
+  const menuCards = [...headerTarget.querySelectorAll('.header-part__list .card.page-card')];
+  assert.ok(menuCards.length > 0);
+  for (const c of menuCards) {
+    assert.equal(c.parentElement.tagName, 'LI');
+    assert.equal(c.parentElement.classList.contains('card'), false);
+  }
+
+  const area = await load('shell/AreaList.svelte');
+  const areaTarget = fresh();
+  area.mount(area.Component, { target: areaTarget, props: { live, actions } });
+  area.flushSync();
+  const areaCards = [...areaTarget.querySelectorAll('ul .card')];
+  assert.ok(areaCards.length > 0);
+  for (const c of areaCards) {
+    assert.equal(c.parentElement.tagName, 'LI');
+    assert.equal(c.parentElement.classList.contains('card'), false);
+  }
+
+  const slots = await load('site-settings/CustomCodeSlots.svelte');
+  const slotsTarget = fresh();
+  slots.mount(slots.Component, { target: slotsTarget, props: { live, hint: 'Custom' } });
+  slots.flushSync();
+  const slotCards = [...slotsTarget.querySelectorAll('.custom-code-slots .card')];
+  assert.ok(slotCards.length > 0);
+  for (const c of slotCards) {
+    assert.equal(c.parentElement.tagName, 'LI');
+    assert.equal(c.parentElement.classList.contains('card'), false);
+  }
+  ui.pages = prevPages;
+});
+
+test('ListItem entries in dialogs and menus are list items, not cards', async () => {
+  const { Component, mount, flushSync } = await load('controls/ListItem.svelte');
   const ul = document.createElement('ul');
   document.body.append(ul);
   mount(Component, {
     target: ul,
-    props: { as: 'li', item: { 'data-slot': 'head' }, name: 'Head', go: true },
+    props: { as: 'li', tone: 'dialog', name: 'People', meta: '3 items', go: true },
+  });
+  mount(Component, {
+    target: ul,
+    props: { tone: 'menu', name: 'Title', role: 'menuitem' },
   });
   flushSync();
-  const li = ul.firstElementChild;
-  assert.equal(li.tagName, 'LI');
-  assert.ok(li.classList.contains('list-item-card'));
-  assert.equal(li.dataset.slot, 'head');
-  assert.equal(li.querySelector('li'), null);
+  const dialogItem = ul.querySelector('li.list-item');
+  assert.ok(dialogItem);
+  assert.equal(dialogItem.classList.contains('card'), false);
+  const menuItem = ul.querySelector('.list-item--menu');
+  assert.ok(menuItem);
+  assert.equal(menuItem.classList.contains('card'), false);
 });

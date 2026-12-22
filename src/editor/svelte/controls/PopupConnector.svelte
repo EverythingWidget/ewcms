@@ -21,10 +21,7 @@
     const own = document.querySelector(`[data-popup-source="${CSS.escape(id)}"]`);
     if (own) return own;
     const custom = document.querySelector(`[data-custom-code-slot="${CSS.escape(id)}"]`);
-    if (custom)
-      return custom.matches('.list-item-card')
-        ? custom
-        : custom.querySelector('.list-item-card') || custom;
+    if (custom) return custom.querySelector('.card') || custom;
     if (kind === 'section') {
       return document.querySelector(`.card[data-section="${CSS.escape(id)}"]`);
     }
@@ -32,7 +29,7 @@
   }
 
   function headEl(el) {
-    if (el?.matches?.('.list-item-card, [data-popup-source]')) return el;
+    if (el?.matches?.('.card--entry, [data-popup-source]')) return el;
     return el?.querySelector(kind === 'section' ? '.card__bar' : '.widget-card__open') || el;
   }
 

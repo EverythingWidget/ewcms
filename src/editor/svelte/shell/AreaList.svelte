@@ -1,5 +1,5 @@
 <script>
-  import ListItemCard from '../controls/ListItemCard.svelte';
+  import Card from '../controls/Card.svelte';
   import { GROUPS, menuOf, opensIn } from '../../areas.js';
   import { applyPlace, parseAt } from '../state/at.js';
   import { ui } from '../state/ui.svelte.js';
@@ -51,12 +51,12 @@
 </section>
 
 {#snippet list(areas)}
-  {@const rows = areas.filter((a) => opensIn(a) !== 'dialog')}
+  {@const cards = areas.filter((a) => opensIn(a) !== 'dialog')}
   {@const dialogs = areas.filter((a) => opensIn(a) === 'dialog')}
-  <div class="area-list__rows">
-    {#if rows.length}
+  <div class="area-list__cards">
+    {#if cards.length}
       <ul class="area-list">
-        {#each rows as area (area.id)}<li>{@render card(area)}</li>{/each}
+        {#each cards as area (area.id)}<li>{@render card(area)}</li>{/each}
       </ul>
     {/if}
     {#if dialogs.length}
@@ -69,7 +69,8 @@
 
 {#snippet card(area)}
   {@const dlg = opensIn(area) === 'dialog'}
-  <ListItemCard
+  <Card
+    as="div"
     icon={area.icon}
     name={area.label}
     meta={area.subtitle(counts)}
@@ -95,7 +96,7 @@
     @include heading-caps;
   }
 
-  .area-list__rows {
+  .area-list__cards {
     @include stack(var(--space-3));
   }
 

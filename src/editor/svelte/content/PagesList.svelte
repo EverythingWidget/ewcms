@@ -60,7 +60,7 @@
   let list = $state();
 
   const files = $derived(live.files);
-  const rows = $derived(pageRows(files, live.routes));
+  const cards = $derived(pageRows(files, live.routes));
 
   function show(row) {
     const entry = entryFor(ui.pages, row);
@@ -82,14 +82,14 @@
   // drag only reorders: routes.json's order, never a URL
   const ld = listDrag({
     lists: () => [rowsOf(list, '[data-prow]', 0)],
-    shape: () => rows.map((r) => r.id).join('|'),
+    shape: () => cards.map((r) => r.id).join('|'),
     ondrop: async (d) => {
       if (busy) return;
-      const rest = rows.filter((_, i) => i !== d.j);
+      const rest = cards.filter((_, i) => i !== d.j);
       const before = rest[d.over.to]?.id ?? null;
-      if (before === (rows[d.j + 1]?.id ?? null)) return;
+      if (before === (cards[d.j + 1]?.id ?? null)) return;
       busy = true;
-      await actions.pagesOp({ op: 'order', id: rows[d.j].id, before });
+      await actions.pagesOp({ op: 'order', id: cards[d.j].id, before });
       busy = false;
     },
     scroller: () => list,
@@ -108,8 +108,8 @@
   const drag = $derived(ld.drag);
   const slotBefore = $derived.by(() => {
     if (!drag?.moving) return undefined;
-    const rest = rows.filter((_, i) => i !== drag.j);
-    return drag.over ? (rest[drag.over.to]?.id ?? null) : (rows[drag.j + 1]?.id ?? null);
+    const rest = cards.filter((_, i) => i !== drag.j);
+    return drag.over ? (rest[drag.over.to]?.id ?? null) : (cards[drag.j + 1]?.id ?? null);
   });
 
   const usersOf = (row) =>
@@ -201,9 +201,14 @@
   const askKey = (e) => e.key === 'Escape' && (e.stopPropagation(), (asking = ''));
 </script>
 
-{#snippet row(r, j = -1)}
+{#snippet card(r, j = -1)}
   {@const lifted = j >= 0 && drag?.moving && drag.j === j}
   {@const tag = tagOf(r)}
+  <li
+    class={['pages-list__item', lifted && 'is-lifted']}
+    style={lifted ? `top: ${drag.top}px; translate: 0 ${drag.dy}px` : undefined}
+    data-prow={j >= 0 ? j : undefined}
+  >
   <PageCard
     title={r.title}
     path={r.part ? r.sub : r.path}
@@ -213,7 +218,7 @@
     ondblopen={() => open(r)}
     lead={j >= 0 ? 'grip' : null}
     leadLabel="Move {r.title} (drag: its place in the list; its URL stays)"
-    leadTitle="Drag the row to reorder: the URL stays its slug"
+    leadTitle="Drag the card to reorder: the URL stays its slug"
     unsaved={r.itemTemplate
       ? live.changed(templateFile(r.id), '')
       : r.synced
@@ -222,8 +227,6 @@
     active={isActive(r)}
     sel={sel === r.id}
     {lifted}
-    style={lifted ? `top: ${drag.top}px; translate: 0 ${drag.dy}px` : undefined}
-    data-prow={j >= 0 ? j : undefined}
     onpointerdown={(e) => {
       if (j < 0) return;
       if (e.target.closest('.button, .pages-list__ask, input, select, a, label')) return;
@@ -383,6 +386,7 @@
       {/if}
     {/if}
   </PageCard>
+  </li>
 {/snippet}
 
 {#snippet slot()}
@@ -411,24 +415,24 @@
 
   {#if templatesArea}
     {@render head('Templates', templates.length)}
-    <ul class="pages-list__rows" data-templates>
-      {#each templates as p (p.id)}{@render row(p)}{/each}
+    <ul class="pages-list__cards" data-templates>
+      {#each templates as p (p.id)}{@render card(p)}{/each}
     </ul>
     {#if !templates.length}
       <Hint>No templates yet: a List’s Duplicate makes one.</Hint>
     {/if}
   {:else}
-    <ul class="pages-list__rows" bind:this={list} data-pages>
-      {#each rows as r, j (r.id)}
+    <ul class="pages-list__cards" bind:this={list} data-pages>
+      {#each cards as r, j (r.id)}
         {#if slotBefore === r.id}{@render slot()}{/if}
-        {@render row(r, j)}
+        {@render card(r, j)}
       {/each}
       {#if slotBefore === null}{@render slot()}{/if}
     </ul>
 
     {@render head('Synced sections', synced.length)}
-    <ul class="pages-list__rows" data-synced>
-      {#each synced as p (p.id)}{@render row(p)}{/each}
+    <ul class="pages-list__cards" data-synced>
+      {#each synced as p (p.id)}{@render card(p)}{/each}
     </ul>
     {#if !synced.length}
       <Hint>No synced sections yet: a section’s ⋯ › Make synced makes one.</Hint>
@@ -466,14 +470,14 @@
     color: var(--c-text-faint);
   }
 
-  .pages-list__rows {
+  .pages-list__cards {
     @include stack(var(--space-1));
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .pages-list__rows > :global(.page-card.is-lifted) {
+  .pages-list__cards > .pages-list__item.is-lifted {
     position: absolute;
     inset-inline: 0;
   }

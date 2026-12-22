@@ -25,7 +25,7 @@ test(
       const p = await context.newPage();
       await p.goto(`${dev.url}/?edit`);
       await p.locator('#editor[data-ready="ok"]').waitFor({ timeout: 60000 });
-      await p.locator('.list-item-card__main', { hasText: 'Sources' }).first().click();
+      await p.locator('.card__main', { hasText: 'Sources' }).first().click();
       const info = p.locator('dialog.sources-dialog [aria-label="About Sources"]');
       await info.waitFor();
       await info.click();

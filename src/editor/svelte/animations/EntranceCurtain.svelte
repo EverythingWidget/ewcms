@@ -9,7 +9,7 @@
   import { CURTAIN, CURTAIN_ROWS, TOTAL_MAX, curtainEdits } from './entrance-curtain.js';
   import { ANIMATIONS } from '../../../render/content/files.js';
   import InfoHelp from '../controls/InfoHelp.svelte';
-  import ListItemCard from '../controls/ListItemCard.svelte';
+  import Card from '../controls/Card.svelte';
   import SettingsPopup from '../controls/SettingsPopup.svelte';
   import { createPopup } from '../../lib/widget-popup.js';
 
@@ -33,8 +33,8 @@
   const stepsOpen = $derived(ui.sections[STEPS_ID] ?? false);
   const toggleSteps = () => (ui.sections[STEPS_ID] = !stepsOpen);
   const closeSteps = () => (ui.sections[STEPS_ID] = false);
-  const rowEl = () =>
-    document.querySelector(`[data-popup-source="${STEPS_ID}"]`)?.querySelector('.list-item-card') ??
+  const cardEl = () =>
+    document.querySelector(`[data-popup-source="${STEPS_ID}"]`)?.querySelector('.card') ??
     null;
   const curtainSchema = $derived(
     curtainFormSchema(ANIMATIONS, CURTAIN, { total: value('/total'), ease: shared }),
@@ -67,7 +67,8 @@
 
 <div class="entrance-curtain__fields">
   <div class="entrance-curtain__steps" data-popup-source={STEPS_ID}>
-    <ListItemCard
+    <Card
+      as="div"
       icon="sliders"
       name="Step timings"
       meta={`8 steps · ${individual ? 'individual eases' : 'shared ease'}`}
@@ -88,7 +89,7 @@
     showLocate={false}
     {popup}
     onclose={closeSteps}
-    card={rowEl}
+    card={cardEl}
   >
     <div class="entrance-curtain__steps-body">
       <InfoHelp label="About Step timings" help="curtainSteps" />
