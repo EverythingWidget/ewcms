@@ -89,6 +89,21 @@
     padding: 0;
     accent-color: var(--smart-focus);
   }
+  input[type='file'].cform__input {
+    padding: 10px 12px;
+    cursor: pointer;
+    &::file-selector-button {
+      margin-inline-end: 12px;
+      padding: 6px 12px;
+      border: 1px solid var(--form-border, var(--color-line));
+      border-radius: var(--radius);
+      background: transparent;
+      color: var(--color-text);
+      font: inherit;
+      font-size: 14px;
+      cursor: pointer;
+    }
+  }
   textarea.cform__input {
     resize: vertical;
     min-height: 144px;

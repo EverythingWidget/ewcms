@@ -224,7 +224,7 @@ test('the widget: where it sends, its form, its validation', () => {
       'section 1, widget 1 (Contact form): field 1: "name" must be lowercase letters, digits, - or _ (e.g. "phone")',
       'section 1, widget 1 (Contact form): field 2: a "select" (Dropdown) field needs "options" (comma-separated)',
       'section 1, widget 1 (Contact form): field 3: another field is called "topic"',
-      'section 1, widget 1 (Contact form): field 3: "type" "fax" is not a field type: use one of text, email, tel, textarea, select, date, number, checkbox, checkbox-group, radio',
+      'section 1, widget 1 (Contact form): field 3: "type" "fax" is not a field type: use one of text, email, tel, textarea, select, date, number, checkbox, checkbox-group, radio, file',
       'section 1, widget 1 (Contact form): field 3: "required" must be true or false',
       'section 1, widget 1 (Contact form): needs a field named "email" of type email: replies go there',
     ],
@@ -343,7 +343,7 @@ test('the check names an unknown or missing field type, and a radio without opti
       ],
     }),
   );
-  const allowed = 'text, email, tel, textarea, select, date, number, checkbox, checkbox-group, radio';
+  const allowed = 'text, email, tel, textarea, select, date, number, checkbox, checkbox-group, radio, file';
   assert.deepEqual(problems, [
     `${W}field 2: "type" "upload" is not a field type: use one of ${allowed}`,
     `${W}field 3: "type" is missing: use one of ${allowed}`,
@@ -699,4 +699,168 @@ test('submitting repeated checkbox-group values to contact function emails every
   assert.deepEqual(await res.json(), { ok: true });
   const { text } = JSON.parse(calls[0].init.body);
   assert.match(text, /paradontologie:\nParodontale behandeling\nRecessiebedekking\n/);
+});
+
+test('a file field renders <input type="file" name="attachments" multiple> and sets enctype="multipart/form-data"', () => {
+  const fields = [
+    { name: 'email', type: 'email', label: 'Email', required: true },
+    { name: 'attachments', type: 'file', label: 'Attachments', required: true },
+  ];
+  const page = parsed(renderForm({ fields }));
+  assert.equal(page.attrs('form').enctype, 'multipart/form-data');
+  const input = page.attrs('input[name="attachments"]');
+  assert.equal(input.type, 'file');
+  assert.ok('multiple' in input);
+  assert.ok('required' in input);
+  assert.deepEqual(checkContent('pages/pag-t161.json', formPage({ fields })), []);
+});
+
+test('a required file field with no file chosen shows the required message and is not sent', async () => {
+  const fields = [
+    { name: 'email', type: 'email', label: 'Email', required: true },
+    { name: 'attachments', type: 'file', label: 'Attachments', required: true },
+  ];
+  const page = livePage({ fields });
+  try {
+    page.el('[name="email"]').value = 'ann@example.com';
+    const fileInput = page.el('[name="attachments"]');
+    Object.defineProperty(fileInput, 'files', { value: [], configurable: true });
+    await page.submit();
+    assert.equal(page.el('#contact-wdg-161-attachments-error').textContent, 'Please fill this in.');
+    assert.equal(fileInput.getAttribute('aria-invalid'), 'true');
+    assert.equal(page.el('.cform__status').textContent, '');
+    Object.defineProperty(fileInput, 'files', {
+      value: [new File([new Uint8Array(100)], 'xray.pdf', { type: 'application/pdf' })],
+      configurable: true,
+    });
+    await page.submit();
+    assert.equal(page.el('#contact-wdg-161-attachments-error').textContent, '');
+    assert.notEqual(fileInput.getAttribute('aria-invalid'), 'true');
+    assert.match(page.el('.cform__status').textContent, /Thank you!/);
+  } finally {
+    page.restore();
+  }
+});
+
+test('a file up to 20 MB is accepted and a file larger than 20 MB is rejected before sending', async () => {
+  const fields = [
+    { name: 'email', type: 'email', label: 'Email', required: true },
+    { name: 'attachments', type: 'file', label: 'Attachments', required: false },
+  ];
+  const page = livePage({ fields });
+  try {
+    page.el('[name="email"]').value = 'ann@example.com';
+    const fileInput = page.el('[name="attachments"]');
+    const twentyMb = 20 * 1024 * 1024;
+    Object.defineProperty(fileInput, 'files', {
+      value: [{ name: 'too-big.jpg', size: twentyMb + 1 }],
+      configurable: true,
+    });
+    await page.submit();
+    assert.match(page.el('#contact-wdg-161-attachments-error').textContent, /too big.*max 20 MB/i);
+    assert.equal(fileInput.getAttribute('aria-invalid'), 'true');
+    assert.equal(page.el('.cform__status').textContent, '');
+
+    Object.defineProperty(fileInput, 'files', {
+      value: [{ name: 'exact.jpg', size: twentyMb }],
+      configurable: true,
+    });
+    await page.submit();
+    assert.equal(page.el('#contact-wdg-161-attachments-error').textContent, '');
+    assert.notEqual(fileInput.getAttribute('aria-invalid'), 'true');
+    assert.match(page.el('.cform__status').textContent, /Thank you!/);
+  } finally {
+    page.restore();
+  }
+});
+
+test('a multipart submission with xray.pdf to contact function sends it in Resend attachments', async () => {
+  const { calls, fetch } = mockFetch();
+  const body = new FormData();
+  body.set('_page', '/contact/');
+  body.set('_t', String(NOW - 10_000));
+  body.set('email', 'ann@example.com');
+  body.set('message', 'See attached');
+  body.append('attachments', new File([new Uint8Array([1, 2, 3, 4])], 'xray.pdf', { type: 'application/pdf' }));
+
+  const res = await handleContact(
+    new Request('https://example.com/api/contact', {
+      method: 'POST',
+      headers: { accept: 'application/json' },
+      body,
+    }),
+    ENV,
+    { fetch, now: NOW },
+  );
+  assert.equal(res.status, 200);
+  assert.equal(calls.length, 1);
+  const mail = JSON.parse(calls[0].init.body);
+  assert.equal(mail.attachments.length, 1);
+  assert.equal(mail.attachments[0].filename, 'xray.pdf');
+  assert.equal(mail.attachments[0].content_type, 'application/pdf');
+  assert.equal(mail.attachments[0].content, 'AQIDBA==');
+});
+
+test('a 15 MB image resized to 2 MB by env.IMAGES is attached in the Resend request', async () => {
+  const { calls, fetch } = mockFetch();
+  const fifteenMb = 15 * 1024 * 1024;
+  const twoMb = 2 * 1024 * 1024;
+  const imagesBinding = {
+    async info() {
+      return { width: 5000, height: 4000, format: 'image/jpeg' };
+    },
+    input() {
+      return {
+        transform() {
+          return this;
+        },
+        async output(outputOpts) {
+          return {
+            response() {
+              return new Response(new Uint8Array(twoMb).fill(0xab), {
+                headers: { 'Content-Type': outputOpts.format },
+              });
+            },
+          };
+        },
+      };
+    },
+  };
+
+  const body = new FormData();
+  body.set('_page', '/contact/');
+  body.set('_t', String(NOW - 10_000));
+  body.set('email', 'ann@example.com');
+  body.set('message', 'Big photo');
+  body.append('attachments', new File([new Uint8Array(fifteenMb).fill(0x42)], 'carpet.png', { type: 'image/png' }));
+
+  const res = await handleContact(
+    new Request('https://example.com/api/contact', {
+      method: 'POST',
+      headers: { accept: 'application/json' },
+      body,
+    }),
+    { ...ENV, IMAGES: imagesBinding },
+    { fetch, now: NOW },
+  );
+  assert.equal(res.status, 200);
+  assert.equal(calls.length, 1);
+  const mail = JSON.parse(calls[0].init.body);
+  assert.equal(mail.attachments.length, 1);
+  assert.equal(mail.attachments[0].filename, 'carpet.jpg');
+  assert.equal(mail.attachments[0].content_type, 'image/jpeg');
+  assert.equal(Buffer.from(mail.attachments[0].content, 'base64').byteLength, twoMb);
+});
+
+test('content check reports a file field in a form whose target is the email link', () => {
+  const fields = [
+    { name: 'email', type: 'email', label: 'Email', required: true },
+    { name: 'attachments', type: 'file', label: 'Attachments', required: false },
+  ];
+  const problems = checkContent(
+    'pages/pag-t161.json',
+    formPage({ fields, config: { target: 'email' } }),
+  );
+  assert.equal(problems.length, 1);
+  assert.match(problems[0], /file.*email link|mailto/i);
 });

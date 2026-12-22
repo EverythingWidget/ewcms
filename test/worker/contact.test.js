@@ -657,3 +657,64 @@ test('generic /api/contact keeps every checked value of a checkbox-group, each o
     /paradontologie:\nParodontale behandeling\nRecessiebedekking/,
   );
 });
+
+test('generic /api/contact attaches xray.pdf from a multipart submission', async () => {
+  const email = createEmailMock();
+  const form = new FormData();
+  form.set('email', 'ann@example.com');
+  form.set('message', 'Please review');
+  form.append('attachments', makeFile('xray.pdf', 1024, 'application/pdf'));
+
+  const res = await worker.fetch(
+    new Request('https://forms.example.com/api/contact', {
+      method: 'POST',
+      headers: { Accept: 'application/json' },
+      body: form,
+    }),
+    {
+      EMAIL: email.binding,
+      CONTACT_TO: 'info@example.com',
+      FROM_EMAIL: 'noreply@example.com',
+    },
+  );
+  assert.equal(res.status, 200);
+  assert.equal(email.sent.length, 1);
+  assert.equal(email.sent[0].attachments.length, 1);
+  assert.equal(email.sent[0].attachments[0].filename, 'xray.pdf');
+  assert.equal(email.sent[0].attachments[0].type, 'application/pdf');
+});
+
+test('generic /api/contact resizes a 15 MB image to 2 MB before checking the 12 MB total budget', async () => {
+  const email = createEmailMock();
+  const fifteenMb = 15 * 1024 * 1024;
+  const twoMb = 2 * 1024 * 1024;
+  const images = createImagesMock({
+    infoBySize: () => ({ width: 5000, height: 4000, format: 'image/png' }),
+    outputSizeForAttempt: () => twoMb,
+  });
+
+  const form = new FormData();
+  form.set('email', 'ann@example.com');
+  form.set('message', 'Large image');
+  form.append('attachments', makeFile('photo.png', fifteenMb, 'image/png'));
+
+  const res = await worker.fetch(
+    new Request('https://forms.example.com/api/contact', {
+      method: 'POST',
+      headers: { Accept: 'application/json' },
+      body: form,
+    }),
+    {
+      EMAIL: email.binding,
+      IMAGES: images.binding,
+      CONTACT_TO: 'info@example.com',
+      FROM_EMAIL: 'noreply@example.com',
+    },
+  );
+  assert.equal(res.status, 200);
+  assert.equal(email.sent.length, 1);
+  assert.equal(email.sent[0].attachments.length, 1);
+  assert.equal(email.sent[0].attachments[0].filename, 'photo.jpg');
+  assert.equal(email.sent[0].attachments[0].type, 'image/jpeg');
+  assert.equal(Buffer.from(email.sent[0].attachments[0].content, 'base64').byteLength, twoMb);
+});

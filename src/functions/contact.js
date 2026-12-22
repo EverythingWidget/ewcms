@@ -1,3 +1,5 @@
+import { processAttachments } from '../../worker/contact/images.js';
+
 export const MIN_SECONDS = 3;
 const MAX_FIELDS = 30;
 const MAX_LENGTH = 5000;
@@ -17,17 +19,24 @@ async function readBody(request) {
   const type = request.headers.get('content-type') || '';
   if (type.includes('application/json')) {
     const data = await request.json();
-    return Object.fromEntries(
-      Object.entries(data || {}).map(([k, v]) => [k, stringifyField(v)]),
-    );
+    return {
+      data: Object.fromEntries(
+        Object.entries(data || {}).map(([k, v]) => [k, stringifyField(v)]),
+      ),
+      files: [],
+    };
   }
-  const data = await request.formData();
-  const out = {};
-  for (const [k, v] of data) {
-    if (typeof v !== 'string') continue;
-    out[k] = Object.hasOwn(out, k) ? `${out[k]}\n${v}` : v;
+  const form = await request.formData();
+  const data = {};
+  const files = [];
+  for (const [k, v] of form) {
+    if (typeof v === 'string') {
+      data[k] = Object.hasOwn(data, k) ? `${data[k]}\n${v}` : v;
+    } else if (v && typeof v.arrayBuffer === 'function' && Number(v.size || 0) > 0) {
+      files.push(v);
+    }
   }
-  return out;
+  return { data, files };
 }
 
 function isSitePath(p, request) {
@@ -61,8 +70,9 @@ export async function handleContact(
   { fetch: send = fetch, now = Date.now(), log = console } = {},
 ) {
   let data;
+  let files;
   try {
-    data = await readBody(request);
+    ({ data, files } = await readBody(request));
   } catch {
     return answer(request, { ok: false, error: 'unreadable' }, 400, {});
   }
@@ -86,7 +96,7 @@ export async function handleContact(
   if (!EMAIL.test(email) || email.length > 254) problems.email = 'invalid';
   if (fields.length > MAX_FIELDS) problems._form = 'too many fields';
   for (const [k, v] of fields) if (v.length > MAX_LENGTH) problems[k] = 'too long';
-  if (!fields.some(([k, v]) => k !== 'email' && !checkboxes.includes(k) && v.trim()))
+  if (!fields.some(([k, v]) => k !== 'email' && !checkboxes.includes(k) && v.trim()) && !files.length)
     problems._form = 'empty';
   if (Object.keys(problems).length) return failed({ error: 'invalid', fields: problems }, 400);
 
@@ -112,6 +122,14 @@ export async function handleContact(
     return failed({ error: 'not configured' }, 500);
   }
 
+  const attachments = (await processAttachments(files, env.IMAGES)).map(
+    ({ filename, content, type }) => ({
+      filename,
+      content,
+      content_type: type,
+    }),
+  );
+
   const about = oneLine(data.subject || data.name || email).slice(0, 120);
   const text = [
     ...fields.map(([k, v]) => `${k}:\n${v.trim()}\n`),
@@ -132,6 +150,7 @@ export async function handleContact(
         reply_to: email,
         subject: `Contact form: ${about}`,
         text,
+        ...(attachments.length ? { attachments } : {}),
       }),
     });
     if (!res.ok) {

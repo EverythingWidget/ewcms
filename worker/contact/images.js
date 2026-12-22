@@ -132,16 +132,16 @@ async function resizeImageAttachment(file, rawBytes, imagesBinding) {
 
 export async function processAttachments(files, imagesBinding) {
   const attachments = [];
-  let totalRawBytes = 0;
+  let totalBytes = 0;
 
   for (const file of files) {
     if (!file || typeof file.arrayBuffer !== 'function') continue;
     const rawSize = Number(file.size || 0);
     if (rawSize <= 0) continue;
-    if (totalRawBytes + rawSize > MAX_TOTAL_ATTACHMENT_BYTES) continue;
-    totalRawBytes += rawSize;
 
     const rawBytes = new Uint8Array(await file.arrayBuffer());
+    if (rawBytes.byteLength <= 0) continue;
+
     let prepared = null;
 
     if (imagesBinding && isRasterImageFile(file)) {
@@ -155,6 +155,10 @@ export async function processAttachments(files, imagesBinding) {
         bytes: rawBytes,
       };
     }
+
+    const preparedSize = prepared.bytes.byteLength;
+    if (preparedSize <= 0 || totalBytes + preparedSize > MAX_TOTAL_ATTACHMENT_BYTES) continue;
+    totalBytes += preparedSize;
 
     attachments.push({
       filename: prepared.filename,

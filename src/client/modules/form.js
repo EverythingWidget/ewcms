@@ -1,6 +1,8 @@
 import { CORE_STRINGS } from '../../render/content/strings.js';
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const WHOLE_NUMBER = /^-?\d+$/;
+const MAX_FILE_BYTES = 20 * 1024 * 1024;
+const FILE_TOO_BIG = 'File is too big (max 20 MB).';
 const TURNSTILE = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
 let turnstileScript = null;
 
@@ -40,7 +42,15 @@ function valueOf(form, el) {
   return el.value;
 }
 
+const filesOf = (el) => (el.files ? [...el.files] : []);
+
 function problem(form, el) {
+  if (el.type === 'file') {
+    const files = filesOf(el);
+    if (isRequired(el) && !files.length) return form.dataset.required || CORE_STRINGS.form.required;
+    if (files.some((f) => Number(f?.size || 0) > MAX_FILE_BYTES)) return FILE_TOO_BIG;
+    return '';
+  }
   const value = valueOf(form, el).trim();
   if (isRequired(el) && !value) return form.dataset.required || CORE_STRINGS.form.required;
   if (el.type === 'email' && value && !EMAIL.test(value))
@@ -112,6 +122,10 @@ function enhance(form) {
     inputs.includes(e.target) &&
     e.target.getAttribute('aria-invalid') === 'true' &&
     mark(form, e.target);
+  const onChange = (e) =>
+    inputs.includes(e.target) &&
+    (e.target.type === 'file' || e.target.getAttribute('aria-invalid') === 'true') &&
+    mark(form, e.target);
 
   async function onSubmit(e) {
     e.preventDefault();
@@ -148,10 +162,12 @@ function enhance(form) {
   form.addEventListener('submit', onSubmit);
   form.addEventListener('focusout', onBlur);
   form.addEventListener('input', onInput);
+  form.addEventListener('change', onChange);
   return () => {
     form.removeEventListener('submit', onSubmit);
     form.removeEventListener('focusout', onBlur);
     form.removeEventListener('input', onInput);
+    form.removeEventListener('change', onChange);
     if (widgetId !== null) window.turnstile?.remove(widgetId);
   };
 }

@@ -14,6 +14,7 @@ export const FIELD_TYPES = [
   ['checkbox', 'Checkbox'],
   ['checkbox-group', 'Checkbox group'],
   ['radio', 'Radio'],
+  ['file', 'File upload'],
 ];
 const HAS_OPTIONS = ['select', 'radio', 'checkbox-group'];
 const HAS_PLACEHOLDER = ['text', 'email', 'tel', 'textarea', 'number'];
@@ -48,6 +49,11 @@ export function formTarget(site, s) {
       'a form sends by email link, but site.json "email" is not set to an address: add "email": "you@example.com" (or use the Cloudflare function: leave "target" out)',
       'form',
     );
+  if (Array.isArray(s?.fields) && s.fields.some((f) => f?.type === 'file'))
+    warnProblem(
+      'a form with a "file" field sends by email link (mailto), which cannot send files: use the Cloudflare function or an external endpoint',
+      'form',
+    );
   return { mode: 'email', action: `mailto:${site?.email || ''}` };
 }
 
@@ -66,6 +72,8 @@ function input(f, id, ctx) {
     ` autocomplete="${AUTOCOMPLETE[f.name] || 'off'}"`,
     ` aria-describedby="${id}-error"`,
   ].join('');
+  if (f.type === 'file')
+    return html`<input type="file" id="${id}" name="${name}" class="cform__input" multiple${f.required ? ' required' : ''} aria-describedby="${id}-error" />`;
   if (f.type === 'checkbox')
     return html`<input type="checkbox" id="${id}" name="${name}" class="cform__input" value="yes"${f.required ? ' required' : ''} aria-describedby="${id}-error" />`;
   if (f.type === 'textarea') return html`<textarea ${attrs} rows="6"></textarea>`;
@@ -244,6 +252,10 @@ export const form = {
       out.push(
         '"config.thankYouPage" must be a page: { "page": "pag-…" } (the page shown after a good send)',
       );
+    if (s.config?.target === 'email' && list.some((f) => f.type === 'file'))
+      out.push(
+        'a "file" field cannot be sent with an email link (mailto): use the Cloudflare function or an external endpoint',
+      );
     if (!list.some((f) => f.name === 'email' && f.type === 'email'))
       out.push('needs a field named "email" of type email: replies go there');
     return out;
@@ -259,7 +271,14 @@ export const form = {
     const checkboxes = fields.filter((f) => f.type === 'checkbox').map((f) => esc(f.name));
     const label = (f, i) =>
       html`<span ${widget.ed(['fields', i, 'label'])}>${esc(f.label || f.name)}</span>${f.required ? html`<span class="cform__req" aria-hidden="true"> *</span>` : ''}`;
-    const formEl = html`<form class="cform" id="${id}" method="post" action="${esc(action)}"${mode === 'email' ? ' enctype="text/plain"' : ''} data-contact="${mode}"${msg('success')}${msg('error')}${msg('required')}${msg('invalid')}${msg('sending')}${thanks ? ` data-thank-you-page="${esc(thanks)}"` : ''}>
+    const hasFile = fields.some((f) => f.type === 'file');
+    const enctype =
+      mode === 'email'
+        ? ' enctype="text/plain"'
+        : hasFile
+          ? ' enctype="multipart/form-data"'
+          : '';
+    const formEl = html`<form class="cform" id="${id}" method="post" action="${esc(action)}"${enctype} data-contact="${mode}"${msg('success')}${msg('error')}${msg('required')}${msg('invalid')}${msg('sending')}${thanks ? ` data-thank-you-page="${esc(thanks)}"` : ''}>
         ${fields.map((f, i) =>
           f.type === 'radio'
             ? radios(f, `${id}-${esc(f.name)}`, label(f, i))
