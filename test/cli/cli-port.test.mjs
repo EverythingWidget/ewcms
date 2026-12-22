@@ -106,12 +106,13 @@ test(
   'ewcms dev --port auto with 5300 taken serves on a later free port and prints that URL',
   { timeout: 60000 },
   async () => {
+    const autoBase = 5300;
     let holder;
     for (let i = 0; i < 200 && !holder; i++) {
       const candidate = net.createServer();
       const bound = await new Promise((done) => {
         candidate.once('error', () => done(false));
-        candidate.listen(5300, () => done(true));
+        candidate.listen(autoBase, () => done(true));
       });
       if (bound) holder = candidate;
       else await new Promise((r) => setTimeout(r, 100));
