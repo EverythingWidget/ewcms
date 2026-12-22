@@ -63,14 +63,14 @@ const files = (more = {}) =>
     ...more,
   });
 
-test("one row per page, flat, in routes.json's order, each with its slug's path", () => {
+test("one card per page, flat, in routes.json's order, each with its slug's path", () => {
   const f = files();
-  const rows = pageCards(f);
+  const cards = pageCards(f);
   assert.deepEqual(
-    rows.map((r) => r.path),
+    cards.map((c) => c.path),
     Object.keys(f['routes.json'].routes),
   );
-  const by = (path) => rows.find((r) => r.path === path);
+  const by = (path) => cards.find((c) => c.path === path);
   assert.deepEqual(
     [by('/photography/people/').title, by('/photography/people/').template],
     ['People', false],
@@ -81,24 +81,24 @@ test("one row per page, flat, in routes.json's order, each with its slug's path"
     ['pag-pslg', 'photography/people/[person]', true, 1],
   );
   assert.deepEqual(tagOf(param), { text: 'per item · 1', warn: false });
-  assert.equal(rows.filter((r) => r.slug.startsWith('photography/people/[')).length, 1);
+  assert.equal(cards.filter((c) => c.slug.startsWith('photography/people/[')).length, 1);
   assert.deepEqual(
-    rows
-      .filter((r) => r.linked)
-      .map((r) => r.id)
+    cards
+      .filter((c) => c.linked)
+      .map((c) => c.id)
       .sort(),
     ['pag-abou', 'pag-home', 'pag-peop', 'pag-phot', 'pag-plac'],
   );
   assert.deepEqual(
-    rows
-      .filter((r) => r.fixed)
-      .map((r) => r.slug)
+    cards
+      .filter((c) => c.fixed)
+      .map((c) => c.slug)
       .sort(),
     ['404', 'home'],
   );
 });
 
-test("a [param] row counts the pages it builds: none without items, or when its main widget can't decide", () => {
+test("a [param] card counts the pages it builds: none without items, or when its main widget can't decide", () => {
   const count = (f) => pageCards(f).find((r) => r.template).count;
   assert.equal(count(files()), 1);
   assert.equal(count(files({ 'sources/people.json': { version: 1, items: [] } })), 0);
@@ -111,7 +111,7 @@ test("a [param] row counts the pages it builds: none without items, or when its 
   assert.equal(count(broken), 0);
 });
 
-test("a row opens its page by id: the page's entry, a [param] page's entry, a site part", () => {
+test("a card opens its page by id: the page's entry, a [param] page's entry, a site part", () => {
   const PAGES = [
     { kind: 'page', pid: 'pag-home', path: '/', title: 'Home' },
     { kind: 'page', pid: 'pag-peop', path: '/photography/people/', title: 'People' },
@@ -124,14 +124,14 @@ test("a row opens its page by id: the page's entry, a [param] page's entry, a si
     },
     { kind: 'part', id: 'header', title: 'Header' },
   ];
-  const rows = pageCards(files());
-  const row = (slug) => rows.find((r) => r.slug === slug);
-  assert.equal(entryFor(PAGES, row('home')).title, 'Home');
-  assert.equal(entryFor(PAGES, row('photography/people')).title, 'People');
-  assert.equal(entryFor(PAGES, row('photography/people/[person]')).template, 'pag-pslg');
+  const cards = pageCards(files());
+  const card = (slug) => cards.find((c) => c.slug === slug);
+  assert.equal(entryFor(PAGES, card('home')).title, 'Home');
+  assert.equal(entryFor(PAGES, card('photography/people')).title, 'People');
+  assert.equal(entryFor(PAGES, card('photography/people/[person]')).template, 'pag-pslg');
   assert.equal(entryFor(PAGES, { id: 'header', part: true }).title, 'Header');
   const stale = PAGES.map((p) => (p.pid === 'pag-peop' ? { ...p, path: '/was/people/' } : p));
-  assert.equal(entryFor(stale, row('photography/people')).path, '/was/people/');
+  assert.equal(entryFor(stale, card('photography/people')).path, '/was/people/');
 });
 
 test('the menu: a page linked once at the top, by id; unlinking promotes its dropdown', () => {
@@ -191,14 +191,14 @@ test('the selection holds the page id: a slug change keeps the page selected, no
   assert.equal(pageShowing(entries('/about/'), '/nope/').pid, 'pag-home');
 });
 
-test('a page row shows the default language’s own slug when the page has one (slugOfPage)', () => {
+test('a page card shows the default language’s own slug when the page has one (slugOfPage)', () => {
   const files = {
     ...routed({ home: page('pag-home', 'Home'), about: page('pag-abou', 'About') }),
     'lang/routes.json': { version: 1, slugs: { 'pag-abou': 'over-ons', 'pag-home': 'begin' } },
   };
-  const rows = pageCards(files);
-  assert.equal(rows.find((r) => r.id === 'pag-abou').path, '/over-ons/');
-  assert.equal(rows.find((r) => r.id === 'pag-home').path, '/');
+  const cards = pageCards(files);
+  assert.equal(cards.find((c) => c.id === 'pag-abou').path, '/over-ons/');
+  assert.equal(cards.find((c) => c.id === 'pag-home').path, '/');
   assert.equal(slugOfPage(files, 'pag-abou'), 'over-ons');
   assert.equal(slugOfPage(files, 'pag-none'), null);
 });

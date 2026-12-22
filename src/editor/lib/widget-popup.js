@@ -12,9 +12,9 @@ export function clampPos({ left, top }, { vw, vh, w = POP_W, h = 0 }) {
   };
 }
 
-export function anchorPos({ panel, row, vw, vh, h = 0 }) {
+export function anchorPos({ panel, card, vw, vh, h = 0 }) {
   const left = (panel?.left ?? vw) - GAP - POP_W;
-  const top = row?.top ?? (panel?.top ?? 0) + 120;
+  const top = card?.top ?? (panel?.top ?? 0) + 120;
   return clampPos({ left, top }, { vw, vh, h });
 }
 

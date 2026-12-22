@@ -13,7 +13,7 @@
   <Variant label="Panel" note="Toolbar, a page open in Pages (head, tabs), body, footer">
     <Panel height="760px" changes={2}>
       <SectionCard {live} at={0} />
-      <SectionCard {live} at={1} changed hover open hoverRow={0} />
+      <SectionCard {live} at={1} changed hover open hoverWidget={0} />
       <SectionCard {live} at={3} />
     </Panel>
   </Variant>

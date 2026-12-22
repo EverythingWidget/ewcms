@@ -5,7 +5,7 @@
     live      sampleLive() (one per mock)       at       its index in the sample page
     selected  the selected card (white 70% border; its buttons 100%)
     hover     drawn hovered (white 40% border; its buttons 100%)
-    open      its widgets open inside the card   hoverRow that widget row drawn hovered (0, 1, …)
+    open      its widgets open inside the card   hoverWidget that widget card drawn hovered (0, 1, …)
     changed   the unsaved dot after the title (the real card's `unsaved`)
     red       its delete confirm (the real one: over the card, red border)
   Buttons rest at 30% (a hidden widget's eye-slash 100%, ⋯ while its menu is open), as built.
@@ -20,7 +20,7 @@
     selected = false,
     hover = false,
     open = false,
-    hoverRow = -1,
+    hoverWidget = -1,
     changed = false,
     red = false,
   } = $props();
@@ -29,13 +29,12 @@
   // writable: the card's own Cancel / Delete clear it
   let deleting = $derived(red ? sections[at]?.id : '');
 
-  // a widget row drawn hovered (its buttons 100%)
-  const rowHover = (el) => {
-    el.querySelectorAll('.widget-card')[hoverRow]?.classList.add('kit-hover');
+  const widgetHover = (el) => {
+    el.querySelectorAll('.widget-card')[hoverWidget]?.classList.add('kit-hover');
   };
 </script>
 
-<div class={['kit-card', hover && 'kit-card--hover']} {@attach rowHover}>
+<div class={['kit-card', hover && 'kit-card--hover']} {@attach widgetHover}>
   <RealCard
     {live}
     file={FILE}

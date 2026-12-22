@@ -17,15 +17,15 @@ function out(side) {
   return side === 'left' ? -1 : 1;
 }
 
-export function connect(row, head, pop, bounds) {
-  if (!row || !head || !pop || !bounds) return null;
+export function connect(source, head, pop, bounds) {
+  if (!source || !head || !pop || !bounds) return null;
   const pairs = [
     ['left', 'left'],
     ['left', 'right'],
   ];
   let best = null;
   for (const [rs, hs] of pairs) {
-    const a = mid(row, rs);
+    const a = mid(source, rs);
     const b = mid(head, hs);
     const dx = b.x - a.x;
     const dy = b.y - a.y;
@@ -39,7 +39,7 @@ export function connect(row, head, pop, bounds) {
     } else if (!faces) {
       penalty += 400;
     }
-    const hidden = inside(a, pop) || inside(b, row) ? 1e4 : 0;
+    const hidden = inside(a, pop) || inside(b, source) ? 1e4 : 0;
     const score = Math.abs(dx) + Math.abs(dy) * 0.1 + penalty + hidden;
     if (!best || score < best.score) best = { rs, hs, a, b, score };
   }
@@ -77,7 +77,7 @@ export function pathFromPair({ a, b, rs, hs }, { stub = STUB, ring = RING } = {}
   return { d, a, e, p1, p2, rs, hs, straight };
 }
 
-export function connectorPath(row, head, pop, bounds, opts) {
-  const pair = connect(row, head, pop, bounds);
+export function connectorPath(source, head, pop, bounds, opts) {
+  const pair = connect(source, head, pop, bounds);
   return pair ? pathFromPair(pair, opts) : null;
 }

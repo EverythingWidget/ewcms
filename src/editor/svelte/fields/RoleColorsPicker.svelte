@@ -76,7 +76,7 @@
       <button
         type="button"
         role="radio"
-        class={['role-colors-picker__row', on && 'is-selected', on && following && 'is-following']}
+        class={['role-colors-picker__list-item', on && 'is-selected', on && following && 'is-following']}
         aria-checked={on}
         tabindex={on ? 0 : -1}
         onclick={() => write(name)}
@@ -102,7 +102,7 @@
     gap: var(--space-1);
   }
 
-  .role-colors-picker__row {
+  .role-colors-picker__list-item {
     display: flex;
     align-items: center;
     gap: var(--space-2);
@@ -125,13 +125,13 @@
       background: var(--field-hover);
     }
 
-    // picked: normal row background, marked by the focus ring only
+    // picked: normal list item background, marked by the focus ring only
     &.is-selected {
       box-shadow: var(--focus-ring);
       color: var(--c-text-strong);
     }
 
-    // unset: the site's row shows as picked, but only as a dashed outline
+    // unset: the site's list item shows as picked, but only as a dashed outline
     &.is-following {
       box-shadow: none;
       outline: 1px dashed var(--c-text-faint);

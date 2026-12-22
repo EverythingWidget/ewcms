@@ -124,7 +124,7 @@
       {props.length === 1 ? 'property' : 'properties'}<InfoHelp label="About properties"
         ><b>Properties</b>: what every item of this source has, such as a title, an image or a
         price. A property’s key is made from its label when it is added and fixed after: templates
-        use it. Drag a row’s grip to change the order the editor shows them in.</InfoHelp
+        use it. Drag a list item’s grip to change the order the editor shows them in.</InfoHelp
       ></span
     >
     <Button icon="plus" disabled={adding || !hasSchema} onclick={() => (adding = true)}>Add</Button>

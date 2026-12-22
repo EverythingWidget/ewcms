@@ -29,7 +29,7 @@ Read only when a mock restyles something: the rules every mock follows, and how 
   the tab's section toolbar (`SectionToolbar.svelte`), a row under the tab line for the
   selected card: + Add widget, gear (the section's settings), ↑ / ↓, trash, ⋯ (Hide/Show
   section, Duplicate). 12px inside the card on every side.
-- Its widgets are always shown under the title: 48px rows. A row opens that widget's settings,
+- Its widgets are always shown under the title: 48px cards. A card opens that widget's settings,
   as a click on the widget in the preview does.
 - A click on the card selects it (white 70% border, its section shown in the preview); a
   double click, or the toolbar's gear, opens its settings (one level: ← Back, Locate, the settings card).
@@ -46,7 +46,7 @@ Read only when a mock restyles something: the rules every mock follows, and how 
   delete that can't be undone or affects other pages or URLs (a page, a shared Sources or Media
   item): the question, then Cancel (a normal Button) and Delete (the shared danger Button, 32px),
   focus on Cancel (#63).
-- Cards: top level (section, Settings, pages list rows) `--radius-lg` 12px; nested (widget
-  rows) `--radius-md` 8px. A collapsible card's caret is at its bar's right end.
+- Cards: top level (section, Settings, pages list cards) `--radius-lg` 12px; nested (widget
+  cards) `--radius-md` 8px. A collapsible card's caret is at its bar's right end.
 
 ![Section card states](section-card-states.png)

@@ -6,7 +6,7 @@ const mem = () => {
   const m = new Map();
   return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v) };
 };
-const at = { panel: { left: 1028, top: 12 }, row: { top: 340 }, vw: 1440, vh: 900, h: 400 };
+const at = { panel: { left: 1028, top: 12 }, card: { top: 340 }, vw: 1440, vh: 900, h: 400 };
 
 test('open, swap, close: one pop-up, its id', () => {
   const p = createPopup(mem());
@@ -16,14 +16,14 @@ test('open, swap, close: one pop-up, its id', () => {
   assert.deepEqual(p.open('wdg-2'), { swapped: true }, 'another widget swaps the content');
   assert.equal(p.id, 'wdg-2');
   assert.deepEqual(p.open('wdg-2'), { swapped: false });
-  assert.equal(p.close(), 'wdg-2', 'close gives the row to focus');
+  assert.equal(p.close(), 'wdg-2', 'close gives the card to focus');
   assert.equal(p.id, null);
   assert.equal(p.close(), null);
 });
 
-test('placed 12px left of the panel, level with the row, inside the window', () => {
+test('placed 12px left of the panel, level with the card, inside the window', () => {
   assert.deepEqual(anchorPos(at), { left: 1028 - 12 - POP_W, top: 340 });
-  assert.deepEqual(anchorPos({ ...at, row: { top: 800 } }), { left: 636, top: 900 - 12 - 400 });
+  assert.deepEqual(anchorPos({ ...at, card: { top: 800 } }), { left: 636, top: 900 - 12 - 400 });
   assert.equal(anchorPos({ ...at, h: 2000 }).top, 12);
   assert.deepEqual(clampPos({ left: -50, top: -9 }, { vw: 1440, vh: 900 }), { left: 12, top: 12 });
   assert.deepEqual(clampPos({ left: 5000, top: 0 }, { vw: 1440, vh: 900 }), {

@@ -1,7 +1,7 @@
 /**
  * The real components' own (scoped) styles, for kit markup that mirrors theirs: a component's
  * <style lang="scss"> is read from src (?raw), its :global(…) unwrapped, nested under a scope
- * class and compiled in the browser (sass), once. So the kit's toolbar, footer and widget rows
+ * class and compiled in the browser (sass), once. So the kit's toolbar, footer and widget cards
  * follow App.svelte and SectionsList.svelte as they change; nothing is copied. Their
  * `@use '../styles/mixins'` is replaced by the mixins' source, put before the scope.
  *

@@ -368,7 +368,7 @@
               <span class="sources-dialog__count"
                 >{plural(list.length, 'item')}<InfoHelp label="About the order"
                   ><b>Order</b>: every List of this source shows its items in this order. Drag a
-                  row’s grip (or Alt+↑/↓ on it) to move it; Save writes the new order.</InfoHelp
+                  list item’s grip (or Alt+↑/↓ on it) to move it; Save writes the new order.</InfoHelp
                 ></span
               >
               <span class="sources-dialog__list-add">

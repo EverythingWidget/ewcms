@@ -103,7 +103,7 @@ const RULES = [
     style: [/\.more\s*\{/],
   },
   {
-    name: 'a page row and its parts are PageCard only',
+    name: 'a page card and its parts are PageCard only',
     owners: ['content/PageCard.svelte'],
     markup: [/class="page-card"|['"]prow['"]|class="page-card__(lead|open|title|path)/],
     style: [/\.page-card(__lead|__open|__title|__path|__grip|__pin|__dot)?\s*\{/],
@@ -177,7 +177,7 @@ const RULES = [
     raw: [/popup\.(place|drag)\(/],
   },
   {
-    name: 'a click-to-open row with a chevron is ListItem (or one of the rows that stay their own)',
+    name: 'a list item with a chevron is ListItem (or one of the items that stay their own)',
     owners: [
       'controls/ListItem.svelte',
       'controls/Card.svelte',
@@ -234,23 +234,23 @@ const DIR = 'src/editor/svelte';
 const RAW_BUTTON_ALLOW = {
   'controls/Button.svelte': 'the primitive: its root is the native button',
   'controls/ResetArrow.svelte': 'the shared reset arrow: its root is the native button',
-  'content/PageCard.svelte': 'the page row: its open button and grip',
+  'content/PageCard.svelte': 'the page card: its open button and grip',
   'animations/AnimLibrary.svelte': 'animations section, later pass',
-  'widgets/WidgetCard.svelte': 'widget list row (.widget-card), out of scope',
+  'widgets/WidgetCard.svelte': 'widget card (.widget-card), out of scope',
   'controls/Tabs.svelte': 'inner parts of the tab list',
   'controls/SegmentedControl.svelte': 'inner segment options',
   'controls/Select.svelte': 'the combobox trigger, inner control chrome',
   'controls/Card.svelte': 'title bar toggle when a Collapsible passes toggle',
   'controls/Collapsible.svelte': 'the open/close caret',
-  'controls/ListItem.svelte': 'the row main button and its grip',
-  'fields/ListField.svelte': 'the row grip',
+  'controls/ListItem.svelte': 'the list item main button and its grip',
+  'fields/ListField.svelte': 'the list item grip',
   'controls/InfoHelp.svelte': 'the help trigger that opens the note, inner control',
   'fields/ColorElement.svelte':
     'swatches, custom well, opacity stepper, field reset, fold header — colour wells / inner field chrome',
   'fields/ColorSlot.svelte': 'the colour well / picker thumb',
   'fields/Field.svelte': 'reset, image thumb, and number steppers — inner Field chrome',
   'fields/RichField.svelte': 'compact 28x28 rich-text toolbar icon buttons and inline link bar Apply button',
-  'fields/RoleColorsPicker.svelte': 'the role rows of the radio group, picker cells',
+  'fields/RoleColorsPicker.svelte': 'the role list items of the radio group, picker cells',
   'fields/PlacementPicker.svelte': 'the placement picker toggle and its grid cells',
   'animations/EasePicker.svelte': 'the ease picker toggle and its option cells',
   'dialogs/MediaDialog.svelte': 'media picker tiles',
@@ -260,7 +260,7 @@ const RAW_BUTTON_ALLOW = {
   'content/PageHead.svelte': 'crumbs and the preview picker (unique typography chrome, not a generic action)',
   'dialogs/ExplorerHead.svelte': 'window crumb chrome, same as PageHead',
   'shell/Breadcrumb.svelte': 'breadcrumb path links, same crumb chrome as PageHead',
-  'animations/MotionElements.svelte': 'list rows and a 16px field-style reset',
+  'animations/MotionElements.svelte': 'list items and a 16px field-style reset',
 };
 
 
@@ -309,12 +309,12 @@ const LOOK_ALLOW = {
     button: 'the base reset (button, input, textarea): font and color from the parent',
   },
   'src/editor/svelte/controls/ListItem.svelte': {
-    '.list-item :global(.button:focus)': 'the row box carries the focus ring; no second ring inside',
-    '.list-item :global(.button:focus-visible)': 'the row box carries the focus ring; no second ring inside',
+    '.list-item :global(.button:focus)': 'the list item box carries the focus ring; no second ring inside',
+    '.list-item :global(.button:focus-visible)': 'the list item box carries the focus ring; no second ring inside',
   },
   'sandbox/kit/SectionCard.svelte': {
     '.kit-card--hover': 'sandbox kit: draws a card hovered, its buttons shown as on hover',
-    '.kit-card :global(.widget-card.kit-hover > .button)': 'sandbox kit: draws a widget row hovered',
+    '.kit-card :global(.widget-card.kit-hover > .button)': 'sandbox kit: draws a widget card hovered',
   },
   'src/editor/svelte/widgets/WidgetToolbar.svelte': {
     '.widget-toolbar__fit.is-on': 'toolbar toggle on-state (Full-width line): a light fill, kept as it was',

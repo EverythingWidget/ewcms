@@ -29,7 +29,7 @@
 
   function place() {
     const panel = document.querySelector('.app__panel')?.getBoundingClientRect();
-    pos = popup.place({ panel, row: card()?.getBoundingClientRect(), ...win() });
+    pos = popup.place({ panel, card: card()?.getBoundingClientRect(), ...win() });
   }
 
   $effect(() => {
