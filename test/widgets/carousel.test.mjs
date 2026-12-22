@@ -19,6 +19,7 @@ import {
   carouselKey,
   showSlide,
   slideFromHash,
+  visibleNow,
 } from '../../src/widgets/list/carousel-client.js';
 import { creditText } from '../../src/render/helpers.js';
 import { sourcePage } from '../../src/widgets/data.js';
@@ -404,16 +405,80 @@ test('visible slides: arrows move by one item; the visible slides are not inert;
   stop();
 });
 
-test('visible slides: check refuses values below 1, non-integers and Grid', () => {
+test('visible slides: check accepts decimals >= 1 and refuses values below 1, NaN, non-numbers and Grid', () => {
   assert.deepEqual(carouselProblems({ arrangement: 'carousel', visible: 3, visiblePhone: 2 }), []);
-  for (const bad of [0, -1, 1.5, '3', true]) {
-    assert.match(carouselProblems({ arrangement: 'carousel', visible: bad }).join(), /visible must be a whole number/);
-    assert.match(carouselProblems({ arrangement: 'carousel', visiblePhone: bad }).join(), /visiblePhone must be a whole number/);
+  assert.deepEqual(carouselProblems({ arrangement: 'carousel', visible: 3.5, visiblePhone: 1.5 }), []);
+  for (const bad of [0, -1, 0.5, Number.NaN, Number.POSITIVE_INFINITY, '3', true]) {
+    assert.match(carouselProblems({ arrangement: 'carousel', visible: bad }).join(), /visible must be a number of 1 or more/);
+    assert.match(carouselProblems({ arrangement: 'carousel', visiblePhone: bad }).join(), /visiblePhone must be a number of 1 or more/);
   }
   assert.match(carouselProblems({ arrangement: 'grid', visible: 2 }).join(), /a Carousel setting/);
   const w = { id: 'wdg-aaaa', type: 'list', source: { mode: 'all', from: 'people' }, config: { template: 'preset:image', arrangement: 'carousel', visible: 0 } };
   const page = (config) => ({ version: 1, kind: 'page', id: 'pag-xpage', sections: [{ id: 'sec-aaaa', widgets: [{ ...w, config }] }] });
-  assert.ok(checkContent('pages/pag-xpage.json', page(w.config)).some((m) => /visible must be a whole number/.test(m)));
-  assert.deepEqual(checkContent('pages/pag-xpage.json', page({ ...w.config, visible: 3, visiblePhone: 1 })), []);
-  assert.deepEqual(withArrangement({ arrangement: 'carousel', visible: 3, visiblePhone: 2 }, 'grid'), { arrangement: 'grid' });
+  assert.ok(checkContent('pages/pag-xpage.json', page(w.config)).some((m) => /visible must be a number of 1 or more/.test(m)));
+  assert.deepEqual(checkContent('pages/pag-xpage.json', page({ ...w.config, visible: 3.5, visiblePhone: 1.5 })), []);
+  assert.deepEqual(withArrangement({ arrangement: 'carousel', visible: 3.5, visiblePhone: 1.5 }, 'grid'), { arrangement: 'grid' });
+  const visibleRow = WIDGET_TYPES.list.config.find((c) => c.key === 'visible');
+  const visiblePhoneRow = WIDGET_TYPES.list.config.find((c) => c.key === 'visiblePhone');
+  assert.equal(visibleRow.step, 0.5);
+  assert.equal(visiblePhoneRow.step, 0.5);
+});
+
+test('visible slides: fractional count peeks the next card in SSR and client navigation', () => {
+  const fivePeople = base.sources.people.slice(0, 5);
+  while (fivePeople.length < 5) fivePeople.push({ ...base.sources.people[0], id: `per-extra-${fivePeople.length}` });
+  const ctx0 = { ...base, sources: { ...base.sources, people: fivePeople } };
+  const { routes } = buildRoutes(ctx0);
+  const page = routes.find((r) => r.path === '/about/');
+  const ids = new Set();
+  const w = newWidget('list', ids);
+  const widget = {
+    ...w,
+    id: 'wdg-cafr',
+    source: { mode: 'all', from: 'people' },
+    config: { ...w.config, columns: '1', template: 'preset:image', arrangement: 'carousel', visible: 3.5, visiblePhone: 1.5, arrows: true },
+  };
+  const [html] = warnings(() =>
+    renderSections({ ...ctx0, route: page, routes, curtains: {} }, page, 'pages/pag-test.json', [newSection(ids, [widget])]),
+  );
+  const { document, window } = parseHTML(`<!doctype html><html><body>${html}</body></html>`);
+  const car = document.querySelector('[data-carousel]');
+  const stage = car.querySelector('.car__stage');
+  assert.ok(stage.hasAttribute('data-car-many'));
+  assert.match(stage.getAttribute('style'), /--car-visible:3\.5/);
+  assert.match(stage.getAttribute('style'), /--car-visible-phone:1\.5/);
+  const slides = [...car.querySelectorAll('.car__slide')];
+  assert.equal(slides.length, 5);
+  assert.deepEqual(slides.map((s) => s.hasAttribute('inert')), [false, false, false, false, true]);
+  const prevBtn = car.querySelector('[data-car-prev]');
+  const nextBtn = car.querySelector('[data-car-next]');
+  assert.ok(prevBtn && !prevBtn.disabled);
+  assert.ok(nextBtn && !nextBtn.disabled);
+
+  assert.equal(visibleNow(stage, 5), 3.5);
+  assert.equal(visibleNow(stage, 2), 2);
+
+  globalThis.location = { hash: '', pathname: '/about/', search: '' };
+  globalThis.history = { state: null, replaceState() {} };
+  const stop = carouselClient(car);
+  const inert = () => slides.map((s) => s.hasAttribute('inert'));
+  nextBtn.dispatchEvent(new window.Event('click'));
+  assert.equal(car.dataset.index, '1');
+  assert.equal(stage.style.getPropertyValue('--car-at'), '1');
+  assert.deepEqual(inert(), [true, false, false, false, false]);
+
+  nextBtn.dispatchEvent(new window.Event('click'));
+  assert.equal(car.dataset.index, '2');
+  assert.equal(stage.style.getPropertyValue('--car-at'), '1.5');
+  assert.deepEqual(inert(), [true, false, false, false, false]);
+
+  nextBtn.dispatchEvent(new window.Event('click'));
+  assert.equal(car.dataset.index, '3');
+  assert.equal(stage.style.getPropertyValue('--car-at'), '1.5');
+  assert.deepEqual(inert(), [true, false, false, false, false]);
+
+  prevBtn.dispatchEvent(new window.Event('click'));
+  assert.equal(car.dataset.index, '2');
+  assert.equal(stage.style.getPropertyValue('--car-at'), '1.5');
+  stop();
 });

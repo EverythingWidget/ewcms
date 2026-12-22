@@ -14,7 +14,7 @@ export const CAROUSEL = {
 export const CAROUSEL_KEYS = Object.keys(CAROUSEL);
 export const ARRANGEMENTS = ['grid', 'carousel'];
 export const VISIBLE_KEYS = ['visible', 'visiblePhone'];
-const isCount = (v) => Number.isInteger(v) && v >= 1;
+const isVisibleCount = (v) => Number.isFinite(v) && v >= 1;
 
 export function carouselOf(config) {
   const c = isObject(config) ? config : {};
@@ -41,7 +41,7 @@ export function carouselProblems(config, at = 'config') {
   }
   for (const k of VISIBLE_KEYS) {
     if (c[k] === undefined) continue;
-    if (!isCount(c[k])) out.push(`${at}.${k} must be a whole number of 1 or more`);
+    if (!isVisibleCount(c[k])) out.push(`${at}.${k} must be a number of 1 or more`);
     else if (c.arrangement !== 'carousel')
       out.push(`${at}.${k}: a Carousel setting (its "arrangement" is not "carousel")`);
   }
@@ -73,10 +73,10 @@ export function carouselHtml(ctx, { id, label, slides, items, grid, set, t, view
   };
   const slide = (html, i) =>
     `<div class="car__slide${shown(i) ? ' is-active' : ''}" id="${id}-s${i + 1}" role="group" aria-roledescription="${esc(t('carousel.slide'))}" aria-label="${esc(t('carousel.of', { n: i + 1, total: n }))}" data-slide="${i}" data-credit="${esc(credit(items[i]))}" data-credit-url="${esc(creditUrl(items[i]))}"${shown(i) ? '' : ' inert'}>${html}</div>`;
-  const visible = isCount(set.visible) ? set.visible : 1;
-  const visiblePhone = isCount(set.visiblePhone) ? set.visiblePhone : 1;
+  const visible = isVisibleCount(set.visible) ? set.visible : 1;
+  const visiblePhone = isVisibleCount(set.visiblePhone) ? set.visiblePhone : 1;
   const many = visible > 1 || visiblePhone > 1;
-  const shown = (i) => (many ? i < visible : i === 0);
+  const shown = (i) => (many ? i < Math.ceil(visible) : i === 0);
   const arrowClass = viewer ? 'car__arrow' : 'car__arrow glass';
   const prevArrow = set.arrows
     ? `<button class="${arrowClass} car__arrow--prev" type="button" data-car-prev aria-controls="${id}-stage" aria-label="${esc(t('carousel.prev'))}">${viewer ? PREV_SVG : '←'}</button>`

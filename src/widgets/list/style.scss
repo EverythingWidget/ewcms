@@ -963,6 +963,11 @@
     }
   }
 
+  > .car__arrow {
+    position: absolute;
+    opacity: 1;
+  }
+
   @media (width <= $bp-sm) {
     --car-n: var(--car-visible-phone, 1);
   }

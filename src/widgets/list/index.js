@@ -83,8 +83,9 @@ const CAROUSEL_ROWS = [
     label: 'Visible slides',
     type: 'number',
     min: 1,
+    step: 0.5,
   },
-  { key: 'visiblePhone', label: 'Phone visible slides', type: 'number', min: 1 },
+  { key: 'visiblePhone', label: 'Phone visible slides', type: 'number', min: 1, step: 0.5 },
 ].map((r) => ({ ...r, tab: 'layout', shownWhen: isCarousel, default: r.type === 'number' ? 1 : CAROUSEL[r.key][0] }));
 const ENLARGE_ROW = {
   key: 'enlarge',

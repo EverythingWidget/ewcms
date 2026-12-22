@@ -34,18 +34,19 @@ export function visibleNow(stage, n) {
   const v = Number(
     stage.style.getPropertyValue(phone ? '--car-visible-phone' : '--car-visible'),
   );
-  return Math.max(1, Math.min(Number.isInteger(v) ? v : 1, n));
+  const count = Number.isFinite(v) && v >= 1 ? v : 1;
+  return Math.max(1, Math.min(count, n));
 }
 
 export function showSlide(root, i) {
   const stage = root.querySelector(':scope > .car__stage');
   const slides = [...root.querySelectorAll(':scope > .car__stage > .car__slide')];
   const vis = visibleNow(stage, slides.length);
-  const start = Math.min(i, slides.length - vis);
+  const start = Math.max(0, Math.min(i, slides.length - vis));
   if (vis > 1 || stage?.hasAttribute('data-car-many'))
     stage.style.setProperty('--car-at', String(start));
   slides.forEach((s, k) => {
-    const on = vis > 1 ? k >= start && k < start + vis : k === i;
+    const on = vis > 1 ? k + 1 > start && k < start + vis : k === i;
     s.classList.toggle('is-active', on);
     s.toggleAttribute('inert', !on);
   });
