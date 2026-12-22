@@ -82,54 +82,56 @@
 <style lang="scss">
   @use '../../styles/mixins' as *;
 
-  :global(.card.page-card) {
-    @include row(0);
-    flex-direction: row;
-    min-height: var(--size-row);
-    padding: 0 var(--space-1) 0 0;
-    border: 0;
-    border-radius: var(--radius-lg);
-    background: var(--c-page-card);
-    box-shadow: inset 0 0 0 1px transparent;
-    @include drop-line(var(--space-1));
-    @include row-actions('> :global(.button)');
+  :global {
+    .page-card.page-card {
+      @include row(0);
+      flex-direction: row;
+      min-height: var(--size-row);
+      padding: 0 var(--space-1) 0 0;
+      border: 0;
+      border-radius: var(--radius-lg);
+      background: var(--c-page-card);
+      box-shadow: inset 0 0 0 1px transparent;
+      @include drop-line(var(--space-1));
+      @include row-actions('> :global(.button)');
 
-    > :global(.button) {
-      flex: none;
-    }
+      > :global(.button) {
+        flex: none;
+      }
 
-    &:is(:hover, :focus-within) {
-      box-shadow: inset 0 0 0 1px var(--c-line-hover);
-    }
+      &:is(:hover, :focus-within) {
+        box-shadow: inset 0 0 0 1px var(--c-line-hover);
+      }
 
-    &.is-active {
-      background: color-mix(
-        in srgb,
-        var(--c-page-accent) 9%,
-        color-mix(in srgb, var(--c-text) 14%, var(--c-page-card))
-      );
-      --row-actions-bg: color-mix(
-        in srgb,
-        var(--c-page-accent) 9%,
-        color-mix(in srgb, var(--c-text) 14%, var(--c-page-card))
-      );
-    }
+      &.is-active {
+        background: color-mix(
+          in srgb,
+          var(--c-page-accent) 9%,
+          color-mix(in srgb, var(--c-text) 14%, var(--c-page-card))
+        );
+        --row-actions-bg: color-mix(
+          in srgb,
+          var(--c-page-accent) 9%,
+          color-mix(in srgb, var(--c-text) 14%, var(--c-page-card))
+        );
+      }
 
-    &.is-selected {
-      box-shadow: inset 0 0 0 1px var(--c-line-peek);
-    }
+      &.is-selected {
+        box-shadow: inset 0 0 0 1px var(--c-line-peek);
+      }
 
-    &.is-lifted {
-      z-index: 2;
-      background: var(--c-card-peek);
-      box-shadow:
-        inset 0 0 0 1px var(--c-line-peek),
-        0 18px 40px -12px var(--c-scrim);
-    }
+      &.is-lifted {
+        z-index: 2;
+        background: var(--c-card-peek);
+        box-shadow:
+          inset 0 0 0 1px var(--c-line-peek),
+          0 18px 40px -12px var(--c-scrim);
+      }
 
-    &.is-compact {
-      min-height: var(--size-control);
-      border-radius: var(--radius-md);
+      &.is-compact {
+        min-height: var(--size-control);
+        border-radius: var(--radius-md);
+      }
     }
   }
 
