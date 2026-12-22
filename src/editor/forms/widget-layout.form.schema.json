@@ -1,0 +1,65 @@
+{
+  "id": "widget-layout",
+  "title": "Layout",
+  "fields": [
+    {
+      "pointer": "/size",
+      "label": "Size",
+      "type": "aspect"
+    },
+    {
+      "pointer": "/layout",
+      "label": "Position",
+      "type": "grid-position",
+      "keys": [
+        "width",
+        "col",
+        "row",
+        "span",
+        "layout"
+      ]
+    },
+    {
+      "slot": "link"
+    },
+    {
+      "slot": "layoutOptions"
+    },
+    {
+      "pointer": "/box",
+      "label": "Content box",
+      "type": "seg",
+      "half": true
+    },
+    {
+      "pointer": "/place",
+      "label": "Placement",
+      "type": "placement",
+      "half": true
+    },
+    {
+      "slot": "layer"
+    },
+    {
+      "pointer": "/showOn",
+      "label": "Show on",
+      "type": "seg",
+      "options": [
+        [
+          "all",
+          "All"
+        ],
+        [
+          "desktop",
+          "Desktop"
+        ],
+        [
+          "phone",
+          "Phone"
+        ]
+      ],
+      "unset": "all",
+      "hint": "Hide on phones or on desktop; hidden widgets take no rows"
+    }
+  ]
+}

@@ -130,9 +130,7 @@ for (const def of [...BUILTIN_WIDGETS, ...TEMPLATE_WIDGETS]) {
       if (def.size !== false) assert.ok(layout.some((f) => f.type === 'aspect'));
       assert.deepEqual(
         layout.filter((f) => String(f.pointer || '').startsWith('/config/')).map((f) => f.pointer),
-        layoutOptions(def)
-          .filter((c) => !c.shownWhen || c.shownWhen(widget.config))
-          .map((c) => '/config/' + c.key),
+        layoutOptions(def).map((c) => '/config/' + c.key),
       );
     },
   );

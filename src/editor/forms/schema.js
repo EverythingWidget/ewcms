@@ -11,6 +11,7 @@ import { itemFields } from '../svelte/sources/source-items.js';
 import { fillOf, placeOfBox, placementOf, placesOf } from '../../render/layout/place.js';
 import { SHOW_ON, showOnOf } from '../../render/layout/grid.js';
 import { sizeOf } from '../../render/layout/index.js';
+import widgetLayoutSchema from './widget-layout.form.schema.json';
 
 export const FORM_SCHEMA_SUFFIX = '.form.schema.json';
 export const FORM_SURFACES = Object.freeze(['inline', 'popup', 'dialog']);
@@ -117,7 +118,7 @@ function configField(c, root, base) {
     pointer: pointer([...base, 'config', c.key]).slice(root.length),
     label: c.label ?? labelOf(c.key),
     type: c.type || 'text',
-    ...pick(c, ['options', 'default', 'help', 'empty', 'min', 'max', 'step']),
+    ...pick(c, ['options', 'default', 'help', 'empty', 'min', 'max', 'step', 'when']),
     ...(c.width === 'half' ? { half: true } : {}),
     ...(c.default !== undefined && (c.type === 'seg' || c.type === 'number')
       ? { unset: c.default }
@@ -130,66 +131,62 @@ function settingField(c, root, base) {
   return { ...configField(c, root, base), setting: true };
 }
 
-const SHOW_ON_OPTIONS = [
-  ['all', 'All'],
-  ['desktop', 'Desktop'],
-  ['phone', 'Phone'],
-];
+const WIDGET_LAYOUT = readFormSchema(widgetLayoutSchema);
 
 function widgetLayoutFields(widget, def, root, base) {
   const p = placementOf(def);
-  const options = layoutOptions(def)
-    .filter((c) => !c.shownWhen || c.shownWhen(widget?.config))
-    .map((c) => configField(c, root, base));
+  const options = layoutOptions(def).map((c) => configField(c, root, base));
   const fields = [];
-  if (def?.size !== false)
-    fields.push({
-      pointer: '/size',
-      label: 'Size',
-      type: 'aspect',
-      value: sizeOf(widget),
-      aspect: widget?.aspect || '4:5',
-    });
-    fields.push({
-      pointer: '/layout',
-      label: 'Position',
-      type: 'grid-position',
-      keys: ['width', 'col', 'row', 'span', 'layout'],
-    });
-  fields.push({ slot: 'link' });
-  fields.push(...options);
-  if (p?.box)
-    fields.push({
-      pointer: '/box',
-      label: 'Content box',
-      type: 'seg',
-      half: true,
-      options: boxLabels(p).map(([value, text]) => [value, text]),
-      value: fillOf(widget) ? 'fill' : 'fit',
-      unset: p.fill ? 'fill' : 'fit',
-    });
-  if (p)
-    fields.push({
-      pointer: '/place',
-      label: 'Placement',
-      type: 'placement',
-      half: true,
-      options: placesOf(p),
-      axes: p.axes,
-      value: placeOfBox(widget),
-      unset: p.place,
-      disabled: fillOf(widget) && !p.media,
-    });
-  fields.push({ slot: 'layer' });
-  fields.push({
-    pointer: '/showOn',
-    label: 'Show on',
-    type: 'seg',
-    options: SHOW_ON_OPTIONS.filter(([v]) => SHOW_ON.includes(v)),
-    unset: 'all',
-    value: showOnOf(widget),
-    hint: 'Hide on phones or on desktop; hidden widgets take no rows',
-  });
+  for (const f of WIDGET_LAYOUT.fields) {
+    if (f.slot === 'layoutOptions') {
+      fields.push(...options);
+      continue;
+    }
+    if (f.pointer === '/size') {
+      if (def?.size !== false)
+        fields.push({
+          ...f,
+          value: sizeOf(widget),
+          aspect: widget?.aspect || '4:5',
+        });
+      continue;
+    }
+    if (f.pointer === '/layout') {
+      if (def?.size !== false) fields.push({ ...f });
+      continue;
+    }
+    if (f.pointer === '/box') {
+      if (p?.box)
+        fields.push({
+          ...f,
+          options: boxLabels(p).map(([value, text]) => [value, text]),
+          value: fillOf(widget) ? 'fill' : 'fit',
+          unset: p.fill ? 'fill' : 'fit',
+        });
+      continue;
+    }
+    if (f.pointer === '/place') {
+      if (p)
+        fields.push({
+          ...f,
+          options: placesOf(p),
+          axes: p.axes,
+          value: placeOfBox(widget),
+          unset: p.place,
+          disabled: fillOf(widget) && !p.media,
+        });
+      continue;
+    }
+    if (f.pointer === '/showOn') {
+      fields.push({
+        ...f,
+        options: f.options.filter(([v]) => SHOW_ON.includes(v)),
+        value: showOnOf(widget),
+      });
+      continue;
+    }
+    fields.push({ ...f });
+  }
   return fields;
 }
 

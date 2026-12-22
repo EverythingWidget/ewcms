@@ -277,9 +277,7 @@ test('the editor: Click to enlarge and Viewer background rows; Carousel drops bo
   assert.equal(row.label, 'Click to enlarge');
   assert.equal(row.type, 'boolean');
   assert.equal(row.tab, 'layout');
-  assert.equal(row.shownWhen({}), true);
-  assert.equal(row.shownWhen({ arrangement: 'grid' }), true);
-  assert.equal(row.shownWhen({ arrangement: 'carousel' }), false);
+  assert.deepEqual(row.when, { pointer: '/config/arrangement', not: 'carousel' });
   assert.ok(WIDGET_TYPES.list.renderOnChange.includes('config.enlarge'));
   const bgRow = WIDGET_TYPES.list.config.find((c) => c.key === 'enlargeBackground');
   assert.equal(bgRow.label, 'Viewer background');
@@ -290,11 +288,10 @@ test('the editor: Click to enlarge and Viewer background rows; Carousel drops bo
     ['dark', 'Dark'],
     ['light', 'Light'],
   ]);
-  assert.equal(bgRow.shownWhen({}), false);
-  assert.equal(bgRow.shownWhen({ arrangement: 'grid' }), false);
-  assert.equal(bgRow.shownWhen({ arrangement: 'grid', enlarge: true }), true);
-  assert.equal(bgRow.shownWhen({ enlarge: true }), true);
-  assert.equal(bgRow.shownWhen({ arrangement: 'carousel', enlarge: true }), false);
+  assert.deepEqual(bgRow.when, [
+    { pointer: '/config/arrangement', not: 'carousel' },
+    { pointer: '/config/enlarge', is: true },
+  ]);
   assert.ok(WIDGET_TYPES.list.renderOnChange.includes('config.enlargeBackground'));
   assert.deepEqual(
     withArrangement({ enlarge: true, enlargeBackground: 'light', columns: '3' }, 'carousel'),

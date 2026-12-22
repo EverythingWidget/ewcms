@@ -127,9 +127,7 @@
     return Array.isArray(list) ? list : [];
   };
   const itemOf = (f) => Number(parse(f.ptr)[0]) || 0;
-  const whenOk = (f) => {
-    const w = f.when;
-    if (!w) return true;
+  const whenMatch = (f, w) => {
     if (w.viewport && ui.viewport !== w.viewport) return false;
     if (w.pointer) {
       const v = live.get(f.file || g.file, w.abs || (g.base || '') + w.pointer);
@@ -138,6 +136,11 @@
       if (w.is !== undefined && v !== w.is) return false;
     }
     return true;
+  };
+  const whenOk = (f) => {
+    const w = f.when;
+    if (!w) return true;
+    return Array.isArray(w) ? w.every((c) => whenMatch(f, c)) : whenMatch(f, w);
   };
   const fields = $derived(g.fields.filter((f) => (f.type !== 'rich' || g.sourceItem) && !f.setting && whenOk(f)));
   const fromConfig = $derived(

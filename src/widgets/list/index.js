@@ -56,7 +56,6 @@ import {
   withArrangement,
 } from './carousel.js';
 
-const isCarousel = (config) => config?.arrangement === 'carousel';
 const CAROUSEL_ROWS = [
   { key: 'counter', label: 'Counter', type: 'boolean' },
   {
@@ -87,13 +86,18 @@ const CAROUSEL_ROWS = [
     step: 0.5,
   },
   { key: 'visiblePhone', label: 'Phone visible slides', type: 'number', min: 1, step: 0.5 },
-].map((r) => ({ ...r, tab: 'layout', shownWhen: isCarousel, default: r.type === 'number' ? 1 : CAROUSEL[r.key][0] }));
+].map((r) => ({
+  ...r,
+  tab: 'layout',
+  when: { pointer: '/config/arrangement', is: 'carousel' },
+  default: r.type === 'number' ? 1 : CAROUSEL[r.key][0],
+}));
 const ENLARGE_ROW = {
   key: 'enlarge',
   label: 'Click to enlarge',
   type: 'boolean',
   tab: 'layout',
-  shownWhen: (config) => !isCarousel(config),
+  when: { pointer: '/config/arrangement', not: 'carousel' },
   default: false,
 };
 const ENLARGE_BACKGROUND_ROW = {
@@ -105,7 +109,10 @@ const ENLARGE_BACKGROUND_ROW = {
     ['light', 'Light'],
   ],
   tab: 'layout',
-  shownWhen: (config) => !isCarousel(config) && config?.enlarge === true,
+  when: [
+    { pointer: '/config/arrangement', not: 'carousel' },
+    { pointer: '/config/enlarge', is: true },
+  ],
   default: 'dark',
 };
 

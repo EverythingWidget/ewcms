@@ -326,7 +326,7 @@ test('checks: values, carousel keys refused with Grid, opens, nesting, thumbnail
 
 test('the editor: Arrangement Grid / Carousel and the carousel rows, shown only with Carousel', () => {
   const cfg = WIDGET_TYPES.list.config;
-  const rows = cfg.filter((c) => c.shownWhen && c.key !== 'enlarge' && c.key !== 'enlargeBackground');
+  const rows = cfg.filter((c) => c.when && c.key !== 'enlarge' && c.key !== 'enlargeBackground');
   assert.deepEqual(
     rows.map((c) => c.label),
     [
@@ -342,9 +342,7 @@ test('the editor: Arrangement Grid / Carousel and the carousel rows, shown only 
     ],
   );
   for (const r of rows) {
-    assert.equal(r.shownWhen({ arrangement: 'grid' }), false);
-    assert.equal(r.shownWhen({}), false);
-    assert.equal(r.shownWhen({ arrangement: 'carousel' }), true);
+    assert.deepEqual(r.when, { pointer: '/config/arrangement', is: 'carousel' });
     assert.equal(r.disabledWhen, undefined);
   }
 });
