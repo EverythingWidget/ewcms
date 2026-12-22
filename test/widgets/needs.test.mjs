@@ -74,7 +74,7 @@ test('the Visit button: shown only with both {url} and {linkLabel}', () => {
   assert.deepEqual(checkContent('templates/tpl-need.json', t), []);
   const { items: lis, seen } = render(t);
   assert.deepEqual(shown(lis, 'visit'), [true, false, false]);
-  assert.equal(lis[0].querySelector('.li__visit a').getAttribute('href'), 'https://x.y/');
+  assert.equal(lis[0].querySelector('a.li__visit').getAttribute('href'), 'https://x.y/');
   assert.ok(seen.some((m) => /have no \{linkLabel\}/.test(m)));
   const fixed = render(tpl([title, { ...visit, label: 'Visit' }])).items;
   assert.deepEqual(shown(fixed, 'visit'), [true, true, false]);

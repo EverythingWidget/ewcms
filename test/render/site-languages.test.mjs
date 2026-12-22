@@ -855,7 +855,7 @@ test('another language: every link to a page or item page it misses goes to the 
   const [body, seen] = rendered(root, 'en');
   const links = (re) => [...body.matchAll(re)].map((m) => m[1]);
   assert.match(body, /<a href="\/alleen-nl\/"[^>]*>Link<\/a>|href="\/alleen-nl\/"[^>]*>Link</);
-  assert.match(body, /<a class="btn glass" href="\/alleen-nl\/"[^>]*><span>Dutch<\/span>/);
+  assert.match(body, /<a class="[^"]*\bbtn glass\b[^"]*" href="\/alleen-nl\/"[^>]*><span>Dutch<\/span>/);
   assert.match(body, /<footer[\s\S]*href="\/alleen-nl\/"[\s\S]*<\/footer>/);
   assert.match(body, /class="btn glass nav__cta" href="\/alleen-nl\/"/);
   assert.ok(links(/class="li__link[^"]*" href="([^"]+)"/g).includes('/mensen/noor/'), body);

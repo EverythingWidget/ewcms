@@ -108,7 +108,7 @@ test('#221: editing a Text widget on an item page knows the item names and data 
     html,
     files,
     route.path,
-    `[data-widget="${text.id}"] [data-edit-inline]`,
+    `[data-widget="${text.id}"][data-edit-inline]`,
   );
   assert.deepEqual(chips, {
     title: false,
@@ -132,7 +132,7 @@ test('#221: editing a Text widget on a plain page marks item names unknown', () 
     html,
     files,
     route.path,
-    `[data-widget="${text.id}"] [data-edit-inline]`,
+    `[data-widget="${text.id}"][data-edit-inline]`,
   );
   assert.deepEqual(chips, { title: true, 'people.noor-vermeer.title': false });
 });
@@ -151,7 +151,7 @@ test('#221: editing a template Text widget in the template preview knows the lis
     html,
     files,
     templatePreviewPath('tpl-pers'),
-    '[data-tw="wdg-tnam"] [data-edit-inline]',
+    '[data-tw="wdg-tnam"][data-edit-inline]',
   );
   assert.deepEqual(chips, { title: false, number: false, items: false, name: true });
 });

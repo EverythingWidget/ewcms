@@ -244,7 +244,7 @@ test('typing a Button URL: 28 keys, nothing renders, the link shows the last val
     const typed = url.slice(0, i);
     assert.equal(p.set(ptr, { href: typed }), true, `"${typed}" is patched in place`);
     assert.deepEqual(p.sync(), [], `"${typed}": nothing for /__editor/render`);
-    links.push(p.view.querySelector('[data-widget="wdg-bttn"] a').getAttribute('href'));
+    links.push(p.view.querySelector('a[data-widget="wdg-bttn"]').getAttribute('href'));
   }
   assert.deepEqual(
     links,
@@ -282,7 +282,7 @@ test('a Button link in place is as the render writes it: an address, a page, non
 test('an unsafe address is shown as "#" in place (the server refuses to render it)', () => {
   const p = preview();
   assert.equal(p.set('/sections/0/widgets/0/config/link', { href: 'javascript:alert(1)' }), true);
-  assert.equal(p.view.querySelector('[data-widget="wdg-bttn"] a').getAttribute('href'), '#');
+  assert.equal(p.view.querySelector('a[data-widget="wdg-bttn"]').getAttribute('href'), '#');
 });
 
 test('a link set with no edit (undo, redo, a rebase) is put in place too', () => {
@@ -290,12 +290,12 @@ test('a link set with no edit (undo, redo, a rebase) is put in place too', () =>
   p.store.set(F, '/sections/0/widgets/0/config/link', { href: '/changed/' }, { source: 'panel' });
   assert.deepEqual(p.sync(), []);
   assert.equal(
-    p.view.querySelector('[data-widget="wdg-bttn"] a').getAttribute('href'),
+    p.view.querySelector('a[data-widget="wdg-bttn"]').getAttribute('href'),
     '/changed/',
   );
   p.store.undo();
   assert.deepEqual(p.sync(), []);
-  assert.equal(p.view.querySelector('[data-widget="wdg-bttn"] a').getAttribute('href'), '/about/');
+  assert.equal(p.view.querySelector('a[data-widget="wdg-bttn"]').getAttribute('href'), '/about/');
 });
 
 test('what is listed still renders: an image, a caption, form fields, a new widget', () => {

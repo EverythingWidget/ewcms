@@ -392,7 +392,7 @@ function typedText({ deleteFirst = false } = {}) {
     const widgets = s.store.current[PAGE].sections[0].widgets.filter((w) => w.id !== 'wdg-bbbb');
     s.store.set(PAGE, '/sections/0/widgets', widgets);
   }
-  const el = s.view.querySelector('[data-widget="wdg-text"] [data-edit]');
+  const el = s.view.querySelector('[data-widget="wdg-text"][data-edit]');
   Object.defineProperty(el, 'isContentEditable', { value: true });
   s.bridge.richEditing = true;
   s.bridge.rich = { widget: 'wdg-text' };

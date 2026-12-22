@@ -63,7 +63,7 @@ test('render: the widget on its page, with its fields and config', () => {
   const route = getRoutes(content).find((r) => r.path === '/about/');
   const out = renderRoute(route, content).body;
   assert.match(out, /class="wgt wgt--quote/);
-  assert.match(out, /<figure class="quote quote--large">/);
+  assert.match(out, /<figure class="[^"]*\bquote quote--large\b[^"]*"/);
   assert.match(out, /Light is the only thing<br>I really edit\./);
   assert.match(out, /Noor Vermeer<\/span\s*>, <span >Model<\/span>/);
 });
