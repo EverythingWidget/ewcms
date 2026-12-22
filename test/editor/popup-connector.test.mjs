@@ -37,12 +37,12 @@ test('inside is true only when the point is within the box (1px inset on x)', ()
   assert.equal(inside({ x: 50, y: 50 }, r), false, 'bottom edge is not inside');
 });
 
-test('a widget-like pair: facing sides (row left, header right); dy = 0 is a plain horizontal line', () => {
-  const row = box(512, 200, 280, 48);
+test('a widget-like pair: facing sides (source left, header right); dy = 0 is a plain horizontal line', () => {
+  const source = box(512, 200, 280, 48);
   const head = box(120, 200, 380, 48);
   const pop = box(120, 200, 380, 400);
   const bounds = box(0, 0, 1000, 800);
-  const pair = connect(row, head, pop, bounds);
+  const pair = connect(source, head, pop, bounds);
   assert.equal(pair.rs, 'left');
   assert.equal(pair.hs, 'right');
   const path = pathFromPair(pair);
@@ -55,10 +55,10 @@ test('a widget-like pair: facing sides (row left, header right); dy = 0 is a pla
 });
 
 test('a tall vertical offset uses a cubic with horizontal tangents (an S, not a straight line)', () => {
-  const row = box(512, 200, 280, 56);
+  const source = box(512, 200, 280, 56);
   const head = box(120, 400, 380, 48);
   const pop = box(120, 400, 380, 400);
-  const path = connectorPath(row, head, pop, box(0, 0, 1000, 800));
+  const path = connectorPath(source, head, pop, box(0, 0, 1000, 800));
   assert.equal(path.rs, 'left');
   assert.equal(path.hs, 'right');
   assert.equal(path.straight, false);
@@ -69,13 +69,13 @@ test('a tall vertical offset uses a cubic with horizontal tangents (an S, not a 
 });
 
 test('overlapping horizontally prefers a same-side pair (a C), unless it would bulge off the window', () => {
-  const row = box(500, 200, 280, 48);
+  const source = box(500, 200, 280, 48);
   const head = box(520, 400, 380, 48);
   const pop = box(520, 400, 380, 400);
-  const roomy = connect(row, head, pop, box(0, 0, 1200, 800));
+  const roomy = connect(source, head, pop, box(0, 0, 1200, 800));
   assert.equal(roomy.rs, 'left');
   assert.equal(roomy.hs, 'left');
-  const tight = connect(row, head, pop, box(490, 0, 30, 800));
+  const tight = connect(source, head, pop, box(490, 0, 30, 800));
   assert.notEqual(
     tight.rs + '-' + tight.hs,
     'left-left',
@@ -83,26 +83,26 @@ test('overlapping horizontally prefers a same-side pair (a C), unless it would b
   );
 });
 
-test("a row under the pop-up attaches on the row's left, never the right", () => {
-  const row = box(8, 600, 384, 48);
+test("a source under the pop-up attaches on the source's left, never the right", () => {
+  const source = box(8, 600, 384, 48);
   const head = box(10, 400, 380, 48);
   const pop = box(10, 400, 380, 420);
   const bounds = box(0, 0, 400, 844);
-  const pair = connect(row, head, pop, bounds);
+  const pair = connect(source, head, pop, bounds);
   assert.ok(pair, 'a pair is still chosen');
   assert.equal(pair.rs, 'left');
   const path = pathFromPair(pair);
   assert.equal(path.rs, 'left');
-  assert.equal(path.a.x, row.left);
+  assert.equal(path.a.x, source.left);
 });
 
 test('an end hidden under the other box is not chosen when a visible pair exists', () => {
-  const row = box(200, 120, 200, 400);
+  const source = box(200, 120, 200, 400);
   const head = box(50, 110, 180, 40);
   const pop = box(50, 100, 180, 80);
-  const pair = connect(row, head, pop, box(0, 0, 1000, 800));
-  assert.equal(inside(mid(head, 'right'), row), true);
-  assert.equal(inside(mid(row, 'left'), pop), false);
+  const pair = connect(source, head, pop, box(0, 0, 1000, 800));
+  assert.equal(inside(mid(head, 'right'), source), true);
+  assert.equal(inside(mid(source, 'left'), pop), false);
   assert.ok(pair.score < 1e4, 'a visible pair wins over a hidden end');
   assert.equal(pair.rs, 'left');
   assert.notEqual(pair.hs, 'right');

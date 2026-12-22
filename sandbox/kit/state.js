@@ -7,7 +7,7 @@
  *   files    the site's content files ({ 'routes.json': …, 'pages/pag-boha.json': …, 'header.json': … }); default
  *            none (siteFiles() fetches the dev server's, as the editor does; <EditorState>
  *            does that for you)
- *   path     the page the preview shows ('/'): its row in the pages list gets the active fill
+ *   path     the page the preview shows ('/'): its card in the pages list gets the active fill
  *   pages    made-up pages added (a number, or 'many': 12), half of them linked in the header
  *   panel    the area open ('pages')            mode   'browse' (default) | 'edit'
  *   widget   a selected widget's id (selectWidgets), or null

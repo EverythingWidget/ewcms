@@ -316,13 +316,13 @@ test('in edit mode the breadcrumb is disabled while the language selector stays 
   flushSync();
   await new Promise((r) => setTimeout(r, 0));
   flushSync();
-  const rows = [...document.querySelectorAll('[role="option"]')];
+  const listItems = [...document.querySelectorAll('[role="option"]')];
   assert.deepEqual(
-    rows.map((r) => r.textContent.trim()),
+    listItems.map((r) => r.textContent.trim()),
     ['EN', 'NL', 'DE'],
   );
 
-  rows[1].click();
+  listItems[1].click();
   flushSync();
   assert.equal(langBtn.textContent.trim(), 'NL');
 

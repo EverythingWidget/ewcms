@@ -100,7 +100,7 @@ and stylelint do not already hold:
   <Select value={lang} options={languages} onchange={(v) => set('lang', v)} />
   <Select open value={lang} options={languages} />
   ```
-- **A dropdown list of options**: `Dropdown.svelte`. The one option list: a `Popover` with `tip={false}` (4px gap, no tip), `width="fit"` (at least the trigger, as wide as the content, at most the pane minus 16px), `align` `start` (the default) or `end` (a compact Select). Arrow keys, Home and End; a `#3CF` tick in a reserved 12px slot on the right edge of every row; the selected tint `--c-dropdown-on` (`#14272d`). `header` and `option` snippets (Select's search and the Style list's typography). Select and the widget toolbar's Style list use it. Every row is an `OptionListItem.svelte` (`item`, `on`, `active`, `option`, `center`, `onpick`): put rows in any `Popover` for a list with your own content, never hand-copy the row styles. `<Dropdown open={open} anchor={btn} options={…} value={value} onpick={pick} />`
+- **A dropdown list of options**: `Dropdown.svelte`. The one option list: a `Popover` with `tip={false}` (4px gap, no tip), `width="fit"` (at least the trigger, as wide as the content, at most the pane minus 16px), `align` `start` (the default) or `end` (a compact Select). Arrow keys, Home and End; a `#3CF` tick in a reserved 12px slot on the right edge of every list item; the selected tint `--c-dropdown-on` (`#14272d`). `header` and `option` snippets (Select's search and the Style list's typography). Select and the widget toolbar's Style list use it. Every list item is an `OptionListItem.svelte` (`item`, `on`, `active`, `option`, `center`, `onpick`): put list items in any `Popover` for a list with your own content, never hand-copy the list item styles. `<Dropdown open={open} anchor={btn} options={…} value={value} onpick={pick} />`
   ```svelte
   <script>import Dropdown from './controls/Dropdown.svelte'; import OptionListItem from './controls/OptionListItem.svelte';</script>
   <Dropdown open={open} anchor={btn} options={OPTIONS} value={value} onpick={pick} onclose={close} />
@@ -200,7 +200,7 @@ and stylelint do not already hold:
   toast("Can't move it there", { kind: 'error' });
   undoToast(store, 'Page deleted');
   ```
-- **A list you add to, remove from and reorder**: `ListField.svelte` (values), `ImageList.svelte` (images), `listDrag` in `list-drag.svelte.js` (the drag). `<ListField label="Dropdown links" items={…} name={nameOf} onmove={…} onremove={…} onadd={…}>{#snippet item(it, i)}…{/snippet}</ListField>`. A new draggable row calls `listDrag({ lists, ondrop })`; it does not write a drag.
+- **A list you add to, remove from and reorder**: `ListField.svelte` (values), `ImageList.svelte` (images), `listDrag` in `list-drag.svelte.js` (the drag). `<ListField label="Dropdown links" items={…} name={nameOf} onmove={…} onremove={…} onadd={…}>{#snippet item(it, i)}…{/snippet}</ListField>`. A new draggable list calls `listDrag({ lists, ondrop })`; it does not write a drag.
   ```svelte
   <script>import ListField from './fields/ListField.svelte';</script>
   <ListField label="Links" items={links} name={nameOf} onmove={move} onremove={remove} onadd={add}>
@@ -232,7 +232,7 @@ and stylelint do not already hold:
   <script>import LinkField from './fields/LinkField.svelte';</script>
   <LinkField {live} label="Link" value={link} onvalue={setLink} />
   ```
-- **A color from the palette or one of the role colors**: `ColorSlot.svelte` (a palette card), `ColorPickerPopover.svelte` (the only place that opens `ColorPicker` in a `Popover`; 288px, optional `head`), `ColorPicker.svelte` (the picker itself), `RoleColorsPicker.svelte` (the role colors' name: all 5 as radio rows, each with its `RoleBadge.svelte`; `follow` makes unset follow the site's; used by Header › Style, the Section popup and Theme › Colors). One undo step while the popover is open: `holdKey` (`live.store.hold` / `release` in that one component). `<ColorPickerPopover {open} anchor={thumb} ignore={[droplet]} label="{name}: color picker" value={hex} onchange={onpick} onclose={() => (open = false)} {live} holdKey={edit && `color:${edit}`} />`
+- **A color from the palette or one of the role colors**: `ColorSlot.svelte` (a palette card), `ColorPickerPopover.svelte` (the only place that opens `ColorPicker` in a `Popover`; 288px, optional `head`), `ColorPicker.svelte` (the picker itself), `RoleColorsPicker.svelte` (the role colors' name: all 5 as radio list items, each with its `RoleBadge.svelte`; `follow` makes unset follow the site's; used by Header › Style, the Section popup and Theme › Colors). One undo step while the popover is open: `holdKey` (`live.store.hold` / `release` in that one component). `<ColorPickerPopover {open} anchor={thumb} ignore={[droplet]} label="{name}: color picker" value={hex} onchange={onpick} onclose={() => (open = false)} {live} holdKey={edit && `color:${edit}`} />`
   ```svelte
   <script>import ColorPickerPopover from './fields/ColorPickerPopover.svelte';</script>
   <ColorPickerPopover {open} anchor={thumb} label="Brand: color picker" value={hex} {live}

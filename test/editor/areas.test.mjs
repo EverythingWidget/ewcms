@@ -170,7 +170,7 @@ test("Templates: their own area; a template's ← and Done come back to Template
   assert.equal(opensIn(areaOf('templates')), 'panel');
 });
 
-test('the main menu: Theme, Structure and Site, each over its rows; History and About below, under no heading', () => {
+test('the main menu: Theme, Structure and Site, each over its list items; History and About below, under no heading', () => {
   const { target, done } = show(AreaList, { actions: { setPanel() {} } });
   assert.deepEqual(menu(target), [
     ['Theme', ['color', 'typography', 'layout', 'animations']],
@@ -215,7 +215,7 @@ test("a heading can't be clicked or focused; its group is labelled by it", () =>
   done();
 });
 
-test('each row opens what it opens: Color, Typography and Layout their theme element, the rest their panel or dialog', () => {
+test('each list item opens what it opens: Color, Typography and Layout their theme element, the rest their panel or dialog', () => {
   const opened = [];
   const dialogs = [];
   for (const id of ['site-settings', 'media', 'sources']) {

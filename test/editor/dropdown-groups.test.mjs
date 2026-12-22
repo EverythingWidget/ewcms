@@ -60,7 +60,7 @@ function open(groups, value = '') {
   flushSync();
   return {
     picked,
-    rows: [...document.querySelectorAll('[role="option"]')],
+    listItems: [...document.querySelectorAll('[role="option"]')],
     headings: [...document.querySelectorAll('.dropdown__grp')].map((el) => el.textContent.trim()),
     close() {
       unmount(app);
@@ -70,24 +70,24 @@ function open(groups, value = '') {
 }
 
 test('a Dropdown with two unnamed groups opens and lists every option', () => {
-  const { picked, rows, headings, close } = open(unnamed);
-  assert.deepEqual(rows.map((r) => r.textContent.trim()).filter(Boolean), [
+  const { picked, listItems, headings, close } = open(unnamed);
+  assert.deepEqual(listItems.map((r) => r.textContent.trim()).filter(Boolean), [
     'Custom',
     '{title}',
     '{url}',
     'Text with properties',
   ]);
   assert.deepEqual(headings, ['From the item'], 'only the named group has a heading');
-  rows.find((r) => /\{url\}/.test(r.textContent)).click();
+  listItems.find((r) => /\{url\}/.test(r.textContent)).click();
   assert.deepEqual(picked, ['p:url']);
   close();
 });
 
 test('a Dropdown with two groups of the same name opens and lists every option', () => {
-  const { picked, rows, headings, close } = open(sameName);
-  assert.deepEqual(rows.map((r) => r.textContent.trim()).filter(Boolean), ['Red', 'Blue']);
+  const { picked, listItems, headings, close } = open(sameName);
+  assert.deepEqual(listItems.map((r) => r.textContent.trim()).filter(Boolean), ['Red', 'Blue']);
   assert.deepEqual(headings, ['Colors', 'Colors']);
-  rows.find((r) => r.textContent.includes('Blue')).click();
+  listItems.find((r) => r.textContent.includes('Blue')).click();
   assert.deepEqual(picked, ['blue']);
   close();
 });

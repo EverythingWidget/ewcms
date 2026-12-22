@@ -3,7 +3,7 @@
   an open popup in a mock. The trigger is the children; the popup is a `popup` snippet (a real
   Popover holding anything) or, with `options`, a Dropdown list.
     popup      snippet: what the Popover holds        options  [{ value, label }]: a Dropdown instead
-    value      the picked option (Dropdown)           option   snippet (o, on): a Dropdown row's content
+    value      the picked option (Dropdown)           option   snippet (o, on): a dropdown list item's content
     label, width, align, tip, wholeTrigger   as on Popover (Dropdown: label, align)
 -->
 <script>

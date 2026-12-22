@@ -85,11 +85,11 @@ function setup() {
     el.dispatchEvent(ev);
     flushSync();
   };
-  const rowOf = (label) =>
+  const cardOf = (label) =>
     [...target.querySelectorAll('.page-card')].find(
       (r) => r.querySelector('.page-card__title > span').textContent === label,
     );
-  return { target, sets, ops, app, fire, rowOf };
+  return { target, sets, ops, app, fire, cardOf };
 }
 
 const titles = (el) =>
@@ -102,49 +102,49 @@ test('the tree: top links in order, dropdown links nested under their item', () 
   const kids = top.querySelectorAll(':scope > li')[1].querySelector('.header-part__kids');
   assert.deepEqual(titles(kids), ['People', 'Places']);
   assert.equal(top.querySelectorAll('.header-part__kids').length, 1);
-  assert.equal(f.rowOf('People').querySelector('.page-card__path').textContent, '/photography/people/');
+  assert.equal(f.cardOf('People').querySelector('.page-card__path').textContent, '/photography/people/');
   assert.equal(
-    f.rowOf('Instagram').querySelector('.page-card__path').textContent,
+    f.cardOf('Instagram').querySelector('.page-card__path').textContent,
     'https://instagram.com/eeliya',
   );
-  assert.ok(f.rowOf('Home').querySelector('.page-card__home'), 'the "/" row has the house');
+  assert.ok(f.cardOf('Home').querySelector('.page-card__home'), 'the "/" card has the house');
   assert.equal(f.target.querySelectorAll('.page-card__home').length, 1);
-  assert.ok(f.rowOf('Photography').querySelector('[aria-label="Add a link inside Photography"]'));
-  assert.equal(f.rowOf('People').querySelector('[aria-label^="Add a link inside"]'), null);
+  assert.ok(f.cardOf('Photography').querySelector('[aria-label="Add a link inside Photography"]'));
+  assert.equal(f.cardOf('People').querySelector('[aria-label^="Add a link inside"]'), null);
   unmount(f.app);
 });
 
-test("double-clicking a row opens that link's settings, in the page tone", () => {
+test("double-clicking a card opens that link's settings, in the page tone", () => {
   const f = setup();
   assert.equal(document.querySelector('.settings-popup'), null);
-  f.fire(f.rowOf('People').querySelector('.page-card__open'), 'dblclick');
+  f.fire(f.cardOf('People').querySelector('.page-card__open'), 'dblclick');
   const pop = document.querySelector('.settings-popup');
   assert.ok(pop, 'a settings pop-up');
   assert.ok(pop.classList.contains('settings-popup--page'));
   assert.equal(pop.querySelector('.settings-popup__name').textContent, 'People');
   assert.equal(pop.querySelector('input').value, 'People');
-  assert.ok(f.rowOf('People').classList.contains('is-selected'));
+  assert.ok(f.cardOf('People').classList.contains('is-selected'));
   unmount(f.app);
 });
 
 test('Set as home page: the "home" pages op for its page; not offered on the home link', async () => {
   const f = setup();
-  f.fire(f.rowOf('Home').querySelector('.page-card__open'), 'dblclick');
+  f.fire(f.cardOf('Home').querySelector('.page-card__open'), 'dblclick');
   assert.equal(document.querySelector('.settings-popup .header-part__sethome'), null);
-  f.fire(f.rowOf('About').querySelector('.page-card__open'), 'dblclick');
+  f.fire(f.cardOf('About').querySelector('.page-card__open'), 'dblclick');
   const btn = document.querySelector('.settings-popup .header-part__sethome button');
   assert.equal(btn.disabled, false);
   f.fire(btn, 'click');
   await new Promise((r) => setTimeout(r, 0));
   assert.deepEqual(f.ops, [{ op: 'home', id: 'pag-abou' }]);
-  f.fire(f.rowOf('Photography').querySelector('.page-card__open'), 'dblclick');
+  f.fire(f.cardOf('Photography').querySelector('.page-card__open'), 'dblclick');
   assert.equal(document.querySelector('.settings-popup .header-part__sethome button').disabled, false);
   unmount(f.app);
 });
 
 test("a dropdown's 'all' link field says where the link is: at the top", () => {
   const f = setup();
-  f.fire(f.rowOf('Photography').querySelector('.page-card__open'), 'dblclick');
+  f.fire(f.cardOf('Photography').querySelector('.page-card__open'), 'dblclick');
   const labels = [...document.querySelectorAll('.settings-popup .field__label')].map((l) => l.textContent);
   const all = labels.find((t) => /dropdown/.test(t) && /Link to the page/.test(t));
   assert.ok(all, labels.join(' | '));
@@ -153,9 +153,9 @@ test("a dropdown's 'all' link field says where the link is: at the top", () => {
   unmount(f.app);
 });
 
-test('+ on a top row adds a link inside it and opens it; remove takes the link out', () => {
+test('+ on a top card adds a link inside it and opens it; remove takes the link out', () => {
   const f = setup();
-  f.fire(f.rowOf('About').querySelector('[aria-label="Add a link inside About"]'), 'click');
+  f.fire(f.cardOf('About').querySelector('[aria-label="Add a link inside About"]'), 'click');
   const added = f.sets.findLast((s) => s.file === 'header.json');
   assert.equal(added.ptr, '/header');
   assert.equal(added.value[2].children.length, 1);
@@ -163,7 +163,7 @@ test('+ on a top row adds a link inside it and opens it; remove takes the link o
   assert.match(id, /^mn-[a-z0-9]{4}$/);
   assert.deepEqual(f.sets.at(-1), { file: 'lang/header.json', ptr: `/labels/${id}`, value: 'New link' });
   f.sets.length = 0;
-  f.fire(f.rowOf('Places').querySelector('[aria-label="Remove Places from menu"]'), 'click');
+  f.fire(f.cardOf('Places').querySelector('[aria-label="Remove Places from menu"]'), 'click');
   assert.deepEqual(f.sets[0], { file: 'lang/header.json', ptr: '/labels/mn-plac', value: undefined });
   assert.deepEqual(
     f.sets.at(-1).value[1].children.map((c) => c.id),
@@ -180,7 +180,7 @@ const esc = (el) => {
 
 test('a menu item popup is the open form (form=mn-…), with no Locate; Esc closes it and the form', () => {
   const f = setup();
-  f.fire(f.rowOf('People').querySelector('.page-card__open'), 'dblclick');
+  f.fire(f.cardOf('People').querySelector('.page-card__open'), 'dblclick');
   assert.equal(ui.form, 'mn-peop');
   const pop = document.querySelector('.settings-popup');
   assert.equal(pop.querySelector('[aria-label="Show it in the preview"]'), null);
@@ -202,7 +202,7 @@ test("a form=mn-… link opens Header › Menu and that link's popup, a dropdown
   const f = setup();
   const pop = document.querySelector('.settings-popup');
   assert.equal(pop.querySelector('.settings-popup__name').textContent, 'Places');
-  assert.ok(f.rowOf('Places').classList.contains('is-selected'));
+  assert.ok(f.cardOf('Places').classList.contains('is-selected'));
   assert.equal(ui.form, 'mn-plac');
   unmount(f.app);
   assert.equal(ui.menuItem, null, 'leaving the Header closes it');
@@ -213,7 +213,7 @@ test('an old menu item with no id opens its popup but stays out of the URL', () 
   try {
     ui.form = '';
     const f = setup();
-    f.fire(f.rowOf('(no label)').querySelector('.page-card__open'), 'dblclick');
+    f.fire(f.cardOf('(no label)').querySelector('.page-card__open'), 'dblclick');
     assert.ok(document.querySelector('.settings-popup'), 'its popup');
     assert.equal(ui.form, '');
     unmount(f.app);

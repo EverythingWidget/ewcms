@@ -88,19 +88,19 @@ async function cards() {
     mount(Component, { target, props: { live, file, at, onselect() {}, onsection() {}, onopen() {} } });
   flushSync();
   const card = (id) => target.querySelector(`.card[data-section="${id}"]`);
-  const row = (id) => target.querySelector(`[data-widget-card="${id}"]`);
-  return { card, row, flushSync };
+  const widgetCard = (id) => target.querySelector(`[data-widget-card="${id}"]`);
+  return { card, widgetCard, flushSync };
 }
 
 const NOTE = 'Shown above the';
 
 test('section list: marks a widget shown above one listed before it, and only that one', async () => {
-  const { row } = await cards();
-  assert.match(row('wdg-ro03').textContent, /Shown above the Text on the page/);
-  assert.equal(row('wdg-ro01').textContent.includes(NOTE), false);
-  assert.equal(row('wdg-ro02').textContent.includes(NOTE), false);
+  const { widgetCard } = await cards();
+  assert.match(widgetCard('wdg-ro03').textContent, /Shown above the Text on the page/);
+  assert.equal(widgetCard('wdg-ro01').textContent.includes(NOTE), false);
+  assert.equal(widgetCard('wdg-ro02').textContent.includes(NOTE), false);
   for (const id of ['wdg-ro05', 'wdg-ro06', 'wdg-ro07'])
-    assert.equal(row(id).textContent.includes(NOTE), false, id);
+    assert.equal(widgetCard(id).textContent.includes(NOTE), false, id);
 });
 
 test('the (i) about the reading order is on a section with two or more widgets, with its text', async () => {
@@ -119,10 +119,10 @@ test('the (i) about the reading order is on a section with two or more widgets, 
 });
 
 test('the list is named as the reading order, and the grip says what a drag changes', async () => {
-  const { card, row } = await cards();
+  const { card, widgetCard } = await cards();
   assert.equal(
     card('sec-ro01').querySelector('ul').getAttribute('aria-label'),
     'Reading order of widgets of Section 1',
   );
-  assert.equal(row('wdg-ro03').querySelector('[title^="Drag"]').getAttribute('title'), 'Drag to change reading order');
+  assert.equal(widgetCard('wdg-ro03').querySelector('[title^="Drag"]').getAttribute('title'), 'Drag to change reading order');
 });

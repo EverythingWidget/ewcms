@@ -11,7 +11,7 @@ const OPTS = [
   { value: 'd', label: 'D' },
 ];
 
-test('nextOption wraps and skips disabled rows', () => {
+test('nextOption wraps and skips disabled list items', () => {
   assert.equal(nextOption(OPTS, 0, 1), 2);
   assert.equal(nextOption(OPTS, 2, 1), 3);
   assert.equal(nextOption(OPTS, 3, 1), 0);
