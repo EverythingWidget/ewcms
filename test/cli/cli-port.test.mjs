@@ -1,10 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import net from 'node:net';
 import { dev, preview } from '../../src/cli/cli.mjs';
 import { enginePath } from '../../src/cli/engine.mjs';
 import { tempDir } from '../helpers/temp-dir.mjs';
+import { portFromOutput, stopTree } from '../helpers/browser-server.mjs';
 
 const site = () => {
   const root = tempDir('ewcms-port-');
@@ -99,3 +101,48 @@ test('#131: dev --port N on a free port still starts on N', async () => {
   await started.stop();
   assert.equal(started.port, port);
 });
+
+test(
+  'ewcms dev --port auto with 5300 taken serves on a later free port and prints that URL',
+  { timeout: 60000 },
+  async () => {
+    let holder;
+    for (let i = 0; i < 200 && !holder; i++) {
+      const candidate = net.createServer();
+      const bound = await new Promise((done) => {
+        candidate.once('error', () => done(false));
+        candidate.listen(5300, () => done(true));
+      });
+      if (bound) holder = candidate;
+      else await new Promise((r) => setTimeout(r, 100));
+    }
+    assert.ok(holder, 'the test holds 5300');
+    const proc = spawn(
+      'bun',
+      ['bin/ewcms.mjs', 'dev', '--root', 'test/fixtures/site-b', '--port', 'auto', '--yes'],
+      {
+        cwd: enginePath(),
+        stdio: ['ignore', 'pipe', 'pipe'],
+        detached: true,
+        env: { ...process.env, NO_COLOR: '1' },
+      },
+    );
+    let out = '';
+    proc.stdout.on('data', (d) => (out += d));
+    proc.stderr.on('data', (d) => (out += d));
+    try {
+      let port;
+      for (let i = 0; i < 200 && !port; i++) {
+        port = portFromOutput(out);
+        if (!port) await new Promise((r) => setTimeout(r, 250));
+      }
+      assert.ok(port, `the dev server printed its URL:\n${out}`);
+      assert.ok(Number(port) > 5300, `a free port after 5300, got ${port}`);
+      const res = await fetch(`http://localhost:${port}/`);
+      assert.equal(res.ok, true, 'the printed URL serves the site');
+    } finally {
+      stopTree(proc.pid);
+      await release(holder);
+    }
+  },
+);
