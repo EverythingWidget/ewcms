@@ -4,9 +4,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { createRequire } from 'node:module';
 import { createServer, build } from 'vite';
 import { siteConfig } from '../../vite.js';
-import { enginePath } from '../../src/cli/engine.mjs';
+import { ENGINE, enginePath, fsUrl } from '../../src/cli/engine.mjs';
 import { tempDir } from '../helpers/temp-dir.mjs';
 import { ownViteCache } from '../helpers/vite-cache.mjs';
 
@@ -105,6 +106,52 @@ test('dev server /__svelte-devtools/mcp lists component, reactivity and state ti
   ]) {
     assert.ok(names.has(expected), `missing MCP tool: ${expected}`);
   }
+});
+
+test('dev server wraps svelte/internal/client for editor .svelte components via engine svelte', async () => {
+  const appUrl = `${base}${fsUrl(enginePath('src', 'editor', 'svelte', 'shell', 'App.svelte'))}`;
+  const appRes = await fetch(appUrl);
+  assert.equal(appRes.status, 200);
+  const appCode = await appRes.text();
+  assert.ok(
+    appCode.includes('/@id/__x00__svelte-devtools:wrapped-client'),
+    'expected App.svelte to import /@id/__x00__svelte-devtools:wrapped-client',
+  );
+
+  const wrapperRes = await fetch(`${base}/@id/__x00__svelte-devtools:wrapped-client`);
+  assert.equal(wrapperRes.status, 200);
+  const wrapperCode = await wrapperRes.text();
+  assert.ok(wrapperCode.length > 0);
+
+  const engineSvelte = fs.realpathSync(
+    path.dirname(createRequire(path.join(ENGINE, 'package.json')).resolve('svelte/package.json')),
+  );
+  const resolved = await server.pluginContainer.resolveId(
+    'svelte/internal/client',
+    '\0svelte-devtools:wrapped-client',
+  );
+  assert.ok(resolved?.id, 'expected wrapped-client to resolve svelte/internal/client');
+  const resolvedPath = fs.realpathSync(resolved.id.split('?')[0]);
+  const fromEngine = resolvedPath.startsWith(engineSvelte + path.sep);
+  let fromEngineViaDeps = false;
+  if (!fromEngine) {
+    const metaPath = path.join(server.config.cacheDir, 'deps', '_metadata.json');
+    if (fs.existsSync(metaPath)) {
+      const meta = JSON.parse(fs.readFileSync(metaPath, 'utf8'));
+      const entry = Object.values(meta.optimized ?? {}).find(
+        (d) => fs.realpathSync(path.resolve(path.dirname(metaPath), d.file)) === resolvedPath,
+      );
+      if (entry?.src) {
+        fromEngineViaDeps = fs
+          .realpathSync(path.resolve(path.dirname(metaPath), entry.src))
+          .startsWith(engineSvelte + path.sep);
+      }
+    }
+  }
+  assert.ok(
+    fromEngine || fromEngineViaDeps,
+    `expected svelte/internal/client to resolve from engine svelte (${engineSvelte}), got ${resolvedPath}`,
+  );
 });
 
 test('ewcms build output contains no file mentioning svelte-devtools', async () => {

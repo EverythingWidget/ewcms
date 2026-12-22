@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { createServer } from 'vite';
-import staticSite from '../../src/cli/vite-plugin-static-site.mjs';
+import staticSite, { engineSveltePlugin } from '../../src/cli/vite-plugin-static-site.mjs';
 import { ENGINE } from '../../src/cli/engine.mjs';
 import { tempDir } from '../helpers/temp-dir.mjs';
 
@@ -45,7 +45,7 @@ test('a site with its own svelte still runs the engine svelte in dev', async () 
     root,
     configFile: false,
     logLevel: 'silent',
-    plugins: [staticSite()],
+    plugins: [staticSite(), engineSveltePlugin()],
     optimizeDeps: { entries: ['main.js'] },
   });
   try {

@@ -13,7 +13,7 @@
 import path from 'node:path';
 import { svelte, vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import { svelteDevtools } from '@sveltejs/vite-devtools-svelte';
-import staticSite from './src/cli/vite-plugin-static-site.mjs';
+import staticSite, { engineSveltePlugin } from './src/cli/vite-plugin-static-site.mjs';
 import { mocksPlugin } from './scripts/mock-api.mjs';
 import { loadSiteConfig } from './src/cli/site-config.mjs';
 import fs from 'node:fs';
@@ -33,7 +33,7 @@ function engineAliases() {
     }));
 }
 
-export { staticSite, mocksPlugin };
+export { staticSite, engineSveltePlugin, mocksPlugin };
 
 /** Vite's config for the site at `root` (default: the working folder). */
 export function siteConfig({ root = process.cwd() } = {}) {
@@ -51,6 +51,7 @@ export function siteConfig({ root = process.cwd() } = {}) {
       mocksPlugin(),
       staticSite(),
       svelteDevtools(),
+      engineSveltePlugin(),
       // Svelte is editor-only (src/editor/svelte, and the editor's mock sandbox: sandbox/). The public site never imports it.
       // vitePreprocess: components can use <style lang="scss">. Runes mode everywhere (also for a
       // component that uses none); test/editor/svelte.test.mjs compiles with the same options.

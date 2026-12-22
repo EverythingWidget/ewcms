@@ -175,6 +175,17 @@ const engineSveltePkg = () =>
 const engineSvelteDir = () => path.dirname(engineSveltePkg());
 const isSvelte = (id) => id === 'svelte' || id.startsWith('svelte/');
 
+export function engineSveltePlugin() {
+  return {
+    name: 'engine-svelte',
+    enforce: 'pre',
+    resolveId(id) {
+      if (isSvelte(id.split('?')[0]))
+        return this.resolve(id, engineSveltePkg(), { skipSelf: true });
+    },
+  };
+}
+
 export default function staticSite() {
   let config;
   const ownWrites = createOwnWrites();
@@ -205,8 +216,6 @@ export default function staticSite() {
     resolveId: {
       order: 'pre',
       handler(id) {
-        if (isSvelte(id.split('?')[0]))
-          return this.resolve(id, engineSveltePkg(), { skipSelf: true });
         if ([EDITOR_CONFIG, SITE_WIDGETS, SITE_WIDGET_CLIENTS].includes(id)) return `\0${id}`;
         if (isVirtualShell(id, config.root)) return siteShellId(config.root);
       },
