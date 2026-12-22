@@ -207,7 +207,7 @@ function checkCustomCodeSlot(v, at) {
 }
 
 const HEADER_KEYS = [
-  'header',
+  'menu',
   'logo',
   'logoSize',
   'cta',
@@ -243,7 +243,7 @@ function checkHeader(d) {
     );
   const out = [
     ...unknownKeyProblems(d, HEADER_KEYS, 'header.json key'),
-    ...optional(d, { header: 'array', logo: 'string', cta: 'object' }),
+    ...optional(d, { menu: 'array', logo: 'string', cta: 'object' }),
     ...logoSizeProblems(d.logoSize),
     ...(d.socialIcons === undefined || typeof d.socialIcons === 'boolean'
       ? []
@@ -301,8 +301,8 @@ function checkHeader(d) {
     if (item.items !== undefined) bad('has "children" or "items", not both');
     item.children.forEach((c, j) => check(c, `${name} child ${j + 1}`, { nest: false }));
   };
-  if (Array.isArray(d.header))
-    d.header.forEach((item, i) => check(item, `header item ${i + 1}`, { nest: true }));
+  if (Array.isArray(d.menu))
+    d.menu.forEach((item, i) => check(item, `header item ${i + 1}`, { nest: true }));
   const text = ['label', 'all', 'cta.label'].filter((k) => stray.has(k));
   if (text.length)
     checkProblems.push(
@@ -413,7 +413,7 @@ function checkRoutes(d) {
 }
 
 export function menuLabelProblems(files) {
-  const items = Array.isArray(files?.[HEADER]?.header) ? files[HEADER].header : [];
+  const items = Array.isArray(files?.[HEADER]?.menu) ? files[HEADER].menu : [];
   const labels = isObject(files?.[LANG_HEADER]?.labels) ? files[LANG_HEADER].labels : {};
   const out = [];
   const seen = new Set();
@@ -601,7 +601,7 @@ export function labelIdProblems(files) {
     if (typeof item.id === 'string') ids.add(item.id);
     for (const child of Array.isArray(item.children) ? item.children : []) walk(child);
   };
-  for (const item of Array.isArray(files?.[HEADER]?.header) ? files[HEADER].header : []) walk(item);
+  for (const item of Array.isArray(files?.[HEADER]?.menu) ? files[HEADER].menu : []) walk(item);
   const labels = files?.[LANG_HEADER]?.labels;
   if (!isObject(labels)) return [];
   return Object.keys(labels).flatMap((key) => {

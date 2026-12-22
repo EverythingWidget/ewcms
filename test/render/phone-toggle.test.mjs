@@ -74,7 +74,7 @@ test('phone toggle: each icon renders its own closed-state shape', () => {
 });
 
 test('header.json check: phoneToggle mode, icon and style must be known values', () => {
-  const problems = (phoneToggle) => checkContent('header.json', { version: 1, header: [], phoneToggle });
+  const problems = (phoneToggle) => checkContent('header.json', { version: 1, menu: [], phoneToggle });
   assert.deepEqual(problems(undefined), []);
   assert.deepEqual(problems({}), []);
   assert.deepEqual(problems({ mode: 'text' }), []);
@@ -94,7 +94,7 @@ test('headerFormSchema: includes /phoneToggle/style with value in icon mode and 
   const { HEADER: H, THEME: T } = await import('../../src/render/content/files.js');
   const makeLive = (phoneToggle) => {
     const store = createStore();
-    store.load({ [H]: { version: 1, header: [], ...(phoneToggle ? { phoneToggle } : {}) }, [T]: { version: 1 } });
+    store.load({ [H]: { version: 1, menu: [], ...(phoneToggle ? { phoneToggle } : {}) }, [T]: { version: 1 } });
     return {
       store,
       get: (file, ptr) => store.get(file, ptr),
@@ -162,7 +162,7 @@ test('Header panel: the "Phone menu" collapsible switches between the icon picke
     },
   });
   const store = createStore();
-  store.load({ [H]: { version: 1, header: [] }, [S]: { version: 1 } });
+  store.load({ [H]: { version: 1, menu: [] }, [S]: { version: 1 } });
   const { createLive } = await loadModule('state/live.svelte.js');
   const live = createLive(store);
   const { Component, mount, flushSync } = await load('content/HeaderPart.svelte');

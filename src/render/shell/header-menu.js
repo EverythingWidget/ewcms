@@ -2,12 +2,12 @@ import { COLS } from '../layout/grid.js';
 import { MAX_HEADER_ROWS } from './header-rows.js';
 import { isObject } from '../is.js';
 
-export const MENU_KEY = 'menu';
+export const MENU_KEY = 'menuArea';
 export const MENU_AREA_KEYS = ['col', 'span', 'row', 'rows'];
 export const MENU_DEFAULT = Object.freeze({ col: 1, span: COLS, row: 1 });
 export const HEADER_AREAS = Object.freeze({
   logo: 'logoArea',
-  menu: 'menu',
+  menu: 'menuArea',
   cta: 'ctaArea',
   social: 'socialArea',
 });

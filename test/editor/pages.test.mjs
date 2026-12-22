@@ -216,7 +216,7 @@ test("a page's new slug: its menu link goes there, and the page opens at it when
   };
   assert.match(html('/'), /href="\/people\/"/);
   assert.equal(pagesOp(root, { op: 'slug', id: 'people', slug: 'crew/all' }).status, 200);
-  assert.deepEqual(read(root, 'header.json').header[1].page, 'pag-t038');
+  assert.deepEqual(read(root, 'header.json').menu[1].page, 'pag-t038');
   assert.match(html('/'), /href="\/crew\/all\/"/);
   assert.doesNotMatch(html('/'), /href="\/people\/"/);
   assert.equal(getRoutes(loadContent(root)).find((x) => x.path === '/crew/all/')?.pid, 'pag-t038');
@@ -292,7 +292,7 @@ test('an unknown op says so (not "No page")', () => {
 function withNav(root) {
   const nav = {
     version: 1,
-    header: [
+    menu: [
       { id: 'mn-abou', page: 'pag-t037' },
       { id: 'mn-peop', page: 'pag-t038', children: [{ id: 'mn-team', page: 'pag-t040' }] },
     ],
@@ -312,7 +312,7 @@ test('delete without a redirect: its menu item goes (its dropdown moves up); wit
   assert.equal(r.status, 200, JSON.stringify(r.body));
   assert.ok(r.body.changed.includes('header.json'));
   assert.deepEqual(
-    read(root, 'header.json').header.map((i) => i.id),
+    read(root, 'header.json').menu.map((i) => i.id),
     ['mn-abou', 'mn-team'],
   );
   const own = JSON.parse(fs.readFileSync(path.join(root, 'content/en/header.json'), 'utf8'));
@@ -322,7 +322,7 @@ test('delete without a redirect: its menu item goes (its dropdown moves up); wit
   const root2 = withNav(site());
   const r2 = pagesOp(root2, { op: 'delete', id: 'people/team', redirect: '/about/' });
   assert.equal(r2.status, 200, JSON.stringify(r2.body));
-  assert.deepEqual(read(root2, 'header.json').header[1].children, [
+  assert.deepEqual(read(root2, 'header.json').menu[1].children, [
     { id: 'mn-team', page: 'pag-t037' },
   ]);
 });
@@ -355,7 +355,7 @@ test('#52: add with menuParent appends the new page under that parent’s childr
   assert.equal(r.status, 200, JSON.stringify(r.body));
   assert.ok(r.body.changed.includes('header.json'));
   const nav = read(root, 'header.json');
-  const parent = nav.header.find((it) => it.id === 'mn-peop');
+  const parent = nav.menu.find((it) => it.id === 'mn-peop');
   assert.equal(parent.children.length, 2);
   assert.equal(parent.children[1].page, r.body.id);
   const addedId = parent.children[1].id;

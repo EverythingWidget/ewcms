@@ -28,20 +28,20 @@
   const sources = $derived(live.sources);
 
   const listOf = () => {
-    const list = live.get(HEADER, '/header');
+    const list = live.get(HEADER, '/menu');
     return Array.isArray(list) ? list : [];
   };
 
   function change(fn) {
     const list = structuredClone(listOf());
     fn(list);
-    live.store.set(HEADER, '/header', list, { source: 'panel' });
+    live.store.set(HEADER, '/menu', list, { source: 'panel' });
   }
 
   const at = (list, path) => (path.length === 1 ? list[path[0]] : list[path[0]].children[path[1]]);
   const siblings = (list, path) => (path.length === 1 ? list : list[path[0]].children);
   const ptrOf = (path, key) =>
-    `/header/${path[0]}${path.length > 1 ? `/children/${path[1]}` : ''}/${key}`;
+    `/menu/${path[0]}${path.length > 1 ? `/children/${path[1]}` : ''}/${key}`;
 
   const move = (path, to) =>
     change((list) => {
@@ -55,7 +55,7 @@
     const key = labelKey(entry, all);
     return key ? live.get(LANG_HEADER, `/labels/${key}`) : undefined;
   };
-  const takenIds = () => menuIds({ header: listOf() });
+  const takenIds = () => menuIds({ menu: listOf() });
   const remove = (path) =>
     live.store.batch(
       () => {
@@ -288,7 +288,7 @@
     leadTitle="Drag to reorder"
     unsaved={live.changed(
       HEADER,
-      `/header/${path[0]}${path.length > 1 ? `/children/${path[1]}` : ''}`,
+      `/menu/${path[0]}${path.length > 1 ? `/children/${path[1]}` : ''}`,
     )}
     sel={open === keyOf(path)}
     lifted={lifted(path)}

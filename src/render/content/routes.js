@@ -65,7 +65,7 @@ export function navOrder(nav) {
       walk(item?.children);
     }
   };
-  walk(nav?.header);
+  walk(nav?.menu);
   return out;
 }
 

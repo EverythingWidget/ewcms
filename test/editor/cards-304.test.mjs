@@ -154,7 +154,7 @@ test('page cards, template cards, header menu cards and area list cards sit insi
         meta: { title: 'Post' },
         sections: [],
       },
-      'header.json': { header: [{ id: 'mn-1', page: 'pag-home' }] },
+      'header.json': { menu: [{ id: 'mn-1', page: 'pag-home' }] },
       'en/header.json': { labels: { 'mn-1': 'Home' } },
       'site.json': { languages: ['en'] },
     }),

@@ -153,8 +153,8 @@ const cases = [
     'a header item with "lable"',
     'content/header.json',
     (d) => {
-      d.header[0].lable = 'Home';
-      delete d.header[0].label;
+      d.menu[0].lable = 'Home';
+      delete d.menu[0].label;
     },
     [/^content\/header\.json: header item 1 \(mn-home\): "lable" is not a header item key .*: did you mean "label"\?/],
     /a link has no/,

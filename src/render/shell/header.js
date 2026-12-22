@@ -257,7 +257,7 @@ function socialMarks(ctx) {
 }
 
 function menuItems(ctx) {
-  const items = Array.isArray(ctx.header?.header) ? ctx.header.header : [];
+  const items = Array.isArray(ctx.header?.menu) ? ctx.header.menu : [];
   const labelled = (it) => {
     if (typeof it?.label === 'string' && it.label.trim()) return true;
     warnOnce(
@@ -313,7 +313,7 @@ export function header(ctx) {
     ['logoArea', 'ctaArea', 'socialArea'].some((k) => areaOf(h, k));
   const links = items.map((item, i) => navItem(ctx, item, i)).join('\n        ');
   if (!split) {
-    const menu = areaOf(h, 'menu');
+    const menu = areaOf(h, HEADER_AREAS.menu);
     const style = areaStyle(menu);
     const nav = html`<nav class="nav"${menu ? ` data-header-menu${style ? ` style="${style}"` : ''}` : ''} aria-label="${esc(t(ctx, 'header.main'))}">
       <div class="nav__pill">

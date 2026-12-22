@@ -14,7 +14,7 @@ function setupMenuDom() {
     site: { name: 'Demo', social: [] },
     header: {
       version: 1,
-      header: [
+      menu: [
         {
           id: 'mn-a',
           label: 'Treatments',

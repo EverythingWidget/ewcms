@@ -58,7 +58,7 @@ test('shapes: the build stops on a wrong shape and names the file', () => {
 
 test('root files: the shared files load from the content root, the texts and footer from the language folder; a leftover en/settings/ is refused', () => {
   const root = tree({
-    'header.json': { version: 1, header: [{ id: 'mn-meme', href: 'https://example.com' }] },
+    'header.json': { version: 1, menu: [{ id: 'mn-meme', href: 'https://example.com' }] },
     'lang/header.json': { version: 1, labels: { 'mn-meme': 'Me' } },
     'footer.json': { version: 1, sections: [] },
   });
@@ -68,7 +68,7 @@ test('root files: the shared files load from the content root, the texts and foo
   assert.ok(!fs.existsSync(path.join(root, 'content/footer.json')));
   const content = loadContent(root);
   assert.equal(content.site.name, 'Site');
-  assert.equal(content.header.header[0].label, 'Me');
+  assert.equal(content.header.menu[0].label, 'Me');
   assert.deepEqual(content.footer.sections, []);
   assert.equal('kind' in content.footer, false);
   assert.ok(readContentFiles(root)['header.json'], 'the editor reads it under its name');

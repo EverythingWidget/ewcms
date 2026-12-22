@@ -154,7 +154,7 @@ test('#52: Add page with "In the menu" on and a parent selected appends to that 
   const sets = [];
   const headerData = {
     version: 1,
-    header: [
+    menu: [
       { id: 'mn-home', page: 'pag-home' },
       { id: 'mn-beh1', children: [{ id: 'mn-acne', page: 'pag-acne' }] },
       { id: 'mn-work', items: 'work' },
@@ -218,7 +218,7 @@ test('#52: Add page with "In the menu" on and a parent selected appends to that 
   target.querySelector('form').dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true }));
   await settle();
 
-  const headerSet = sets.find((s) => s.file === 'header.json' && s.ptr === '/header');
+  const headerSet = sets.find((s) => s.file === 'header.json' && s.ptr === '/menu');
   assert.ok(headerSet);
   const parent = headerSet.value.find((it) => it.id === 'mn-beh1');
   assert.equal(parent.children.length, 2);

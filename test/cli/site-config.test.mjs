@@ -45,7 +45,7 @@ test('an ewcms.config.mjs moves the folders: content, manifest, media URL, messa
   assert.deepEqual(content.media, { 'a.jpg': { width: 1 } });
   assert.ok(content.pages.home);
   assert.ok(content.site.name, 'site.json read from the content root');
-  assert.ok(content.header.header.length, 'header.json read from the content root');
+  assert.ok(content.header.menu.length, 'header.json read from the content root');
   assert.equal(CONTENT_DIR, 'site/nl', 'messages name the configured folder');
   loadContent(SITE_A);
   assert.equal(CONTENT_DIR, 'content/en');

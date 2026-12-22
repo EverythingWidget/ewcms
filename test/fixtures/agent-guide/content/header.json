@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "header": [
+  "menu": [
     { "id": "mn-home", "page": "pag-home" },
     { "id": "mn-people", "page": "pag-peop" }
   ]

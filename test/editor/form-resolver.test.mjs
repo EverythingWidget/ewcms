@@ -15,7 +15,7 @@ const en = {
   ]),
   'pages/pag-home.json': page('pag-home', [{ id: 'sec-home', widgets: [widget('wdg-shared')] }]),
   'footer.json': { version: 1, sections: [{ id: 'sec-foot', widgets: [widget('wdg-foot')] }] },
-  'header.json': { version: 1, header: [{ id: 'mn-about', page: 'pag-lyos' }] },
+  'header.json': { version: 1, menu: [{ id: 'mn-about', page: 'pag-lyos' }] },
   'templates/tpl-pers.json': {
     version: 1,
     sections: [{ id: 'sec-tpl1', widgets: [widget('wdg-tpl1')] }],

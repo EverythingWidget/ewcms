@@ -56,7 +56,7 @@ function site(redirects = [], pages = {}, files = {}) {
       'site.json': { version: 1, name: 'Test', url: 'https://test.example' },
       'header.json': {
         version: 1,
-        header: [
+        menu: [
           { label: 'People', page: 'pag-peop', children: [{ label: 'Team', page: 'pag-team' }] },
           { label: 'About', page: 'pag-abou' },
           { label: 'Noor', item: { source: 'people', id: 'noor' } },
@@ -94,7 +94,7 @@ test('a new slug: its old path redirects, links follow; pages whose slugs start 
   assert.equal(r.status, 200, r.body.error);
   assert.deepEqual(read(root, 'routes.json').redirects, [{ from: '/people/team/', to: '/crew/' }]);
   const nav = read(root, 'header.json');
-  assert.equal(nav.header[0].page, 'pag-peop');
+  assert.equal(nav.menu[0].page, 'pag-peop');
   assert.equal(pageAt(root, 'home').sections[0].widgets[0].config.link.href, '/crew/#join');
   assert.equal(pageAt(root, 'about').sections[0].widgets[0].config.link.href, '/peoples/');
   assert.equal(r.body.links, 1);
@@ -134,7 +134,7 @@ test('delete: to home, to a chosen page, or gone (the default)', () => {
     { from: '/people/team/', to: '/' },
   ]);
   assert.equal(pageAt(root, 'home').sections[0].widgets[0].config.link.href, '/');
-  assert.equal(read(root, 'header.json').header[0].children[0].page, 'pag-home');
+  assert.equal(read(root, 'header.json').menu[0].children[0].page, 'pag-home');
 
   root = site();
   r = pagesOp(root, { op: 'delete', id: 'people/[person]', redirect: '/about/' });
@@ -142,7 +142,7 @@ test('delete: to home, to a chosen page, or gone (the default)', () => {
   assert.deepEqual(read(root, 'routes.json').redirects, [
     { from: '/people/[person]/', to: '/about/' },
   ]);
-  assert.deepEqual(read(root, 'header.json').header[2].item, {
+  assert.deepEqual(read(root, 'header.json').menu[2].item, {
     source: 'people',
     id: 'noor',
   });

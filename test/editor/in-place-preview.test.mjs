@@ -85,7 +85,7 @@ test("routesKey: items added, removed or moved, ids and the menu's names change 
     key,
   );
   const unlisted = structuredClone(files);
-  unlisted[HEADER].header = unlisted[HEADER].header.map(
+  unlisted[HEADER].menu = unlisted[HEADER].menu.map(
     ({ children: _c, items: _i, ...rest }) => rest,
   );
   const before = routesKey(unlisted);

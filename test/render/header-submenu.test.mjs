@@ -21,7 +21,7 @@ const ctxWith = (headerLook = {}) => ({
     { version: 1, header: headerLook },
     {
       version: 1,
-      header: [
+      menu: [
         { id: 'mn-home', label: 'Home', href: '/' },
         {
           id: 'mn-treat',
@@ -101,9 +101,9 @@ test('submenuStyle mega renders legacy glass multi-column dropdown and legacy ph
 });
 
 test('headerKey changes when theme submenuStyle changes', () => {
-  const base = { [HEADER]: { version: 1, header: [] }, [THEME]: { version: 1 } };
+  const base = { [HEADER]: { version: 1, menu: [] }, [THEME]: { version: 1 } };
   const mega = {
-    [HEADER]: { version: 1, header: [] },
+    [HEADER]: { version: 1, menu: [] },
     [THEME]: { version: 1, header: { submenuStyle: 'mega' } },
   };
   assert.notEqual(headerKey(base), headerKey(mega));
@@ -123,7 +123,7 @@ test('Header › Style sets submenuStyle to mega and omits default dropdown', as
     },
   });
   const store = createStore();
-  store.load({ [HEADER]: { version: 1, header: [] }, [THEME]: { version: 1 } });
+  store.load({ [HEADER]: { version: 1, menu: [] }, [THEME]: { version: 1 } });
   const { createLive } = await loadModule('state/live.svelte.js');
   const live = createLive(store);
   const { Component, mount, flushSync } = await load('content/HeaderPart.svelte');
@@ -158,7 +158,7 @@ test('#52: link-less dropdown parent validates and renders cleanly in dropdown a
   assert.deepEqual(
     checkContent('header.json', {
       version: 1,
-      header: [
+      menu: [
         {
           id: 'mn-beh1',
           children: [{ id: 'mn-acne', page: 'pag-acne' }],
@@ -174,19 +174,19 @@ test('#52: link-less dropdown parent validates and renders cleanly in dropdown a
 
   const leafProblems = checkContent('header.json', {
     version: 1,
-    header: [{ id: 'mn-leaf' }],
+    menu: [{ id: 'mn-leaf' }],
   });
   assert.ok(leafProblems.length > 0);
 
   const emptyChildrenProblems = checkContent('header.json', {
     version: 1,
-    header: [{ id: 'mn-empt', children: [] }],
+    menu: [{ id: 'mn-empt', children: [] }],
   });
   assert.ok(emptyChildrenProblems.length > 0);
 
   const badLinkOnDropdown = checkContent('header.json', {
     version: 1,
-    header: [
+    menu: [
       {
         id: 'mn-bad1',
         href: 'javascript:alert(1)',
@@ -202,7 +202,7 @@ test('#52: link-less dropdown parent validates and renders cleanly in dropdown a
       { version: 1, header: submenuStyle ? { submenuStyle } : {} },
       {
         version: 1,
-        header: [
+        menu: [
           {
             id: 'mn-beh1',
             label: 'Behandelingen',
@@ -272,7 +272,7 @@ test('#52: HeaderPart enables optional Link switch on dropdown items and hides i
   store.load({
     [HEADER]: {
       version: 1,
-      header: [
+      menu: [
         {
           id: 'mn-beh1',
           page: 'pag-treat',
@@ -306,7 +306,7 @@ test('#52: HeaderPart enables optional Link switch on dropdown items and hides i
   linkSwitch.dispatchEvent(new window.Event('change', { bubbles: true }));
   flushSync();
 
-  const item = store.get(HEADER, '/header/0');
+  const item = store.get(HEADER, '/menu/0');
   assert.equal(item.page, undefined);
   assert.equal(item.item, undefined);
   assert.equal(item.href, undefined);

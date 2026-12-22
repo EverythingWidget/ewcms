@@ -628,7 +628,7 @@ const ONLY_IN = [
         ['src/editor/overlay/header-menu.js', 'src/editor/overlay/overlay.js', 'src/editor/theme-vars.js'],
       ],
       [/['"`]--re['"`:]/, ['src/editor/overlay/overlay-drag.js']],
-      [/HEADER, ['"`]\/menu['"`]/, ['src/editor/overlay/header-menu.js']],
+      [/HEADER, ['"`]\/menuArea['"`]/, ['src/editor/overlay/header-menu.js']],
     ],
     dir: 'src/editor',
   },

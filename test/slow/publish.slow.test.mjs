@@ -87,7 +87,7 @@ test('publish: a git mv rename commits the new path and the removal of the old o
 
 test('status and publish: the shared files at the content root (content/header.json)', async () => {
   const { root, origin } = repo();
-  fs.writeFileSync(path.join(root, 'content/header.json'), '{ "version": 1, "header": [] }\n');
+  fs.writeFileSync(path.join(root, 'content/header.json'), '{ "version": 1, "menu": [] }\n');
   fs.writeFileSync(
     path.join(root, 'content/site.json'),
     '{ "version": 1, "url": "https://example.com" }\n',

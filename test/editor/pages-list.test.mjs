@@ -30,7 +30,7 @@ const page = (id, title, more = {}) => ({
 });
 const NAV = {
   version: 1,
-  header: [
+  menu: [
     { label: 'Home', page: 'pag-home' },
     {
       label: 'Photography',
@@ -136,19 +136,19 @@ test("a card opens its page by id: the page's entry, a [param] page's entry, a s
 
 test('the menu: a page linked once at the top, by id; unlinking promotes its dropdown', () => {
   const a = linkPage(NAV, 'pag-arch', 'mn-arch');
-  assert.deepEqual(a.header.at(-1), { id: 'mn-arch', page: 'pag-arch' });
-  assert.equal(linkPage(a, 'pag-arch', 'mn-agai').header.length, a.header.length);
-  assert.equal(linkPage(NAV, 'pag-peop', 'mn-peop').header.length, NAV.header.length);
+  assert.deepEqual(a.menu.at(-1), { id: 'mn-arch', page: 'pag-arch' });
+  assert.equal(linkPage(a, 'pag-arch', 'mn-agai').menu.length, a.menu.length);
+  assert.equal(linkPage(NAV, 'pag-peop', 'mn-peop').menu.length, NAV.menu.length);
   const u = unlinkPage(NAV, 'pag-phot');
   assert.deepEqual(
-    u.header.map((c) => c.page),
+    u.menu.map((c) => c.page),
     ['pag-home', 'pag-plac', 'pag-peop', 'pag-abou'],
   );
   assert.deepEqual(
-    unlinkPage(NAV, 'pag-peop').header[1].children.map((c) => c.page),
+    unlinkPage(NAV, 'pag-peop').menu[1].children.map((c) => c.page),
     ['pag-plac'],
   );
-  assert.equal(NAV.header[1].children[0].page, 'pag-plac');
+  assert.equal(NAV.menu[1].children[0].page, 'pag-plac');
   assert.equal(linksTo(files(), 'pag-phot', 'pages/pag-phot.json'), 1);
 });
 

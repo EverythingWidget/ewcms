@@ -482,7 +482,7 @@ const siteARoutes = buildRoutes(siteA).routes;
 const loaded = (theme, header) =>
   contentFromFiles({
     [THEME_FILE]: { version: 1, ...theme },
-    [HEADER]: { version: 1, header: [], ...header },
+    [HEADER]: { version: 1, menu: [], ...header },
   });
 
 const logoStyle = (content) => {
@@ -535,21 +535,21 @@ test('a site with the look keys only in header.json renders the same look', () =
 });
 
 test('check warns about an old look key left in header.json', () => {
-  checkContent(HEADER, { version: 1, header: [], logoSize: 'large', rows: 8 });
+  checkContent(HEADER, { version: 1, menu: [], logoSize: 'large', rows: 8 });
   const warned = contentWarnings().join('\n');
   assert.match(warned, /"logoSize"/);
   assert.match(warned, /"rows"/);
-  checkContent(HEADER, { version: 1, header: [] });
+  checkContent(HEADER, { version: 1, menu: [] });
   assert.deepEqual(contentWarnings(), []);
 });
 
 test('the rewrite puts the look values in theme.json header and takes them out of header.json', () => {
   const theme = { version: 1, color: { scheme: 'dark' } };
-  const header = { version: 1, header: [], logoSize: 'large', rows: 8, rowsPhone: 11, logo: 'a.png' };
+  const header = { version: 1, menu: [], logoSize: 'large', rows: 8, rowsPhone: 11, logo: 'a.png' };
   const out = rewriteHeaderLook(theme, header);
   assert.deepEqual(out.theme.header, { logoSize: 'large', rows: 8, rowsPhone: 11 });
   assert.deepEqual(out.theme.color, { scheme: 'dark' });
-  assert.deepEqual(out.header, { version: 1, header: [], logo: 'a.png' });
+  assert.deepEqual(out.header, { version: 1, menu: [], logo: 'a.png' });
   assert.deepEqual(out.conflicts, []);
   assert.deepEqual(theme, { version: 1, color: { scheme: 'dark' } });
 

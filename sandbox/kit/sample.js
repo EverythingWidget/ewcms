@@ -30,7 +30,7 @@ export const SECTIONS = [
  */
 export const SAMPLE_FILES = {
   'site.json': { version: 1, name: 'Eeliya Rasta' },
-  'header.json': { version: 1, header: [{ label: 'Home', page: 'pag-smph' }] },
+  'header.json': { version: 1, menu: [{ label: 'Home', page: 'pag-smph' }] },
   'routes.json': { version: 1, routes: { '/': 'pag-smph' } },
   [FILE]: { version: 1, kind: 'page', id: 'pag-smph', meta: { title: 'Home' }, sections: SECTIONS },
 };

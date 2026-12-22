@@ -96,9 +96,9 @@ const cases = [
   ],
   [
     'a menu that lists a source that is not there',
-    (s) => s.edit('content/header.json', (d) => (d.header[1].items = 'nosrc')),
+    (s) => s.edit('content/header.json', (d) => (d.menu[1].items = 'nosrc')),
     /^content\/header\.json: "People" lists source "nosrc", which is missing: name a source/,
-    (s) => s.edit('content/header.json', (d) => (d.header[1].items = 'people')),
+    (s) => s.edit('content/header.json', (d) => (d.menu[1].items = 'people')),
   ],
   [
     'an item page whose main widget is not on the page',

@@ -410,7 +410,7 @@ test('the site name and the header labels are written in place, no reload', () =
   const files = {
     [SITE]: { lang: 'en' },
     [LANG_SITE]: { name: 'Noor' },
-    [HEADER]: { header: [{ label: 'Work', page: '/work/' }], cta: { show: true, label: 'Book' } },
+    [HEADER]: { menu: [{ label: 'Work', page: '/work/' }], cta: { show: true, label: 'Book' } },
   };
   const { document } = parseHTML(
     '<header data-header><a class="header__logo" href="/" aria-label="Noor, home">Noor</a></header>' +
@@ -448,7 +448,7 @@ test('the site name and the header labels are written in place, no reload', () =
   const cta = (label) => ({ [HEADER]: { ...files[HEADER], cta: { show: true, label } } });
   assert.equal(headerKey(cta('Book')), headerKey(cta('Book now')));
   assert.notEqual(headerKey(cta('Book')), headerKey(cta('')));
-  const item = (label, all) => ({ [HEADER]: { header: [{ label, all, page: '/w/' }] } });
+  const item = (label, all) => ({ [HEADER]: { menu: [{ label, all, page: '/w/' }] } });
   assert.equal(headerKey(item('A', 'All')), headerKey(item('B', 'Everything')));
   assert.notEqual(headerKey(item('A', 'All')), headerKey(item('A', '')));
   const own = (labels, cta) => ({ [HEADER]: files[HEADER], [LANG_HEADER]: { labels, cta } });

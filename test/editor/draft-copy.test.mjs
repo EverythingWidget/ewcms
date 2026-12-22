@@ -14,7 +14,7 @@ const F = 'pages/pag-galerij.json';
 const H = 'header.json';
 const files = () => ({
   [F]: { version: 1, kind: 'page', id: 'pag-t080', sections: [] },
-  [H]: { version: 1, header: [] },
+  [H]: { version: 1, menu: [] },
 });
 const memory = () => {
   const m = new Map();
@@ -51,7 +51,7 @@ test('F80: a reload offers the copy back; Restore puts it back unsaved, one undo
   const before = createStore();
   before.load(files());
   before.set(F, '/sections', [{ id: 'sec-aaaa', widgets: [{ id: 'wdg-aaaa', type: 'list' }] }]);
-  before.set(H, '/header', [{ label: 'Galerij', page: 'pag-t080' }]);
+  before.set(H, '/menu', [{ label: 'Galerij', page: 'pag-t080' }]);
   writeDraft(before, s, KEY);
   const store = createStore();
   store.load(files());
@@ -69,7 +69,7 @@ test('F80: a file changed on disk since is not put back; Discard clears the copy
   const before = createStore();
   before.load(files());
   before.set(F, '/meta', { title: 'Galerij' });
-  before.set(H, '/header', [{ label: 'X', page: 'pag-t080' }]);
+  before.set(H, '/menu', [{ label: 'X', page: 'pag-t080' }]);
   writeDraft(before, s, KEY);
   const store = createStore();
   store.load({ ...files(), [F]: { ...files()[F], curtainText: 'changed on disk' } });

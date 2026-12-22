@@ -104,8 +104,8 @@ const FILES = [
   [
     'a menu href "people"',
     HEADER,
-    (d) => (delete d.header[0].page, (d.header[0].href = 'people')),
-    (d) => (delete d.header[0].page, (d.header[0].href = '/people/')),
+    (d) => (delete d.menu[0].page, (d.menu[0].href = 'people')),
+    (d) => (delete d.menu[0].page, (d.menu[0].href = '/people/')),
     /header item 1 \(mn-home\): a link path starts with \//,
   ],
   [

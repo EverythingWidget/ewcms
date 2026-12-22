@@ -41,8 +41,8 @@ const MADE_UP = [
 /** `files` with `n` made-up pages added (pages/<id>.json at /<slug>/), the first half linked in the header. */
 export function withPages(files, n = 12) {
   const out = structuredClone(files);
-  const header = out['header.json'] || { version: 1, header: [] };
-  const links = [...(header.header || [])];
+  const header = out['header.json'] || { version: 1, menu: [] };
+  const links = [...(header.menu || [])];
   const routing = out['routes.json'] || { version: 1, routes: {} };
   const routes = { ...routing.routes };
   for (let i = 0; i < n; i++) {
@@ -61,7 +61,7 @@ export function withPages(files, n = 12) {
     };
     if (i < n / 2) links.push({ label: title, page: id });
   }
-  out['header.json'] = { ...header, header: links };
+  out['header.json'] = { ...header, menu: links };
   out['routes.json'] = { ...routing, routes };
   return out;
 }

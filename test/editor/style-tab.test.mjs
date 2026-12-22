@@ -52,7 +52,7 @@ test('ewcms check: a page palette and the header rows', () => {
     checkContent('pages/pag-home.json', { ...page, palette: ['#fff'] }).join(''),
     /"palette"/,
   );
-  const header = { version: 1, header: [] };
+  const header = { version: 1, menu: [] };
   assert.deepEqual(checkContent(HEADER, { ...header, rows: 8, rowsPhone: 11 }), []);
   assert.equal(MAX_HEADER_ROWS, 30);
   for (const v of [0, -1, 2.5, '8', 31, null])
@@ -84,7 +84,7 @@ test('#79: the header rows: --header-h always in grid rows; none set: 8 on deskt
 });
 
 const route = { id: 'home', path: '/', page: 'page', title: 'X' };
-const content = (page = {}, header = { header: [] }) => ({
+const content = (page = {}, header = { menu: [] }) => ({
   site: { name: 'X', url: 'https://x.com', lang: 'en' },
   header,
   pages: { home: { sections: [], ...page } },
@@ -95,7 +95,7 @@ test('the render: no palette when unset; the header rows always in the head (8 a
   assert.doesNotMatch(plain.head, /page-palette/);
   assert.ok(plain.head.includes(`<style id="header-rows">\n      ${D8} ${PHONE11}\n`), plain.head);
   assert.doesNotMatch(plain.body, /data-palette/);
-  const a = renderRoute(route, content({ palette: OWN }, { header: [], rows: 8, rowsPhone: 11 }));
+  const a = renderRoute(route, content({ palette: OWN }, { menu: [], rows: 8, rowsPhone: 11 }));
   assert.match(
     a.head,
     /<style id="page-palette">\s*:root:root:root \{\s*--palette-2: #2a241e;\s*\}/,
@@ -139,14 +139,14 @@ test("the editor's preview: a page's palette and the header's rows in place, no 
   );
   applyHeaderRows(document, {});
   assert.equal(document.getElementById('header-rows').textContent, `${D8} ${PHONE11}`);
-  const a = { [HEADER]: { header: [{ label: 'A' }] } };
+  const a = { [HEADER]: { menu: [{ label: 'A' }] } };
   assert.equal(
     headerKey(a),
-    headerKey({ [HEADER]: { header: [{ label: 'A' }], rows: 8, rowsPhone: 9 } }),
+    headerKey({ [HEADER]: { menu: [{ label: 'A' }], rows: 8, rowsPhone: 9 } }),
   );
-  assert.equal(headerKey(a), headerKey({ [HEADER]: { header: [{ label: 'B' }] } }));
-  assert.notEqual(headerKey(a), headerKey({ [HEADER]: { header: [{ label: '' }] } }));
-  assert.notEqual(headerKey(a), headerKey({ [HEADER]: { header: [{ label: 'A', page: '/x/' }] } }));
+  assert.equal(headerKey(a), headerKey({ [HEADER]: { menu: [{ label: 'B' }] } }));
+  assert.notEqual(headerKey(a), headerKey({ [HEADER]: { menu: [{ label: '' }] } }));
+  assert.notEqual(headerKey(a), headerKey({ [HEADER]: { menu: [{ label: 'A', page: '/x/' }] } }));
   assert.equal(needsReload([HEADER], { header: false }), false);
   assert.equal(needsReload([HEADER]), true);
 });

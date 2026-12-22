@@ -66,7 +66,7 @@ const page = () => ({
 const FILES = () =>
   routed({
     'site.json': { name: 'Site', email: 'a@example.com' },
-    'header.json': { version: 1, header: [{ label: 'About', page: 'pag-abou' }] },
+    'header.json': { version: 1, menu: [{ label: 'About', page: 'pag-abou' }] },
     'theme.json': { version: 1 },
     'images.json': { version: 1, images: {} },
     'templates/tpl-abcd.json': { version: 1, name: 'Card' },
@@ -236,7 +236,7 @@ test('no page in the preview (it is reloading): nothing is rendered, and no erro
 test('edits come as one draft, sent after a pause, for every file edited', async () => {
   const { store, drafts } = setup();
   store.set(PAGE, '/sections/0/widgets/0/label', 'A', { source: 'panel', key: 'text:a' });
-  store.set(HEADER, '/header/0/label', 'B', { source: 'panel', key: 'text:b' });
+  store.set(HEADER, '/menu/0/label', 'B', { source: 'panel', key: 'text:b' });
   assert.deepEqual(drafts, []);
   await settle();
   assert.equal(drafts.length, 1);
@@ -283,10 +283,10 @@ test('a change the preview needs a reload for reloads it after the draft; an in-
 
 test("the header's label text is typed in place; a label that comes or goes reloads", async () => {
   const { store, bridge } = setup();
-  store.set(HEADER, '/header/0/label', 'About us', { source: 'panel', key: 'text:h' });
+  store.set(HEADER, '/menu/0/label', 'About us', { source: 'panel', key: 'text:h' });
   await settle();
   assert.deepEqual(bridge.called('reload'), []);
-  store.set(HEADER, '/header/0/label', '', { source: 'panel' });
+  store.set(HEADER, '/menu/0/label', '', { source: 'panel' });
   await settle();
   assert.equal(bridge.called('reload').length, 1);
 });

@@ -15,7 +15,7 @@ import { headerKey } from '../../src/editor/lib/needs-reload.js';
 
 const baseCtx = (headerLook = {}, extraHeader = {}) => ({
   site: { name: 'Demo', social: [] },
-  header: headerLookOf({ version: 1, header: headerLook }, { version: 1, header: [], ...extraHeader }),
+  header: headerLookOf({ version: 1, header: headerLook }, { version: 1, menu: [], ...extraHeader }),
   routes: [],
   strings: { header: { main: 'Main', menu: 'Menu', close: 'Close', phone: 'Menu' } },
 });
@@ -84,7 +84,7 @@ test('unknown border, borderColor and shadow values fail check', () => {
 });
 
 test('applyHeaderSurface updates <header> in place and headerKey treats surface keys as live', () => {
-  const base = { header: [{ label: 'Home' }] };
+  const base = { menu: [{ label: 'Home' }] };
   assert.equal(
     headerKey({ [HEADER]: { ...base, border: 'thick', borderColor: 'text', shadow: 'soft' } }),
     headerKey({ [HEADER]: base }),

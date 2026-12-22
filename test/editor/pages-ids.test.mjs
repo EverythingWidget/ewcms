@@ -26,7 +26,7 @@ const page = (id, title) => ({
 });
 const MENU = {
   version: 1,
-  header: [
+  menu: [
     { label: 'Home', page: 'pag-home' },
     { label: 'About us', page: 'pag-abou' },
   ],
@@ -69,7 +69,7 @@ test("renaming a slug keeps the page: same id and file, the menu's link, and it 
   assert.equal(pidAt(root, 'studio/about'), 'pag-abou');
   assert.ok(fs.existsSync(path.join(root, 'content/en/pages/pag-abou.json')), 'the same file');
   const menu = JSON.parse(fs.readFileSync(path.join(root, 'content/header.json'), 'utf8'));
-  assert.deepEqual(menu.header[1], { label: 'About us', page: 'pag-abou' });
+  assert.deepEqual(menu.menu[1], { label: 'About us', page: 'pag-abou' });
   const content = loadContent(root);
   const at = getRoutes(content).find((x) => x.pid === 'pag-abou');
   assert.equal(at.path, '/studio/about/');
@@ -99,7 +99,7 @@ test("a delete's default is the 404 page: no redirect, its URL is gone and its m
   assert.deepEqual(routes(root).redirects ?? [], []);
   const menu = JSON.parse(fs.readFileSync(path.join(root, 'content/header.json'), 'utf8'));
   assert.deepEqual(
-    menu.header.map((x) => x.page),
+    menu.menu.map((x) => x.page),
     ['pag-home'],
   );
   assert.equal(pagesOp(root, { op: 'delete', id: 'pag-cont', redirect: '/' }).status, 200);

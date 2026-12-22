@@ -22,21 +22,21 @@ test('header.json: the shipped menus are valid', () => {
 
 test('header.json validation: links, nesting depth', () => {
   const problems = (nav) => checkContent(NAV, { version: 1, ...nav });
-  assert.deepEqual(problems({ header: [{ label: 'A', page: 'pag-aaaa' }] }), []);
+  assert.deepEqual(problems({ menu: [{ label: 'A', page: 'pag-aaaa' }] }), []);
   assert.deepEqual(
-    problems({ header: [{ label: 'A', item: { source: 'people', id: 'itm-aaaa' } }] }),
+    problems({ menu: [{ label: 'A', item: { source: 'people', id: 'itm-aaaa' } }] }),
     [],
   );
-  assert.match(problems({ header: {} })[0], /"header" must be an array/);
-  assert.match(problems({ header: [{ label: 'A' }] })[0], /one of "page".*"item".*"href"/);
-  assert.match(problems({ header: [{ label: 'A', page: 'pag-aaaa', href: 'x' }] })[0], /one of/);
-  assert.match(problems({ header: [{ label: 'A', page: '/about/' }] })[0], /a page id/);
-  assert.match(problems({ header: [{ label: 'A', item: { source: 'people' } }] })[0], /"item"/);
-  assert.match(problems({ header: [{ label: 'A', page: 'pag-aaaa', x: 1 }] })[0], /"x" is not a header item key/);
-  assert.deepEqual(problems({ header: [{ id: 'mn-aaaa', page: 'pag-aaaa' }] }), []);
-  assert.match(problems({ header: [{ id: 'menu-1', page: 'pag-aaaa' }] })[0], /"id" must be a menu item id/);
-  const labels = (header, own) =>
-    menuLabelProblems({ [NAV]: { version: 1, header }, 'lang/header.json': own });
+  assert.match(problems({ menu: {} })[0], /"menu" must be an array/);
+  assert.match(problems({ menu: [{ label: 'A' }] })[0], /one of "page".*"item".*"href"/);
+  assert.match(problems({ menu: [{ label: 'A', page: 'pag-aaaa', href: 'x' }] })[0], /one of/);
+  assert.match(problems({ menu: [{ label: 'A', page: '/about/' }] })[0], /a page id/);
+  assert.match(problems({ menu: [{ label: 'A', item: { source: 'people' } }] })[0], /"item"/);
+  assert.match(problems({ menu: [{ label: 'A', page: 'pag-aaaa', x: 1 }] })[0], /"x" is not a header item key/);
+  assert.deepEqual(problems({ menu: [{ id: 'mn-aaaa', page: 'pag-aaaa' }] }), []);
+  assert.match(problems({ menu: [{ id: 'menu-1', page: 'pag-aaaa' }] })[0], /"id" must be a menu item id/);
+  const labels = (menu, own) =>
+    menuLabelProblems({ [NAV]: { version: 1, menu }, 'lang/header.json': own });
   assert.match(labels([{ page: 'pag-aaaa' }])[0], /header item 1 needs an "id"/);
   assert.match(
     labels([{ id: 'mn-aaaa', page: 'pag-aaaa', children: [{ id: 'mn-bbbb', page: 'pag-bbbb' }] }], {
@@ -54,14 +54,14 @@ test('header.json validation: links, nesting depth', () => {
     page: 'pag-aaaa',
     children: [{ label: 'B', page: 'pag-bbbb', children: [] }],
   };
-  assert.match(problems({ header: [deep] })[0], /one level deep/);
+  assert.match(problems({ menu: [deep] })[0], /one level deep/);
   const both = { label: 'A', page: 'pag-aaaa', children: [], items: 'people' };
-  assert.match(problems({ header: [both] })[0], /not both/);
+  assert.match(problems({ menu: [both] })[0], /not both/);
 });
 
 test('render: the header and phone menu follow header.json', () => {
   const nav = {
-    header: [
+    menu: [
       {
         label: 'Work',
         page: 'pag-evsk',
@@ -106,7 +106,7 @@ test('render: the header and phone menu follow header.json', () => {
 });
 
 test('linkOut: the project row links to its url link property; none: its spot', () => {
-  const nav = { version: 1, header: [{ label: 'Builds', page: 'pag-cwyg', items: 'projects' }] };
+  const nav = { version: 1, menu: [{ label: 'Builds', page: 'pag-cwyg', items: 'projects' }] };
   const row = (url) => {
     const projects = base.sources.projects.map((p, i) => (i === 0 ? { ...p, url } : p));
     const ctx = { ...ctxWith(nav), sources: { ...base.sources, projects } };
@@ -119,7 +119,7 @@ test('linkOut: the project row links to its url link property; none: its spot', 
 
 test('render: a menu item with no label is left out with a warning, never an empty link', () => {
   const ctx = ctxWith({
-    header: [
+    menu: [
       { id: 'mn-hole', page: 'pag-lyos' },
       { id: 'mn-mine', label: 'Me', page: 'pag-lyos' },
     ],
@@ -131,7 +131,7 @@ test('render: a menu item with no label is left out with a warning, never an emp
 });
 
 test('render: a link to no page warns; labels are marked for the editor', () => {
-  const ctx = ctxWith({ header: [{ id: 'mn-gone', label: 'Gone', page: 'pag-gone' }] });
+  const ctx = ctxWith({ menu: [{ id: 'mn-gone', label: 'Gone', page: 'pag-gone' }] });
   const [h, seen] = warnings(() => header(ctx));
   assert.match(h, /href="#"/);
   assert.match(seen.join('\n'), /"Gone" points at page "pag-gone", which is no page/);
@@ -164,15 +164,15 @@ test('links: a page by id, an item by id, an href; made into URLs at build time'
 
 test('header.json validation: optional logo and CTA', () => {
   const problems = (nav) => checkContent(NAV, { version: 1, ...nav });
-  assert.deepEqual(problems({ header: [{ label: 'A', page: 'pag-aaaa' }], logo: 'about/x100v.jpg' }), []);
+  assert.deepEqual(problems({ menu: [{ label: 'A', page: 'pag-aaaa' }], logo: 'about/x100v.jpg' }), []);
   assert.deepEqual(
     problems({
-      header: [{ label: 'A', page: 'pag-aaaa' }],
+      menu: [{ label: 'A', page: 'pag-aaaa' }],
       cta: { show: true, label: 'Contact', page: 'pag-lyos' },
     }),
     [],
   );
-  assert.deepEqual(problems({ header: [], cta: { show: true, label: 'Hi' } }), []);
+  assert.deepEqual(problems({ menu: [], cta: { show: true, label: 'Hi' } }), []);
   assert.match(problems({ logo: 1 })[0], /"logo" must be a string/);
   assert.match(problems({ cta: 'x' })[0], /"cta" must be an object/);
   assert.match(problems({ cta: { show: 'yes' } })[0], /cta: "show" must be a boolean/);

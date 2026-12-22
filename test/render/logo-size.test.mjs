@@ -28,7 +28,7 @@ test('logoSize: small, medium or large sets the logo’s size; left out, the the
 });
 
 test('check: logoSize must be one of the steps', () => {
-  const problems = (more) => checkContent('header.json', { version: 1, header: [], ...more });
+  const problems = (more) => checkContent('header.json', { version: 1, menu: [], ...more });
   for (const size of Object.keys(LOGO_SIZES)) assert.deepEqual(problems({ logoSize: size }), []);
   for (const bad of ['40px', 'huge'])
     assert.match(
@@ -40,7 +40,7 @@ test('check: logoSize must be one of the steps', () => {
 
 test('logoSize: a pixel number sets that size; other strings are rejected', () => {
   assert.equal(logo({ logoSize: 48 }).getAttribute('style'), '--logo-size: 48px');
-  const problems = (more) => checkContent('header.json', { version: 1, header: [], ...more });
+  const problems = (more) => checkContent('header.json', { version: 1, menu: [], ...more });
   assert.deepEqual(problems({ logoSize: 48 }), []);
   for (const bad of ['48', '48px', 0, -4])
     assert.ok(problems({ logoSize: bad }).some((p) => p.includes('"logoSize"')), JSON.stringify(bad));

@@ -44,7 +44,7 @@ function previewDoc(rows) {
 
 function setup({ target = { kind: 'page', file: P }, rows = 6 } = {}) {
   const store = createStore();
-  store.load({ [P]: page(), 'header.json': { version: 1, header: [] } });
+  store.load({ [P]: page(), 'header.json': { version: 1, menu: [] } });
   const bridge = fakeBridge({ doc: previewDoc(rows) });
   ui.target = target;
   selectWidgets([]);
@@ -57,7 +57,7 @@ beforeEach(() => selectWidgets([]));
 test('placing the header menu id moves the header menu, and does nothing on phone', () => {
   const { store, overlay } = setup();
   overlay.onplace(MENU_ID, { col: 20, span: 40, row: 2, rows: 2 });
-  assert.deepEqual(store.current['header.json'].menu, { col: 20, span: 40, row: 2, rows: 2 });
+  assert.deepEqual(store.current['header.json'].menuArea, { col: 20, span: 40, row: 2, rows: 2 });
   const before = structuredClone(store.current['header.json']);
   overlay.onplace(MENU_ID, { col: 1, span: 10, row: 1, rows: 1 }, { phone: true });
   assert.deepEqual(store.current['header.json'], before);

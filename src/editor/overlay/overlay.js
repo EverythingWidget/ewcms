@@ -481,7 +481,7 @@ export function createOverlay({
         dragging ? S.drag.from : null,
         auto,
         !hdrOpen(),
-        hdrOpen() ? editorWhere(HEADER, '/header/0') : '',
+        hdrOpen() ? editorWhere(HEADER, '/menu/0') : '',
       );
       if (label !== tagShown) S.els.label.innerHTML = tagShown = label;
     }

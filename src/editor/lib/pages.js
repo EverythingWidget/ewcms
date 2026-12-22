@@ -121,10 +121,10 @@ export function linksTo(files, pid, own = '') {
   return n;
 }
 
-function findItem(header, pid) {
-  for (let i = 0; i < header.length; i++) {
-    if (header[i]?.page === pid) return { list: header, index: i };
-    const kids = header[i]?.children;
+function findItem(menu, pid) {
+  for (let i = 0; i < menu.length; i++) {
+    if (menu[i]?.page === pid) return { list: menu, index: i };
+    const kids = menu[i]?.children;
     if (Array.isArray(kids)) {
       const j = kids.findIndex((c) => c?.page === pid);
       if (j >= 0) return { list: kids, index: j };
@@ -135,35 +135,35 @@ function findItem(header, pid) {
 
 const copy = (nav) => {
   const next = structuredClone(nav || {});
-  if (!Array.isArray(next.header)) next.header = [];
+  if (!Array.isArray(next.menu)) next.menu = [];
   return next;
 };
 
 export const menuIds = (nav) =>
   new Set(
-    (Array.isArray(nav?.header) ? nav.header : [])
+    (Array.isArray(nav?.menu) ? nav.menu : [])
       .flatMap((it) => [it?.id, ...(Array.isArray(it?.children) ? it.children : []).map((c) => c?.id)])
       .filter((id) => typeof id === 'string'),
   );
 
 export function linkPage(nav, pid, id, parentId = '') {
   const next = copy(nav);
-  if (findItem(next.header, pid)) return next;
+  if (findItem(next.menu, pid)) return next;
   if (parentId) {
-    const parent = next.header.find((it) => it?.id === parentId && !it.items);
+    const parent = next.menu.find((it) => it?.id === parentId && !it.items);
     if (parent) {
       (parent.children ||= []).push({ id, page: pid });
       return next;
     }
   }
-  next.header.push({ id, page: pid });
+  next.menu.push({ id, page: pid });
   return next;
 }
 
 export function unlinkPage(nav, pid) {
   const next = copy(nav);
   const out = [];
-  for (const it of next.header) {
+  for (const it of next.menu) {
     if (it?.page === pid) out.push(...(Array.isArray(it.children) ? it.children : []));
     else {
       if (Array.isArray(it?.children)) {
@@ -173,6 +173,6 @@ export function unlinkPage(nav, pid) {
       out.push(it);
     }
   }
-  next.header = out;
+  next.menu = out;
   return next;
 }

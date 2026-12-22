@@ -22,7 +22,7 @@ test('Header › Style has the role colors picker; picking writes theme.json hea
     },
   });
   const store = createStore();
-  store.load({ [H]: { version: 1, header: [], rows: 7 }, [T]: { version: 1 } });
+  store.load({ [H]: { version: 1, menu: [], rows: 7 }, [T]: { version: 1 } });
   const { createLive } = await loadModule('state/live.svelte.js');
   const live = createLive(store);
   const { Component, mount, flushSync } = await load('content/HeaderPart.svelte');

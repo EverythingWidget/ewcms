@@ -35,7 +35,7 @@ test('#176: an id used in two files of one language is a problem, for every kind
     [
       'mn-same',
       {
-        'header.json': { version: 1, header: [{ id: 'mn-same', page: 'pag-aaaa' }] },
+        'header.json': { version: 1, menu: [{ id: 'mn-same', page: 'pag-aaaa' }] },
         'synced/sy-aaaa.json': {
           version: 1,
           kind: 'synced',

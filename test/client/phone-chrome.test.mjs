@@ -56,7 +56,7 @@ test('rendered header with logoArea and logoSize emits --logo-size on the placed
       { version: 1, header: { logoSize: 36 } },
       {
         version: 1,
-        header: [],
+        menu: [],
         logo: 'logo.png',
         logoArea: { col: 1, span: 16, row: 1, rows: 4 },
       },

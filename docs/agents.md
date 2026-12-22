@@ -196,7 +196,7 @@ Darkest) that give the palette slots jobs. `roleColorsName` picks the site's set
 ```json
 {
   "version": 1,
-  "header": [
+  "menu": [
     { "id": "mn-home", "page": "pag-home" },
     { "id": "mn-people", "page": "pag-peop" }
   ],
@@ -217,8 +217,8 @@ Darkest) that give the palette slots jobs. `roleColorsName` picks the site's set
 
 Beside the menu: `logo` (an image path inside `media/`, shown instead of the site name), `cta` (a button of its own in the header: `show`, one link `page`, `item` or
 `href`, and optional `style` `primary`, `secondary` or `tertiary`), `socialIcons` (`true`: the `site.json` `social` links as small icons after the CTA
-on desktop; left out, none), `menu` (where
-the menu sits), and `logoArea`, `ctaArea`, `socialArea` (where the logo, CTA and social icons sit, same shape as `menu`).
+on desktop; left out, none), `menuArea` (where
+the menu sits), and `logoArea`, `ctaArea`, `socialArea` (where the logo, CTA and social icons sit, same shape as `menuArea`).
 The header's look, `logoSize` (in `theme.json` `header`: `"small"` 22px, `"medium"` 30px, `"large"` 40px, or a pixel
 number like 48, for the logo image or the site name; left out, the theme's size, 22px unless its `tokens.scss` changes
 it), `rows`, `rowsPhone` (its height in grid rows), `roleColorsName`, and `submenuStyle` (`"dropdown"` default anchored card + mobile vertical-rail submenu, or `"mega"` legacy multi-column mega-menu), is saved in `content/theme.json` `header`.

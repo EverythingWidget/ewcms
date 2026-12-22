@@ -29,16 +29,16 @@ const ctxWith = (patch) => {
 
 test('menuOf: valid keys only; the span kept inside the grid; none set: null', () => {
   assert.equal(menuOf({}), null);
-  assert.equal(menuOf({ menu: 'x' }), null);
-  assert.equal(menuOf({ menu: {} }), null);
-  assert.deepEqual(menuOf({ menu: { col: 21, span: 60, row: 2, rows: 4 } }), {
+  assert.equal(menuOf({ menuArea: 'x' }), null);
+  assert.equal(menuOf({ menuArea: {} }), null);
+  assert.deepEqual(menuOf({ menuArea: { col: 21, span: 60, row: 2, rows: 4 } }), {
     col: 21,
     span: 60,
     row: 2,
     rows: 4,
   });
-  assert.deepEqual(menuOf({ menu: { col: 0, span: 1.5, row: -1, rows: 'a', extra: 1 } }), null);
-  assert.deepEqual(menuOf({ menu: { col: 100, span: 60 } }), { col: 100, span: 21 });
+  assert.deepEqual(menuOf({ menuArea: { col: 0, span: 1.5, row: -1, rows: 'a', extra: 1 } }), null);
+  assert.deepEqual(menuOf({ menuArea: { col: 100, span: 60 } }), { col: 100, span: 21 });
 });
 
 test('menuStored: defaults are left out; nothing left: undefined (the menu fills the header)', () => {
@@ -69,23 +69,24 @@ test('menuStyle: the area as the nav\'s variables (--re: the row after its last)
 });
 
 test('header.json validation: menu is an area of whole numbers inside the grid', () => {
-  const problems = (menu) => checkContent('header.json', { version: 1, header: [], menu });
+  const problems = (menuArea) => checkContent('header.json', { version: 1, menu: [], menuArea });
   assert.deepEqual(problems(undefined), []);
   assert.deepEqual(problems({}), []);
   assert.deepEqual(problems({ col: 21, span: 60, row: 2, rows: 4 }), []);
-  assert.match(problems('x')[0], /"menu" must be an object/);
-  assert.match(problems({ col: 0 })[0], /menu\.col must be a whole number from 1 to 120/);
-  assert.match(problems({ span: 121 })[0], /menu\.span/);
-  assert.match(problems({ row: 1.5 })[0], /menu\.row/);
-  assert.match(problems({ rows: 31 })[0], /menu\.rows must be a whole number from 1 to 30/);
+  assert.match(problems('x')[0], /"menuArea" must be an object/);
+  assert.match(problems({ col: 0 })[0], /menuArea\.col must be a whole number from 1 to 120/);
+  assert.match(problems({ span: 121 })[0], /menuArea\.span/);
+  assert.match(problems({ row: 1.5 })[0], /menuArea\.row/);
+  assert.match(problems({ rows: 31 })[0], /menuArea\.rows must be a whole number from 1 to 30/);
   assert.match(problems({ width: 3 })[0], /unknown key "width"/);
   assert.match(problems({ col: 100, span: 60 })[0], /reach past column 120/);
-  assert.deepEqual(checkMenu({ header: [] }), []);
+  assert.deepEqual(checkMenu({ menu: [] }), []);
+  assert.match(checkContent('header.json', { version: 1, header: [] })[0], /"header" is not a header\.json key/);
 });
 
 test('a published page without "menu" renders the header as it always did', () => {
   setEditable(false);
-  const html = header(ctxWith({ menu: undefined }));
+  const html = header(ctxWith({ menuArea: undefined }));
   assert.doesNotMatch(html, /header__grid|data-header-menu|style="--c/);
   assert.match(
     html,
@@ -95,18 +96,18 @@ test('a published page without "menu" renders the header as it always did', () =
 
 test('with "menu" the nav is an item of the header grid layer, its area on it', () => {
   setEditable(false);
-  const html = header(ctxWith({ menu: { col: 21, span: 60, row: 2, rows: 3 } }));
+  const html = header(ctxWith({ menuArea: { col: 21, span: 60, row: 2, rows: 3 } }));
   assert.match(
     html,
     /<a class="header__logo"[^>]*>[^]*?<\/a>\s*<div class="header__grid" data-header-grid>\s*<nav class="nav" data-header-menu style="--c:21;--s:60;--r:2;--re:5" aria-label="[^"]*">[^]*<\/nav>\s*<\/div>\s*<div class="header__right">/,
   );
-  assert.doesNotMatch(header(ctxWith({ menu: { col: 0 } })), /header__grid/);
+  assert.doesNotMatch(header(ctxWith({ menuArea: { col: 0 } })), /header__grid/);
 });
 
 test('the editor always has the layer (the menu is arranged on it), unplaced as the full header', () => {
   setEditable(true);
   try {
-    const html = header(ctxWith({ menu: undefined }));
+    const html = header(ctxWith({ menuArea: undefined }));
     assert.match(html, /<div class="header__grid" data-header-grid>\s*<a class="header__logo"[^]*<\/a>\s*<nav class="nav" data-header-menu data-header-item="menu" aria-label=/);
     assert.doesNotMatch(html, /data-header-menu style=/);
   } finally {
@@ -116,29 +117,29 @@ test('the editor always has the layer (the menu is arranged on it), unplaced as 
 
 
 test('where the menu sits is put on the preview as typed: no reload', () => {
-  const a = { header: [{ label: 'A' }], rows: 7 };
+  const a = { menu: [{ label: 'A' }], rows: 7 };
   const files = (h) => ({ [HEADER]: h });
-  assert.equal(headerKey(files({ ...a, menu: { col: 5 } })), headerKey(files(a)));
-  assert.equal(headerKey(files({ ...a, rows: 9, menu: { col: 5 } })), headerKey(files(a)));
-  assert.notEqual(headerKey(files({ ...a, header: [] })), headerKey(files(a)));
+  assert.equal(headerKey(files({ ...a, menuArea: { col: 5 } })), headerKey(files(a)));
+  assert.equal(headerKey(files({ ...a, rows: 9, menuArea: { col: 5 } })), headerKey(files(a)));
+  assert.notEqual(headerKey(files({ ...a, menu: [] })), headerKey(files(a)));
   assert.equal(needsReload([HEADER], { header: headerKey(files(a)) !== headerKey(files(a)) }), false);
 });
 
 test('applyHeaderMenu: the nav\'s style is the stored area; a drag\'s leftovers go', () => {
   const nav = { style: { cssText: '--c: 3; --s: 9; --fr: 2; --frs: 4; --re: 6' } };
   const doc = { querySelector: (q) => (q === '[data-header-menu]' ? nav : null) };
-  applyHeaderMenu(doc, { menu: { col: 21, span: 60 } });
+  applyHeaderMenu(doc, { menuArea: { col: 21, span: 60 } });
   assert.equal(nav.style.cssText, '--c:21;--s:60');
   applyHeaderMenu(doc, {});
   assert.equal(nav.style.cssText, '');
-  applyHeaderMenu({ querySelector: () => null }, { menu: { col: 2 } });
+  applyHeaderMenu({ querySelector: () => null }, { menuArea: { col: 2 } });
   applyHeaderMenu(null, {});
 });
 
 test('placeMenu: one undo step, the defaults left out, the menu kept in the header', () => {
   const store = createStore();
-  store.load({ [HEADER]: { version: 1, header: [] } });
-  const menu = () => store.current[HEADER].menu;
+  store.load({ [HEADER]: { version: 1, menu: [] } });
+  const menu = () => store.current[HEADER].menuArea;
   placeMenu(store, { col: 21, span: 60, row: 2, rows: 3 }, 7);
   assert.deepEqual(menu(), { col: 21, span: 60, row: 2, rows: 3 });
   placeMenu(store, { col: 21, span: 60, row: 2, rows: 6 }, 7);
@@ -146,7 +147,7 @@ test('placeMenu: one undo step, the defaults left out, the menu kept in the head
   placeMenu(store, { col: 21, span: 60, row: 9, rows: 4 }, 7);
   assert.deepEqual(menu(), { col: 21, span: 60, row: 7 });
   placeMenu(store, { col: 1, span: 120, row: 1, rows: 7 }, 7);
-  assert.equal('menu' in store.current[HEADER], false);
+  assert.equal('menuArea' in store.current[HEADER], false);
   store.undo();
   assert.deepEqual(menu(), { col: 21, span: 60, row: 7 });
   assert.equal(store.dirtyFiles().includes(HEADER), true);
@@ -237,8 +238,8 @@ test('#226: cta.style picks the button style, primary by default', async () => {
 test('#226: each header item stores its own area; all four area keys are live', async () => {
   const { areaOf, areaStored, areaStyle } = await import('../../src/render/shell/header-menu.js');
   const { placeHeaderItem } = await import('../../src/editor/overlay/header-menu.js');
-  const h = { logoArea: { col: 2 }, menu: { col: 30 }, ctaArea: { col: 80 }, socialArea: { col: 100 } };
-  assert.deepEqual(['logoArea', 'menu', 'ctaArea', 'socialArea'].map((k) => areaOf(h, k)), [
+  const h = { logoArea: { col: 2 }, menuArea: { col: 30 }, ctaArea: { col: 80 }, socialArea: { col: 100 } };
+  assert.deepEqual(['logoArea', 'menuArea', 'ctaArea', 'socialArea'].map((k) => areaOf(h, k)), [
     { col: 2 },
     { col: 30 },
     { col: 80 },
@@ -247,26 +248,26 @@ test('#226: each header item stores its own area; all four area keys are live', 
   assert.deepEqual(areaStored({ col: 3, span: 10, row: 1, rows: 7 }, 7), { col: 3, span: 10 });
   assert.equal(areaStyle({ col: 3 }), '--c:3');
   const store = createStore();
-  store.load({ [HEADER]: { version: 1, header: [], menu: { col: 30 } } });
+  store.load({ [HEADER]: { version: 1, menu: [], menuArea: { col: 30 } } });
   placeHeaderItem(store, 'logo', { col: 2, span: 20, row: 1, rows: 7 }, 7);
   placeHeaderItem(store, 'cta', { col: 80, span: 20, row: 2, rows: 3 }, 7);
   placeHeaderItem(store, 'social', { col: 100, span: 21, row: 1, rows: 7 }, 7);
   const saved = store.current[HEADER];
-  assert.deepEqual([saved.logoArea, saved.menu, saved.ctaArea, saved.socialArea], [
+  assert.deepEqual([saved.logoArea, saved.menuArea, saved.ctaArea, saved.socialArea], [
     { col: 2, span: 20 },
     { col: 30 },
     { col: 80, span: 20, row: 2, rows: 3 },
     { col: 100, span: 21 },
   ]);
-  const a = { header: [] };
-  for (const k of ['logoArea', 'menu', 'ctaArea', 'socialArea'])
+  const a = { menu: [] };
+  for (const k of ['logoArea', 'menuArea', 'ctaArea', 'socialArea'])
     assert.equal(headerKey({ [HEADER]: { ...a, [k]: { col: 5 } } }), headerKey({ [HEADER]: a }), k);
 });
 
 test('#226: header.json accepts the new optional areas and cta.style, refuses bad ones, keeps legacy files', () => {
-  const check = (more) => checkContent('header.json', { version: 1, header: [], ...more });
+  const check = (more) => checkContent('header.json', { version: 1, menu: [], ...more });
   assert.deepEqual(check({}), []);
-  assert.deepEqual(check({ menu: { col: 3 }, cta: { show: true } }), []);
+  assert.deepEqual(check({ menuArea: { col: 3 }, cta: { show: true } }), []);
   assert.deepEqual(
     check({ logoArea: { col: 1, span: 20 }, ctaArea: { col: 80 }, socialArea: { row: 2 }, cta: { style: 'tertiary' } }),
     [],
@@ -292,7 +293,7 @@ test('#226: the Social icons switch and the CTA Style control write header.json'
     },
   });
   const store = createStore();
-  store.load({ [HEADER]: { version: 1, header: [], cta: { show: true } }, [SITE]: { version: 1, social: [] } });
+  store.load({ [HEADER]: { version: 1, menu: [], cta: { show: true } }, [SITE]: { version: 1, social: [] } });
   const { createLive } = await loadModule('state/live.svelte.js');
   const live = createLive(store);
   const { Component, mount, flushSync } = await load('content/HeaderPart.svelte');
@@ -323,26 +324,26 @@ test('#226: the Social icons switch and the CTA Style control write header.json'
 
 
 test('menu align: kept on start/end, dropped on center, rejected when unknown', () => {
-  assert.deepEqual(menuOf({ menu: { col: 21, align: 'start' } }), { col: 21, align: 'start' });
-  assert.deepEqual(menuOf({ menu: { col: 21, align: 'center' } }), { col: 21 });
+  assert.deepEqual(menuOf({ menuArea: { col: 21, align: 'start' } }), { col: 21, align: 'start' });
+  assert.deepEqual(menuOf({ menuArea: { col: 21, align: 'center' } }), { col: 21 });
   assert.deepEqual(menuStored({ col: 21, span: 60, row: 1, rows: 1, align: 'end' }, 1), { col: 21, span: 60, align: 'end' });
   assert.equal(menuStyle({ col: 21, align: 'start' }), '--c:21;--menu-align:flex-start');
   assert.equal(menuStyle({ col: 21, align: 'end' }), '--c:21;--menu-align:flex-end');
   assert.equal(menuStyle({ col: 21 }), '--c:21');
-  assert.deepEqual(checkMenu({ menu: { align: 'start' } }), []);
-  assert.deepEqual(checkMenu({ menu: { align: 'center' } }), []);
-  assert.equal(checkMenu({ menu: { align: 'left' } }).length, 1);
+  assert.deepEqual(checkMenu({ menuArea: { align: 'start' } }), []);
+  assert.deepEqual(checkMenu({ menuArea: { align: 'center' } }), []);
+  assert.equal(checkMenu({ menuArea: { align: 'left' } }).length, 1);
 });
 
 test('placeMenu keeps the menu align when the area moves', () => {
   const store = createStore();
-  store.load({ [HEADER]: { version: 1, header: [], menu: { col: 21, span: 60, align: 'start' } } });
+  store.load({ [HEADER]: { version: 1, menu: [], menuArea: { col: 21, span: 60, align: 'start' } } });
   placeMenu(store, { col: 11, span: 40, row: 2, rows: 3 }, 7);
-  assert.deepEqual(store.current[HEADER].menu, { col: 11, span: 40, row: 2, rows: 3, align: 'start' });
+  assert.deepEqual(store.current[HEADER].menuArea, { col: 11, span: 40, row: 2, rows: 3, align: 'start' });
 });
 
 test('the rendered header menu carries --menu-align only when not centered', () => {
-  const navOf = (align) => header(ctxWith({ menu: { col: 21, span: 60, align } })).match(/<nav[^>]*data-header-menu[^>]*>/)?.[0] ?? '';
+  const navOf = (align) => header(ctxWith({ menuArea: { col: 21, span: 60, align } })).match(/<nav[^>]*data-header-menu[^>]*>/)?.[0] ?? '';
   assert.match(navOf('start'), /--menu-align:flex-start/);
   assert.doesNotMatch(navOf('center'), /--menu-align/);
 });

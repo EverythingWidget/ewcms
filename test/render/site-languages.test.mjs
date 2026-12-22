@@ -82,7 +82,7 @@ test('a one-language site: languages is [lang], no prefix, its texts in its lang
   assert.equal(content.prefix, undefined);
   assert.equal(content.otherPaths, undefined);
   assert.equal(content.site.name, 'Eeliya Rasta');
-  assert.equal(content.header.header[0].label, 'Home');
+  assert.equal(content.header.menu[0].label, 'Home');
   assert.ok(!fs.existsSync(path.join(SITE_A, 'content/footer.json')));
   assert.ok(fs.existsSync(path.join(SITE_A, 'content/en/footer.json')));
   assert.ok(routesOf(SITE_A).every((r) => !r.path.startsWith('/en/')));
@@ -133,7 +133,7 @@ test('the menu: the shared structure, each language’s labels by item id; the l
   edit(root, 'header.json', (d) => ({ ...d, rows: 2 }));
   const en = loadContent(root, {}, 'en');
   assert.deepEqual(
-    en.header.header.map((it) => [it.id, it.label]),
+    en.header.menu.map((it) => [it.id, it.label]),
     [
       ['mn-home', 'Home'],
       ['mn-over', 'About us'],
@@ -184,13 +184,13 @@ test('a text key left in a shared file is ignored, with one warning', () => {
   const files = {
     'site.json': { version: 1, url: 'https://x.nl', name: 'Stray', title: 'Stray' },
     [LANG_SITE]: { version: 1, name: 'Kept' },
-    'header.json': { version: 1, header: [{ id: 'mn-stry', label: 'Stray', page: 'pag-home' }] },
+    'header.json': { version: 1, menu: [{ id: 'mn-stry', label: 'Stray', page: 'pag-home' }] },
     [LANG_HEADER]: { version: 1, labels: { 'mn-stry': 'Home' } },
   };
   const [content, seen] = warnings(() => contentFromFiles(files));
   assert.equal(content.site.name, 'Kept');
   assert.equal(content.site.title, undefined);
-  assert.equal(content.header.header[0].label, 'Home');
+  assert.equal(content.header.menu[0].label, 'Home');
   assert.equal(seen.filter((w) => /site\.json: "name", "title": text goes in/.test(w)).length, 1);
   assert.equal(seen.filter((w) => /header\.json: "label": text goes in/.test(w)).length, 1);
 });
@@ -437,7 +437,7 @@ test('bug 1: ewcms check refuses a menu item with no label in the default langua
   const other = copy();
   edit(other, 'header.json', (d) => ({
     ...d,
-    header: [{ page: 'pag-home' }, ...d.header.slice(1)],
+    menu: [{ page: 'pag-home' }, ...d.menu.slice(1)],
   }));
   assert.match(
     (await checked(other)).join('\n'),
@@ -497,7 +497,7 @@ test('bug 3: removing a menu item or deleting its page drops its labels from eve
   const { files } = createLocalDataLayer(root).load();
   const header = {
     ...files['header.json'],
-    header: files['header.json'].header.filter((it) => it.id !== 'mn-alnl'),
+    menu: files['header.json'].menu.filter((it) => it.id !== 'mn-alnl'),
   };
   const labels = { ...files[LANG_HEADER].labels };
   delete labels['mn-alnl'];
@@ -512,7 +512,7 @@ test('bug 3: removing a menu item or deleting its page drops its labels from eve
   }));
   const res = quietly(() => pagesOp(del, { op: 'delete', id: 'pag-over' }));
   assert.equal(res.status, 200, JSON.stringify(res.body));
-  assert.ok(!readJson(del, 'header.json').header.some((it) => it.id === 'mn-over'));
+  assert.ok(!readJson(del, 'header.json').menu.some((it) => it.id === 'mn-over'));
   assert.equal(readJson(del, 'nl/header.json').labels['mn-over'], undefined);
   assert.equal(readJson(del, 'en/header.json').labels['mn-over'], undefined);
   assert.equal(readJson(del, 'en/header.json').labels['mn-over.all'], undefined);
@@ -609,9 +609,9 @@ test('menu: a dropdown link to a page in no language keeps "#" and the warning',
   const root = copy();
   edit(root, 'header.json', (d) => ({
     ...d,
-    header: [
-      ...d.header.slice(0, 2),
-      { ...d.header[2], children: [{ id: 'mn-gone', page: 'pag-missing' }] },
+    menu: [
+      ...d.menu.slice(0, 2),
+      { ...d.menu[2], children: [{ id: 'mn-gone', page: 'pag-missing' }] },
     ],
   }));
   edit(root, 'en/header.json', (d) => ({ ...d, labels: { ...d.labels, 'mn-gone': 'Gone' } }));
@@ -751,8 +751,8 @@ function probe() {
   }));
   edit(root, 'header.json', (d) => ({
     ...d,
-    header: [
-      ...d.header,
+    menu: [
+      ...d.menu,
       { id: 'mn-noor', item: { source: 'people', id: 'anna' } },
       { id: 'mn-peop', page: 'pag-mens', items: 'people' },
     ],
@@ -880,7 +880,7 @@ test('a target missing in the default language too: "#" and the warning; a form 
   const other = probe();
   edit(other, 'header.json', (d) => ({
     ...d,
-    header: [...d.header, { id: 'mn-gone', item: { source: 'people', id: 'nobody' } }],
+    menu: [...d.menu, { id: 'mn-gone', item: { source: 'people', id: 'nobody' } }],
   }));
   edit(other, 'en/header.json', (d) => ({ ...d, labels: { ...d.labels, 'mn-gone': 'Nobody' } }));
   const [b2, s2] = rendered(other, 'en');
@@ -1062,7 +1062,7 @@ test('ewcms check: text keys left in a shared file are a problem', async () => {
   const menu = copy();
   edit(menu, 'header.json', (d) => ({
     ...d,
-    header: d.header.map((item, i) => (i === 0 ? { ...item, label: 'Home', all: 'Alles' } : item)),
+    menu: d.menu.map((item, i) => (i === 0 ? { ...item, label: 'Home', all: 'Alles' } : item)),
     cta: { ...d.cta, label: 'Mail' },
   }));
   assert.match(
@@ -1073,7 +1073,7 @@ test('ewcms check: text keys left in a shared file are a problem', async () => {
 
 test('ewcms check: a menu id used twice, and a label for an id the menu has not', async () => {
   const root = copy();
-  edit(root, 'header.json', (d) => ({ ...d, header: [...d.header, { ...d.header[0] }] }));
+  edit(root, 'header.json', (d) => ({ ...d, menu: [...d.menu, { ...d.menu[0] }] }));
   assert.match(
     (await report(root)).problems.join('\n'),
     /content\/header\.json: header item 4: "mn-home" is used twice/,

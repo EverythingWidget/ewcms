@@ -94,9 +94,8 @@ export function openDialogForm(form, live) {
   return !!entry?.open && entry.open(entry.fromForm(form), live) !== false;
 }
 
-// a menu item's place in the menu from its parts in header.json: ['header', 1, 'children', 0] is [1, 0]
 function menuPlace(base) {
-  if (base?.[0] !== 'header') return null;
+  if (base?.[0] !== 'menu') return null;
   const nums = base.filter((p) => typeof p === 'number');
   return nums.length && nums.length <= 2 ? nums : null;
 }

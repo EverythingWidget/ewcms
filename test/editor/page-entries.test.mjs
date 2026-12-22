@@ -7,7 +7,7 @@ import { pageEntries, pageMenu, templateEntries } from '../../src/editor/lib/pag
 const page = (id, title) => ({ version: 1, kind: 'page', id, meta: { title }, sections: [] });
 const FILES = {
   'site.json': { version: 1, name: 'Site', title: 'Site' },
-  'header.json': { version: 1, header: [{ label: 'About', page: 'pag-ab12' }] },
+  'header.json': { version: 1, menu: [{ label: 'About', page: 'pag-ab12' }] },
   'footer.json': { version: 1 },
   'routes.json': { version: 1, routes: { '/': 'pag-home', '/about/': 'pag-ab12', '/about/team/': 'pag-tm12' } },
   'pages/pag-home.json': page('pag-home', 'Home'),

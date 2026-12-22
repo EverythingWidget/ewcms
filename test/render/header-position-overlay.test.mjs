@@ -11,7 +11,7 @@ import { watchHeaderOverlay } from '../../src/client/modules/navbar.js';
 
 const baseCtx = (extraHeader = {}) => ({
   site: { name: 'Demo', social: [] },
-  header: headerLookOf({ version: 1 }, { version: 1, header: [], ...extraHeader }),
+  header: headerLookOf({ version: 1 }, { version: 1, menu: [], ...extraHeader }),
   routes: [],
   strings: { header: { main: 'Main', menu: 'Menu', close: 'Close', phone: 'Menu' } },
 });
@@ -87,7 +87,7 @@ test('watchHeaderOverlay toggles data-scrolled on scroll only when data-overlay 
 });
 
 test('applyHeaderSurface updates data-position and data-overlay in place and headerKey treats them as live', () => {
-  const base = { header: [{ label: 'Home' }] };
+  const base = { menu: [{ label: 'Home' }] };
   assert.equal(
     headerKey({ [HEADER]: { ...base, position: 'static', overlay: true } }),
     headerKey({ [HEADER]: base }),

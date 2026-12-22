@@ -62,7 +62,7 @@ function setup() {
     sources: [],
     routes: ROUTES,
     get: (file, ptr) =>
-      ptr === '/header'
+      ptr === '/menu'
         ? MENU
         : file === 'lang/header.json' && ptr.startsWith('/labels/')
           ? LABELS[ptr.slice('/labels/'.length)]
@@ -157,7 +157,7 @@ test('+ on a top card adds a link inside it and opens it; remove takes the link 
   const f = setup();
   f.fire(f.cardOf('About').querySelector('[aria-label="Add a link inside About"]'), 'click');
   const added = f.sets.findLast((s) => s.file === 'header.json');
-  assert.equal(added.ptr, '/header');
+  assert.equal(added.ptr, '/menu');
   assert.equal(added.value[2].children.length, 1);
   const { id } = added.value[2].children[0];
   assert.match(id, /^mn-[a-z0-9]{4}$/);
@@ -195,7 +195,7 @@ test('a menu item popup is the open form (form=mn-…), with no Locate; Esc clos
 test("a form=mn-… link opens Header › Menu and that link's popup, a dropdown link too", async () => {
   const { openPopupForm } = await loadModule('at.js');
   ui.panel = 'areas';
-  const form = resolveForm('mn-plac', { content: { 'header.json': { version: 1, header: MENU } } });
+  const form = resolveForm('mn-plac', { content: { 'header.json': { version: 1, menu: MENU } } });
   assert.equal(openPopupForm(form), true);
   assert.equal(ui.panel, 'header');
   assert.equal(ui.sections.headertab, 'menu');

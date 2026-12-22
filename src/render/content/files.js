@@ -252,7 +252,7 @@ export function headerOf(files) {
     };
   };
   const out = { ...shared };
-  if (Array.isArray(shared.header)) out.header = shared.header.map(item);
+  if (Array.isArray(shared.menu)) out.menu = shared.menu.map(item);
   if (isObject(shared.cta)) {
     const { label, ...cta } = shared.cta;
     if (label !== undefined) stray.add('cta.label');

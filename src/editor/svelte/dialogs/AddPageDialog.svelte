@@ -34,7 +34,7 @@
 
   const files = $derived(live.files);
   const menuParents = $derived.by(() => {
-    const list = live.current(HEADER)?.header;
+    const list = live.current(HEADER)?.menu;
     const labels = live.current(LANG_HEADER)?.labels || {};
     const tops = (Array.isArray(list) ? list : []).filter((it) => it?.id && !it.items);
     return [
@@ -97,11 +97,11 @@
     if (!hasParam(slug) && linked) {
       const nav = live.current(HEADER) || {};
       const id = newId('mn', menuIds(nav));
-      const next = linkPage(nav, res.id, id, menuParent).header;
+      const next = linkPage(nav, res.id, id, menuParent).menu;
       live.store.batch(
         () => {
-          live.store.set(HEADER, '/header', next, { source: 'panel' });
-          if (menuIds({ header: next }).has(id))
+          live.store.set(HEADER, '/menu', next, { source: 'panel' });
+          if (menuIds({ menu: next }).has(id))
             live.store.set(LANG_HEADER, `/labels/${id}`, title.trim(), { source: 'panel' });
         },
         { source: 'panel' },

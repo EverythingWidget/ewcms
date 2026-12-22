@@ -33,7 +33,7 @@ const page = (id, title) => ({
   ],
 });
 const files = routed({
-  'header.json': { version: 1, header: [] },
+  'header.json': { version: 1, menu: [] },
   home: page('pag-home', 'Home'),
   about: page('pag-abou', 'About'),
 });

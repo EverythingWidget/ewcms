@@ -53,7 +53,7 @@ const headerWith = (nav) => {
 
 test('menu items: the nav, the dropdown and the phone menu read newTab', () => {
   const { h, m } = headerWith({
-    header: [
+    menu: [
       { label: 'Me', page: ABOUT, newTab: true },
       { label: 'Shop', href: EXTERNAL, newTab: false },
       { label: 'Plain', page: ABOUT },
@@ -85,13 +85,13 @@ test('menu items: the nav, the dropdown and the phone menu read newTab', () => {
 
 test('CTA: newTab true opens its page in a new tab, in the nav and the phone menu', () => {
   const cta = (more) =>
-    headerWith({ header: [], cta: { show: true, label: 'Book', page: ABOUT, ...more } });
+    headerWith({ menu: [], cta: { show: true, label: 'Book', page: ABOUT, ...more } });
   const on = cta({ newTab: true });
   assert.deepEqual(targetOf(on.h.querySelector('a.nav__cta')), NEW_TAB);
   assert.deepEqual(targetOf(on.m.querySelector('a.mmenu__cta')), NEW_TAB);
   assert.equal(targetOf(cta({}).h.querySelector('a.nav__cta')), null);
   const out = headerWith({
-    header: [],
+    menu: [],
     cta: { show: true, label: 'Shop', href: EXTERNAL, newTab: false },
   });
   assert.equal(targetOf(out.h.querySelector('a.nav__cta')), null);
@@ -115,14 +115,14 @@ test('check: newTab must be true or false', () => {
   assert.deepEqual(page({ href: EXTERNAL, newTab: false }), []);
   assert.match(page({ page: ABOUT, newTab: 'yes' }).join('\n'), want);
   const nav = (more) => checkContent('header.json', { version: 1, ...more });
-  assert.deepEqual(nav({ header: [{ label: 'A', page: ABOUT, newTab: true }] }), []);
-  assert.match(nav({ header: [{ label: 'A', page: ABOUT, newTab: 1 }] }).join('\n'), want);
+  assert.deepEqual(nav({ menu: [{ label: 'A', page: ABOUT, newTab: true }] }), []);
+  assert.match(nav({ menu: [{ label: 'A', page: ABOUT, newTab: 1 }] }).join('\n'), want);
   assert.deepEqual(
-    nav({ header: [], cta: { show: true, label: 'B', page: ABOUT, newTab: false } }),
+    nav({ menu: [], cta: { show: true, label: 'B', page: ABOUT, newTab: false } }),
     [],
   );
   assert.match(
-    nav({ header: [], cta: { label: 'B', page: ABOUT, newTab: 'no' } }).join('\n'),
+    nav({ menu: [], cta: { label: 'B', page: ABOUT, newTab: 'no' } }).join('\n'),
     want,
   );
 });

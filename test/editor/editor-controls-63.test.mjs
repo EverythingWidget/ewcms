@@ -39,7 +39,7 @@ const page = (id, title) => ({
 const files = () =>
   routed({
     'site.json': { version: 1, name: 'Site', title: 'Site', url: 'https://example.com' },
-    'header.json': { version: 1, header: [{ label: 'About us', page: 'pag-abou' }] },
+    'header.json': { version: 1, menu: [{ label: 'About us', page: 'pag-abou' }] },
     home: page('pag-home', 'Home'),
     about: page('pag-abou', 'About'),
     contact: page('pag-cont', 'Contact'),
