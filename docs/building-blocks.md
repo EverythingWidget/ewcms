@@ -76,7 +76,7 @@ and stylelint do not already hold:
   <script>import Switch from './controls/Switch.svelte';</script>
   <Switch label="Show the CTA button" checked={!!cta.show} onchange={setCtaShow} />
   ```
-- **A number on a range**: `Slider.svelte` (a Field of `type="slider"` renders it). A full row each (never `half`): the label and (i), then a track and a number box 4 characters wide (mono), the `unit` after the box, outside it; no − / +. A drag or the arrow keys set it (Shift, Page Up / Down: ten steps; Home / End), typing in the box too. The handle is the color picker's ring; hover, drag and focus turn it the accent. Disabled is quiet colors, not opacity; nothing moves as the value changes. No hand-written `<input type="range">` or `role="slider"` (guard test); the color picker's square and hue and the curtain timeline keep theirs. `<Field label="Shade" type="slider" min={0} max={100} unit="%" value={shade} onvalue={setShade} />` (`SectionStyle`)
+- **A number on a range**: `Slider.svelte` (a Field of `type="slider"` renders it). A full row each (never `half`): the label and (i), then a track and a number box 4 characters wide (mono), the `unit` after the box, outside it; no − / +. A drag or the arrow keys set it (Shift, Page Up / Down: ten steps; Home / End), typing in the box too. The handle is the color picker's ring; hover, drag and focus turn it the accent. Disabled is quiet colors, not opacity; nothing moves as the value changes. No hand-written `<input type="range">` or `role="slider"` (guard test); the color picker's square and hue and the curtain timeline keep theirs. `<Field label="Shade" type="slider" min={0} max={100} unit="%" value={shade} onvalue={setShade} />` (`SectionPopup`)
   ```svelte
   <script>import Slider from './controls/Slider.svelte';</script>
   <Slider label="Shade" min={0} max={100} unit="%" value={shade} onvalue={setShade} />
@@ -165,7 +165,7 @@ and stylelint do not already hold:
     <p>The body.</p>
   </Collapsible>
   ```
-- **A settings popup over the preview (a widget's, a section's, Custom code)**: `SettingsPopup.svelte`. It owns the place (12px left of the panel, `widget-popup.js`), the drag by the header, the header (icon, name, Locate, ×), Esc, the line to the card (`PopupConnector`), 380px and the tone (`widget`: the widgets' card color with the accent; `section`: the cards' grey). A new one is a new caller that supplies the content, not a new popup. `showLocate={false}` hides Locate when there is nothing to find in the preview (Custom code). `<SettingsPopup tone="section" {id} {title} icon="grip-lines" {bridge} {popup} {onclose} {card}><SectionSettings … /></SettingsPopup>` (`SectionPopup`, `WidgetPopup`, `CustomCodeSlots`)
+- **A settings popup over the preview (a widget's, a section's, Custom code)**: `SettingsPopup.svelte`. It owns the place (12px left of the panel, `widget-popup.js`), the drag by the header, the header (icon, name, Locate, ×), Esc, the line to the card (`PopupConnector`), 380px and the tone (`widget`: the widgets' card color with the accent; `section`: the cards' grey). A new one is a new caller that supplies the content, not a new popup. `showLocate={false}` hides Locate when there is nothing to find in the preview (Custom code). `<SettingsPopup tone="section" {id} {title} icon="grip-lines" {bridge} {popup} {onclose} {card}><Form … /></SettingsPopup>` (`SectionPopup`, `WidgetPopup`, `CustomCodeSlots`)
   ```svelte
   <script>import SettingsPopup from './controls/SettingsPopup.svelte';</script>
   <SettingsPopup tone="section" {id} {title} icon="grip-lines" {bridge} {popup} {onclose} {card}>
@@ -366,6 +366,6 @@ synced section editors: that fixture has no templates or synced sections.
 | Add page | `&form=add-page` | `src/editor/svelte/dialogs/AddPageDialog.svelte` |
 | Make synced, Item, Not saved, Unsaved edits | no URL; opened by an action | `src/editor/svelte/dialogs/MakeSyncedDialog.svelte`, `src/editor/svelte/dialogs/ItemDialog.svelte`, `src/editor/svelte/dialogs/SaveFailedDialog.svelte`, `src/editor/svelte/dialogs/UnsavedEditsDialog.svelte` |
 | Widget popup (Content / Layout) | no URL yet; `--preview-dblclick <widget id>` in Edit mode | `src/editor/svelte/widgets/WidgetPopup.svelte`, `src/editor/svelte/widgets/WidgetInspector.svelte`, `src/editor/svelte/widgets/WidgetLayout.svelte` |
-| Section popup (Layout / Style) | no URL yet | `src/editor/svelte/sections/SectionPopup.svelte`, `src/editor/svelte/sections/SectionSettings.svelte`, `src/editor/svelte/sections/SectionStyle.svelte` |
+| Section popup (Layout / Style) | no URL yet | `src/editor/svelte/sections/SectionPopup.svelte` |
 | Phone preview | no URL yet (not in #89) | `src/editor/svelte/shell/App.svelte` |
 | History | disabled (Coming soon) | none |

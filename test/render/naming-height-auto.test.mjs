@@ -36,14 +36,29 @@ test('a section height is auto by default; "fit" is no height', async () => {
   store.load({ [F]: page({}) });
   const { createLive } = await loadModule('state/live.svelte.js');
   const live = createLive(store);
-  const { Component, mount, flushSync } = await load('sections/SectionSettings.svelte');
+  const { Component, mount, unmount, flushSync } = await load('sections/SectionPopup.svelte');
+  const { setForm } = await loadModule('state/ui.svelte.js');
+  setForm('sec-t001/layout');
   const target = document.createElement('div');
   document.body.append(target);
-  mount(Component, { target, props: { live, file: F, at: 0, sections: store.current[F].sections } });
+  const app = mount(Component, {
+    target,
+    props: {
+      live,
+      bridge: null,
+      file: F,
+      id: 'sec-t001',
+      popup: { place: () => ({ left: 0, top: 0 }), drag: () => {} },
+      onclose: () => {},
+    },
+  });
   flushSync();
-  const labels = [...target.querySelectorAll('button')].map(
+  const dialog = document.body.querySelector('[role="dialog"]');
+  const labels = [...dialog.querySelectorAll('button')].map(
     (b) => b.getAttribute('aria-label') || b.getAttribute('title') || b.textContent.trim(),
   );
+  unmount(app);
+  target.remove();
   assert.ok(labels.includes('Auto: as tall as its widgets'), labels.join(' | '));
 });
 

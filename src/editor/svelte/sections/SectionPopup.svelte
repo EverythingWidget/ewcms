@@ -1,6 +1,5 @@
 <script>
   import Form from '../fields/Form.svelte';
-  import SectionSettings from './SectionSettings.svelte';
   import DividerShapePicker from './DividerShapePicker.svelte';
   import { ui, setForm } from '../state/ui.svelte.js';
   import { sectionTabOf } from '../../lib/section-style.js';
@@ -22,7 +21,16 @@
 
   const tab = $derived(sectionTabOf(ui.form));
   const pickTab = (v) => setForm(id + '/' + v);
-  const schema = $derived(sectionFormSchema(live, { file, at, id, title }));
+  const schema = $derived(
+    sectionFormSchema(live, {
+      file,
+      at,
+      id,
+      title,
+      phone: ui.viewport === 'phone',
+      secRows: ui.secRows,
+    }),
+  );
   const divider = $derived(dividerOf(sections[at]));
 
   const card = () => document.querySelector(`.card[data-section="${CSS.escape(id)}"]`);
@@ -44,13 +52,7 @@
     tabsClass="section-popup__tabs"
     context={{ at, file }}
     slots={divider ? { dividerShape } : {}}
-  >
-    {#snippet children(open)}
-      {#if open === 'layout'}
-        <SectionSettings {live} {bridge} {file} {at} {sections} />
-      {/if}
-    {/snippet}
-  </Form>
+  />
 {/if}
 
 {#snippet dividerShape()}
@@ -76,6 +78,20 @@
 <style lang="scss">
   :global(.settings-popup--section .settings-popup__body) {
     padding-top: 0;
+  }
+
+  :global(.settings-popup--section .settings-popup__body > .group-fields) {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+  }
+
+  :global(.settings-popup--section .settings-popup__body > .group-fields > *) {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+
+  :global(.settings-popup--section .settings-popup__body > .group-fields > .is-half) {
+    grid-column: auto;
   }
 
   :global(.settings-popup--section .section-popup__tabs) {

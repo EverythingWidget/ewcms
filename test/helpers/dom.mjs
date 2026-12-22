@@ -81,6 +81,16 @@ async function boot() {
     globalThis[k] ??= window[k] ?? class {};
   globalThis.requestAnimationFrame ??= (f) => setTimeout(f, 0);
   globalThis.cancelAnimationFrame ??= (id) => clearTimeout(id);
+  globalThis.ResizeObserver ??= class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  };
+  globalThis.CSS ??= { escape: (s) => String(s) };
+  globalThis.addEventListener ??= () => {};
+  globalThis.removeEventListener ??= () => {};
+  globalThis.innerWidth ??= 1280;
+  globalThis.innerHeight ??= 800;
   dir = await mkdtemp(join(repo, 'node_modules', '.dom-test-'));
   // the client build (a plain import of 'svelte' is the server's under Node)
   svelte = await import(clientUrl);

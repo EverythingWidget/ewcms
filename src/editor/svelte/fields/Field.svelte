@@ -17,6 +17,7 @@
   import { countGroups } from '../../lib/property-groups.js';
   import PlacementPicker from './PlacementPicker.svelte';
   import DividerShapePicker from '../sections/DividerShapePicker.svelte';
+  import SectionIcon from '../sections/SectionIcon.svelte';
   import EasePicker from '../animations/EasePicker.svelte';
   import CodeEditor from '../controls/CodeEditor.svelte';
   import RichField from './RichField.svelte';
@@ -84,6 +85,7 @@
     open = false,
     gsap = null,
     axes = 'both',
+    variant = '',
   } = $props();
 
   const uid = $props.id();
@@ -455,20 +457,33 @@
         </div>
       {:else if type === 'seg'}
         <SegmentedControl
-          {label}
+          label={labelId ? undefined : label}
+          labelledby={labelId}
+          {variant}
+          content={options.some(([, , look]) => look?.drawn) ? drawnIcon : undefined}
           options={options.map(([v, text, look]) =>
-            look?.icon
+            look?.drawn
               ? {
                   value: v,
-                  icon: look.icon,
+                  drawn: look.drawn,
+                  text,
                   label: text,
                   title: look.title || text,
                   off: look.off,
                   disabled: look.disabled,
                 }
-              : look?.swatch
-                ? { value: v, text, swatch: look.swatch, off: look.off, disabled: look.disabled }
-                : { value: v, text, off: look?.off, disabled: look?.disabled, title: look?.title },
+              : look?.icon
+                ? {
+                    value: v,
+                    icon: look.icon,
+                    label: text,
+                    title: look.title || text,
+                    off: look.off,
+                    disabled: look.disabled,
+                  }
+                : look?.swatch
+                  ? { value: v, text, swatch: look.swatch, off: look.off, disabled: look.disabled }
+                  : { value: v, text, off: look?.off, disabled: look?.disabled, title: look?.title },
           )}
           value={own || unset}
           {onfocus}
@@ -608,6 +623,10 @@
   {#if hint || defaultHint}<span class="field__hint">{defaultHint || hint}</span>{/if}
   <ErrorMessage message={error} />
 </svelte:element>
+
+{#snippet drawnIcon(o)}
+  <SectionIcon name={o.drawn} />
+{/snippet}
 
 <style lang="scss">
   @use '../../styles/mixins' as *;

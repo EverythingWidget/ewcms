@@ -34,6 +34,14 @@ import { headerRows } from '../../render/shell/header-rows.js';
 import { phoneToggleOf } from '../../render/shell/header.js';
 import { siteRoleColorsOf } from '../../render/theme/colors.js';
 import { backgroundFields, SHADE_RANGE, TILE_RANGE } from '../lib/section-style.js';
+import { setPhoneHeight } from '../overlay/layout-ops.js';
+import {
+  heightOf,
+  MAX_MIN_ROWS,
+  phoneHeightOf,
+  phoneMinRowsOf,
+  rowsOf,
+} from '../../render/layout/index.js';
 import { PLACES } from '../../render/layout/place.js';
 import { dividerOf } from '../../render/layout/divider.js';
 import { containedOf } from '../../render/layout/contain.js';
@@ -160,19 +168,79 @@ function sectionNameHint(live, file, at) {
   return a ? `#${a}` : 'Optional: a #link to this section';
 }
 
-export function sectionFormSchema(live, { file, at, id, title }) {
+export function sectionFormSchema(live, { file, at, id, title, phone = false, secRows = null }) {
   const sections = live.current(file)?.sections || [];
   const section = sections[at] || {};
   const bg = backgroundFields(section);
   const divider = dividerOf(section);
   const site = siteRoleColorsOf(live.current(THEME));
   const base = `/sections/${at}`;
+  const currentHeight = phone ? phoneHeightOf(section) : heightOf(section);
   const tabs = SECTION.tabs.map((t) => {
-    if (t.id === 'layout')
-      return {
-        ...t,
-        fields: t.fields.map((f) => ({ ...f, file, ptr: base + f.pointer, hint: sectionNameHint(live, file, at) })),
-      };
+    if (t.id === 'layout') {
+      const fields = t.fields
+        .filter((f) => f.pointer !== '/rows/min' || currentHeight === 'custom')
+        .map((f) => {
+          if (f.pointer === '/name')
+            return { ...f, file, ptr: base + f.pointer, hint: sectionNameHint(live, file, at) };
+          if (f.pointer === '/height') {
+            const pointer = phone ? '/phone/height' : '/height';
+            return {
+              ...f,
+              pointer,
+              file,
+              ptr: base + pointer,
+              label: phone
+                ? section.phone?.height
+                  ? 'Phone height'
+                  : 'Phone height (desktop)'
+                : f.label,
+              labelId: `${id}-${phone ? 'phoneHeight' : 'height'}`,
+              value: currentHeight,
+              ...(phone
+                ? {
+                    reset: {
+                      on: !!section.phone?.height,
+                      run: () => setPhoneHeight(live.store, file, at, undefined),
+                      title: 'Reset phone height (follow the desktop)',
+                      label: 'Reset phone height',
+                    },
+                  }
+                : {}),
+            };
+          }
+          if (f.pointer === '/width')
+            return {
+              ...f,
+              file,
+              ptr: base + f.pointer,
+              labelId: `${id}-width`,
+              value: section.width === 'full' ? 'full' : 'contained',
+            };
+          if (f.pointer === '/rows/min') {
+            const pointer = phone ? '/phone/rows/min' : '/rows/min';
+            return {
+              ...f,
+              pointer,
+              file,
+              ptr: base + pointer,
+              label: phone ? 'Phone rows' : f.label,
+              max: MAX_MIN_ROWS,
+              value:
+                secRows?.id === section.id
+                  ? secRows.rows
+                  : phone
+                    ? phoneMinRowsOf(section)
+                    : (section.rows?.min ?? rowsOf(section)),
+              hint: phone
+                ? 'Phone only; unset: half the desktop rows'
+                : 'Rows below the last widget are space (phones: their own, or half)',
+            };
+          }
+          return { ...f, file, ptr: base + f.pointer };
+        });
+      return { ...t, fields };
+    }
     if (t.id === 'style') {
       const fields = t.fields
         .filter((f) => {

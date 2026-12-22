@@ -1,7 +1,7 @@
 /**
  * Sample data for mocks: a page with six sections of real widget types, the page menu's items,
  * and a live editor state (the real store and live.svelte.js) holding the page, for the real
- * components that read it (SectionSettings, …).
+ * components that read it (SectionPopup, …).
  */
 import { createStore } from '../../src/editor/store.js';
 import { createLive } from '../../src/editor/svelte/state/live.svelte.js';

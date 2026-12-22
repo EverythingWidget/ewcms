@@ -256,19 +256,16 @@ test('saving: picking a shape stores divider, None removes it, defaults are left
 let mount;
 let unmount;
 let flushSync;
-let SectionDivider;
-let SectionStyle;
+let SectionPopup;
 let createLive;
+let setForm;
+const popupStub = { place: () => ({ left: 0, top: 0 }), drag: () => {} };
 before(async () => {
-  ({ mount, unmount, flushSync } = await load('sections/SectionDivider.svelte'));
-  ({ Component: SectionDivider } = await load('sections/SectionDivider.svelte'));
-  ({ Component: SectionStyle } = await load('sections/SectionStyle.svelte'));
-  ({ createLive } = await loadModuleLive());
-});
-async function loadModuleLive() {
+  ({ Component: SectionPopup, mount, unmount, flushSync } = await load('sections/SectionPopup.svelte'));
   const { loadModule } = await import('../helpers/dom.mjs');
-  return loadModule('state/live.svelte.js');
-}
+  ({ createLive } = await loadModule('state/live.svelte.js'));
+  ({ setForm } = await loadModule('state/ui.svelte.js'));
+});
 after(cleanup);
 
 const labelsOf = (target) =>
@@ -320,27 +317,31 @@ test('the Divider tab has an on/off switch, shows 8 shapes when on, and hides Re
   const live = createLive(store);
   const target = document.createElement('div');
   document.body.append(target);
-  const app = mount(SectionDivider, {
+  setForm('sec-aaaa/divider');
+  const app = mount(SectionPopup, {
     target,
-    props: { live, file: F, at: 0, sections: live.current(F).sections },
+    props: { live, bridge: null, file: F, id: 'sec-aaaa', popup: popupStub, onclose: () => {} },
   });
   flushSync();
-  const toggle = target.querySelector('[role="switch"]');
+  const dialog = document.body.querySelector('[role="dialog"]');
+  const toggle = dialog.querySelector('[role="switch"]');
   assert.ok(toggle);
   assert.equal(toggle.checked, false);
-  assert.deepEqual(labelsOf(target), ['Divider']);
-  assert.equal(target.querySelectorAll('[role="radio"]').length, 0);
+  assert.deepEqual(labelsOf(dialog), ['Divider']);
+  assert.equal(dialog.querySelectorAll('[role="radio"]').length, 0);
   unmount(app);
 
   store.load({ [F]: page([sec('sec-aaaa', { divider: { shape: 'wave' } })]) });
   const live2 = createLive(store);
-  const app2 = mount(SectionDivider, {
+  setForm('sec-aaaa/divider');
+  const app2 = mount(SectionPopup, {
     target,
-    props: { live: live2, file: F, at: 0, sections: live2.current(F).sections },
+    props: { live: live2, bridge: null, file: F, id: 'sec-aaaa', popup: popupStub, onclose: () => {} },
   });
   flushSync();
-  assert.equal(target.querySelector('[role="switch"]').checked, true);
-  const tiles = [...target.querySelectorAll('[role="radio"]')].map((el) => el.textContent.trim());
+  const dialog2 = document.body.querySelector('[role="dialog"]');
+  assert.equal(dialog2.querySelector('[role="switch"]').checked, true);
+  const tiles = [...dialog2.querySelectorAll('[role="radio"]')].map((el) => el.textContent.trim());
   assert.deepEqual(tiles, [
     'Wave',
     'Curve',
@@ -351,8 +352,8 @@ test('the Divider tab has an on/off switch, shows 8 shapes when on, and hides Re
     'Rounded',
     'Corners',
   ]);
-  assert.deepEqual(labelsOf(target), ['Divider', 'Height (rows)', 'Repeats']);
-  const picked = [...target.querySelectorAll('[role="radio"][aria-checked="true"]')].map((el) =>
+  assert.deepEqual(labelsOf(dialog2), ['Divider', 'Height (rows)', 'Repeats']);
+  const picked = [...dialog2.querySelectorAll('[role="radio"][aria-checked="true"]')].map((el) =>
     el.textContent.trim(),
   );
   assert.deepEqual(picked, ['Wave']);
@@ -360,14 +361,16 @@ test('the Divider tab has an on/off switch, shows 8 shapes when on, and hides Re
 
   store.load({ [F]: page([sec('sec-aaaa', { divider: { shape: 'corners', height: 4 } })]) });
   const live3 = createLive(store);
-  const app3 = mount(SectionDivider, {
+  setForm('sec-aaaa/divider');
+  const app3 = mount(SectionPopup, {
     target,
-    props: { live: live3, file: F, at: 0, sections: live3.current(F).sections },
+    props: { live: live3, bridge: null, file: F, id: 'sec-aaaa', popup: popupStub, onclose: () => {} },
   });
   flushSync();
-  assert.equal(target.querySelector('[role="switch"]').checked, true);
-  assert.deepEqual(labelsOf(target), ['Divider', 'Height (rows)']);
-  const pickedCorners = [...target.querySelectorAll('[role="radio"][aria-checked="true"]')].map((el) =>
+  const dialog3 = document.body.querySelector('[role="dialog"]');
+  assert.equal(dialog3.querySelector('[role="switch"]').checked, true);
+  assert.deepEqual(labelsOf(dialog3), ['Divider', 'Height (rows)']);
+  const pickedCorners = [...dialog3.querySelectorAll('[role="radio"][aria-checked="true"]')].map((el) =>
     el.textContent.trim(),
   );
   assert.deepEqual(pickedCorners, ['Corners']);
@@ -381,14 +384,16 @@ test('the Style tab ends at the background and has no divider fields', () => {
   const live = createLive(store);
   const target = document.createElement('div');
   document.body.append(target);
-  const app = mount(SectionStyle, {
+  setForm('sec-aaaa/style');
+  const app = mount(SectionPopup, {
     target,
-    props: { live, file: F, at: 0, sections: live.current(F).sections },
+    props: { live, bridge: null, file: F, id: 'sec-aaaa', popup: popupStub, onclose: () => {} },
   });
   flushSync();
-  assert.ok(target.textContent.includes('Background image'));
-  assert.ok(!labelsOf(target).includes('Shape'));
-  assert.ok(!labelsOf(target).includes('Height (rows)'));
+  const dialog = document.body.querySelector('[role="dialog"]');
+  assert.ok(dialog.textContent.includes('Background image'));
+  assert.ok(!labelsOf(dialog).includes('Shape'));
+  assert.ok(!labelsOf(dialog).includes('Height (rows)'));
   unmount(app);
   target.remove();
 });

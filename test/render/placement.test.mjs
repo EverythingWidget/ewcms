@@ -140,13 +140,50 @@ test('Button Text: Wrap | Clip in the Layout tab; Wrap a class, Clip (unset) as 
 });
 
 test('Button Text: Clip, the default, writes no textOverflow (Wrap writes wrap)', async () => {
-  const { button } = await import('../../src/widgets/button/index.js');
-  const { choiceValue, layoutOptions } = await import('../../src/editor/lib/widget-layout.js');
-  const opt = button.config.find((c) => c.key === 'textOverflow');
-  assert.equal(choiceValue(opt, 'clip'), undefined);
-  assert.equal(choiceValue(opt, 'wrap'), 'wrap');
-  for (const type of ['button', 'list', 'text', 'image', 'form'])
-    for (const c of layoutOptions(type).filter((o) => o.type === 'seg' && o.default))
-      assert.equal(choiceValue(c, c.default), undefined, `${type} ${c.key}`);
-  assert.equal(choiceValue({ type: 'select', default: '1' }, '1'), '1');
+  const { layoutOptions } = await import('../../src/editor/lib/widget-layout.js');
+  const { widgetFormSchema } = await import('../../src/editor/forms/schema.js');
+  const { writeFormField } = await import('../../src/editor/forms/write.js');
+  const { createStore } = await import('../../src/editor/store.js');
+  const { createLive } = await import('../../src/editor/svelte/state/live.svelte.js');
+  const file = 'pages/pag-xpage.json';
+  const base = ['sections', 0, 'widgets', 0];
+  const root = '/sections/0/widgets/0';
+
+  const makeLive = (type, config = {}) => {
+    const store = createStore();
+    store.load({
+      [file]: {
+        version: 1,
+        kind: 'page',
+        id: 'pag-xpage',
+        sections: [{ id: 'sec-a', widgets: [{ id: 'wdg-a', type, config }] }],
+      },
+    });
+    return createLive(store);
+  };
+
+  const live = makeLive('button', { textOverflow: 'wrap' });
+  const btnSchema = widgetFormSchema(live.get(file, root), base, file);
+  const textOverflowField = btnSchema.tabs
+    .find((t) => t.id === 'layout')
+    .fields.find((f) => f.pointer === '/config/textOverflow');
+  const fieldWithPtr = { ...textOverflowField, file, ptr: root + textOverflowField.pointer };
+  writeFormField(live, fieldWithPtr, 'clip');
+  assert.equal(live.get(file, root + '/config/textOverflow'), undefined);
+  writeFormField(live, fieldWithPtr, 'wrap');
+  assert.equal(live.get(file, root + '/config/textOverflow'), 'wrap');
+
+  for (const type of ['button', 'list', 'text', 'image', 'form']) {
+    for (const c of layoutOptions(type).filter((o) => o.type === 'seg' && o.default)) {
+      const other = c.options.map(([v]) => v).find((v) => v !== c.default);
+      const l = makeLive(type, other !== undefined ? { [c.key]: other } : {});
+      const schema = widgetFormSchema(l.get(file, root), base, file);
+      const f = schema.tabs
+        .find((t) => t.id === 'layout')
+        .fields.find((x) => x.pointer === '/config/' + c.key);
+      if (!f) continue;
+      writeFormField(l, { ...f, file, ptr: root + f.pointer }, c.default);
+      assert.equal(l.get(file, root + '/config/' + c.key), undefined, `${type} ${c.key}`);
+    }
+  }
 });

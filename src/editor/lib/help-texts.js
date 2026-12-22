@@ -22,6 +22,10 @@ export const HELP_TEXTS = {
     'The curtain covers the screen (Curtain in), its text appears (Text in), stays (Text stays) and leaves (Text out), then the curtain uncovers the new page (Curtain out). ‘Starts’ fields are seconds from the start of the transition; the others are how long each step takes.',
   pageFade:
     'The old page fades out and the new one fades in, in seconds (up to 5): the whole page change when the curtain is off, behind the curtain otherwise.',
+  sectionHeight:
+    'Height: how tall the section is: a number of rows, as tall as its content, or a third, half or all of the screen. Content is always centred.',
+  sectionWidth:
+    'Width: contained keeps the section inside the page margins, full width runs it from edge to edge.',
 };
 
 export const helpId = (group, part = '') => `help-${group}${part === '' ? '' : `-${part}`}`;

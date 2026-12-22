@@ -2,16 +2,18 @@ import { HEADER, THEME } from '../../render/content/files.js';
 import { MAX_HEADER_ROWS } from '../../render/shell/header-rows.js';
 import { previewWithColumns } from '../../widgets/list/template-preview.js';
 import { fillOf } from '../../render/layout/place.js';
-import { COLS, ratioOf, sizeOf } from '../../render/layout/index.js';
+import { COLS, heightOf, phoneHeightOf, ratioOf, rowsOf, sizeOf } from '../../render/layout/index.js';
 import { CONTAINED_MIN, isMaxWidth } from '../../render/layout/contain.js';
 import { clampSpaceRows } from '../../render/layout/space.js';
 import { BUTTON_SURFACES, NAV_ACTIVE_STYLES } from '../../render/layout/contain.js';
 import { STYLE_KEYS } from '../../widgets/list/item-style.js';
 import {
   placeAt,
+  setPhoneHeight,
   setSection,
   setSectionBackground,
   setSectionDivider,
+  setSectionRows,
   setWidget,
 } from '../overlay/layout-ops.js';
 import { sizePatch } from '../lib/widget-layout.js';
@@ -29,6 +31,8 @@ export function writeFormField(live, f, value, ctx = {}) {
   if (ptr?.endsWith('/box') || f.pointer === '/box') return writeBox(live, f, value, ctx);
   if (ptr?.endsWith('/place') && type === 'placement') return writePlace(live, f, value, ctx);
   if (f.write === 'section') return writeSectionField(live, f, value, ctx);
+  if (f.write === 'section-height') return writeSectionHeight(live, f, value, ctx);
+  if (f.write === 'section-rows') return writeSectionRows(live, f, value, ctx);
   if (f.write === 'background') return writeBackground(live, f, value, ctx);
   if (f.write === 'divider') return writeDivider(live, f, value, ctx);
   if (f.write === 'header-look') return writeHeaderLook(live, f, value, ctx);
@@ -165,6 +169,34 @@ function writeSectionField(live, f, value, ctx) {
     .pop();
   const next = f.omitEmpty && !String(value ?? '').trim() ? undefined : omit(value, f.unset);
   setSection(live.store, f.file, at, { [key]: next }, f.key);
+}
+
+function writeSectionHeight(live, f, value, ctx) {
+  const at = sectionIndex(live, f, ctx);
+  if (at < 0) return;
+  const phone = f.pointer === '/phone/height' || !!ctx.phone;
+  const s = live.current(f.file)?.sections?.[at];
+  if (!s) return;
+  const now = phone ? phoneHeightOf(s) : heightOf(s);
+  if (value === now) return;
+  if (phone) return setPhoneHeight(live.store, f.file, at, value);
+  const esc = globalThis.CSS?.escape ? CSS.escape(s.id) : s.id;
+  const el = s.id && ctx.bridge?.doc ? ctx.bridge.doc.querySelector(`[data-sec="${esc}"]`) : null;
+  const measured = parseInt(el?.style.getPropertyValue('--frows'), 10) || 0;
+  setSection(live.store, f.file, at, {
+    height: value,
+    rows: value === 'custom' ? { min: s.rows?.min || measured || rowsOf(s) } : undefined,
+  });
+}
+
+function writeSectionRows(live, f, value, ctx) {
+  const at = sectionIndex(live, f, ctx);
+  if (at < 0 || typeof value !== 'number' || !Number.isFinite(value)) return;
+  const phone = f.pointer === '/phone/rows/min' || !!ctx.phone;
+  setSectionRows(live.store, f.file, at, value, {
+    phone,
+    key: `section:${f.file}#${at}/${phone ? 'phone/' : ''}rows/min`,
+  });
 }
 
 function writeBackground(live, f, value, ctx) {

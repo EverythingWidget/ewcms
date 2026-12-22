@@ -1,7 +1,7 @@
 # Mock kit
 
 Pieces for mocks, so a mock only writes the bit it changes. They use the real components from
-`src/editor/svelte/` (Section, SectionSettings, Button, Tabs, ExplorerHead) and,
+`src/editor/svelte/` (Section, SectionPopup, Button, Tabs, ExplorerHead) and,
 where the app's markup lives inside a component (App's toolbar and footer, SectionsList's
 widget cards), that component's own styles, read from its source and compiled in the browser
 (`styles.js`). Nothing is copied, so the kit follows the app.

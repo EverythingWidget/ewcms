@@ -13,6 +13,84 @@
           "type": "text",
           "write": "section",
           "omitEmpty": true
+        },
+        {
+          "pointer": "/height",
+          "label": "Height",
+          "type": "seg",
+          "variant": "hset",
+          "write": "section-height",
+          "half": true,
+          "help": "sectionHeight",
+          "options": [
+            [
+              "custom",
+              "At least a number of rows",
+              {
+                "drawn": "height-rows"
+              }
+            ],
+            [
+              "auto",
+              "Auto: as tall as its widgets",
+              {
+                "drawn": "height-auto"
+              }
+            ],
+            [
+              "third",
+              "At least 1/3 of the screen",
+              {
+                "drawn": "height-third"
+              }
+            ],
+            [
+              "half",
+              "At least 1/2 of the screen",
+              {
+                "drawn": "height-half"
+              }
+            ],
+            [
+              "full",
+              "At least the full screen",
+              {
+                "drawn": "height-full"
+              }
+            ]
+          ]
+        },
+        {
+          "pointer": "/width",
+          "label": "Width",
+          "type": "seg",
+          "variant": "hset",
+          "write": "section",
+          "half": true,
+          "help": "sectionWidth",
+          "options": [
+            [
+              "contained",
+              "Contained: inside the page margins",
+              {
+                "drawn": "width-inside"
+              }
+            ],
+            [
+              "full",
+              "Full width: edge to edge",
+              {
+                "drawn": "width-edge"
+              }
+            ]
+          ]
+        },
+        {
+          "pointer": "/rows/min",
+          "label": "Rows",
+          "type": "number",
+          "write": "section-rows",
+          "min": 1
         }
       ]
     },
@@ -39,9 +117,18 @@
           "type": "seg",
           "write": "background",
           "options": [
-            ["cover", "Cover"],
-            ["contain", "Contain"],
-            ["repeat", "Repeat"]
+            [
+              "cover",
+              "Cover"
+            ],
+            [
+              "contain",
+              "Contain"
+            ],
+            [
+              "repeat",
+              "Repeat"
+            ]
           ]
         },
         {

@@ -58,6 +58,12 @@ export function formSchemaProblems(schema, where = 'form schema') {
       out.push(where + ': ' + at + ' has an unknown field type "' + type + '"');
     if (f.hints !== undefined && !isObj(f.hints))
       out.push(where + ': ' + at + ' "hints" must be an object { min, max }');
+    if (Array.isArray(f.options))
+      f.options.forEach((o, j) => {
+        const drawn = Array.isArray(o) ? o[2]?.drawn : undefined;
+        if (drawn !== undefined && (typeof drawn !== 'string' || !drawn))
+          out.push(where + ': ' + at + ' option ' + (j + 1) + ' "drawn" must be a text');
+      });
   };
   if (Array.isArray(schema.fields)) schema.fields.forEach((f, i) => field(f, 'field ' + (i + 1)));
   if (Array.isArray(schema.tabs))

@@ -91,7 +91,7 @@
       f.unset !== undefined ||
       f.omitEmpty
     )
-      return writeFormField(live, f, value, { ...context, phone: ui.viewport === 'phone' });
+      return writeFormField(live, f, value, { ...context, bridge, phone: ui.viewport === 'phone' });
     const structure =
       f.structure !== false &&
       (f.type === 'image' ||

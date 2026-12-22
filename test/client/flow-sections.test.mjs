@@ -167,12 +167,27 @@ test('#126 the Height picker names Custom "At least a number of rows"', async ()
   });
   const { createLive } = await loadModule('state/live.svelte.js');
   const live = createLive(store);
-  const { Component, mount, flushSync } = await load('sections/SectionSettings.svelte');
+  const { Component, mount, unmount, flushSync } = await load('sections/SectionPopup.svelte');
+  const { setForm } = await loadModule('state/ui.svelte.js');
+  setForm('sec-a/layout');
   const target = document.createElement('div');
   document.body.append(target);
-  mount(Component, { target, props: { live, file: F, at: 0, sections: store.current[F].sections } });
+  const app = mount(Component, {
+    target,
+    props: {
+      live,
+      bridge: null,
+      file: F,
+      id: 'sec-a',
+      popup: { place: () => ({ left: 0, top: 0 }), drag: () => {} },
+      onclose: () => {},
+    },
+  });
   flushSync();
-  const names = [...target.querySelectorAll('button')].map((b) => b.getAttribute('aria-label'));
+  const dialog = document.body.querySelector('[role="dialog"]');
+  const names = [...dialog.querySelectorAll('button')].map((b) => b.getAttribute('aria-label'));
+  unmount(app);
+  target.remove();
   await cleanup();
   assert.ok(names.includes('At least a number of rows'), names.join(' | '));
   assert.ok(names.includes('At least the full screen'), 'beside the other minimums');

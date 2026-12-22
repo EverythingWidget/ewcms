@@ -10,7 +10,6 @@ export function layoutOptions(type) {
   return (def?.config || []).filter((c) => c.tab === 'layout');
 }
 
-export const choiceValue = (c, v) => (c.type === 'seg' && v === c.default ? undefined : v);
 
 export function layoutParts(type) {
   const def = typeof type === 'string' ? WIDGET_TYPES[type] : type;
