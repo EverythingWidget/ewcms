@@ -16,10 +16,25 @@ function loadTurnstile() {
   return turnstileScript;
 }
 
+const isCheckboxGroup = (el) =>
+  el.type === 'checkbox' && Boolean(el.closest('.cform__field--checkbox-group'));
+
+const isGrouped = (el) => el.type === 'radio' || isCheckboxGroup(el);
+
+const isRequired = (el) =>
+  el.required ||
+  (isCheckboxGroup(el) &&
+    el.closest('.cform__field--checkbox-group').hasAttribute('data-required'));
+
 const group = (form, el) =>
-  [...form.querySelectorAll('input[type="radio"]')].filter((r) => r.name === el.name);
+  [...form.querySelectorAll(`input[type="${el.type}"]`)].filter((item) => item.name === el.name);
 
 function valueOf(form, el) {
+  if (isCheckboxGroup(el))
+    return group(form, el)
+      .filter((c) => c.checked)
+      .map((c) => c.value)
+      .join(', ');
   if (el.type === 'checkbox') return el.checked ? el.value : '';
   if (el.type === 'radio') return group(form, el).find((r) => r.checked)?.value || '';
   return el.value;
@@ -27,7 +42,7 @@ function valueOf(form, el) {
 
 function problem(form, el) {
   const value = valueOf(form, el).trim();
-  if (el.required && !value) return form.dataset.required || CORE_STRINGS.form.required;
+  if (isRequired(el) && !value) return form.dataset.required || CORE_STRINGS.form.required;
   if (el.type === 'email' && value && !EMAIL.test(value))
     return form.dataset.invalid || CORE_STRINGS.form.invalid;
   if (el.type === 'number' && value && !WHOLE_NUMBER.test(value))
@@ -38,7 +53,7 @@ function problem(form, el) {
 function mark(form, el) {
   const msg = problem(form, el);
   const out = document.getElementById(el.getAttribute('aria-describedby'));
-  for (const one of el.type === 'radio' ? group(form, el) : [el])
+  for (const one of isGrouped(el) ? group(form, el) : [el])
     one.setAttribute('aria-invalid', msg ? 'true' : 'false');
   if (out) {
     out.textContent = msg;

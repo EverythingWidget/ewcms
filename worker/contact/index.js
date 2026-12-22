@@ -69,6 +69,16 @@ export function redirectResponse(location, status = 302, extraHeaders = {}) {
   });
 }
 
+function appendField(fields, key, value) {
+  if (!Object.hasOwn(fields, key)) {
+    fields[key] = value;
+  } else if (Array.isArray(fields[key])) {
+    fields[key].push(value);
+  } else {
+    fields[key] = [fields[key], value];
+  }
+}
+
 export async function parseRequestBody(request) {
   const contentType = (request.headers.get('Content-Type') || '').toLowerCase();
 
@@ -96,7 +106,7 @@ export async function parseRequestBody(request) {
     const files = [];
     for (const [key, value] of formData.entries()) {
       if (typeof value === 'string') {
-        fields[key] = value;
+        appendField(fields, key, value);
       } else if (value && typeof value.arrayBuffer === 'function') {
         files.push({ field: key, file: value });
       }
@@ -109,7 +119,7 @@ export async function parseRequestBody(request) {
     const params = new URLSearchParams(text);
     const fields = {};
     for (const [key, value] of params.entries()) {
-      fields[key] = value;
+      appendField(fields, key, value);
     }
     return { ok: true, kind: 'urlencoded', fields, files: [] };
   }
@@ -127,7 +137,7 @@ export async function parseRequestBody(request) {
     const params = new URLSearchParams(text);
     const fields = {};
     for (const [key, value] of params.entries()) {
-      fields[key] = value;
+      appendField(fields, key, value);
     }
     return { ok: true, kind: 'urlencoded', fields, files: [] };
   }

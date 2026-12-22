@@ -599,3 +599,61 @@ test('image pipeline keeps unresized original when output is not smaller and fal
     [1792, 84],
   ]);
 });
+
+test('generic /api/contact keeps every checked value of a checkbox-group, each on its own line', async () => {
+  const email = createEmailMock();
+  const form = new FormData();
+  form.append('email', 'ann@example.com');
+  form.append('paradontologie', 'Parodontale behandeling');
+  form.append('paradontologie', 'Recessiebedekking');
+
+  const res = await worker.fetch(
+    new Request('https://forms.example.com/api/contact', {
+      method: 'POST',
+      headers: { Accept: 'application/json' },
+      body: form,
+    }),
+    {
+      EMAIL: email.binding,
+      CONTACT_TO: 'info@example.com',
+      FROM_EMAIL: 'noreply@example.com',
+    },
+  );
+  assert.equal(res.status, 200);
+  assert.equal(email.sent.length, 1);
+  assert.match(
+    email.sent[0].text,
+    /paradontologie:\nParodontale behandeling\nRecessiebedekking/,
+  );
+  assert.match(
+    email.sent[0].html,
+    /<strong>paradontologie:<\/strong><br>Parodontale behandeling<br>Recessiebedekking/,
+  );
+
+  const params = new URLSearchParams();
+  params.append('email', 'ann@example.com');
+  params.append('paradontologie', 'Parodontale behandeling');
+  params.append('paradontologie', 'Recessiebedekking');
+
+  const urlencodedRes = await worker.fetch(
+    new Request('https://forms.example.com/api/contact', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        Accept: 'application/json',
+      },
+      body: params.toString(),
+    }),
+    {
+      EMAIL: email.binding,
+      CONTACT_TO: 'info@example.com',
+      FROM_EMAIL: 'noreply@example.com',
+    },
+  );
+  assert.equal(urlencodedRes.status, 200);
+  assert.equal(email.sent.length, 2);
+  assert.match(
+    email.sent[1].text,
+    /paradontologie:\nParodontale behandeling\nRecessiebedekking/,
+  );
+});

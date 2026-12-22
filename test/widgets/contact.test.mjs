@@ -224,7 +224,7 @@ test('the widget: where it sends, its form, its validation', () => {
       'section 1, widget 1 (Contact form): field 1: "name" must be lowercase letters, digits, - or _ (e.g. "phone")',
       'section 1, widget 1 (Contact form): field 2: a "select" (Dropdown) field needs "options" (comma-separated)',
       'section 1, widget 1 (Contact form): field 3: another field is called "topic"',
-      'section 1, widget 1 (Contact form): field 3: "type" "fax" is not a field type: use one of text, email, tel, textarea, select, date, number, checkbox, radio',
+      'section 1, widget 1 (Contact form): field 3: "type" "fax" is not a field type: use one of text, email, tel, textarea, select, date, number, checkbox, checkbox-group, radio',
       'section 1, widget 1 (Contact form): field 3: "required" must be true or false',
       'section 1, widget 1 (Contact form): needs a field named "email" of type email: replies go there',
     ],
@@ -343,7 +343,7 @@ test('the check names an unknown or missing field type, and a radio without opti
       ],
     }),
   );
-  const allowed = 'text, email, tel, textarea, select, date, number, checkbox, radio';
+  const allowed = 'text, email, tel, textarea, select, date, number, checkbox, checkbox-group, radio';
   assert.deepEqual(problems, [
     `${W}field 2: "type" "upload" is not a field type: use one of ${allowed}`,
     `${W}field 3: "type" is missing: use one of ${allowed}`,
@@ -580,4 +580,123 @@ test('email mode: the mail app gets one line per field, a radio its choice and a
   } finally {
     page.restore();
   }
+});
+
+test('a checkbox-group renders one checkbox per option sharing the field name and passes content check', () => {
+  const fields = [
+    { name: 'email', type: 'email', label: 'Email', required: true },
+    {
+      name: 'paradontologie',
+      type: 'checkbox-group',
+      label: 'Paradontologie',
+      options: 'Parodontale behandeling, Recessiebedekking, Kroonverlenging',
+      required: true,
+    },
+  ];
+  const page = parsed(renderForm({ fields }));
+  const boxes = page.all('input[name="paradontologie"]');
+  assert.deepEqual(
+    boxes.map((b) => [b.getAttribute('type'), b.getAttribute('value'), b.hasAttribute('required')]),
+    [
+      ['checkbox', 'Parodontale behandeling', false],
+      ['checkbox', 'Recessiebedekking', false],
+      ['checkbox', 'Kroonverlenging', false],
+    ],
+  );
+  assert.deepEqual(
+    boxes.map((b) => b.closest('label').textContent.trim()),
+    ['Parodontale behandeling', 'Recessiebedekking', 'Kroonverlenging'],
+  );
+  assert.equal(
+    boxes[0].closest('fieldset').querySelector('legend').textContent.trim(),
+    'Paradontologie *',
+  );
+  assert.equal(page.el('[name="_checkboxes"]'), null);
+  assert.deepEqual(checkContent('pages/pag-t161.json', formPage({ fields })), []);
+});
+
+test('a required checkbox-group with nothing checked shows the required message and is not sent', async () => {
+  const fields = [
+    { name: 'email', type: 'email', label: 'Email', required: true },
+    {
+      name: 'paradontologie',
+      type: 'checkbox-group',
+      label: 'Paradontologie',
+      options: 'Parodontale behandeling, Recessiebedekking, Kroonverlenging',
+      required: true,
+    },
+  ];
+  const page = livePage({ fields });
+  try {
+    page.el('[name="email"]').value = 'ann@example.com';
+    await page.submit();
+    assert.equal(
+      page.el('#contact-wdg-161-paradontologie-error').textContent,
+      'Please fill this in.',
+    );
+    assert.equal(page.el('#contact-wdg-161-paradontologie-1').getAttribute('aria-invalid'), 'true');
+    assert.equal(page.el('#contact-wdg-161-paradontologie-2').getAttribute('aria-invalid'), 'true');
+    assert.equal(page.el('.cform__status').textContent, '');
+    page.el('#contact-wdg-161-paradontologie-2').checked = true;
+    await page.submit();
+    assert.equal(page.el('#contact-wdg-161-paradontologie-error').textContent, '');
+    assert.notEqual(
+      page.el('#contact-wdg-161-paradontologie-1').getAttribute('aria-invalid'),
+      'true',
+    );
+    assert.match(page.el('.cform__status').textContent, /Thank you!/);
+  } finally {
+    page.restore();
+  }
+});
+
+test('email mode: a checkbox-group includes every checked value in the mailto body', async () => {
+  const site = { email: 'hi@example.com', forms: { target: 'email' } };
+  const fields = [
+    { name: 'email', type: 'email', label: 'Email', required: true },
+    {
+      name: 'paradontologie',
+      type: 'checkbox-group',
+      label: 'Paradontologie',
+      options: 'Parodontale behandeling, Recessiebedekking, Kroonverlenging',
+    },
+  ];
+  const page = livePage({ fields }, site);
+  try {
+    page.el('[name="email"]').value = 'ann@example.com';
+    page.el('#contact-wdg-161-paradontologie-1').checked = true;
+    page.el('#contact-wdg-161-paradontologie-2').checked = true;
+    await page.submit();
+    const url = new URL(page.location.href);
+    assert.equal(
+      url.searchParams.get('body'),
+      [
+        'Email: ann@example.com',
+        'Paradontologie: Parodontale behandeling, Recessiebedekking',
+      ].join('\n\n'),
+    );
+  } finally {
+    page.restore();
+  }
+});
+
+test('submitting repeated checkbox-group values to contact function emails every checked value', async () => {
+  const { calls, fetch } = mockFetch();
+  const body = new URLSearchParams();
+  body.append('_page', '/verwijzen/');
+  body.append('_t', String(NOW - 10_000));
+  body.append('website', '');
+  body.append('email', 'ann@example.com');
+  body.append('paradontologie', 'Parodontale behandeling');
+  body.append('paradontologie', 'Recessiebedekking');
+  const req = new Request('https://example.com/api/contact', {
+    method: 'POST',
+    headers: { accept: 'application/json' },
+    body,
+  });
+  const res = await handleContact(req, ENV, { fetch, now: NOW });
+  assert.equal(res.status, 200);
+  assert.deepEqual(await res.json(), { ok: true });
+  const { text } = JSON.parse(calls[0].init.body);
+  assert.match(text, /paradontologie:\nParodontale behandeling\nRecessiebedekking\n/);
 });

@@ -12,9 +12,10 @@ export const FIELD_TYPES = [
   ['date', 'Date'],
   ['number', 'Number'],
   ['checkbox', 'Checkbox'],
+  ['checkbox-group', 'Checkbox group'],
   ['radio', 'Radio'],
 ];
-const HAS_OPTIONS = ['select', 'radio'];
+const HAS_OPTIONS = ['select', 'radio', 'checkbox-group'];
 const HAS_PLACEHOLDER = ['text', 'email', 'tel', 'textarea', 'number'];
 
 export const TARGETS = [
@@ -90,6 +91,17 @@ function radios(f, id, label) {
         </fieldset>`;
 }
 
+function checkboxGroup(f, id, label) {
+  return html`<fieldset class="cform__field cform__field--checkbox-group"${f.required ? ' data-required="true"' : ''}>
+          <legend class="cform__label">${label}</legend>
+          ${choices(f.options).map(
+            (o, j) =>
+              html`<label class="cform__option"><input type="checkbox" id="${id}-${j + 1}" name="${esc(f.name)}" class="cform__input" value="${esc(o)}" aria-describedby="${id}-error" /> <span>${esc(o)}</span></label>`,
+          )}
+          <p class="cform__error" id="${id}-error" hidden></p>
+        </fieldset>`;
+}
+
 function thankYouPath(s, ctx) {
   const link = s.config?.thankYouPage;
   if (linkKind(link) !== 'page') return '';
@@ -142,7 +154,7 @@ export const form = {
         name: { type: 'words', label: 'Name (in the email; name, email, phone autofill)' },
         type: { type: 'select', label: 'Type', options: FIELD_TYPES, width: 'half' },
         required: { type: 'boolean', label: 'Required', width: 'half' },
-        options: { type: 'text', label: 'Choices (a Dropdown or Radio field; comma-separated)' },
+        options: { type: 'text', label: 'Choices (Dropdown, Radio or Checkbox group; comma-separated)' },
       },
       item: { name: 'subject', type: 'text', label: 'Subject', placeholder: '', required: false },
     },
@@ -251,7 +263,9 @@ export const form = {
         ${fields.map((f, i) =>
           f.type === 'radio'
             ? radios(f, `${id}-${esc(f.name)}`, label(f, i))
-            : f.type === 'checkbox'
+            : f.type === 'checkbox-group'
+              ? checkboxGroup(f, `${id}-${esc(f.name)}`, label(f, i))
+              : f.type === 'checkbox'
               ? html`<div class="cform__field cform__field--checkbox">
           ${input(f, `${id}-${esc(f.name)}`, ctx)}
           <label class="cform__label" for="${id}-${esc(f.name)}">${label(f, i)}</label>

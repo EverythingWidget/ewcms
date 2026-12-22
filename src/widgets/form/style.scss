@@ -64,7 +64,8 @@
       grid-column: 1 / -1;
     }
   }
-  &__field--radio {
+  &__field--radio,
+  &__field--checkbox-group {
     margin: 0;
     padding: 0;
     border: 0;

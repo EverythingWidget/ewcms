@@ -79,11 +79,26 @@ function wantsJson(request, parsedKind) {
   return (request.headers.get('Accept') || '').toLowerCase().includes('application/json');
 }
 
+function normalizeFieldValue(value) {
+  if (Array.isArray(value)) {
+    const items = value.map((item) => String(item ?? '').trim()).filter(Boolean);
+    return items.length > 0 ? items : null;
+  }
+  const text = String(value ?? '').trim();
+  return text ? text : null;
+}
+
 function buildGenericEmailBody(entries) {
   const htmlRows = entries
-    .map(([key, value]) => `<p><strong>${escapeHtml(key)}:</strong> ${escapeHtml(value).replace(/\r?\n/g, '<br>')}</p>`)
+    .map(([key, value]) =>
+      Array.isArray(value)
+        ? `<p><strong>${escapeHtml(key)}:</strong><br>${value.map((item) => escapeHtml(item)).join('<br>')}</p>`
+        : `<p><strong>${escapeHtml(key)}:</strong> ${escapeHtml(value).replace(/\r?\n/g, '<br>')}</p>`,
+    )
     .join('\n');
-  const textRows = entries.map(([key, value]) => `${key}: ${value}`).join('\n');
+  const textRows = entries
+    .map(([key, value]) => (Array.isArray(value) ? `${key}:\n${value.join('\n')}` : `${key}: ${value}`))
+    .join('\n');
   return {
     html: `<h1>Contact Form Submission</h1>\n${htmlRows}`,
     text: `Contact Form Submission\n\n${textRows}`,
@@ -118,8 +133,9 @@ export async function handleGenericContact(request, env, cors) {
   }
 
   const contentEntries = Object.entries(fields)
-    .filter(([key, value]) => !META_FIELDS.has(key) && String(value ?? '').trim() !== '')
-    .map(([key, value]) => [key, String(value).trim()]);
+    .filter(([key]) => !META_FIELDS.has(key))
+    .map(([key, value]) => [key, normalizeFieldValue(value)])
+    .filter(([, value]) => value !== null);
 
   if (contentEntries.length === 0) {
     return jsonResponse({ success: false, message: 'Form submission is empty.' }, 400, cors);

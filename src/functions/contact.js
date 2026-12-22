@@ -10,15 +10,23 @@ const oneLine = (s) =>
     .replace(/[\r\n]+/g, ' ')
     .trim();
 
+const stringifyField = (v) =>
+  Array.isArray(v) ? v.map((item) => String(item ?? '')).join('\n') : String(v ?? '');
+
 async function readBody(request) {
   const type = request.headers.get('content-type') || '';
   if (type.includes('application/json')) {
     const data = await request.json();
-    return Object.fromEntries(Object.entries(data || {}).map(([k, v]) => [k, String(v ?? '')]));
+    return Object.fromEntries(
+      Object.entries(data || {}).map(([k, v]) => [k, stringifyField(v)]),
+    );
   }
   const data = await request.formData();
   const out = {};
-  for (const [k, v] of data) if (typeof v === 'string') out[k] = v;
+  for (const [k, v] of data) {
+    if (typeof v !== 'string') continue;
+    out[k] = Object.hasOwn(out, k) ? `${out[k]}\n${v}` : v;
+  }
   return out;
 }
 
