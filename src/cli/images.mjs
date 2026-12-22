@@ -4,7 +4,45 @@ import { fileURLToPath } from 'node:url';
 import { FORMAT, loadSharp, makeVariants } from './image-variants.mjs';
 import { loadSiteConfig } from './site-config.mjs';
 
-const EXT = /\.(jpe?g|png|webp|avif|tiff?)$/i;
+const EXT = /\.(jpe?g|png|webp|avif|tiff?|svg)$/i;
+const SVG_EXT = /\.svg$/i;
+
+function parseSvgLength(value) {
+  const match = /^\s*(\d+(?:\.\d+)?)(?:px)?\s*$/i.exec(value || '');
+  if (!match) return 0;
+  const n = Number(match[1]);
+  return Number.isFinite(n) && n > 0 ? n : 0;
+}
+
+function parseViewBox(value) {
+  const parts = String(value || '')
+    .trim()
+    .split(/[\s,]+/)
+    .map(Number);
+  if (parts.length !== 4 || parts.some((n) => !Number.isFinite(n))) return null;
+  const [, , width, height] = parts;
+  return width > 0 && height > 0 ? { width, height } : null;
+}
+
+function svgAttr(attrs, name) {
+  const match = new RegExp(`(?:^|\\s)${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`, 'i').exec(attrs);
+  return match ? (match[1] ?? match[2] ?? '') : '';
+}
+
+export function svgDimensions(source) {
+  const stripped = String(source || '').replace(/<!--[\s\S]*?-->/g, '');
+  const open = /<svg\b([^>]*)>/i.exec(stripped);
+  if (!open) return { width: 0, height: 0 };
+  const attrs = open[1];
+  const rawW = parseSvgLength(svgAttr(attrs, 'width'));
+  const rawH = parseSvgLength(svgAttr(attrs, 'height'));
+  const vb = parseViewBox(svgAttr(attrs, 'viewBox'));
+  if (rawW && rawH) return { width: Math.round(rawW), height: Math.round(rawH) };
+  if (rawW && vb) return { width: Math.round(rawW), height: Math.round((rawW * vb.height) / vb.width) };
+  if (rawH && vb) return { width: Math.round((rawH * vb.width) / vb.height), height: Math.round(rawH) };
+  if (vb) return { width: Math.round(vb.width), height: Math.round(vb.height) };
+  return { width: 0, height: 0 };
+}
 
 const walk = (dir) =>
   fs.existsSync(dir)
@@ -38,21 +76,39 @@ export async function buildImages(root = process.cwd()) {
 
   for (const file of files) {
     const rel = relOf(file);
+    const isSvg = SVG_EXT.test(rel);
     const base = rel.replace(EXT, '');
     const mtime = fs.statSync(file).mtimeMs;
     const cached = prev[rel];
+    const pipeline = isSvg ? 'svg' : sharp ? 'sharp' : 'copy';
     const outputsExist =
-      cached && cached.srcset.every((s) => fs.existsSync(path.join(PUBLIC, s.url)));
-    if (
       cached &&
-      cached.mtime === mtime &&
-      cached.pipeline === (sharp ? 'sharp' : 'copy') &&
-      outputsExist
-    ) {
+      (isSvg
+        ? Boolean(cached.src) && fs.existsSync(path.join(PUBLIC, cached.src))
+        : cached.srcset.every((s) => fs.existsSync(path.join(PUBLIC, s.url))));
+    if (cached && cached.mtime === mtime && cached.pipeline === pipeline && outputsExist) {
       manifest[rel] = cached;
       continue;
     }
     fs.mkdirSync(path.join(OUT, path.dirname(rel)), { recursive: true });
+
+    if (isSvg) {
+      const url = `${SITE.mediaUrl}/${rel}`;
+      fs.copyFileSync(file, path.join(OUT, rel));
+      const { width, height } = svgDimensions(fs.readFileSync(file, 'utf8'));
+      manifest[rel] = {
+        mtime,
+        pipeline: 'svg',
+        width,
+        height,
+        src: url,
+        srcset: [],
+        color: null,
+        lqip: null,
+      };
+      built++;
+      continue;
+    }
 
     if (!sharp) {
       const url = `${SITE.mediaUrl}/${rel}`;

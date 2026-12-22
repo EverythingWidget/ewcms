@@ -50,3 +50,50 @@ test('a second build gives the same file, byte for byte', async () => {
   await buildImages(root);
   assert.equal(fs.readFileSync(path.join(root, '.generated/media.json'), 'utf8'), first);
 });
+
+test('buildImages copies SVGs unchanged (including subfolders), records intrinsic dimensions, and keeps raster WebP variants', async () => {
+  const root = await site(['photo.png']);
+  const withSize = '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="80"><rect width="240" height="80"/></svg>';
+  const withViewBox = '<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 320 96"><path d="M0 0"/></svg>';
+  const bare = '<svg xmlns="http://www.w3.org/2000/svg"><circle cx="10" cy="10" r="10"/></svg>';
+
+  fs.mkdirSync(path.join(root, 'media/logos'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'media/logo-sized.svg'), withSize);
+  fs.writeFileSync(path.join(root, 'media/logos/logo-viewbox.svg'), withViewBox);
+  fs.writeFileSync(path.join(root, 'media/logos/logo-bare.svg'), bare);
+
+  await buildImages(root);
+
+  assert.equal(fs.readFileSync(path.join(root, 'public/media/logo-sized.svg'), 'utf8'), withSize);
+  assert.equal(
+    fs.readFileSync(path.join(root, 'public/media/logos/logo-viewbox.svg'), 'utf8'),
+    withViewBox,
+  );
+  assert.equal(fs.readFileSync(path.join(root, 'public/media/logos/logo-bare.svg'), 'utf8'), bare);
+  assert.equal(fs.existsSync(path.join(root, 'public/media/logo-sized-480.webp')), false);
+
+  const manifest = JSON.parse(fs.readFileSync(path.join(root, '.generated/media.json'), 'utf8'));
+  assert.equal(manifest['logo-sized.svg'].src, '/media/logo-sized.svg');
+  assert.deepEqual(manifest['logo-sized.svg'].srcset, []);
+  assert.equal(manifest['logo-sized.svg'].width, 240);
+  assert.equal(manifest['logo-sized.svg'].height, 80);
+
+  assert.equal(manifest['logos/logo-viewbox.svg'].src, '/media/logos/logo-viewbox.svg');
+  assert.deepEqual(manifest['logos/logo-viewbox.svg'].srcset, []);
+  assert.equal(manifest['logos/logo-viewbox.svg'].width, 320);
+  assert.equal(manifest['logos/logo-viewbox.svg'].height, 96);
+
+  assert.equal(manifest['logos/logo-bare.svg'].src, '/media/logos/logo-bare.svg');
+  assert.deepEqual(manifest['logos/logo-bare.svg'].srcset, []);
+  assert.equal(manifest['logos/logo-bare.svg'].width, 0);
+  assert.equal(manifest['logos/logo-bare.svg'].height, 0);
+
+  assert.equal(manifest['photo.png'].pipeline, 'sharp');
+  assert.match(manifest['photo.png'].src, /\.webp$/);
+  assert.ok(manifest['photo.png'].srcset.length >= 1);
+
+  fs.rmSync(path.join(root, 'public/media/logo-sized.svg'));
+  const rebuilt = await buildImages(root);
+  assert.equal(rebuilt.built, 1);
+  assert.equal(fs.readFileSync(path.join(root, 'public/media/logo-sized.svg'), 'utf8'), withSize);
+});

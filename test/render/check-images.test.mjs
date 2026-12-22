@@ -156,3 +156,60 @@ test('decorative: true in images.json allows alt: "" with no [alt] warning (#293
   });
   assert.deepEqual(await checkContentOf(s.root), []);
 });
+
+test('an SVG in media/ passes ewcms check and renders an <img> pointing to the copied SVG without srcset or sizes', async () => {
+  const { parseHTML } = await import('linkedom');
+  const { buildImages } = await import('../../src/cli/images.mjs');
+  const { loadContent } = await import('../../src/cli/content.mjs');
+  const { buildRoutes } = await import('../../src/render/content/routes.js');
+  const { renderRoute } = await import('../../src/render/render.js');
+
+  const s = copy();
+  const sizedSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 60"><rect width="200" height="60"/></svg>';
+  const bareSvg = '<svg xmlns="http://www.w3.org/2000/svg"><circle cx="5" cy="5" r="5"/></svg>';
+  fs.mkdirSync(path.join(s.root, 'media/logos'), { recursive: true });
+  fs.writeFileSync(path.join(s.root, 'media/logos/zorgkaart.svg'), sizedSvg);
+  fs.writeFileSync(path.join(s.root, 'media/logos/bare.svg'), bareSvg);
+
+  s.aboutSrc('logos/zorgkaart.svg');
+  assert.deepEqual(await checkContentOf(s.root), []);
+
+  const prevManifest = JSON.parse(fs.readFileSync(path.join(s.root, '.generated/media.json'), 'utf8'));
+  const svgRoot = tempDir('svg-build-');
+  fs.mkdirSync(path.join(svgRoot, 'media/logos'), { recursive: true });
+  fs.writeFileSync(path.join(svgRoot, 'media/logos/zorgkaart.svg'), sizedSvg);
+  fs.writeFileSync(path.join(svgRoot, 'media/logos/bare.svg'), bareSvg);
+  await buildImages(svgRoot);
+  const svgManifest = JSON.parse(fs.readFileSync(path.join(svgRoot, '.generated/media.json'), 'utf8'));
+  fs.writeFileSync(
+    path.join(s.root, '.generated/media.json'),
+    JSON.stringify({ ...prevManifest, ...svgManifest }, null, 2),
+  );
+
+  const content = loadContent(s.root);
+  const { routes } = buildRoutes(content);
+  const aboutRoute = routes.find((r) => r.pid === 'pag-lyos');
+  const doc = parseHTML(`<!doctype html><html><body>${renderRoute(aboutRoute, { ...content, routes }).body}</body></html>`).document;
+  const el = doc.querySelector('img[src="/media/logos/zorgkaart.svg"]');
+  assert.ok(el);
+  assert.equal(el.getAttribute('srcset'), null);
+  assert.equal(el.getAttribute('sizes'), null);
+  assert.equal(el.getAttribute('width'), '200');
+  assert.equal(el.getAttribute('height'), '60');
+
+  s.aboutSrc('logos/bare.svg');
+  const bareContent = loadContent(s.root);
+  const bareRoutes = buildRoutes(bareContent).routes;
+  const bareDoc = parseHTML(
+    `<!doctype html><html><body>${renderRoute(bareRoutes.find((r) => r.pid === 'pag-lyos'), { ...bareContent, routes: bareRoutes }).body}</body></html>`,
+  ).document;
+  const bareEl = bareDoc.querySelector('img[src="/media/logos/bare.svg"]');
+  assert.ok(bareEl);
+  assert.equal(bareEl.getAttribute('srcset'), null);
+  assert.equal(bareEl.getAttribute('sizes'), null);
+  assert.equal(bareEl.getAttribute('width'), null);
+  assert.equal(bareEl.getAttribute('height'), null);
+
+  s.aboutSrc('logos/missing.svg');
+  assert.match(await problemsOf(s.root), /image "logos\/missing\.svg" is not in media\//);
+});

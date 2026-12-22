@@ -92,7 +92,7 @@ export function readContentDir(root, lang) {
   return files;
 }
 
-const IMAGE_EXT = /\.(jpe?g|png|webp|avif|tiff?)$/i;
+const IMAGE_EXT = /\.(jpe?g|png|webp|avif|tiff?|svg)$/i;
 
 function mediaFiles(dir, base = '') {
   if (!fs.existsSync(dir)) return [];

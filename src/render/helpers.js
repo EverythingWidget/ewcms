@@ -142,7 +142,7 @@ export function imageOf(ctx, src) {
     return null;
   }
   const local = ctx.media?.[src];
-  if (local) return local;
+  if (local) return /\.svg$/i.test(src) ? { ...local, srcset: [] } : local;
   const r2 = ctx.images?.[src];
   if (!r2?.srcset) {
     warnProblem(
@@ -195,8 +195,8 @@ export function img(
   const alt = decorative ? '' : altOf(ctx, src);
   const m = imageOf(ctx, src);
   const url = m?.src || mediaUrl(ctx, src);
-  const srcset = m && m.srcset.length > 1 ? m.srcset.map((s) => `${s.url} ${s.w}w`).join(', ') : '';
-  const dims = m && m.width ? ` width="${m.width}" height="${m.height}"` : '';
+  const srcset = m?.srcset?.length > 1 ? m.srcset.map((s) => `${s.url} ${s.w}w`).join(', ') : '';
+  const dims = m && m.width && m.height ? ` width="${m.width}" height="${m.height}"` : '';
   const lqip = m?.lqip ? ` style="${esc(`background-image:url(${m.lqip})`)}"` : '';
   return html`<img
     class="${esc(cls)}"
@@ -211,7 +211,7 @@ export function img(
 
 export const ratio = (ctx, src) => {
   const m = imageOf(ctx, src);
-  return m && m.width ? m.width / m.height : 0.8;
+  return m && m.width && m.height ? m.width / m.height : 0.8;
 };
 
 const hexToRgb = (hex) => {
