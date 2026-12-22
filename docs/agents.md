@@ -89,6 +89,9 @@ Run the check after each step.
 
 ## Rules that bite
 
+- **Glossary.** Before adding or renaming any concept, check `## Glossary` in
+  `docs/building-blocks.md`; when renaming a concept, update its glossary row and add the
+  old name to `Retired (never use)` in the same commit.
 - **Every file** is a JSON object whose first key is `"version": 1`. No comments: keys
   starting with `_` are refused. JSON has no trailing commas.
 - **Unknown keys are refused.** A key a page, section, widget, text line or run, form field, social link, site.json, header.json, theme.json, routes.json or (with a schema file) a

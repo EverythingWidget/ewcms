@@ -324,7 +324,25 @@ Screens and URLs table below names each screen's URL.
 
 ## Glossary
 
-Theme: the site's whole look. Palette: its 5 colors. Roles: the 11 jobs a color does. Role colors: one mapping of the 11 roles to colors; the site and each section or header pick one. Embed frame: the one lazy iframe that Map, Video and Embed share. Synced section: one section shown on many pages (content/en/synced/), a locked Card on a page, edited in its own view; Add section uses WidgetsDialog (title, crumb, hint, `thumbs: false`).
+Canonical names for ewcms's core concepts. `test/naming-glossary.test.mjs` reads the `Retired (never use)` column and fails if any backticked retired name appears in `src/` or `docs/`.
+
+| Concept | UI label | Code / CSS | Content JSON | Retired (never use) |
+|---|---|---|---|---|
+| Card | Card | `Card.svelte`, `PageCard.svelte`, `SectionCard.svelte`, `WidgetCard.svelte`, `.card` | — | `pageRow`, `pageRows`, `soon-row` |
+| Footer | Footer | `FOOTER`, `docKindOf(…) === 'footer'` | `content/<lang>/footer.json` (`{ version, sections }`) | `"kind": "part"` |
+| Image | Image | `src/widgets/image/`, `type: 'image'` | `"type": "image"` | `"type": "photo"` |
+| Backdrop effect | Effect | `BACKDROP_DEFAULTS.effect`, `EFFECTS` | `backdrop.effect` (`"scroll"` \| `"fade"`) | `"transition":`, `backdrop.transition` |
+| Section height: auto | Auto | `HEIGHTS`, `heightOf` | omit `height` (default `"auto"`) | `"height": "fit"` |
+| Header menu | Menu | `HeaderPart.svelte`, `header.menu` | `content/header.json` `"menu"` | `"links":`, `header.links` |
+| Theme | Theme | `ThemePanel.svelte`, `src/render/theme/` | `content/theme.json` | — |
+| Palette | Palette | 5 site colors (`palette`) | `theme.json` `"palette"` | — |
+| Roles | Roles | 11 color jobs (`COLORS.md`) | keys inside each role-colors mapping | — |
+| Role colors | Role colors | `roleColors`, `roleColorsClass`, `.rc-*` | `theme.json` `"roleColors"`, `"roleColorsName"` | — |
+| Embed frame | Map / Video / Embed | `src/widgets/embed/`, `.embed` (shared lazy iframe) | `"type": "map"` \| `"video"` \| `"embed"` | — |
+| Synced section | Synced section | `SYNCED`, `isSyncedId`, `sy-*`, `WidgetsDialog.svelte` (`thumbs: false`) | `content/<lang>/synced/sy-*.json`, `{ id, synced }` | — |
+| Template | Template | `TEMPLATES`, `isTemplateId`, `TemplatePanel.svelte` | `content/templates/tpl-*.json` | — |
+| Source / Item / Property | Source / Item / Property | `sources`, `schemas.js`, `isPropertySegment` | `content/<lang>/sources/*.json`, `{ "property": "…" }` | — |
+| ID prefixes | — | `isId`, `newId`, `isTemplateId` | `pag-`, `sec-`, `wdg-`, `itm-`, `tpl-` (4–12 `[a-z0-9]`) | — |
 
 ## Screens and URLs
 
