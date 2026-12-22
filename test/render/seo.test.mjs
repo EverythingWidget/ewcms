@@ -98,7 +98,8 @@ test('a page: its meta, else the site defaults; canonical override', () => {
   assert.doesNotMatch(sitemapXml(buildRoutes(c).routes, site.url), /\/b\//);
 });
 
-test('[param] pages: the item title, body and cover, then the template meta', () => {
+test('[param] pages: the item title, excerpt and cover, then the template meta', () => {
+  const longBody = 'Long article body. '.repeat(200);
   const c = content({
     people: {},
     'people/[person]': {
@@ -109,23 +110,96 @@ test('[param] pages: the item title, body and cover, then the template meta', ()
     'sources/people.json': {
       version: 1,
       items: [
-        { id: 'noor', title: 'Noor', body: 'Noor.', images: ['n.jpg'] },
-        { id: 'daan', title: 'Daan' },
+        {
+          id: 'noor',
+          title: 'Noor',
+          excerpt: '  Noor   is a\nphotographer.  ',
+          body: longBody,
+          images: ['n.jpg'],
+        },
+        { id: 'daan', title: 'Daan', body: longBody },
+        { id: 'sam', title: 'Sam', excerpt: '   ', body: longBody },
       ],
     },
   });
-  const noor = routeOf(c, '/people/noor/');
+  const { routes } = buildRoutes(c);
+  const noor = routes.find((r) => r.path === '/people/noor/');
   assert.equal(noor.title, 'Noor | People | Site');
-  assert.equal(noor.description, 'Noor.');
+  assert.equal(noor.description, 'Noor is a photographer.');
   assert.equal(noor.image, 'n.jpg');
-  const daan = routeOf(c, '/people/daan/');
+  assert.match(
+    renderRoute(noor, c).head,
+    /<meta name="description" content="Noor is a photographer\." \/>/,
+  );
+  const daan = routes.find((r) => r.path === '/people/daan/');
   assert.equal(daan.description, 'A person.');
   assert.equal(daan.image, 'p.jpg');
+  const sam = routes.find((r) => r.path === '/people/sam/');
+  assert.equal(sam.description, 'A person.');
+  assert.deepEqual(
+    seoWarnings(routes).filter((w) => w.includes('description is')),
+    [],
+  );
+
+  const noMeta = content({
+    people: {},
+    'people/[person]': paramPage('people/[person]', 'people'),
+    'sources/people.json': {
+      version: 1,
+      items: [{ id: 'daan', title: 'Daan', body: longBody }],
+    },
+  });
+  assert.equal(routeOf(noMeta, '/people/daan/').description, 'The site.');
+
   const off = content({
     'people/[person]': paramPage('people/[person]', 'people', {}, { meta: { noindex: true } }),
     'sources/people.json': { version: 1, items: [{ id: 'noor', title: 'Noor' }] },
   });
   assert.equal(routeOf(off, '/people/noor/').noindex, true);
+});
+
+test('[param] fixed sub-pages and rich-text excerpts follow the same description order', () => {
+  const longBody = 'Very long body text. '.repeat(200);
+  const richExcerpt = [
+    {
+      style: 'paragraph',
+      text: [
+        { t: 'First ', marks: ['b'] },
+        { t: 'part.', link: { href: 'https://example.com' } },
+      ],
+    },
+    {
+      style: 'paragraph',
+      text: [{ t: '  Second   part.  ' }],
+    },
+  ];
+  const c = content({
+    people: {},
+    'people/[person]': paramPage('people/[person]', 'people'),
+    'people/[person]/extra': { meta: { description: 'Extra info.' } },
+    'people/[person]/bare': {},
+    'sources/people.json': {
+      version: 1,
+      items: [
+        { id: 'noor', title: 'Noor', excerpt: richExcerpt, body: longBody },
+        { id: 'daan', title: 'Daan', body: longBody },
+      ],
+    },
+  });
+  const { routes } = buildRoutes(c);
+  const noor = routes.find((r) => r.path === '/people/noor/');
+  assert.equal(noor.description, 'First part. Second part.');
+  assert.match(
+    renderRoute(noor, c).head,
+    /<meta name="description" content="First part\. Second part\." \/>/,
+  );
+  assert.equal(routes.find((r) => r.path === '/people/noor/extra/').description, 'First part. Second part.');
+  assert.equal(routes.find((r) => r.path === '/people/daan/extra/').description, 'Extra info.');
+  assert.equal(routes.find((r) => r.path === '/people/daan/bare/').description, 'The site.');
+  assert.deepEqual(
+    seoWarnings(routes).filter((w) => w.includes('description is')),
+    [],
+  );
 });
 
 test('site robots "noindex": every page noindex, an empty sitemap', () => {

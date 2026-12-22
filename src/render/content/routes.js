@@ -16,6 +16,7 @@ export { parentId, pathOfId };
 import { coverOf, editRef, esc } from '../helpers.js';
 import { itemTitle, schemaOf } from './schemas.js';
 import { fillTitle, siteBase } from '../seo.js';
+import { plainText } from '../text.js';
 import { curtainMode } from '../../client/anim/curtain.js';
 import { onWidgetsOf } from '../layout/ids.js';
 import { widgetType } from '../../widgets/index.js';
@@ -27,6 +28,15 @@ function curtainOf(explicit, title) {
   return String(title || '')
     .split('|')[0]
     .trim();
+}
+
+function excerptDescription(excerpt) {
+  const raw = Array.isArray(excerpt)
+    ? plainText(excerpt)
+    : typeof excerpt === 'string'
+      ? excerpt
+      : '';
+  return raw.replace(/\s+/g, ' ').trim();
 }
 
 export const NAMED_VIEWS = {
@@ -329,9 +339,7 @@ export function buildRoutes(content, { unbuilt = false } = {}) {
       album: at.item,
       index,
       title,
-      description: isSub
-        ? meta.description || item.body || site.description
-        : item.body || meta.description || site.description,
+      description: excerptDescription(item.excerpt) || meta.description || site.description,
       image: isSub
         ? meta.socialImage || coverOf(item) || undefined
         : coverOf(item) || meta.socialImage || undefined,
