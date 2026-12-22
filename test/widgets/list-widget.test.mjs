@@ -1,5 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import * as sass from 'sass';
+import { fileURLToPath } from 'node:url';
 import { parseHTML } from 'linkedom';
 import { warnings } from '../helpers/test-layout.mjs';
 import { loadContent } from '../../src/cli/content.mjs';
@@ -707,5 +709,45 @@ test('a template widget that is off (config.enabled false): not on the public pa
     assert.equal(off.length, people.length);
   } finally {
     setEditable(false);
+  }
+});
+
+test('desktop columns: 1 to 12 accepted and rendered; 13 rejected', () => {
+  const pageWith = (widget) => ({
+    version: 1,
+    kind: 'page',
+    id: 'pag-cols',
+    sections: [{ id: 'sec-cols', widgets: [widget] }],
+  });
+  for (const col of ['1', '6', '7', '12']) {
+    const { el, widget } = list({ columns: col });
+    assert.deepEqual(checkContent('pages/pag-cols.json', pageWith(widget)), []);
+    const grid = el.querySelector('.list__items--grid');
+    assert.equal(grid.getAttribute('data-cols'), col);
+    assert.match(grid.getAttribute('style'), new RegExp(`--list-cols:${col}`));
+  }
+  const { widget: bad } = list({ columns: '13' });
+  assert.ok(
+    checkContent('pages/pag-cols.json', pageWith(bad)).some((m) => /config.columns/.test(m)),
+  );
+});
+
+test('desktop list grid uses exact column count without a 240px minimum and hides row-start dividers for 7 to 12', () => {
+  const css = sass.compile(
+    fileURLToPath(new URL('../../src/widgets/list/style.scss', import.meta.url)),
+  ).css;
+  const gridStart = css.indexOf('.list__items--grid {');
+  const gridRule = css.slice(gridStart, css.indexOf('}', gridStart));
+  assert.match(
+    gridRule,
+    /grid-template-columns:\s*repeat\(var\(--list-cols,\s*3\),\s*minmax\(0,\s*1fr\)\)/,
+  );
+  for (let n = 7; n <= 12; n++) {
+    assert.ok(
+      css.includes(`.list__items--grid[data-cols="${n}"] > .li--border-between:nth-child(${n}n+1)::before`) ||
+        css.includes(`.list__items--grid[data-cols='${n}'] > .li--border-between:nth-child(${n}n + 1)::before`) ||
+        css.includes(`.list__items--grid[data-cols="${n}"] > .li--border-between:nth-child(${n}n + 1)::before`),
+      `expected divider hide rule for data-cols=${n}`,
+    );
   }
 });

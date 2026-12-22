@@ -13,19 +13,7 @@
   align-items: start;
 
   &--grid {
-    grid-template-columns: repeat(
-      auto-fill,
-      minmax(
-        max(
-          min(100%, var(--list-item-min, 240px)),
-          // 0.5px under, so rounding never drops a column that fits.
-          calc(
-              (100% - (var(--list-cols, 3) - 1) * var(--list-gap-px)) / var(--list-cols, 3) - 0.5px
-            )
-        ),
-        1fr
-      )
-    );
+    grid-template-columns: repeat(var(--list-cols, 3), minmax(0, 1fr));
 
     @media (width <= $bp-md) {
       &:not([data-cols='1']) {
@@ -187,7 +175,13 @@
     .list__items--grid[data-cols='3'] > &:nth-child(3n + 1)::before,
     .list__items--grid[data-cols='4'] > &:nth-child(4n + 1)::before,
     .list__items--grid[data-cols='5'] > &:nth-child(5n + 1)::before,
-    .list__items--grid[data-cols='6'] > &:nth-child(6n + 1)::before {
+    .list__items--grid[data-cols='6'] > &:nth-child(6n + 1)::before,
+    .list__items--grid[data-cols='7'] > &:nth-child(7n + 1)::before,
+    .list__items--grid[data-cols='8'] > &:nth-child(8n + 1)::before,
+    .list__items--grid[data-cols='9'] > &:nth-child(9n + 1)::before,
+    .list__items--grid[data-cols='10'] > &:nth-child(10n + 1)::before,
+    .list__items--grid[data-cols='11'] > &:nth-child(11n + 1)::before,
+    .list__items--grid[data-cols='12'] > &:nth-child(12n + 1)::before {
       display: none;
     }
   }
