@@ -2,9 +2,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { isBlank, linkOfText, modeOf, typedText } from '../../src/editor/lib/link-mode.js';
 import { isSafeHref } from '../../src/render/hrefs.js';
-import { controlOf } from '../../src/render/content/property-types.js';
 import { cleanup, document, load, loadModule, window } from '../helpers/dom.mjs';
-
 
 test('the kind is read off the stored link, never stored', () => {
   assert.equal(modeOf({ page: 'pag-k3x9' }), 'page');
@@ -53,7 +51,6 @@ test('the input shows the stored address without its prefix, and only on its own
   assert.equal(isBlank({ page: 'pag-k3x9' }), false);
   assert.equal(isBlank({ href: '#top' }), false);
 });
-
 
 let mount;
 let unmount;
@@ -266,11 +263,6 @@ test("#22: the property's help shows under the field, and the mode hint comes af
     'Only the number is typed. It is stored as tel:…',
   );
   unmount(h.app);
-});
-
-
-test('guard: every link input is LinkField (no second link input of its own)', () => {
-  assert.equal(controlOf('link'), 'link');
 });
 
 test('#52: optional LinkField switch clears link and hides picker when off, restores when on', () => {

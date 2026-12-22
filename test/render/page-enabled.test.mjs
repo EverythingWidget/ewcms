@@ -230,22 +230,6 @@ const flip = (input, on) => {
   flushSync();
 };
 
-test('page settings shows the SEO fields with nothing to collapse', () => {
-  const d = dialogOf('pages/pag-abou.json', 'About', liveOf(files()));
-  for (const w of [
-    'Slug',
-    'Title',
-    'Description',
-    'Social image',
-    'Search result',
-    'Social card',
-    'Advanced',
-  ])
-    assert.ok(d.target.textContent.includes(w), w);
-  assert.equal(d.target.querySelectorAll('dialog [aria-expanded]').length, 0);
-  d.close();
-});
-
 test('Enabled switch: off saves "enabled": false, on removes it', () => {
   const l = liveOf(files());
   const d = dialogOf('pages/pag-abou.json', 'About', l);

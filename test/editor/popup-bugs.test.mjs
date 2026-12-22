@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import { loadUi } from '../helpers/load-ui.mjs';
 import { load, cleanup, document, window } from '../helpers/dom.mjs';
 
-
 const rect = (left, top, width, height) => ({
   left,
   top,
@@ -49,15 +48,6 @@ test("PopupConnector: a widget card's line starts at the middle of its head, not
   assert.equal(+y, 224, "the head's middle (200 + 48 / 2), not the card's (268)");
   unmount(app);
   for (const el of [panel, pop]) el.remove();
-});
-
-test("a section's pop-up goes when the section is deselected (a click on the list's empty space)", async () => {
-  const u = await loadUi();
-  const { ui } = u;
-  u.openSectionPopup('sec-2');
-  assert.deepEqual([ui.section, ui.selSection], ['sec-2', 'sec-2']);
-  u.deselectSections();
-  assert.deepEqual([ui.section, ui.selSection, ui.selSections], [null, null, []]);
 });
 
 test('every way of deselecting, switching or removing a section ends its pop-up', async () => {

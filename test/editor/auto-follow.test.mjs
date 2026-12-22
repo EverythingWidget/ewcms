@@ -1,6 +1,5 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import {
   autoFollowLink,
   isFlushUnder,
@@ -12,7 +11,6 @@ import { flat, lay } from '../helpers/test-layout.mjs';
 import { createStore } from '../../src/editor/store.js';
 import {
   addWidget,
-  duplicateWidgets,
   linkWidget,
   moveWidgets,
   placePhone,
@@ -229,26 +227,4 @@ test('addWidget: other widgets are left as they are, flush pairs included', () =
   added(store);
   assert.equal(linkOfW(store, 0), undefined);
   assert.equal(linkOfW(store, 1), undefined);
-});
-test('duplicating a widget: the copy is 2 rows below where its original is shown, on Desktop and on Phone, and no other widget moves', () => {
-  const page = JSON.parse(
-    readFileSync(new URL('../fixtures/site-b/content/en/pages/pag-lyos.json', import.meta.url), 'utf8'),
-  );
-  const store = load(page.sections[0].widgets);
-  const shownOf = (phone) =>
-    Object.fromEntries(
-      [...settledAreas(widgetsOf(store), phone).entries()].map(([id, a]) => [id, { row: a.row + (phone ? 2 : 3), rows: a.rows }]),
-    );
-  const shown = { shown: shownOf(false), shownPhone: shownOf(true) };
-  const layouts = () => Object.fromEntries(widgetsOf(store).map((w) => [w.id, structuredClone(w.layout)]));
-  const before = layouts();
-  const [copy] = duplicateWidgets(store, F, 0, ['wdg-ab0h'], shown);
-  assert.ok(copy && copy !== 'wdg-ab0h', 'a copy with a new id');
-  const made = widgetsOf(store).find((w) => w.id === copy);
-  assert.equal(flat(made).pos.row, shown.shown['wdg-ab0h'].row + 2, 'the copy is 2 rows below its original (Desktop)');
-  assert.equal(flat(made).phone.row, shown.shownPhone['wdg-ab0h'].row + 2, 'the copy is 2 rows below its original (Phone)');
-  assert.equal(flat(made).link, undefined, 'the copy is free');
-  const after = layouts();
-  delete after[copy];
-  assert.deepEqual(after, before, 'no other widget moves');
 });

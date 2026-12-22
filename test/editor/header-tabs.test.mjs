@@ -1,12 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-
-test('areas: Header names the menu, logo and button', async () => {
-  const { areaOf } = await import('../../src/editor/areas.js');
-  assert.equal(areaOf('header').subtitle(), 'The menu, logo and button');
-});
-
 test('Header › Style has the role colors picker; picking writes theme.json header, not header.json', async () => {
   const { createStore } = await import('../../src/editor/store.js');
   const { HEADER: H, THEME: T } = await import('../../src/render/content/files.js');

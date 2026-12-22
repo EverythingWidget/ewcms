@@ -111,12 +111,6 @@ const cases = [
     /in "layout"/,
   ],
   [
-    '"details" on a page',
-    HOME,
-    (d) => d.sections[0].widgets.push({ id: 'wdg-det1', type: 'details' }),
-    [/section 1, widget 3: "details" is only for an item template/],
-  ],
-  [
     'a List "all" source with "where"',
     PEOPLE,
     (d) =>

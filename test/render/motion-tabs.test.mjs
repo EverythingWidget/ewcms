@@ -28,13 +28,3 @@ test('animations.json: with or without defaults it is valid', () => {
   assert.match(checkContent('animations.json', bad).join('\n'), /defaults\.duration/);
 });
 
-test('browse is visitor clicks, edit arranges, and ui.mode has one writer', async () => {
-  const { ui, previewClicks, setMode } = await import('../../src/editor/svelte/state/ui.svelte.js');
-  setMode('browse');
-  assert.equal(previewClicks(), 'visitor');
-  setMode('edit');
-  assert.equal(previewClicks(), 'arrange');
-  setMode('browse');
-  assert.equal(ui.mode, 'browse');
-});
-

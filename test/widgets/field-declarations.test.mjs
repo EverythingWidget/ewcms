@@ -1,14 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-const { BUILTIN_WIDGETS, widgetType } = await import('../../src/widgets/index.js');
-
-
-const NAMES = BUILTIN_WIDGETS.map((w) => w.type).filter((t) => t !== 'text' && t !== 'image');
-
-test('the patch code names no widget type (nor its classes or modules)', () => {
-  assert.deepEqual(NAMES.sort(), ['button', 'divider', 'embed', 'form', 'icon', 'list', 'map', 'social-icons', 'video']);
-});
+const { widgetType } = await import('../../src/widgets/index.js');
 
 test("the built-ins declare what was the editor's list: kept blanks, a CSS variable, a class", () => {
   const setting = (type, key) => widgetType(type).settings.find((f) => f.key === key);

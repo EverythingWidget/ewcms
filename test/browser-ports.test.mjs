@@ -25,11 +25,8 @@ export function fixedPorts(src) {
   return found;
 }
 
-test('the guard reads the test files', () => {
-  assert.ok(files.length > 100, `only ${files.length} test files scanned`);
-});
-
 test('no test file starts a server on a fixed port', () => {
+  assert.ok(files.length > 100, `only ${files.length} test files scanned`);
   const bad = files
     .map((f) => [path.relative(dir, f), fixedPorts(fs.readFileSync(f, 'utf8'))])
     .filter(([, ports]) => ports.length)

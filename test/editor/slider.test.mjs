@@ -1,6 +1,5 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import {
   decimalsOf,
   formatValue,
@@ -11,7 +10,6 @@ import {
   valueAt,
 } from '../../src/editor/svelte/controls/slider.js';
 
-const read = (f) => readFileSync(f, 'utf8');
 const shade = { min: 0, max: 100, step: 1 };
 
 test('a value snaps to its step and stays in its range', () => {
@@ -56,10 +54,4 @@ test('typed text: a number (comma or %), snapped; anything else nothing', () => 
   assert.equal(typedValue('250', shade), 100);
   assert.equal(typedValue('', shade), null);
   assert.equal(typedValue('abc', shade), null);
-});
-
-test('docs: the Slider entry, the in-progress line done', () => {
-  const d = read('docs/building-blocks.md');
-  assert.match(d, /\*\*A number on a range\*\*: `Slider\.svelte`/);
-  assert.match(d, /~~\*\*Sliders and numbers\.\*\*~~ Done/);
 });

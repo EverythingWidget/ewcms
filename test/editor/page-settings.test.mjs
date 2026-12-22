@@ -198,6 +198,7 @@ test('page settings: Slug first, then SEO (Title, Description, Social image, the
   );
   assert.ok(!/Share image|Share card/.test(dialog.textContent), 'Social image, Social card');
   assert.ok(!/Its URL:/.test(dialog.textContent), 'no note repeating the URL under the slug');
+  assert.equal(target.querySelectorAll('dialog [aria-expanded]').length, 0);
   dialogs.closeDialog('pageSettings');
   unmount(app);
 });

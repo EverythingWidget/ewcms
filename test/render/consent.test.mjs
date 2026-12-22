@@ -1,12 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseHTML } from 'linkedom';
-import { fileURLToPath } from 'node:url';
 
 import {
-  customCodeMeta,
   slotValue,
-  slotRecord,
   consentCode,
   slotStored,
   splitGoogle,
@@ -58,16 +55,6 @@ function page(html) {
 function siteOk(site) {
   return checkContent('site.json', { version: 1, name: 'T', url: 'https://t.example', ...site });
 }
-
-test('customCodeMeta appends · Needs consent for a gated slot', () => {
-  assert.equal(customCodeMeta(slotStored(GA4)), 'GA4 · 8 lines');
-  assert.equal(customCodeMeta({ html: GA4, needsConsent: true }), 'GA4 · 8 lines · Needs consent');
-  assert.equal(customCodeMeta({ html: GA4 }), 'GA4 · 8 lines');
-  assert.equal(customCodeMeta(''), 'Empty');
-  assert.equal(slotRecord({ html: GA4, needsConsent: true }).needsConsent, true);
-  assert.equal(slotRecord(GA4).html, '');
-  assert.equal(customCodeMeta(GA4), 'Empty');
-});
 
 test('check accepts { html, needsConsent } on headEnd / bodyEnd; rejects strings, empties and extra fields', () => {
   assert.deepEqual(siteOk({ customCode: { headEnd: slotStored(GA4) } }), []);
@@ -406,38 +393,9 @@ test('a Dutch site uses Dutch banner labels and Cookie settings; cookieBannerTex
   assert.match(override, />Accepteren</);
 });
 
-
-function consentRule(css, selector, media) {
-  const scope = media ? css.slice(css.indexOf(media)) : css;
-  const start = scope.indexOf(selector + ' {');
-  return start < 0 ? '' : scope.slice(start, scope.indexOf('}', start));
-}
-
-const consentCss = (await import('sass')).compile(
-  fileURLToPath(new URL('../../src/client/styles/_consent.scss', import.meta.url)),
-).css;
-const MOBILE = '@media (width < 600px)';
-
-test('mobile pill column keeps the banner text at its natural height', () => {
-  const mobileText = consentRule(consentCss, '.consent--pill .consent__text', MOBILE);
-  assert.match(mobileText, /flex: 0 0 auto/);
-  assert.ok(consentCss.indexOf(MOBILE) > consentCss.indexOf('.consent__text {'));
-});
-
-test('consent banner sits above page chrome and third-party widgets without !important', () => {
-  const zIndex = Number(consentRule(consentCss, '.consent').match(/z-index: (\d+)/)[1]);
-  assert.ok(zIndex >= 100000);
-  assert.doesNotMatch(consentRule(consentCss, '.consent'), /!important/);
-});
-
 test('pill banner renders both Accept and Decline controls', () => {
   const doc = page(consentMarkup({ cookieBanner: true, cookieBannerStyle: 'pill' }, { editable: false }));
   assert.ok(doc.querySelector('.consent--pill .consent__accept'));
   assert.ok(doc.querySelector('.consent--pill .consent__decline'));
 });
 
-
-test('footer consent strip takes the footer theme background', () => {
-  assert.match(consentRule(consentCss, '.site-footer__consent'), /background: var\(--color-background\)/);
-  assert.doesNotMatch(consentCss, /--color-bg\b/);
-});

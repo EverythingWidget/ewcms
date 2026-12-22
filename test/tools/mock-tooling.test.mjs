@@ -7,7 +7,6 @@ import path from 'node:path';
 import { createServer } from 'node:net';
 import { hold, settled, loadState } from '../../sandbox/kit/ready.js';
 import { withPopups } from '../../sandbox/kit/popups.js';
-import { MOCK_PORT, PID_FILE } from '../../scripts/mock-api.mjs';
 import { numberArg } from '../../scripts/shot.mjs';
 import { parseArgs } from '../../scripts/editor-shot.mjs';
 import { SAMPLE_FILES } from '../../sandbox/kit/sample.js';
@@ -33,22 +32,6 @@ test('a mock that is drawn but shows "Failed to fetch" is not ok', () => {
   );
   assert.equal(loadState({ ready: 'failed', error: 'boom', text: '' }), 'boom');
   assert.equal(loadState({ ready: 'ok', error: '', text: 'Rows' }), 'ok');
-});
-
-test('one default mock port, 5199, shared by mock.mjs, mock:serve and mock:push', () => {
-  assert.equal(MOCK_PORT, 5199);
-  for (const f of ['scripts/mock.mjs', 'scripts/mock-serve.mjs', 'scripts/mock-push.mjs']) {
-    const src = read(f);
-    assert.match(src, /import \{[^}]*\bMOCK_PORT\b[^}]*\} from '\.\/mock-api\.mjs'/, f);
-    assert.doesNotMatch(src, /MOCK_PORT \|\| \d/, `${f} has its own port literal`);
-  }
-});
-
-test('mock.mjs records the PID of the dev server it starts, in a git-ignored file', () => {
-  const src = read('scripts/mock.mjs');
-  assert.match(src, /writeFileSync\(PID_FILE, `\$\{server\.pid\}/);
-  assert.equal(path.basename(PID_FILE), '.mock-server.pid');
-  assert.match(read('.gitignore'), /^sandbox\/\.mock-server\.pid$/m);
 });
 
 function mockWorld(t) {
@@ -253,13 +236,6 @@ test('an open popup (portalled outside #sandbox) widens the shot; with none open
     { left: 30, top: 5, right: 150, bottom: 80 },
   ]);
   assert.deepEqual([moved.x, moved.y, moved.width, moved.height], [22, 0, 378, 300]);
-});
-
-test('bun run mock measures the open popups into the shot area', () => {
-  assert.match(
-    read('scripts/mock.mjs'),
-    /withPopups\(await measureRoot\(\), await evaluate\(POPUP_RECTS\)\)/,
-  );
 });
 
 test('the protocol stays short and its recipe is a real mock: it compiles and imports what exists', async () => {

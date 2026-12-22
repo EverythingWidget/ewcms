@@ -6,8 +6,6 @@ import { buildRoutes } from '../../src/render/content/routes.js';
 import { contentFromFiles } from '../../src/render/content/files.js';
 import { checkContent } from '../../src/render/check/validate.js';
 import {
-  SITE_SLOTS,
-  SLOT_LABELS,
   slotValue,
   slotStored,
   slotRecord,
@@ -69,6 +67,8 @@ test('customCodeMeta is always one line: Empty, or a label and a line count', ()
   assert.equal(customCodeMeta({ html: "fbq('init', '123');\nfbq('track', 'PageView');", needsConsent: false }), 'Meta pixel · 2 lines');
   assert.equal(customCodeMeta({ html: '<div></div>\n<span></span>', needsConsent: false }), 'HTML · 2 lines');
   assert.equal(customCodeMeta(GA4), 'Empty');
+  assert.equal(slotRecord({ html: GA4, needsConsent: true }).needsConsent, true);
+  assert.equal(slotRecord(GA4).html, '');
 });
 
 test('a site headEnd / bodyEnd appears unescaped in the right slot, only there', () => {
@@ -123,14 +123,6 @@ test('checkContent accepts { html, needsConsent } on known slots and rejects str
 test('index.html has the raw markers', () => {
   const shell = read('index.html');
   assert.match(shell, /<body>\s*<!--ssr-body-->\s*<!--custom-body-end-->\s*<\/body>/);
-});
-
-test('SITE_SLOTS are headEnd and bodyEnd; bodyStart and PAGE_SLOTS are gone', () => {
-  assert.equal(SITE_SLOTS.join(','), 'headEnd,bodyEnd');
-  assert.equal(SLOT_LABELS.headEnd, 'End of <head>');
-  assert.equal(SLOT_LABELS.bodyEnd, 'End of <body>');
-  assert.equal('head' in SLOT_LABELS, false);
-  assert.equal('bodyStart' in SLOT_LABELS, false);
 });
 
 test('Custom code with an open comment, script, style or noscript fails the check with the slot name; balanced code passes (#150)', () => {

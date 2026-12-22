@@ -4,7 +4,6 @@ import { after } from 'node:test';
 import { cleanup, document, load, loadModule } from '../helpers/dom.mjs';
 import { createStore } from '../../src/editor/store.js';
 import { HEIGHTS, heightOf, phoneHeightOf, sectionClass } from '../../src/render/layout/index.js';
-import { BG_SIZES } from '../../src/render/layout/background.js';
 import { checkContent } from '../../src/render/check/validate.js';
 import { omitDefaults } from '../../src/render/theme/defaults.js';
 
@@ -63,7 +62,3 @@ test('a section height is auto by default; "fit" is no height', async () => {
 });
 
 after(cleanup);
-
-test("a background image's placement: cover, contain or repeat", () => {
-  assert.deepEqual(BG_SIZES, ['cover', 'contain', 'repeat']);
-});

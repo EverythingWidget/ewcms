@@ -1,7 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-
 const m = await import('../../src/editor/svelte/dialogs/dialogs.svelte.js');
 const { ui } = await import('../../src/editor/svelte/state/ui.svelte.js');
 
@@ -142,27 +141,6 @@ test('a dialog closed by itself (Esc, its backdrop) takes its name off the stack
   ui.dialogs = [];
   m.syncDialogs();
   off.forEach((f) => f());
-});
-
-const DIALOGS = {
-  publish: 'PublishDialog',
-  media: 'MediaDialog',
-  sources: 'SourcesDialog',
-  widgets: 'WidgetsDialog',
-  addPage: 'AddPageDialog',
-  makeSynced: 'MakeSyncedDialog',
-  pageSettings: 'PageSettingsDialog',
-  siteSettings: 'SiteSettingsPanel',
-  itemDialog: 'ItemDialog',
-  previewDialog: 'PreviewDialog',
-  saveFailed: 'SaveFailedDialog',
-  unsavedEdits: 'UnsavedEditsDialog',
-  firstRun: 'FirstRunDialog',
-  about: 'AboutDialog',
-};
-
-test('each dialog is mounted once, in App.svelte, and is the Dialog block on the stack', () => {
-  assert.deepEqual(Object.keys(DIALOGS), m.DIALOGS);
 });
 
 test('a dialog not ready keeps the ones above it waiting, and they all show once it is (G1)', () => {

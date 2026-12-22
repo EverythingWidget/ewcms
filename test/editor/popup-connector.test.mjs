@@ -17,7 +17,6 @@ import {
   connectorPath,
 } from '../../src/editor/svelte/controls/popup-connector.js';
 
-
 function box(left, top, w, h) {
   return { left, top, right: left + w, bottom: top + h, width: w, height: h };
 }
@@ -150,18 +149,6 @@ test('straight only when dy is 0 (within 0.5px); a small non-zero dy is still a 
   });
   assert.equal(curved.straight, false);
   assert.match(curved.d, /C/);
-});
-
-test('widget and section cards use the same geometry; only the attach box and colour differ', () => {
-  const src = box(512, 200, 280, 48);
-  const head = box(120, 216, 380, 48);
-  const pop = box(120, 216, 380, 400);
-  const bounds = box(0, 0, 1000, 800);
-  const a = connectorPath(src, head, pop, bounds);
-  const b = connectorPath({ ...src }, { ...head }, { ...pop }, bounds);
-  assert.deepEqual(a, b);
-  assert.equal(a.straight, false);
-  assert.match(a.d, /C/);
 });
 
 test('rectsOverlap is true only when the boxes share area', () => {

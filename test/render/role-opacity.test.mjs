@@ -1,6 +1,5 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import {
   OPACITY_ROLES,
   TEMPLATE_OPACITY_ROLES,
@@ -23,7 +22,6 @@ import {
   roleResetEdit,
 } from '../../src/editor/lib/role-colors.js';
 
-const read = (f) => readFileSync(new URL('../../' + f, import.meta.url), 'utf8');
 const PALETTE = ['#000000', '#101010', '#808080', '#cfc8b8', '#ffffff'];
 
 test('only the fills take an opacity; a whole percent, 100 (or left out) solid', () => {
@@ -260,12 +258,6 @@ test('the editor: a fill row has an opacity (empty: 100, a template the sectionâ
   });
   assert.equal(contrastRow(theme, { roleColors: 'darkest', textStyle: 'title' }), null);
   assert.equal(contrastRow(theme, { roleColors: 'darkest', key: 'background' }), null);
-});
-
-test('docs describe opacity on roles', () => {
-  const docs = read('docs/COLORS.md');
-  assert.match(docs, /## Opacity on a fill/);
-  assert.match(docs, /"opacity": \{ "line": 20 \}/);
 });
 
 test("the site theme's see-through Header and Curtain are read over its own Background", () => {

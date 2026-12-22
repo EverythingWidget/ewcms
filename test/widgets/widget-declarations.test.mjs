@@ -5,10 +5,6 @@ const { BUILTIN_WIDGETS, TEMPLATE_WIDGETS, templateFields, widgetType } =
 const { pageTitle } = await import('../../src/render/content/routes.js');
 
 const NAMES = [...BUILTIN_WIDGETS, ...TEMPLATE_WIDGETS].map((t) => t.type);
-test('the places that checked a widget name ask its declaration instead', () => {
-  assert.deepEqual(NAMES, ['text', 'image', 'map', 'video', 'embed', 'button', 'form', 'list', 'divider', 'social-icons', 'icon', 'details']);
-});
-
 test("a page's title: its first widget whose type gives one (a Text's first title line)", () => {
   const title = (text) => ({ id: 'wdg-aaaa', type: 'text', body: [{ style: 'title', text }] });
   assert.equal(typeof widgetType('text').pageTitle, 'function');

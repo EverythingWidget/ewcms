@@ -217,13 +217,15 @@ test('Grid; columns and gap; Row preset defaults to 1 column', () => {
   const w = newWidget('list', ids);
   const page = { version: 1, kind: 'page', id: 'pag-li02', sections: [newSection(ids, [w])] };
   assert.deepEqual(checkContent('pages/pag-xpage.json', page), []);
-  assert.match(
-    checkContent('pages/pag-xpage.json', {
-      ...page,
-      sections: [newSection(ids, [{ ...w, config: { ...w.config, arrangement: 'spinner' } }])],
-    }).join('; '),
-    /config\.arrangement.*(one of grid|"grid" or "carousel")/,
-  );
+  for (const bad of ['spinner', 'rows']) {
+    assert.match(
+      checkContent('pages/pag-xpage.json', {
+        ...page,
+        sections: [newSection(ids, [{ ...w, config: { ...w.config, arrangement: bad } }])],
+      }).join('; '),
+      /config\.arrangement.*(one of grid|"grid" or "carousel")/,
+    );
+  }
 });
 
 test('the pop-up: Arrangement, Columns, Gap in Layout; Content has Preset and When a value is missing', () => {
@@ -259,7 +261,6 @@ test('the pop-up: Arrangement, Columns, Gap in Layout; Content has Preset and Wh
   ]);
   assert.ok(!layoutParts('form').includes('options'));
 });
-
 
 test('one hide rule: the page grid and a List item share it; its hint is strings.js widget.noValue', () => {
   const sources = {
@@ -362,18 +363,6 @@ test('{items} is offered under Count of this List, only on a List', () => {
   assert.deepEqual(groups({}), []);
 });
 
-
-test('Arrangement "rows" is not an arrangement: one of grid, carousel', () => {
-  const ids = new Set();
-  const w = newWidget('list', ids);
-  const page = { version: 1, kind: 'page', id: 'pag-li03', sections: [newSection(ids, [w])] };
-  const msg = checkContent('pages/pag-xpage.json', {
-    ...page,
-    sections: [newSection(ids, [{ ...w, config: { ...w.config, arrangement: 'rows' } }])],
-  }).join('; ');
-  assert.match(msg, /"config\.arrangement" must be one of grid, carousel/);
-});
-
 test('arrow keys move between items in a multi-column grid', () => {
   assert.equal(nextItemIndex(0, 'ArrowDown', 3, 6), 3);
   assert.equal(nextItemIndex(0, 'ArrowRight', 3, 6), 1);
@@ -461,7 +450,6 @@ test("a List's missing choice: item widgets inherit it unless they set their own
     setEditable(false);
   }
 });
-
 
 const topics = (content = base, items) => ({
   ...content,

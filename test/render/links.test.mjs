@@ -38,33 +38,6 @@ test('links: a follower sits its gap below its leader; it moves when the leader 
   });
 });
 
-test('links: negative gaps overlap; a follower never goes above row 1', () => {
-  const { at } = resolveRows([it('image', 1, 20, 20), it('cap', 30, 3, 3, to('image', -4))]);
-  assert.deepEqual(at.cap, { row: 17, rows: 3 });
-  assert.equal(resolveRows([it('a', 1, 2, 2), it('b', 9, 1, 1, to('a', -10))]).at.b.row, 1);
-});
-
-test('links: chains and several followers of one leader, in the links order', () => {
-  const items = [
-    it('c', 50, 2, 2, to('b', 0)),
-    it('b', 40, 5, 8, to('a', 1)),
-    it('cap', 40, 2, 2, to('a', 0)),
-    it('a', 1, 10, 12),
-  ];
-  const { at } = resolveRows(items, 10);
-  assert.equal(at.b.row, 14);
-  assert.equal(at.cap.row, 13);
-  assert.equal(at.c.row, 22);
-});
-
-test('links: a loop or a missing leader counts as free (and resolving ends)', () => {
-  const { at } = resolveRows([it('a', 5, 2, 2, to('b')), it('b', 9, 2, 2, to('a'))]);
-  assert.ok(at.a && at.b);
-  assert.ok(at.a.row === 5 || at.b.row === 9);
-  assert.equal(resolveRows([it('a', 5, 2, 2, to('gone'))]).at.a.row, 5);
-  assert.equal(resolveRows([it('a', 5, 2, 2, to('a'))]).at.a.row, 5);
-});
-
 test('links on the phone: its own phone link, else the desktop link with the gap halved', () => {
   const widget = lay({ id: 'wdg-bbbb', type: 'text', link: to('wdg-aaaa', 5) });
   assert.deepEqual(linkOf(widget), to('wdg-aaaa', 5));

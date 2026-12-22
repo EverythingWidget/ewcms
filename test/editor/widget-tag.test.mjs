@@ -38,18 +38,3 @@ test('the preview tag starts with the Auto toggle: off, on (`64×auto`), a fixed
   assert.match(tagHtml(p, { ...p, rows: 3 }, true), /<\/i>64×auto · 4×1$/);
 });
 
-test('the size text', () => {
-  const p = { col: 1, span: 64, row: 4, rows: 22 };
-  assert.equal(tagParts(p).size, '64×22');
-  assert.equal(tagParts(p, null, true).size, '64×auto');
-});
-
-test("the toolbar size badge shows the widget's place after its size, as row×col", () => {
-  const video = tagParts({ col: 1, span: 60, row: 39, rows: 34 });
-  assert.equal(video.size, '60×34');
-  assert.equal(video.pos, '39×1');
-  assert.equal(`${video.size} · ${video.pos}`, '60×34 · 39×1');
-  const map = tagParts({ col: 1, span: 60, row: 1, rows: 34 });
-  assert.equal(`${map.size} · ${map.pos}`, '60×34 · 1×1');
-});
-

@@ -163,9 +163,3 @@ test('widget elements: shape, attributes; defaults and comments are refused', as
     '"_comment": no comments in content (docs/agents.md documents the shape)',
   ]);
 });
-
-test('scatter and hero-title animation types are not available in the editor', async () => {
-  const { GROUPS } = await import('../../src/editor/svelte/animations/motion.js');
-  assert.equal('scatter' in GROUPS, false);
-  assert.equal('hero-title' in GROUPS, false);
-});

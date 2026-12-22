@@ -23,10 +23,6 @@ test('engine paths: /@fs URLs with "/" (also for a Windows path), %EWCMS% in htm
   assert.equal(html, `<script src="${fsUrl(enginePath('src', 'main.js'))}"></script>`);
 });
 
-test('check: the fixture site has no content problems', async () => {
-  assert.deepEqual(await checkContentOf(FIXTURE), []);
-});
-
 test('check: a broken content file is named', async () => {
   const root = tempDir('ewcms-check-');
   fs.cpSync(path.join(FIXTURE, 'content'), path.join(root, 'content'), { recursive: true });

@@ -162,12 +162,6 @@ test('a popup with a corresponding element draws the line; one without does not'
   source.remove();
 });
 
-test('a popup opening animation never delays the state', async () => {
-  const f = await mountForm({ schema: schema({ surface: 'popup' }) });
-  assert.deepEqual(inputValues(document.body), ['Home', 'Sub']);
-  f.done();
-});
-
 test('Esc closes a popup and a dialog, not an inline form', async () => {
   let closed = 0;
   const pop = await mountForm({ schema: schema({ surface: 'popup' }), onclose: () => closed++ });

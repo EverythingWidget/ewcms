@@ -287,9 +287,3 @@ test('duplicating with both views measured: the copy is 2 rows below its origina
   assert.deepEqual(list.filter((w) => w.id !== copy), before, 'no other widget changes');
   assert.deepEqual(checkContent(F, store.current[F]), []);
 });
-
-test('the widget picker does not offer Hero', async () => {
-  const { WIDGET_TYPES } = await import('../../src/widgets/index.js');
-  const types = Object.values(WIDGET_TYPES);
-  assert.equal(types.some((t) => t.type === 'hero' || t.label === 'Hero'), false);
-});

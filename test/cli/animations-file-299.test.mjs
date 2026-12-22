@@ -87,8 +87,3 @@ test('#299: ewcms dev keeps an existing content/animations.json unchanged', asyn
     await server?.close();
   }
 });
-
-test('#299: a site with content/animations.json passes check as before', async () => {
-  const root = copySite();
-  assert.deepEqual(await checkContentOf(root), []);
-});

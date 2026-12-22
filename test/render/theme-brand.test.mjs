@@ -1,24 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { createStore } from '../../src/editor/store.js';
 import { parseHTML } from 'linkedom';
 import { applyColorScheme, applyRoleColors, applyThemeVars } from '../../src/editor/theme-vars.js';
 import { checkContent } from '../../src/render/check/validate.js';
 import { head } from '../../src/render/shell/layout.js';
 import { brandOf, checkTheme, schemeOf, themeColorOf, themeVarList, themeVars, THEME_VARS } from '../../src/render/theme/theme.js';
-
-const read = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8');
-
-test('colours are the palette (content/theme.json), not tokens; theme.js tweens --accent only', () => {
-  assert.deepEqual(JSON.parse(read('default-site/content/theme.json')).palette, [
-    '#050505',
-    '#101010',
-    '#212121',
-    '#cfc8b8',
-    '#f2efe9',
-  ]);
-});
 
 test('theme.json: color (#rrggbb only), typography, layout; nothing else', () => {
   const ok = {

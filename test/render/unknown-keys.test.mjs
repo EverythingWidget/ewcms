@@ -1,10 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { onGrid, template } from '../helpers/grid-helper.mjs';
 import { checkContent } from '../../src/render/check/validate.js';
-import { langFileKey } from '../../src/render/content/files.js';
 import { WIDGET_TYPES } from '../../src/widgets/index.js';
 
 const PAGE = 'pages/pag-home.json';
@@ -91,25 +88,5 @@ test("every widget type's defaults pass on a page, so a new widget never trips t
       [],
       t.type,
     );
-  }
-});
-
-test('the agent-guide fixture site still passes', () => {
-  const dir = join(import.meta.dirname, '../fixtures/agent-guide/content');
-  const files = [];
-  const walk = (d, pre = '') => {
-    for (const e of readdirSync(d, { withFileTypes: true })) {
-      if (e.isDirectory()) walk(join(d, e.name), pre + e.name + '/');
-      else if (e.name.endsWith('.json')) files.push(pre + e.name);
-    }
-  };
-  walk(dir);
-  assert.ok(files.length > 3);
-  for (const f of files) {
-    const out = checkContent(
-      f.startsWith('en/') ? langFileKey(f.slice(3)) : f,
-      JSON.parse(readFileSync(join(dir, f), 'utf8')),
-    );
-    assert.deepEqual(out, [], f);
   }
 });

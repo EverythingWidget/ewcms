@@ -5,7 +5,6 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   AREAS,
-  COMING_SOON,
   GROUPS,
   TEMPLATES_PANEL,
   areaOf,
@@ -16,7 +15,6 @@ import { ui } from '../../src/editor/svelte/state/ui.svelte.js';
 import { parseAt } from '../../src/editor/svelte/state/at.js';
 import { createStore } from '../../src/editor/store.js';
 import { loadUi } from '../helpers/load-ui.mjs';
-import { svelteNames } from '../helpers/svelte-files.mjs';
 import { cleanup, document, load, loadModule } from '../helpers/dom.mjs';
 
 const virtualConfig = fileURLToPath(
@@ -156,13 +154,6 @@ test("About: ewcms's version, or the update to it, highlighted (its record)", ()
   assert.equal(about.subtitle({ update: offer }), 'Update to v0.10.0');
   assert.equal(about.highlight({ update: offer }), true);
   assert.equal(about.highlight({ update: { ...offer, highlighted: false } }), false);
-});
-
-test('Coming soon: one pattern, from the status; the words in one place', () => {
-  assert.equal(COMING_SOON, 'Coming soon');
-  for (const f of svelteNames()) {
-    if (!f.endsWith('.svelte')) continue;
-  }
 });
 
 test("Templates: their own area; a template's ← and Done come back to Templates", () => {

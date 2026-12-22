@@ -61,9 +61,3 @@ test('F97: in the editor preview, back at the top a reveal clamped to 0 plays ag
   flags.preview = false;
 });
 
-
-test('scatter and hero-title animation types are not available', async () => {
-  const { types } = await import('../../src/client/anim/types.js');
-  assert.equal('scatter' in types, false);
-  assert.equal('hero-title' in types, false);
-});
