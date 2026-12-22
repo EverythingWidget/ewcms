@@ -148,7 +148,7 @@
       {#if pinned.length}
         <div class="dropdown__pin">
           {#each pinned as o, i (o.value)}
-            {@render row(o, i)}
+            {@render listItem(o, i)}
           {/each}
         </div>
       {/if}
@@ -161,12 +161,12 @@
             {#if g.rule && gi > 0}<div class="dropdown__rule" role="separator"></div>{/if}
             {#if g.group}<div class="dropdown__grp">{g.group}</div>{/if}
             {#each g.options as o (o.value)}
-              {@render row(o, atOf(o))}
+              {@render listItem(o, atOf(o))}
             {/each}
           {/each}
         {:else}
           {#each options as o, i (o.value)}
-            {@render row(o, pinned.length + i)}
+            {@render listItem(o, pinned.length + i)}
           {/each}
         {/if}
         {#if empty}{@render empty()}{/if}
@@ -175,7 +175,7 @@
   </Popover>
 {/if}
 
-{#snippet row(o, i)}
+{#snippet listItem(o, i)}
   <OptionListItem
     id={optionId(i)}
     item={o}

@@ -54,7 +54,7 @@
 
   let listEl = $state();
   const ld = listDrag({
-    lists: () => (listEl ? [rowsOf(listEl, '[data-row]', 0)] : []),
+    lists: () => (listEl ? [rowsOf(listEl, '[data-widget-item]', 0)] : []),
     shape: () => widgets.map((widget) => widget.id).join(','),
     ondrop: (d) => {
       if (widgets[d.j]?.id !== d.id) return;

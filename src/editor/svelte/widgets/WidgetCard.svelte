@@ -31,7 +31,7 @@
 <li
   class={['widget-card__item', lifted && 'is-lifted', drop]}
   style:translate={lifted ? `0 ${dy}px` : null}
-  data-row
+  data-widget-item
 >
   <Card
     as="div"

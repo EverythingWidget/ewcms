@@ -9,7 +9,7 @@
 
   let list = $state();
   const ld = listDrag({
-    lists: () => [rowsOf(list, '[data-prow]')],
+    lists: () => [rowsOf(list, '[data-image-card]')],
     shape: () => String(items.length),
     ondrop: (d) => onmove(d.j, d.over.to),
     scroller: () => list,
@@ -27,7 +27,7 @@
     if (to < 0 || to >= items.length) return;
     onmove(j, to);
     await tick();
-    list.querySelector(`[data-prow="${to}"] .field__image-thumb`)?.focus();
+    list.querySelector(`[data-image-card="${to}"] .field__image-thumb`)?.focus();
   }
 </script>
 
@@ -39,7 +39,7 @@
         <div
           class={['image-list__card', drag?.j === i && drag.moving && 'is-lifted', dropAt(i)]}
           style:translate={drag?.j === i && drag.moving ? `0 ${drag.dy}px` : null}
-          data-prow={i}
+          data-image-card={i}
           onkeydown={(e) => nudge(e, i)}
         >
           {@render row(fields, i, { grab: (e) => grab(e, i), remove: () => onremove(i) })}

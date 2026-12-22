@@ -40,7 +40,7 @@
   const fa = $derived(icon ? (icon.startsWith('fa-') ? icon : `fa-${icon}`) : '');
 
   const CONTROLS =
-    'a, button, input, select, textarea, label, [contenteditable], [data-row], [role="group"], [role="alertdialog"]';
+    'a, button, input, select, textarea, label, [contenteditable], [data-widget-item], [role="group"], [role="alertdialog"]';
   const free = (e) => isCard && !danger && !e.target.closest?.(CONTROLS);
   const pick = (e) => free(e) && onselect?.(e);
   const enter = (e) => free(e) && onenter?.();

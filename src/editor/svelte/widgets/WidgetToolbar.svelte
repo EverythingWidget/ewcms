@@ -566,7 +566,7 @@
               onclick={() => (trail = up)}>{label}</Button
             >
           {/snippet}
-          {#snippet row(name, hint)}
+          {#snippet listItem(name, hint)}
             <Button variant="ghost" onclick={() => insert({ property: name })} wide role="menuitem"
               ><span class="widget-toolbar__chip">{`{${name}}`}</span><span
                 class="widget-toolbar__hint">{hint}</span
@@ -589,10 +589,10 @@
                 >{itemTpl ? 'This item' : `This page’s item · ${nameOf(from, pageItem)}`}</span
               >
               {#each properties as f (f.key)}
-                {@render row(f.key, f.label || f.type)}
+                {@render listItem(f.key, f.label || f.type)}
               {/each}
               {#each tplExtras as f (f.value)}
-                {@render row(f.value, f.hint)}
+                {@render listItem(f.value, f.hint)}
               {/each}
             {/if}
             <span class="widget-toolbar__grp">Sources</span>
@@ -602,7 +602,7 @@
           {:else if trail.length === 1}
             {@render back(trail[0], [])}
             <span class="widget-toolbar__grp">How many</span>
-            {@render row(`${trail[0]}.@count`, `Count · ${itemsOf(trail[0]).length}`)}
+            {@render listItem(`${trail[0]}.@count`, `Count · ${itemsOf(trail[0]).length}`)}
             <span class="widget-toolbar__grp">Items</span>
             {#each itemsOf(trail[0]) as item (item.id)}
               {@render go(nameOf(trail[0], item), item.id, [trail[0], item.id])}
@@ -614,7 +614,7 @@
               >A property of {item ? nameOf(trail[0], item) : trail[1]}</span
             >
             {#each fieldsOf(trail[0]) as f (f.key)}
-              {@render row(`${trail[0]}.${trail[1]}.${f.key}`, f.label || f.type)}
+              {@render listItem(`${trail[0]}.${trail[1]}.${f.key}`, f.label || f.type)}
             {/each}
           {/if}
         {/if}

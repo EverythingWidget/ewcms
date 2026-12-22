@@ -37,9 +37,9 @@
 
   async function focus(id = '') {
     await tick();
-    const row = id && dialog.querySelector(`[data-pick="${CSS.escape(id)}"]`);
+    const item = id && dialog.querySelector(`[data-pick="${CSS.escape(id)}"]`);
     (
-      row ||
+      item ||
       dialog.querySelector('.list-item.is-selected .list-item__main') ||
       dialog.querySelector('.item-dialog__search')
     )?.focus();
@@ -71,7 +71,7 @@
   const edit = (id, index = -1) => onsource(`sources/${id}.json`, Math.max(0, index));
 </script>
 
-{#snippet row(props, editLabel, onedit)}
+{#snippet listItem(props, editLabel, onedit)}
   <ListItem tone="dialog" {...props} {editLabel} onedit={onsource ? onedit : undefined} />
 {/snippet}
 
@@ -112,7 +112,7 @@
           />
         {/if}
         {#each sources as id (id)}
-          {@render row(
+          {@render listItem(
             {
               icon: 'database',
               name: editorName(id),
@@ -142,7 +142,7 @@
         {/if}
       {:else}
         {#each items as r (r.it?.id ?? r.i)}
-          {@render row(
+          {@render listItem(
             {
               lead: String(r.i + 1).padStart(2, '0'),
               name: r.name,

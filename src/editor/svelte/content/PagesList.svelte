@@ -81,7 +81,7 @@
 
   // drag only reorders: routes.json's order, never a URL
   const ld = listDrag({
-    lists: () => [rowsOf(list, '[data-prow]', 0)],
+    lists: () => [rowsOf(list, '[data-page-card]', 0)],
     shape: () => cards.map((r) => r.id).join('|'),
     ondrop: async (d) => {
       if (busy) return;
@@ -207,7 +207,7 @@
   <li
     class={['pages-list__item', lifted && 'is-lifted']}
     style={lifted ? `top: ${drag.top}px; translate: 0 ${drag.dy}px` : undefined}
-    data-prow={j >= 0 ? j : undefined}
+    data-page-card={j >= 0 ? j : undefined}
   >
   <PageCard
     title={r.title}
