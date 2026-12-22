@@ -18,6 +18,7 @@
     card,
     focus = undefined,
     showLocate = true,
+    nav = undefined,
     children,
   } = $props();
 
@@ -52,7 +53,7 @@
   const allowed = () => Math.min(600, innerHeight - 24);
 
   function measureTabs() {
-    const tabs = [...body.querySelectorAll('[role="tab"]')];
+    const tabs = [...el.querySelectorAll('[role="tab"]')];
     if (tabs.length < 2) return natural();
     const open = tabs.find((t) => t.getAttribute('aria-selected') === 'true');
     let most = 0;
@@ -168,6 +169,7 @@
     {/if}
     <Button variant="ghost" icon="xmark" aria-label="Close" title="Close (Esc)" onclick={close} />
   </header>
+  {@render nav?.()}
   <div class="settings-popup__body" bind:this={body}>
     {@render children?.()}
   </div>
@@ -204,10 +206,6 @@
     .settings-popup__name {
       color: var(--c-widget-accent);
     }
-
-    .settings-popup__body {
-      padding-bottom: var(--space-3);
-    }
   }
 
   .settings-popup--section {
@@ -216,10 +214,6 @@
 
     .settings-popup__name {
       color: var(--c-text);
-    }
-
-    .settings-popup__body {
-      padding: var(--space-3);
     }
   }
 
@@ -230,10 +224,6 @@
     );
     --c-accent: var(--c-page-accent);
     box-shadow: var(--shadow-pop-section);
-
-    .settings-popup__body {
-      padding: var(--space-3);
-    }
   }
 
   .settings-popup__head {
@@ -264,11 +254,20 @@
     min-width: 0;
   }
 
+  .settings-popup > :global(.tabs) {
+    flex: none;
+  }
+
+  .settings-popup > :global(.tabs) :global(.tabs__btn) {
+    height: var(--size-row);
+  }
+
   // vertical only: same as .app__body: a vertical scrollbar must not open a horizontal one
   .settings-popup__body {
     flex: 1;
     min-width: 0;
     min-height: 0;
+    padding: var(--space-3);
     overflow: hidden auto;
     overscroll-behavior: contain;
   }

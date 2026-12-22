@@ -49,7 +49,6 @@
     {popup}
     {onclose}
     {card}
-    tabsClass="section-popup__tabs"
     context={{ at, file }}
     slots={divider ? { dividerShape } : {}}
   />
@@ -76,10 +75,6 @@
 {/snippet}
 
 <style lang="scss">
-  :global(.settings-popup--section .settings-popup__body) {
-    padding-top: 0;
-  }
-
   :global(.settings-popup--section .settings-popup__body > .group-fields) {
     display: grid;
     grid-template-columns: max-content minmax(0, 1fr);
@@ -92,17 +87,5 @@
 
   :global(.settings-popup--section .settings-popup__body > .group-fields > .is-half) {
     grid-column: auto;
-  }
-
-  :global(.settings-popup--section .section-popup__tabs) {
-    position: sticky;
-    top: 0;
-    z-index: 2;
-    margin: 0 calc(-1 * var(--space-3)) var(--space-4);
-    background: var(--surface);
-  }
-
-  :global(.settings-popup--section .section-popup__tabs .tabs__btn) {
-    height: var(--size-row);
   }
 </style>

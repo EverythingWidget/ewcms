@@ -1,7 +1,8 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createPopup, clampPos, EDGE, GAP, POP_W } from '../../src/editor/lib/widget-popup.js';
-import { load, cleanup, document, window } from '../helpers/dom.mjs';
+import { load, loadModule, cleanup, document, window } from '../helpers/dom.mjs';
+import { createStore } from '../../src/editor/store.js';
 
 after(cleanup);
 
@@ -222,5 +223,59 @@ test("the line: drawn by the pop-up from the card's head row, in the tone's colo
     assert.equal(+y, headBox.top + headBox.height / 2, `${tone}: starts at the head's middle`);
     await p.done();
     assert.equal(document.querySelector('svg.popup-connector'), null, `${tone}: the line goes with it`);
+  }
+});
+
+test('tabbed popup Form places tablist directly between head and body for section and widget tones', async () => {
+  await boot();
+  const { Component: Form, mount, unmount, flushSync } = await load('fields/Form.svelte');
+  const { createLive } = await loadModule('state/live.svelte.js');
+  const store = createStore();
+  store.load({ 'pages/pag-home.json': { version: 1, kind: 'page', id: 'pag-home', sections: [] } });
+  const live = createLive(store);
+
+  for (const tone of ['section', 'widget']) {
+    const target = document.createElement('div');
+    document.body.append(target);
+    const app = mount(Form, {
+      target,
+      props: {
+        schema: {
+          id: `${tone}-test`,
+          title: 'Settings',
+          surface: 'popup',
+          element: 'x-1',
+          save: 'pages/pag-home.json#',
+          tabs: [
+            { id: 'first', label: 'First', fields: [] },
+            { id: 'second', label: 'Second', fields: [] },
+          ],
+        },
+        live,
+        tone,
+        icon: tone === 'widget' ? 'star' : 'grip-lines',
+        popup: createPopup(memory()),
+        onclose: () => {},
+        card: () => null,
+      },
+    });
+    flushSync();
+    await new Promise((r) => setTimeout(r, 5));
+    flushSync();
+
+    const root = document.querySelector('.settings-popup');
+    const head = root.querySelector('.settings-popup__head');
+    const body = root.querySelector('.settings-popup__body');
+    const tablist = root.querySelector('[role="tablist"]');
+
+    assert.ok(tablist, `${tone}: renders a tablist`);
+    assert.equal(tablist.parentElement, root, `${tone}: tablist is a direct child of popup`);
+    assert.equal(head.nextElementSibling, tablist, `${tone}: tablist sits right after head`);
+    assert.equal(tablist.nextElementSibling, body, `${tone}: body sits right after tablist`);
+    assert.equal(body.querySelector('[role="tablist"]'), null, `${tone}: tablist is not inside body`);
+
+    await unmount(app);
+    await new Promise((r) => setTimeout(r, 5));
+    target.remove();
   }
 });

@@ -11,6 +11,7 @@ after(() => {
 });
 
 const HEAD = 40;
+const NAV = 40;
 const MAX = Math.min(600, 844 - 24);
 let cardTop = 100;
 let winH = 844;
@@ -37,22 +38,26 @@ async function boot() {
   };
   const proto = window.HTMLElement.prototype;
   const has = (el, c) => String(el.getAttribute?.('class') || '').split(/\s+/).includes(c);
+  const navHeight = (pop) =>
+    [...pop.children].some((c) => c.getAttribute?.('role') === 'tablist') ? NAV : 0;
   const content = (body) => {
-    const open = body.querySelector('[role="tab"][aria-selected="true"]');
+    const scope = body.parentElement || body;
+    const open = scope.querySelector('[role="tab"][aria-selected="true"]');
     return open ? tabHeights[open.textContent.trim()] : Number(body.querySelector('[data-h]')?.getAttribute('data-h') || 0);
   };
   Object.defineProperty(proto, 'offsetHeight', {
     configurable: true,
     get() {
       if (has(this, 'settings-popup__head')) return HEAD;
+      if (this.getAttribute?.('role') === 'tablist' && has(this.parentElement, 'settings-popup')) return NAV;
       if (has(this, 'settings-popup__body')) {
         const pop = this.parentElement;
         const set = parseFloat(pop.style.height);
-        return set ? set - HEAD : content(this);
+        return set ? set - HEAD - navHeight(pop) : content(this);
       }
       if (has(this, 'settings-popup')) {
         const set = parseFloat(this.style.height);
-        return set || HEAD + content(this.querySelector('.settings-popup__body'));
+        return set || HEAD + navHeight(this) + content(this.querySelector('.settings-popup__body'));
       }
       return 0;
     },
@@ -72,7 +77,7 @@ const memory = () => {
   return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v) };
 };
 
-async function open(html) {
+async function open(html, { navHtml = '' } = {}) {
   const { Component, mount, unmount, flushSync, createRawSnippet } = await boot();
   const card = document.createElement('div');
   card.className = 'card';
@@ -90,12 +95,13 @@ async function open(html) {
       popup: createPopup(memory()),
       onclose: () => {},
       card: () => card,
+      nav: navHtml ? createRawSnippet(() => ({ render: () => navHtml })) : undefined,
       children: createRawSnippet(() => ({ render: () => '<div>' + html + '</div>' })),
     },
   });
   flushSync();
   const root = document.querySelector('.settings-popup');
-  if (html.includes('role="tablist"')) wireTabs(root, flushSync);
+  if (html.includes('role="tablist"') || navHtml.includes('role="tablist"')) wireTabs(root, flushSync);
   await new Promise((r) => setTimeout(r, 5));
   flushSync();
   return {
@@ -178,4 +184,19 @@ test('on a short window the popup bottom stays inside the window after it opens'
     winH = 844;
     globalThis.innerHeight = savedInner;
   }
+});
+
+test('measureTabs measures all tabs when tablist lives in the nav slot outside body', async () => {
+  tabHeights = { Layout: 180, Style: 420, Divider: 300 };
+  const navHtml =
+    '<div role="tablist">' +
+    ['Layout', 'Style', 'Divider']
+      .map((n, i) => '<button role="tab" aria-selected="' + (i === 0) + '">' + n + '</button>')
+      .join('') +
+    '</div>';
+  const p = await open('<div class="panel"></div>', { navHtml });
+  assert.equal(p.root.querySelector('.settings-popup__body [role="tab"]'), null);
+  assert.equal(p.height(), HEAD + NAV + tabHeights.Style);
+  assert.equal(p.root.querySelector('[role="tab"][aria-selected="true"]').textContent.trim(), 'Layout');
+  await p.done();
 });

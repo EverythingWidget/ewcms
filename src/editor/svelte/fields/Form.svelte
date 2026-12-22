@@ -143,8 +143,9 @@
     {popup}
     {onclose}
     {card}
+    nav={tabs.length ? tabBar : undefined}
   >
-    {@render body()}
+    {@render fieldsOf()}
   </SettingsPopup>
 {:else}
   <div class={['form', halves && 'form--halves']} data-at={at || undefined}>
