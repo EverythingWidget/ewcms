@@ -18,8 +18,23 @@ const base = `http://localhost:${server.address().port}`;
 afterAll(() => server.close());
 
 const tmp = tempDir('shot-reuse-');
+const resolvedTmp = path.resolve(tmp);
 const job = `shot-reuse-${process.pid}`;
 const env = { ...process.env, TMPDIR: tmp, TMP: tmp, TEMP: tmp, EWCMS_SHOT_JOB: job };
+
+const userDataDir = (args) => {
+  for (let i = 0; i < args.length; i++) {
+    if (args[i].startsWith('--user-data-dir=')) return args[i].slice('--user-data-dir='.length);
+    if (args[i] === '--user-data-dir') return args[i + 1] ?? '';
+  }
+  return '';
+};
+
+const isInsideTmp = (dir) => {
+  if (!dir) return false;
+  const rel = path.relative(resolvedTmp, path.resolve(dir));
+  return rel !== '' && rel !== '..' && !rel.startsWith(`..${path.sep}`) && !path.isAbsolute(rel);
+};
 
 const keptChromes = () =>
   fs
@@ -32,9 +47,11 @@ const keptChromes = () =>
       } catch {
         return false;
       }
+      const dir = userDataDir(args);
       return (
         /(^|\/)chrome$/.test(args[0] ?? '') &&
-        args.some((a) => a.includes('ewcms-browser-profile-')) &&
+        dir.includes('ewcms-browser-profile-') &&
+        isInsideTmp(dir) &&
         !args.some((a) => a.startsWith('--type='))
       );
     })
