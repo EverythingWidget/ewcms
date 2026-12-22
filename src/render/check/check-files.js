@@ -223,12 +223,17 @@ const HEADER_KEYS = [
 function phoneToggleProblems(pt) {
   if (pt === undefined) return [];
   if (!isObject(pt)) return [`"phoneToggle" must be an object, not ${typeOf(pt)}`];
-  const out = unknownKeyProblems(pt, ['mode', 'icon'], 'phoneToggle key');
+  const out = unknownKeyProblems(pt, ['mode', 'icon', 'style'], 'phoneToggle key');
   const one = (key, allowed) =>
     pt[key] === undefined || allowed.includes(pt[key])
       ? []
       : [`phoneToggle.${key} must be one of ${allowed.map((v) => `"${v}"`).join(', ')}`];
-  return [...out, ...one('mode', ['icon', 'text']), ...one('icon', ['hamburger', 'lines', 'plus', 'chevron'])];
+  return [
+    ...out,
+    ...one('mode', ['icon', 'text']),
+    ...one('icon', ['hamburger', 'lines', 'plus', 'chevron']),
+    ...one('style', ['minimal', 'square', 'circle']),
+  ];
 }
 
 function checkHeader(d) {

@@ -5,8 +5,9 @@ import assert from 'node:assert/strict';
 import { parseHTML } from 'linkedom';
 import { loadContent } from '../../src/cli/content.mjs';
 import { buildRoutes } from '../../src/render/content/routes.js';
-import { header } from '../../src/render/shell/header.js';
+import { header, phoneToggleOf } from '../../src/render/shell/header.js';
 import { checkContent } from '../../src/render/check/validate.js';
+import { headerFormSchema } from '../../src/editor/forms/panels.js';
 import { SITE_A } from '../fixtures/index.mjs';
 
 const base = loadContent(SITE_A);
@@ -17,6 +18,15 @@ const toggleOf = (phoneToggle, strings) => {
   return parseHTML('<!doctype html><html><body>' + html + '</body></html>').document.querySelector('[data-menu-toggle]');
 };
 
+test('phoneToggleOf: defaults style to minimal, accepts square and circle, falls back on unknown values', () => {
+  assert.equal(phoneToggleOf(undefined).style, 'minimal');
+  assert.equal(phoneToggleOf({}).style, 'minimal');
+  assert.equal(phoneToggleOf({ phoneToggle: { style: 'minimal' } }).style, 'minimal');
+  assert.equal(phoneToggleOf({ phoneToggle: { style: 'square' } }).style, 'square');
+  assert.equal(phoneToggleOf({ phoneToggle: { style: 'circle' } }).style, 'circle');
+  assert.equal(phoneToggleOf({ phoneToggle: { style: 'pill' } }).style, 'minimal');
+});
+
 test('phone toggle: with no phoneToggle it is the hamburger icon only, named "Menu"', () => {
   const btn = toggleOf(undefined);
   assert.equal(btn.querySelector('.menu-toggle__label'), null);
@@ -24,6 +34,19 @@ test('phone toggle: with no phoneToggle it is the hamburger icon only, named "Me
   assert.equal(icon.dataset.icon, 'hamburger');
   assert.equal(icon.querySelectorAll('i').length, 3);
   assert.equal(btn.getAttribute('aria-label'), 'Menu');
+  assert.equal(btn.dataset.style, 'minimal');
+  assert.equal(btn.classList.contains('glass'), false);
+});
+
+test('phone toggle: icon-only button emits data-style and omits glass; text mode keeps glass and omits data-style', () => {
+  for (const style of ['minimal', 'square', 'circle']) {
+    const btn = toggleOf({ mode: 'icon', style });
+    assert.equal(btn.dataset.style, style);
+    assert.equal(btn.classList.contains('glass'), false);
+  }
+  const textBtn = toggleOf({ mode: 'text', style: 'circle' });
+  assert.equal(textBtn.hasAttribute('data-style'), false);
+  assert.equal(textBtn.classList.contains('glass'), true);
 });
 
 test('phone toggle: the site strings name the icon button', () => {
@@ -50,17 +73,44 @@ test('phone toggle: each icon renders its own closed-state shape', () => {
   assert.deepEqual(shape('chevron'), ['chevron', 2]);
 });
 
-test('header.json check: phoneToggle mode and icon must be known values', () => {
+test('header.json check: phoneToggle mode, icon and style must be known values', () => {
   const problems = (phoneToggle) => checkContent('header.json', { version: 1, header: [], phoneToggle });
   assert.deepEqual(problems(undefined), []);
   assert.deepEqual(problems({}), []);
   assert.deepEqual(problems({ mode: 'text' }), []);
   for (const icon of ['hamburger', 'lines', 'plus', 'chevron'])
     assert.deepEqual(problems({ mode: 'icon', icon }), []);
+  for (const style of ['minimal', 'square', 'circle'])
+    assert.deepEqual(problems({ mode: 'icon', style }), []);
   assert.match(problems({ mode: 'image' })[0], /phoneToggle\.mode must be one of "icon", "text"/);
   assert.match(problems({ icon: 'star' })[0], /phoneToggle\.icon must be one of/);
+  assert.match(problems({ style: 'pill' })[0], /phoneToggle\.style must be one of "minimal", "square", "circle"/);
   assert.match(problems('icon')[0], /"phoneToggle" must be an object/);
   assert.match(problems({ colour: 'red' })[0], /"colour" is not a phoneToggle key/);
+});
+
+test('headerFormSchema: includes /phoneToggle/style with value in icon mode and hides it in text mode', async () => {
+  const { createStore } = await import('../../src/editor/store.js');
+  const { HEADER: H, THEME: T } = await import('../../src/render/content/files.js');
+  const makeLive = (phoneToggle) => {
+    const store = createStore();
+    store.load({ [H]: { version: 1, header: [], ...(phoneToggle ? { phoneToggle } : {}) }, [T]: { version: 1 } });
+    return {
+      store,
+      get: (file, ptr) => store.get(file, ptr),
+      current: (file) => store.get(file, ''),
+    };
+  };
+  const iconFields = headerFormSchema(makeLive({ mode: 'icon', style: 'square' }), { tab: 'elements' }).fields;
+  const styleField = iconFields.find((f) => f.pointer === '/phoneToggle/style');
+  assert.ok(styleField);
+  assert.equal(styleField.value, 'square');
+
+  const defaultFields = headerFormSchema(makeLive(undefined), { tab: 'elements' }).fields;
+  assert.equal(defaultFields.find((f) => f.pointer === '/phoneToggle/style')?.value, 'minimal');
+
+  const textFields = headerFormSchema(makeLive({ mode: 'text', style: 'circle' }), { tab: 'elements' }).fields;
+  assert.equal(textFields.find((f) => f.pointer === '/phoneToggle/style'), undefined);
 });
 
 test('phone toggle: opening the menu gives the close state and the name "Close", closing restores "Menu"', async () => {
@@ -97,7 +147,7 @@ test('phone toggle: opening the menu gives the close state and the name "Close",
   assert.equal(btn.getAttribute('aria-label'), 'Menu');
 });
 
-test('Header panel: the "Phone menu" collapsible switches between the icon picker and the two label fields', async () => {
+test('Header panel: the "Phone menu" collapsible switches between the icon pickers and the two label fields', async () => {
   const { createStore } = await import('../../src/editor/store.js');
   const { HEADER: H, STRINGS: S } = await import('../../src/render/content/files.js');
   const { cleanup, document, load, loadModule, window } = await import('../helpers/dom.mjs');
@@ -133,15 +183,21 @@ test('Header panel: the "Phone menu" collapsible switches between the icon picke
   );
   assert.ok(collapsible, 'the collapsible is titled "Phone menu"');
   assert.ok(group('Icon'), 'Icon mode shows the icon picker');
+  assert.ok(group('Button style'), 'Icon mode shows the button style picker');
   assert.equal(radio(group('Icon'), 'Hamburger').getAttribute('aria-checked'), 'true');
+  assert.equal(radio(group('Button style'), 'Minimal').getAttribute('aria-checked'), 'true');
   assert.equal([...target.querySelectorAll('input')].some((i) => i.closest('.field')?.textContent.includes('Menu button')), false);
 
   click(radio(group('Icon'), 'Plus'));
   assert.deepEqual(store.get(H, '/phoneToggle'), { icon: 'plus' });
 
+  click(radio(group('Button style'), 'Circle'));
+  assert.deepEqual(store.get(H, '/phoneToggle'), { icon: 'plus', style: 'circle' });
+
   click(radio(group('Phone menu button'), 'Text'));
-  assert.deepEqual(store.get(H, '/phoneToggle'), { icon: 'plus', mode: 'text' });
+  assert.deepEqual(store.get(H, '/phoneToggle'), { icon: 'plus', style: 'circle', mode: 'text' });
   assert.equal(group('Icon'), undefined);
+  assert.equal(group('Button style'), undefined);
   const field = (title) => [...target.querySelectorAll('input')].find((i) => i.closest('.field')?.textContent.includes(title));
   assert.ok(field('Menu button (phones)'));
   const close = field('Close button (phones)');
@@ -154,5 +210,6 @@ test('Header panel: the "Phone menu" collapsible switches between the icon picke
 
   click(radio(group('Phone menu button'), 'Icon'));
   assert.equal(radio(group('Icon'), 'Plus').getAttribute('aria-checked'), 'true');
+  assert.equal(radio(group('Button style'), 'Circle').getAttribute('aria-checked'), 'true');
   await cleanup();
 });

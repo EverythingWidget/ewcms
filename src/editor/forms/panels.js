@@ -111,7 +111,11 @@ export function headerFormSchema(live, { tab = 'style', phone = false } = {}) {
     }
     if (t.id === 'elements') {
       const fields = t.fields
-        .filter((f) => f.pointer !== '/phoneToggle/icon' || phoneToggle.mode === 'icon')
+        .filter(
+          (f) =>
+            (f.pointer !== '/phoneToggle/icon' && f.pointer !== '/phoneToggle/style') ||
+            phoneToggle.mode === 'icon',
+        )
         .map((f) => {
           if (f.pointer === '/name') return { ...f, file: LANG_SITE, ptr: '/name' };
           if (f.pointer === '/cta/label')
@@ -127,6 +131,8 @@ export function headerFormSchema(live, { tab = 'style', phone = false } = {}) {
             return { ...f, value: phoneToggle.mode };
           if (f.pointer === '/phoneToggle/icon')
             return { ...f, value: phoneToggle.icon };
+          if (f.pointer === '/phoneToggle/style')
+            return { ...f, value: phoneToggle.style };
           if (f.pointer === '/cta/style')
             return { ...f, value: live.get(HEADER_FILE, '/cta/style') ?? 'primary' };
           if (f.pointer === '/socialIcons')

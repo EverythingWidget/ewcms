@@ -274,23 +274,25 @@ function menuItems(ctx) {
 }
 
 const PHONE_ICONS = { hamburger: 3, lines: 2, plus: 2, chevron: 2 };
+const PHONE_STYLES = ['minimal', 'square', 'circle'];
 
 export function phoneToggleOf(headerJson) {
   const pt = isObject(headerJson?.phoneToggle) ? headerJson.phoneToggle : {};
   return {
     mode: pt.mode === 'text' ? 'text' : 'icon',
     icon: Object.hasOwn(PHONE_ICONS, pt.icon) ? pt.icon : 'hamburger',
+    style: PHONE_STYLES.includes(pt.style) ? pt.style : 'minimal',
   };
 }
 
 function menuToggle(ctx) {
-  const { mode, icon } = phoneToggleOf(ctx.header);
-  const open = 'button class="menu-toggle glass" type="button" aria-expanded="false" aria-controls="phone-menu" data-menu-toggle';
+  const { mode, icon, style } = phoneToggleOf(ctx.header);
+  const base = 'type="button" aria-expanded="false" aria-controls="phone-menu" data-menu-toggle';
   if (mode === 'text')
-    return `<${open}>
+    return `<button class="menu-toggle glass" ${base}>
         <span class="menu-toggle__label" data-open-label="${esc(t(ctx, 'header.close'))}"><span${ed(STRINGS, ['header', 'menu'])}>${esc(t(ctx, 'header.menu'))}</span></span>
       </button>`;
-  return `<${open} aria-label="${esc(t(ctx, 'header.menu'))}" data-open-label="${esc(t(ctx, 'header.close'))}">
+  return `<button class="menu-toggle" data-style="${style}" ${base} aria-label="${esc(t(ctx, 'header.menu'))}" data-open-label="${esc(t(ctx, 'header.close'))}">
         <span class="menu-toggle__icon" data-icon="${icon}" aria-hidden="true">${'<i></i>'.repeat(PHONE_ICONS[icon])}</span>
       </button>`;
 }

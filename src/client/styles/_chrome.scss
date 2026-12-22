@@ -511,56 +511,104 @@
   letter-spacing: var(--nav-letter-spacing, var(--nav-tracking, 0.06em));
   text-transform: var(--nav-case, uppercase);
 
+  &[data-style] {
+    --icon-size: 24px;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    place-items: center;
+    border-radius: 8px;
+    background: transparent;
+    border: 0;
+    transition:
+      background-color 0.2s var(--ease-out),
+      border-color 0.2s var(--ease-out);
+
+    &:hover,
+    &:active,
+    &[aria-expanded='true'] {
+      background: color-mix(in srgb, currentcolor 8%, transparent);
+    }
+  }
+
+  &[data-style='square'] {
+    --icon-size: 20px;
+    border-radius: 12px;
+    border: 1px solid color-mix(in srgb, currentcolor 16%, transparent);
+    background: color-mix(in srgb, currentcolor 4%, transparent);
+
+    &:hover,
+    &:active,
+    &[aria-expanded='true'] {
+      background: color-mix(in srgb, currentcolor 12%, transparent);
+    }
+  }
+
+  &[data-style='circle'] {
+    --icon-size: 20px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, currentcolor 12%, transparent);
+    background: color-mix(in srgb, currentcolor 8%, transparent);
+
+    &:hover,
+    &:active,
+    &[aria-expanded='true'] {
+      background: color-mix(in srgb, currentcolor 16%, transparent);
+    }
+  }
+
   &__icon {
     position: relative;
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    background: var(--color-text);
+    width: var(--icon-size, 24px);
+    height: var(--icon-size, 24px);
 
     i {
       position: absolute;
-      left: 8px;
-      right: 8px;
-      height: 1.5px;
-      background: var(--color-background);
-      transition: transform 0.5s var(--ease-out);
+      left: 2px;
+      right: 2px;
+      top: calc(50% - 1px);
+      height: 2px;
+      border-radius: 2px;
+      background: currentcolor;
+      transition:
+        transform 0.35s var(--ease-out),
+        opacity 0.2s var(--ease-out);
     }
+  }
 
+  &__icon[data-icon='lines'] {
     i:first-child {
-      top: 11px;
+      transform: translateY(-4px);
     }
 
     i:last-child {
-      top: 16px;
+      transform: translateY(4px);
     }
   }
 
-  &[aria-expanded='true'] .menu-toggle__icon i:first-child {
-    transform: translateY(2.5px) rotate(45deg);
-  }
+  &[aria-expanded='true'] &__icon[data-icon='lines'] {
+    i:first-child {
+      transform: rotate(45deg);
+    }
 
-  &[aria-expanded='true'] .menu-toggle__icon i:last-child {
-    transform: translateY(-2.5px) rotate(-45deg);
+    i:last-child {
+      transform: rotate(-45deg);
+    }
   }
 
   &__icon[data-icon='hamburger'] {
     i:first-child {
-      top: 8px;
-    }
-
-    i:nth-child(2) {
-      top: 13px;
+      transform: translateY(calc(var(--icon-size, 24px) * -0.25));
     }
 
     i:last-child {
-      top: 18px;
+      transform: translateY(calc(var(--icon-size, 24px) * 0.25));
     }
   }
 
   &[aria-expanded='true'] &__icon[data-icon='hamburger'] {
     i:first-child {
-      transform: translateY(5px) rotate(45deg);
+      transform: rotate(45deg);
     }
 
     i:nth-child(2) {
@@ -568,25 +616,16 @@
     }
 
     i:last-child {
-      transform: translateY(-5px) rotate(-45deg);
+      transform: rotate(-45deg);
     }
   }
 
   &__icon[data-icon='plus'] {
-    transition: transform 0.5s var(--ease-out);
-
-    i:first-child,
-    i:last-child {
-      top: 13px;
-    }
+    transition: transform 0.35s var(--ease-out);
 
     i:last-child {
       transform: rotate(90deg);
     }
-  }
-
-  &[aria-expanded='true'] &__icon[data-icon='plus'] i:first-child {
-    transform: none;
   }
 
   &[aria-expanded='true'] &__icon[data-icon='plus'] {
@@ -594,18 +633,20 @@
   }
 
   &__icon[data-icon='chevron'] {
-    transition: transform 0.5s var(--ease-out);
+    transition: transform 0.35s var(--ease-out);
 
     i:first-child {
-      top: 14px;
-      right: 13px;
-      transform: rotate(40deg);
+      left: 2px;
+      right: calc(50% - 1px);
+      transform-origin: calc(100% - 1px) 50%;
+      transform: translateY(3px) rotate(40deg);
     }
 
     i:last-child {
-      top: 14px;
-      left: 13px;
-      transform: rotate(-40deg);
+      left: calc(50% - 1px);
+      right: 2px;
+      transform-origin: 1px 50%;
+      transform: translateY(3px) rotate(-40deg);
     }
   }
 
@@ -645,6 +686,9 @@
   }
   .menu-toggle {
     display: inline-flex;
+  }
+  .menu-toggle[data-style] {
+    display: inline-grid;
   }
 }
 

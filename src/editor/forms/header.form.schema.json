@@ -95,6 +95,18 @@
             ["chevron", "Arrow"]
           ]
         },
+        {
+          "file": "header.json",
+          "pointer": "/phoneToggle/style",
+          "label": "Button style",
+          "type": "seg",
+          "write": "phone-toggle",
+          "options": [
+            ["minimal", "Minimal"],
+            ["square", "Square"],
+            ["circle", "Circle"]
+          ]
+        },
         { "slot": "phoneLabels" }
       ]
     },
