@@ -25,10 +25,12 @@ import { listDir } from './list-dir.mjs';
 const VITE_CONFIGS = ['vite.config.js', 'vite.config.mjs', 'vite.config.ts'];
 
 async function viteConfig(root, extra = {}) {
+  const cacheDir = process.env.EWCMS_VITE_CACHE_DIR;
+  const cache = cacheDir ? { cacheDir } : {};
   const own = VITE_CONFIGS.map((f) => path.join(root, f)).find((f) => fs.existsSync(f));
-  if (own) return { configFile: own, root, ...extra };
+  if (own) return { configFile: own, root, ...cache, ...extra };
   const { siteConfig } = await import('../../vite.js');
-  return { configFile: false, ...siteConfig({ root }), ...extra };
+  return { configFile: false, ...siteConfig({ root }), ...cache, ...extra };
 }
 
 const images = async (root, opts) => {

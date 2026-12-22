@@ -219,11 +219,12 @@ function freePort() {
 /** An OS-assigned port. `--port auto` scans from 5300, and two servers can both take it, one on 127.0.0.1 and one on ::1. */
 export async function devServer(root) {
   const port = await freePort();
+  const { ownViteCache } = await import('./vite-cache.mjs');
   const dev = spawn('bun', ['bin/ewcms.mjs', 'dev', '--root', root, '--port', String(port)], {
     cwd: repo,
     stdio: ['ignore', 'pipe', 'pipe'],
     detached: true,
-    env: { ...process.env, NO_COLOR: '1' }, // Vite colours the Local URL even when stdout is a pipe.
+    env: { ...process.env, NO_COLOR: '1', EWCMS_VITE_CACHE_DIR: ownViteCache() },
   });
   let out = '';
   dev.stdout.on('data', (d) => (out += d));

@@ -2,16 +2,15 @@
 /* global document */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ensureBrowser } from '../../scripts/browser-path.mjs';
 import { fileURLToPath } from 'node:url';
-import { devServer } from '../helpers/browser-server.mjs';
+import { browserFile, devServer, sharedBrowser } from '../helpers/browser-server.mjs';
 
+await browserFile();
 const SITE = fileURLToPath(new URL('../../node_modules/.ewcms-96-phone-site/', import.meta.url));
 const LIST_PAGE = 'content/en/pages/pag-yzuw.json';
 
 test('at a phone (390): a 3-column List shows 1 column, phoneColumns 2 shows 2, 3 shows 3', { timeout: 90000 }, async () => {
   const { cpSync, rmSync, readFileSync, writeFileSync } = await import('node:fs');
-  const { chromium } = await import('playwright');
   rmSync(SITE, { recursive: true, force: true });
   cpSync(fileURLToPath(new URL('../fixtures/site-b/', import.meta.url)), SITE, { recursive: true });
   const setPhone = (pc) => {
@@ -23,15 +22,13 @@ test('at a phone (390): a 3-column List shows 1 column, phoneColumns 2 shows 2, 
   };
   setPhone();
   const dev = await devServer(SITE);
-  let browser;
   try {
     const port = new URL(dev.url).port;
-    browser = await chromium.launch({
-      executablePath: await ensureBrowser(),
-    });
+    const browser = await sharedBrowser();
     const columns = async (pc, width) => {
       setPhone(pc);
-      const p = await browser.newPage({ viewport: { width, height: 900 } });
+      const context = await browser.newContext({ viewport: { width, height: 900 } });
+      const p = await context.newPage();
       try {
         await p.goto(`http://localhost:${port}/photography/people/`, { waitUntil: 'networkidle' });
         return await p.evaluate(() => {
@@ -40,7 +37,7 @@ test('at a phone (390): a 3-column List shows 1 column, phoneColumns 2 shows 2, 
           return new Set(lefts).size;
         });
       } finally {
-        await p.close();
+        await context.close();
       }
     };
     assert.equal(await columns(undefined, 1400), 3, 'desktop: 3 columns');
@@ -48,7 +45,6 @@ test('at a phone (390): a 3-column List shows 1 column, phoneColumns 2 shows 2, 
     assert.equal(await columns('2', 390), 2, 'phone, phoneColumns 2: 2 columns');
     assert.equal(await columns('3', 390), 3, 'phone, phoneColumns 3: 3 columns');
   } finally {
-    await browser?.close();
     try {
       dev.stop();
     } catch {

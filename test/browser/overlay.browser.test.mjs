@@ -3,11 +3,10 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { cpSync, rmSync } from 'node:fs';
-import { chromium } from 'playwright';
-import { ensureBrowser } from '../../scripts/browser-path.mjs';
 import { fileURLToPath } from 'node:url';
-import { devServer } from '../helpers/browser-server.mjs';
+import { browserFile, devServer, sharedBrowser } from '../helpers/browser-server.mjs';
 
+await browserFile();
 const SITE = fileURLToPath(new URL('../../node_modules/.ewcms-96-overlay-site/', import.meta.url));
 let dev;
 let port;
@@ -30,11 +29,10 @@ test(
   'in the browser: a drag moves the selected widget, its edge resizes it, Esc cancels a drag and keeps the selection',
   { timeout: 90000 },
   async () => {
-    const browser = await chromium.launch({
-      executablePath: await ensureBrowser(),
-    });
+    const browser = await sharedBrowser();
+    const context = await browser.newContext({ viewport: { width: 1400, height: 900 } });
+    const p = await context.newPage();
     try {
-      const p = await browser.newPage({ viewport: { width: 1400, height: 900 } });
       await p.goto(`http://localhost:${port}/about/?edit`, { waitUntil: 'networkidle' });
       await p.getByText('Edit', { exact: true }).click();
       const frame = () => p.frames().find((f) => f.url().includes('draft='));
@@ -128,7 +126,7 @@ test(
         'Esc cancelled the drag',
       );
     } finally {
-      await browser.close();
+      await context.close();
     }
   },
 );

@@ -2,25 +2,23 @@
 /* global innerWidth */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ensureBrowser } from '../../scripts/browser-path.mjs';
 import { fileURLToPath } from 'node:url';
-import { devServer } from '../helpers/browser-server.mjs';
+import { browserFile, devServer, sharedBrowser } from '../helpers/browser-server.mjs';
 
+await browserFile();
 const SITE = fileURLToPath(new URL('../../node_modules/.ewcms-96-add-site/', import.meta.url));
 
 test('in the browser: a widget added right after an edit goes below the widgets as they show now', { timeout: 90000 }, async () => {
   const { cpSync, rmSync } = await import('node:fs');
-  const { chromium } = await import('playwright');
   rmSync(SITE, { recursive: true, force: true });
   cpSync(fileURLToPath(new URL('../fixtures/site-b/', import.meta.url)), SITE, { recursive: true });
   const dev = await devServer(SITE);
-  let browser;
+  let context;
   try {
     const port = new URL(dev.url).port;
-    browser = await chromium.launch({
-      executablePath: await ensureBrowser(),
-    });
-    const p = await browser.newPage({ viewport: { width: 1400, height: 900 } });
+    const browser = await sharedBrowser();
+    context = await browser.newContext({ viewport: { width: 1400, height: 900 } });
+    const p = await context.newPage();
     await p.goto(`http://localhost:${port}/about/?edit`, { waitUntil: 'networkidle' });
     await p.getByText('Edit', { exact: true }).click();
     const frame = () => p.frames().find((f) => f.url().includes('draft='));
@@ -96,7 +94,7 @@ test('in the browser: a widget added right after an edit goes below the widgets 
       `on Phone the added widget starts at ${onPhone[added].top}, below the lowest widget ending at ${lowestOnPhone}`,
     );
   } finally {
-    await browser?.close();
+    await context?.close();
     try {
       dev.stop();
     } catch {

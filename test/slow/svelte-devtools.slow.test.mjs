@@ -8,6 +8,7 @@ import { createServer, build } from 'vite';
 import { siteConfig } from '../../vite.js';
 import { enginePath } from '../../src/cli/engine.mjs';
 import { tempDir } from '../helpers/temp-dir.mjs';
+import { ownViteCache } from '../helpers/vite-cache.mjs';
 
 let server;
 let base;
@@ -20,6 +21,7 @@ before(async () => {
   server = await createServer({
     configFile: false,
     ...siteConfig({ root }),
+    cacheDir: ownViteCache(),
     logLevel: 'error',
     server: { port: 0 },
   });
