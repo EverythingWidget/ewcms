@@ -22,6 +22,7 @@
 
 ## Svelte MCP and skills
 
-- When creating, editing or reviewing a `.svelte` file or a `*.svelte.js` module, use the `svelte` MCP server (`.mcp.json`): call `list-sections` first, then `get-documentation` for the relevant Svelte 5 sections, and run `svelte-autofixer` on the changed file until it returns no issues or suggestions. Only call `playground-link` after user confirmation and never when code was written to project files.
-- Follow the Svelte 5 best-practices skill: `.cursor/skills/svelte-core-bestpractices/SKILL.md`.
+- When creating, editing or reviewing a `.svelte` file or a `*.svelte.js` module, use the `svelte` MCP server (`.mcp.json`) or the `@sveltejs/mcp` CLI: call `list-sections` first, then `get-documentation` for the relevant Svelte 5 sections, and run `svelte-autofixer` on the changed file until it returns no issues.
+- Run `bun run svelte:check` (or `bun run svelte:check <file...>`) to run `svelte-autofixer` locally against the installed Svelte version; `bun run check:changed` and `bun run ticket:land` also run it automatically on touched `.svelte` and `*.svelte.js` files.
+- Skills and subagents: `.cursor/skills/svelte-core-bestpractices/SKILL.md` (Svelte 5 best practices), `.cursor/skills/svelte-code-writer/SKILL.md` (`@sveltejs/mcp` CLI guide for agents without MCP), and `.cursor/agents/svelte-file-editor.md` (subagent isolating Svelte 5 doc lookup and `svelte-autofixer` loops).
 - While `ewcms dev` runs, Svelte DevTools is served at `/.svelte-devtools/` and its read-only MCP endpoint at `/__svelte-devtools/mcp` (via the `svelte-devtools` server in `.mcp.json`).

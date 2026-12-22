@@ -3,11 +3,12 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { createServer, build } from 'vite';
 import { siteConfig } from '../../vite.js';
 import { ENGINE, enginePath, fsUrl } from '../../src/cli/engine.mjs';
+import { partitionChangedFiles } from '../../scripts/check-changed.mjs';
 import { tempDir } from '../helpers/temp-dir.mjs';
 import { ownViteCache } from '../helpers/vite-cache.mjs';
 
@@ -189,4 +190,41 @@ test('npx @sveltejs/mcp svelte-autofixer reports legacy on:click syntax in Svelt
   );
   assert.match(output, /on:click/);
   assert.match(output, /onclick|event_directive_deprecated/);
+});
+
+test('scripts/svelte-autofixer.mjs exits non-zero on legacy on:click and 0 on clean Svelte 5 runes component', () => {
+  const fixtureDir = tempDir('ewcms-svelte-autofixer-script-');
+  const legacyFile = path.join(fixtureDir, 'Legacy.svelte');
+  const cleanFile = path.join(fixtureDir, 'Clean.svelte');
+  fs.writeFileSync(legacyFile, '<button on:click={() => {}}>Click</button>\n');
+  fs.writeFileSync(
+    cleanFile,
+    '<script>\n  let count = $state(0);\n</script>\n<button onclick={() => count++}>{count}</button>\n',
+  );
+  const scriptPath = enginePath('scripts', 'svelte-autofixer.mjs');
+  const legacyResult = spawnSync(process.execPath, [scriptPath, legacyFile], {
+    cwd: ENGINE,
+    encoding: 'utf8',
+  });
+  assert.notEqual(legacyResult.status, 0);
+  assert.match(legacyResult.stderr, /Legacy\.svelte/);
+  assert.match(legacyResult.stderr, /on:click/);
+  const cleanResult = spawnSync(process.execPath, [scriptPath, cleanFile], {
+    cwd: ENGINE,
+    encoding: 'utf8',
+  });
+  assert.equal(cleanResult.status, 0, cleanResult.stderr);
+});
+
+test('partitionChangedFiles routes .svelte and *.svelte.js files into svelte-autofixer check', () => {
+  const partitioned = partitionChangedFiles([
+    'src/editor/svelte/controls/Button.svelte',
+    'src/editor/svelte/state.svelte.js',
+    'src/editor/plain.js',
+    'src/editor/styles.scss',
+  ]);
+  assert.deepEqual(partitioned.svelteAutofixer, [
+    'src/editor/svelte/controls/Button.svelte',
+    'src/editor/svelte/state.svelte.js',
+  ]);
 });

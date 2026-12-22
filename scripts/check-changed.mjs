@@ -30,13 +30,14 @@ function listTestFiles(cwd) {
 export function partitionChangedFiles(files, { testFiles = [] } = {}) {
   const eslint = files.filter((file) => lintableExtensions.includes(path.posix.extname(file)));
   const stylelint = files.filter((file) => ['.scss', '.svelte'].includes(path.posix.extname(file)) && styleRoots.some((root) => file.startsWith(root)));
+  const svelteAutofixer = files.filter((file) => file.endsWith('.svelte') || file.endsWith('.svelte.js'));
   const tests = new Set(files.filter((file) => fastTest.test(file) && !browserTest.test(file)));
   for (const file of files) {
     if (!file.startsWith('src/') && !file.startsWith('scripts/')) continue;
     const base = path.posix.basename(file, path.posix.extname(file));
     for (const testFile of testFiles) if (path.posix.basename(testFile) === base + '.test.mjs') tests.add(testFile);
   }
-  return { eslint, stylelint, tests: [...tests] };
+  return { eslint, stylelint, svelteAutofixer, tests: [...tests] };
 }
 
 function runBun(cwd, args) {
@@ -50,6 +51,7 @@ export function checkChanged({ cwd = process.cwd(), staged = false, run = runBun
   const checks = [
     ['eslint', targets.eslint, ['x', '--bun', 'eslint']],
     ['stylelint', targets.stylelint, ['x', '--bun', 'stylelint']],
+    ['svelte-autofixer', targets.svelteAutofixer, ['scripts/svelte-autofixer.mjs']],
     ['bun test', targets.tests, ['test']],
   ].filter(([, paths]) => paths.length > 0);
   if (checks.length === 0) {
