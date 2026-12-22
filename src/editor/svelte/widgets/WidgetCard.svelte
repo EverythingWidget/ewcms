@@ -134,7 +134,7 @@
     border-radius: var(--radius-md);
     @include surface(var(--c-widget-card), $quiet: 45%);
     background: var(--c-widget-card);
-    @include row-actions(':global(.widget-card__play)');
+    @include item-actions(':global(.widget-card__play)');
 
     &:hover,
     &.is-hot {

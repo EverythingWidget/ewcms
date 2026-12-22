@@ -31,7 +31,7 @@
 
   const under = (r) => params.slice(0, step).every((p, i) => r.params?.[p] === picks[i]);
   const all = $derived(live.routes.filter((r) => r.id === levels[step] && r.params?.[param]));
-  const rows = $derived.by(() => {
+  const listItems = $derived.by(() => {
     const mine = all.filter(under);
     const first = mine.filter(
       (r, i) => mine.findIndex((o) => o.params[param] === r.params[param]) === i,
@@ -119,7 +119,7 @@
         </Hint>
       {/if}
       <div class="preview-dialog__list">
-        {#each rows as r, i (r.path)}
+        {#each listItems as r, i (r.path)}
           <ListItem
             tone="dialog"
             lead={String(i + 1).padStart(2, '0')}

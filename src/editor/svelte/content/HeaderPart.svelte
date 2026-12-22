@@ -10,7 +10,7 @@
   import menuItemSchema from '../../forms/menu-item.form.schema.json';
   import { onDestroy } from 'svelte';
   import { createPopup } from '../../lib/widget-popup.js';
-  import { listDrag, rowsOf } from '../controls/list-drag.svelte.js';
+  import { listDrag, itemsOf } from '../controls/list-drag.svelte.js';
   import { toast, undoToast } from '../state/toasts.svelte.js';
   import { ui, openMenuItem, closeMenuItem } from '../state/ui.svelte.js';
   import { HEADER, LANG_HEADER, SITE, STRINGS, THEME } from '../../../render/content/files.js';
@@ -171,7 +171,7 @@
   let dragParent = null;
   let dragList = null;
   const ld = listDrag({
-    lists: () => [rowsOf(dragList, '.header-part__node')],
+    lists: () => [itemsOf(dragList, '.header-part__node')],
     shape: () => JSON.stringify(listOf().map((it) => it.children?.length ?? 0)),
     ondrop: (d) => {
       closeMenuItem();

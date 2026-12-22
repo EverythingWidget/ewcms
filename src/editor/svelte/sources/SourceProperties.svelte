@@ -6,7 +6,7 @@
   import Field from '../fields/Field.svelte';
   import InfoHelp from '../controls/InfoHelp.svelte';
   import ListItem from '../controls/ListItem.svelte';
-  import { listDrag, rowsOf } from '../controls/list-drag.svelte.js';
+  import { listDrag, itemsOf } from '../controls/list-drag.svelte.js';
   import { moveAt, movedIndex } from '../../lib/reorder.js';
   import { schemaFile, sourceIdOf } from '../../../render/content/files.js';
   import {
@@ -106,7 +106,7 @@
   }
   let propsEl = $state();
   const pd = listDrag({
-    lists: () => [rowsOf(propsEl, '.list-item')],
+    lists: () => [itemsOf(propsEl, '.list-item')],
     shape: () => `${file}|props|${props.length}`,
     ondrop: (d) => movePropertyTo(d.j, d.over.to),
     scroller: () => propsEl,

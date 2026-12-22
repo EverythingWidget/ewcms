@@ -70,7 +70,7 @@
       off && 'is-off',
       unsaved && 'is-unsaved',
       update && 'is-update',
-      soon && 'is-soon-card',
+      soon && 'is-soon',
       danger ? 'is-danger' : selected && 'is-selected',
       cls,
     ]}
@@ -274,7 +274,7 @@
     box-shadow: inset 0 0 0 1px transparent;
     color: inherit;
 
-    &:hover:not(.is-soon-card) {
+    &:hover:not(.is-soon) {
       box-shadow: inset 0 0 0 1px var(--c-line-hover);
     }
 
@@ -295,8 +295,8 @@
       }
     }
 
-    &.is-soon-card {
-      @include soon-card('.card__lead, .card__name');
+    &.is-soon {
+      @include soon('.card__lead, .card__name');
     }
 
     &:focus-within:has(:focus-visible) {

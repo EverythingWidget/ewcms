@@ -123,11 +123,11 @@
   }
 
   .custom-code-slots :global(.card) {
-    background: var(--c-code-row);
+    background: var(--c-code-card);
   }
 
   .custom-code-slots :global(.card.is-selected) {
-    background: var(--c-lirow-sel);
+    background: var(--c-list-item-sel);
     box-shadow: none;
   }
 </style>

@@ -16,7 +16,7 @@
   import { explorerWindowWidth, isExplorerNarrow } from './explorer-split.js';
   import { ui, selectText } from '../state/ui.svelte.js';
   import InfoHelp from '../controls/InfoHelp.svelte';
-  import { listDrag, rowsOf } from '../controls/list-drag.svelte.js';
+  import { listDrag, itemsOf } from '../controls/list-drag.svelte.js';
   import { moveAt, movedIndex } from '../../lib/reorder.js';
   import { closeDialog, takeSourcesReveal } from './dialogs.svelte.js';
   import { isSource } from '../fields/content-groups.js';
@@ -115,7 +115,7 @@
 
   let itemsEl = $state();
   const ld = listDrag({
-    lists: () => [rowsOf(itemsEl, '.list-item')],
+    lists: () => [itemsOf(itemsEl, '.list-item')],
     shape: () => `${file}|${list?.length}`,
     ondrop: (d) => move(d.j, d.over.to),
     scroller: () => itemsEl,

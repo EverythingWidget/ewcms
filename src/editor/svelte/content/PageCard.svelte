@@ -93,7 +93,7 @@
       background: var(--c-page-card);
       box-shadow: inset 0 0 0 1px transparent;
       @include drop-line(var(--space-1));
-      @include row-actions('> :global(.button)');
+      @include item-actions('> :global(.button)');
 
       > :global(.button) {
         flex: none;
@@ -109,7 +109,7 @@
           var(--c-page-accent) 9%,
           color-mix(in srgb, var(--c-text) 14%, var(--c-page-card))
         );
-        --row-actions-bg: color-mix(
+        --item-actions-bg: color-mix(
           in srgb,
           var(--c-page-accent) 9%,
           color-mix(in srgb, var(--c-text) 14%, var(--c-page-card))

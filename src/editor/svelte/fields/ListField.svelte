@@ -2,7 +2,7 @@
   import { tick } from 'svelte';
   import Button from '../controls/Button.svelte';
   import Field from './Field.svelte';
-  import { listDrag, rowsOf } from '../controls/list-drag.svelte.js';
+  import { listDrag, itemsOf } from '../controls/list-drag.svelte.js';
 
   let {
     label,
@@ -20,7 +20,7 @@
 
   let list = $state();
   const ld = listDrag({
-    lists: () => [rowsOf(list, '[data-lrow]')],
+    lists: () => [itemsOf(list, '[data-list-field-item]')],
     shape: () => String(items.length),
     ondrop: (d) => onmove(d.j, d.over.to),
     scroller: () => list,
@@ -38,7 +38,7 @@
     if (to < 0 || to >= items.length) return;
     onmove(j, to);
     await tick();
-    list.querySelector(`:scope > [data-lrow="${to}"] .list-field__grip`)?.focus();
+    list.querySelector(`:scope > [data-list-field-item="${to}"] .list-field__grip`)?.focus();
   }
 </script>
 
@@ -50,7 +50,7 @@
         <div
           class={['list-field__item', drag?.j === i && drag.moving && 'is-lifted', dropAt(i)]}
           style:translate={drag?.j === i && drag.moving ? `0 ${drag.dy}px` : null}
-          data-lrow={i}
+          data-list-field-item={i}
           onkeydown={(e) => nudge(e, i)}
         >
           <div class="list-field__bar">
@@ -152,7 +152,7 @@
   }
 
   .list-field__item {
-    @include row-actions('.list-field__bar > :global(.button)');
+    @include item-actions('.list-field__bar > :global(.button)');
   }
 
   .list-field__bar {

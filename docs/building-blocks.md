@@ -207,7 +207,7 @@ and stylelint do not already hold:
     {#snippet item(it, i)}<span>{nameOf(it)}</span>{/snippet}
   </ListField>
   ```
-- **A click-to-open row**: `ListItem.svelte`. One row: an icon or a number, the name, a meta line, and a chevron when it opens a panel or jumps to a place (`go`). `tone` `area` (the areas list, Theme, Header / Footer) or `dialog` (Sources, Media, the item picker, Preview). Options: a grip (`listDrag`), an edit button, a remove button. The › is last. Without a grip, the unsaved dot sits after the name in room that is always reserved (it used to sit in the left padding, on the icon). Heads stay `BackHead.svelte`, `AreaHead.svelte`. Custom code slots (`CustomCodeSlots.svelte`, Site settings) are Cards; the editor itself is `CodeEditor.svelte` (`prism-code-editor`) inside a `SettingsPopup`. The rest fill on those rows is `--c-code-row`; the open row uses `--c-lirow-sel`. `PopupConnector` finds the open row via `data-popup-source` (the menu tree) or `data-custom-code-slot`.
+- **A click-to-open row**: `ListItem.svelte`. One row: an icon or a number, the name, a meta line, and a chevron when it opens a panel or jumps to a place (`go`). `tone` `area` (the areas list, Theme, Header / Footer) or `dialog` (Sources, Media, the item picker, Preview). Options: a grip (`listDrag`), an edit button, a remove button. The › is last. Without a grip, the unsaved dot sits after the name in room that is always reserved (it used to sit in the left padding, on the icon). Heads stay `BackHead.svelte`, `AreaHead.svelte`. Custom code slots (`CustomCodeSlots.svelte`, Site settings) are Cards; the editor itself is `CodeEditor.svelte` (`prism-code-editor`) inside a `SettingsPopup`. The rest fill on those rows is `--c-code-card`; the open row uses `--c-list-item-sel`. `PopupConnector` finds the open row via `data-popup-source` (the menu tree) or `data-custom-code-slot`.
   ```svelte
   <script>import ListItem from './controls/ListItem.svelte';</script>
   <ListItem tone="area" icon="palette" name="Theme" meta="Colors and type" go />
@@ -217,7 +217,7 @@ and stylelint do not already hold:
   <script>import NewSourceForm from './sources/NewSourceForm.svelte';</script>
   <NewSourceForm oncreate={createSource} oncancel={() => (creating = false)} />
   ```
-- **A page row (the flat Pages list, the header menu tree)**: `PageCard.svelte`. The 48px warm row (`--c-page-card`): a lead (`grip` or `pin`), the name over its path, `home` (a house), `unsaved` (the dot), then its buttons (`children`, faded by `row-actions`). `compact` is the 32px row of the menu tree (11/10px text, `--radius-md`). `before` / `after` snippets put an icon or a tag around the name. A list's drop line is the `drop-line` mixin (`drop`: `ld.dropAt(j)`). No other file makes `.page-card` markup or its look (`test/editor/single-source.test.mjs`).
+- **A page row (the flat Pages list, the header menu tree)**: `PageCard.svelte`. The 48px warm row (`--c-page-card`): a lead (`grip` or `pin`), the name over its path, `home` (a house), `unsaved` (the dot), then its buttons (`children`, faded by `item-actions`). `compact` is the 32px row of the menu tree (11/10px text, `--radius-md`). `before` / `after` snippets put an icon or a tag around the name. A list's drop line is the `drop-line` mixin (`drop`: `ld.dropAt(j)`). No other file makes `.page-card` markup or its look (`test/editor/single-source.test.mjs`).
   ```svelte
   <script>import PageCard from './content/PageCard.svelte';</script>
   <PageCard compact lead="grip" title="About" path="/about/" ondblopen={openIt} />
@@ -246,11 +246,11 @@ and stylelint do not already hold:
   goneIfEmpty: ['label', 'config.link'], // src/widgets/button/index.js
   ```
 
-- **A list row's action buttons, faint at rest**: the `row-actions` mixin in `src/editor/styles/_mixins.scss`. Include it on the row and name its action Buttons (not the drag grip, not the list's Add). Rest is `--c-text-faint`; while the row is hovered, focused, selected or lifted they go to `--c-text`. Used by Pages (`.page-card`), WidgetCard (`.widget-card`, Replay), ListItem (edit, remove), ListField (the item bar's Remove) and ImageList (the image card's Media and ✕). The sand active fill is nearly `#4f4f4d`, so an `.is-active` row sets `--row-actions-bg` to that fill and rest becomes `--c-text` mixed 26% into it. Disabled buttons keep Button's `--o-disabled`. Guard: `test/editor/single-source.test.mjs`.
+- **A list row's action buttons, faint at rest**: the `item-actions` mixin in `src/editor/styles/_mixins.scss`. Include it on the row and name its action Buttons (not the drag grip, not the list's Add). Rest is `--c-text-faint`; while the row is hovered, focused, selected or lifted they go to `--c-text`. Used by Pages (`.page-card`), WidgetCard (`.widget-card`, Replay), ListItem (edit, remove), ListField (the item bar's Remove) and ImageList (the image card's Media and ✕). The sand active fill is nearly `#4f4f4d`, so an `.is-active` row sets `--item-actions-bg` to that fill and rest becomes `--c-text` mixed 26% into it. Disabled buttons keep Button's `--o-disabled`. Guard: `test/editor/single-source.test.mjs`.
 
   ```scss
   @use '../styles/mixins' as *;
-  .row { @include row-actions('.row__actions > :global(.button)'); }
+  .row { @include item-actions('.row__actions > :global(.button)'); }
   ```
 
 - **A small uppercase heading (#63)**: the `heading-caps`, `label-caps` and `micro-caps` mixins in

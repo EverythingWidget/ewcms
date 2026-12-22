@@ -54,7 +54,7 @@
     line-height: var(--lh-18);
     --pce-bg: var(--c-control-hover);
     --pce-cursor: var(--c-accent);
-    --pce-selection: var(--c-lirow-sel);
+    --pce-selection: var(--c-list-item-sel);
   }
 
   .code-editor :global(.prism-code-editor) {

@@ -2,14 +2,14 @@
   import { tick } from 'svelte';
   import Button from '../controls/Button.svelte';
   import Field from './Field.svelte';
-  import { listDrag, rowsOf } from '../controls/list-drag.svelte.js';
+  import { listDrag, itemsOf } from '../controls/list-drag.svelte.js';
 
   let { label, items = [], addLabel = 'Add image', onmove, onremove, onadd, row } = $props();
   const uid = $props.id();
 
   let list = $state();
   const ld = listDrag({
-    lists: () => [rowsOf(list, '[data-image-card]')],
+    lists: () => [itemsOf(list, '[data-image-card]')],
     shape: () => String(items.length),
     ondrop: (d) => onmove(d.j, d.over.to),
     scroller: () => list,
@@ -80,7 +80,7 @@
 
     @include drop-line(var(--space-5));
 
-    @include row-actions(':global(.field__image > .button)');
+    @include item-actions(':global(.field__image > .button)');
   }
 
   :global(html.is-grabbing),

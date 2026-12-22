@@ -22,7 +22,7 @@
   background: var(--c-warning);
 }
 
-@mixin soon-card($faint) {
+@mixin soon($faint) {
   box-shadow: none;
 
   &,
@@ -87,13 +87,13 @@
   @include surface(var(--c-bg), $quiet: 52%);
 }
 
-@mixin row-actions($buttons) {
+@mixin item-actions($buttons) {
   #{$buttons}:not(:disabled, [aria-disabled]) {
     color: var(--c-text-faint);
   }
 
   &.is-active #{$buttons}:not(:disabled, [aria-disabled]) {
-    color: color-mix(in srgb, var(--c-text) 26%, var(--row-actions-bg));
+    color: color-mix(in srgb, var(--c-text) 26%, var(--item-actions-bg));
   }
 
   &:is(:hover, :focus-within, .is-selected, .is-lifted)

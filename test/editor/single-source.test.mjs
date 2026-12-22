@@ -465,7 +465,7 @@ test('no raw duration in the editor motion code (GSAP: duration: 0.35)', () => {
 }
 
 {
-test('no hand-written row-action button color outside the mixin', () => {
+test('no hand-written item-action button color outside the mixin', () => {
   const files = [
     ...svelteNames()
       .filter((f) => f.endsWith('.svelte'))
@@ -479,7 +479,7 @@ test('no hand-written row-action button color outside the mixin', () => {
     const css = read(f)
       .replace(/\/\*[\s\S]*?\*\//g, '')
       .replace(/\/\/.*$/gm, '')
-      .replace(/@include row-actions\([^)]*\)/g, '');
+      .replace(/@include item-actions\([^)]*\)/g, '');
     for (const m of css.matchAll(/([^{}]*)\{([^{}]*)\}/g)) {
       const sel = m[1];
       const body = m[2];

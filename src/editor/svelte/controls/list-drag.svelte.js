@@ -3,13 +3,13 @@ import { SLACK, dropTarget } from '../../overlay/drag-target.js';
 const EDGE = 32;
 const SPEED = 12;
 
-export function rowsOf(el, sel, at = 0) {
+export function itemsOf(el, sel, at = 0) {
   const r = el.getBoundingClientRect();
-  const rows = [...el.querySelectorAll(`:scope > ${sel}`)].map((row) => {
-    const b = row.getBoundingClientRect();
+  const items = [...el.querySelectorAll(`:scope > ${sel}`)].map((item) => {
+    const b = item.getBoundingClientRect();
     return { top: b.top, bottom: b.bottom };
   });
-  return { at, top: r.top, bottom: r.bottom, rows };
+  return { at, top: r.top, bottom: r.bottom, items };
 }
 
 function scrollerOf(el) {

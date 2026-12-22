@@ -7,7 +7,7 @@
   import { openAddPage, openPageSettings } from '../dialogs/dialogs.svelte.js';
   import { ui, setMode } from '../state/ui.svelte.js';
   import { toast } from '../state/toasts.svelte.js';
-  import { listDrag, rowsOf } from '../controls/list-drag.svelte.js';
+  import { listDrag, itemsOf } from '../controls/list-drag.svelte.js';
   import {
     HEADER,
     pageFileOf,
@@ -81,7 +81,7 @@
 
   // drag only reorders: routes.json's order, never a URL
   const ld = listDrag({
-    lists: () => [rowsOf(list, '[data-page-card]', 0)],
+    lists: () => [itemsOf(list, '[data-page-card]', 0)],
     shape: () => cards.map((r) => r.id).join('|'),
     ondrop: async (d) => {
       if (busy) return;

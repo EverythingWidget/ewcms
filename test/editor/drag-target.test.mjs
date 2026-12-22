@@ -2,11 +2,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { dropTarget } from '../../src/editor/overlay/drag-target.js';
 
-const row = (top) => ({ top, bottom: top + 40 });
+const item = (top) => ({ top, bottom: top + 40 });
 const lists = [
-  { at: 0, top: 100, bottom: 236, rows: [row(100), row(148), row(196)] },
-  { at: 1, top: 436, bottom: 476, rows: [row(436)] },
-  { at: 2, top: 676, bottom: 700, rows: [] },
+  { at: 0, top: 100, bottom: 236, items: [item(100), item(148), item(196)] },
+  { at: 1, top: 436, bottom: 476, items: [item(436)] },
+  { at: 2, top: 676, bottom: 700, items: [] },
 ];
 
 test('drop target: its own place is no move', () => {

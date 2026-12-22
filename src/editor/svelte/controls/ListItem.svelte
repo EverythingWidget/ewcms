@@ -108,7 +108,7 @@
     active && 'is-active',
     update && 'is-update',
     unsaved && 'is-unsaved',
-    soon && 'is-soon-card',
+    soon && 'is-soon',
     lifted && 'is-lifted',
     menu && 'list-item--menu',
     dropClass,
@@ -192,13 +192,13 @@
     box-shadow: none;
     color: inherit;
 
-    &:hover:not(.is-selected, .is-lifted, .is-soon-card) {
-      background: var(--c-lirow-hover);
+    &:hover:not(.is-selected, .is-lifted, .is-soon) {
+      background: var(--c-list-item-hover);
       box-shadow: none;
     }
 
     &.is-selected {
-      background: var(--c-lirow-sel);
+      background: var(--c-list-item-sel);
       box-shadow: none;
     }
 
@@ -208,7 +208,7 @@
         var(--c-page-accent) 9%,
         color-mix(in srgb, var(--c-text) 14%, var(--c-page-card))
       );
-      --row-actions-bg: color-mix(
+      --item-actions-bg: color-mix(
         in srgb,
         var(--c-page-accent) 9%,
         color-mix(in srgb, var(--c-text) 14%, var(--c-page-card))
@@ -228,8 +228,8 @@
       }
     }
 
-    &.is-soon-card {
-      @include soon-card('.list-item__lead, .list-item__name');
+    &.is-soon {
+      @include soon('.list-item__lead, .list-item__name');
     }
 
     &.is-lifted {
@@ -374,7 +374,7 @@
   }
 
   .list-item {
-    @include row-actions('.list-item__actions > :global(.button)');
+    @include item-actions('.list-item__actions > :global(.button)');
   }
 
   .list-item__dot {
@@ -409,7 +409,7 @@
     border-radius: var(--radius-md);
     color: var(--c-text);
 
-    &:hover:not(.is-soon-card) {
+    &:hover:not(.is-soon) {
       background: var(--field-hover);
       box-shadow: none;
       color: var(--c-text-strong);

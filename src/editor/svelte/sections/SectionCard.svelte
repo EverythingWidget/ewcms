@@ -9,7 +9,7 @@
   import WidgetCard from '../widgets/WidgetCard.svelte';
   import WidgetMotion from '../widgets/WidgetMotion.svelte';
   import MotionElements from '../animations/MotionElements.svelte';
-  import { listDrag, rowsOf } from '../controls/list-drag.svelte.js';
+  import { listDrag, itemsOf } from '../controls/list-drag.svelte.js';
   import { moveWidget } from '../../overlay/layout-ops.js';
 
   let {
@@ -54,7 +54,7 @@
 
   let listEl = $state();
   const ld = listDrag({
-    lists: () => (listEl ? [rowsOf(listEl, '[data-widget-item]', 0)] : []),
+    lists: () => (listEl ? [itemsOf(listEl, '[data-widget-item]', 0)] : []),
     shape: () => widgets.map((widget) => widget.id).join(','),
     ondrop: (d) => {
       if (widgets[d.j]?.id !== d.id) return;
