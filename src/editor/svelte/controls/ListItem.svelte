@@ -108,7 +108,7 @@
     active && 'is-active',
     update && 'is-update',
     unsaved && 'is-unsaved',
-    soon && 'is-soon-row',
+    soon && 'is-soon-card',
     lifted && 'is-lifted',
     menu && 'list-item--menu',
     dropClass,
@@ -192,7 +192,7 @@
     box-shadow: none;
     color: inherit;
 
-    &:hover:not(.is-selected, .is-lifted, .is-soon-row) {
+    &:hover:not(.is-selected, .is-lifted, .is-soon-card) {
       background: var(--c-lirow-hover);
       box-shadow: none;
     }
@@ -228,8 +228,8 @@
       }
     }
 
-    &.is-soon-row {
-      @include soon-row('.list-item__lead, .list-item__name');
+    &.is-soon-card {
+      @include soon-card('.list-item__lead, .list-item__name');
     }
 
     &.is-lifted {
@@ -409,7 +409,7 @@
     border-radius: var(--radius-md);
     color: var(--c-text);
 
-    &:hover:not(.is-soon-row) {
+    &:hover:not(.is-soon-card) {
       background: var(--field-hover);
       box-shadow: none;
       color: var(--c-text-strong);

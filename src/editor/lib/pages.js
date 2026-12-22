@@ -60,7 +60,7 @@ export function pageSlugProblem(slug, files, except = []) {
     : '';
 }
 
-export function pageRows(files, routes = null) {
+export function pageCards(files, routes = null) {
   const built = (routes ?? getRoutes(contentFromFiles(files))).filter((r) => !r.unbuilt);
   const order = navOrder(files[HEADER] || {});
   return tableOf(files).pages.map(({ key: slug, pid }) => {
@@ -87,20 +87,20 @@ export function pageShowing(entries, path, was = null) {
   return pages.find(shows) || pages.find((e) => was?.pid && e.pid === was.pid) || pages[0];
 }
 
-export const tagOf = (row) =>
-  row.template ? { text: `per item · ${row.count ?? 0}`, warn: !row.count } : null;
+export const tagOf = (card) =>
+  card.template ? { text: `per item · ${card.count ?? 0}`, warn: !card.count } : null;
 
-export const entryFor = (pages, row) =>
+export const entryFor = (pages, card) =>
   pages.find((p) =>
-    row.itemTemplate
-      ? p.kind === 'item-template' && p.id === row.id
-      : row.synced
-        ? p.kind === 'synced' && p.id === row.id
-        : row.part
-          ? p.kind === 'part' && p.id === row.id
-          : row.template
-            ? p.template === row.id
-            : p.kind === 'page' && p.pid === row.id && !p.items,
+    card.itemTemplate
+      ? p.kind === 'item-template' && p.id === card.id
+      : card.synced
+        ? p.kind === 'synced' && p.id === card.id
+        : card.part
+          ? p.kind === 'part' && p.id === card.id
+          : card.template
+            ? p.template === card.id
+            : p.kind === 'page' && p.pid === card.id && !p.items,
   );
 
 export const entryShows = (entry, path) =>

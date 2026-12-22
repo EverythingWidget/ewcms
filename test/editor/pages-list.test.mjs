@@ -5,7 +5,7 @@ import {
   entryFor,
   linkPage,
   linksTo,
-  pageRows,
+  pageCards,
   tagOf,
   unlinkPage,
 } from '../../src/editor/lib/pages.js';
@@ -65,7 +65,7 @@ const files = (more = {}) =>
 
 test("one row per page, flat, in routes.json's order, each with its slug's path", () => {
   const f = files();
-  const rows = pageRows(f);
+  const rows = pageCards(f);
   assert.deepEqual(
     rows.map((r) => r.path),
     Object.keys(f['routes.json'].routes),
@@ -99,7 +99,7 @@ test("one row per page, flat, in routes.json's order, each with its slug's path"
 });
 
 test("a [param] row counts the pages it builds: none without items, or when its main widget can't decide", () => {
-  const count = (f) => pageRows(f).find((r) => r.template).count;
+  const count = (f) => pageCards(f).find((r) => r.template).count;
   assert.equal(count(files()), 1);
   assert.equal(count(files({ 'sources/people.json': { version: 1, items: [] } })), 0);
   const broken = files({
@@ -124,7 +124,7 @@ test("a row opens its page by id: the page's entry, a [param] page's entry, a si
     },
     { kind: 'part', id: 'header', title: 'Header' },
   ];
-  const rows = pageRows(files());
+  const rows = pageCards(files());
   const row = (slug) => rows.find((r) => r.slug === slug);
   assert.equal(entryFor(PAGES, row('home')).title, 'Home');
   assert.equal(entryFor(PAGES, row('photography/people')).title, 'People');
@@ -196,7 +196,7 @@ test('a page row shows the default language’s own slug when the page has one (
     ...routed({ home: page('pag-home', 'Home'), about: page('pag-abou', 'About') }),
     'lang/routes.json': { version: 1, slugs: { 'pag-abou': 'over-ons', 'pag-home': 'begin' } },
   };
-  const rows = pageRows(files);
+  const rows = pageCards(files);
   assert.equal(rows.find((r) => r.id === 'pag-abou').path, '/over-ons/');
   assert.equal(rows.find((r) => r.id === 'pag-home').path, '/');
   assert.equal(slugOfPage(files, 'pag-abou'), 'over-ons');

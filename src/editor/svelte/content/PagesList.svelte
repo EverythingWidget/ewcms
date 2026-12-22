@@ -18,7 +18,7 @@
   } from '../../../render/content/files.js';
   import { syncedUsesLabel } from '../../lib/page-entries.js';
   import { syncedCopyOf } from '../../overlay/layout-ops.js';
-  import { entryFor, entryShows, linksTo, pageRows, tagOf } from '../../lib/pages.js';
+  import { entryFor, entryShows, linksTo, pageCards, tagOf } from '../../lib/pages.js';
   import { pathOfId } from '../../../render/content/routes.js';
   import { plural } from '../../lib/format.js';
   import { syncedOp, templatesOp } from '../../lib/source.js';
@@ -60,24 +60,24 @@
   let list = $state();
 
   const files = $derived(live.files);
-  const cards = $derived(pageRows(files, live.routes));
+  const cards = $derived(pageCards(files, live.routes));
 
-  function show(row) {
-    const entry = entryFor(ui.pages, row);
+  function show(card) {
+    const entry = entryFor(ui.pages, card);
     if (entry) actions.pickTarget(entry);
   }
-  function open(row) {
-    show(row);
+  function open(card) {
+    show(card);
     if (ui.panel !== 'pages') actions.setPanel('pages');
     setMode('edit');
   }
-  function pick(row) {
-    sel = row.id;
-    if (row.part && !row.itemTemplate) return open(row);
-    show(row);
+  function pick(card) {
+    sel = card.id;
+    if (card.part && !card.itemTemplate) return open(card);
+    show(card);
   }
-  const isActive = (row) => entryShows(entryFor(ui.pages, row), ui.path);
-  const onclick = (e, row) => (e.detail === 0 ? open(row) : pick(row));
+  const isActive = (card) => entryShows(entryFor(ui.pages, card), ui.path);
+  const onclick = (e, card) => (e.detail === 0 ? open(card) : pick(card));
 
   // drag only reorders: routes.json's order, never a URL
   const ld = listDrag({
@@ -112,87 +112,87 @@
     return drag.over ? (rest[drag.over.to]?.id ?? null) : (cards[drag.j + 1]?.id ?? null);
   });
 
-  const usersOf = (row) =>
+  const usersOf = (card) =>
     Object.keys(files).filter(
-      (f) => f !== templateFile(row.id) && usesOf(files[f]).templates.has(row.id),
+      (f) => f !== templateFile(card.id) && usesOf(files[f]).templates.has(card.id),
     );
-  const heavyOf = (row) =>
-    !row.itemTemplate &&
-    !row.synced &&
-    (row.template || linksTo(files, row.id, pageFileOf(row.id)) > 0);
-  const others = (row) =>
-    linksTo(files, row.id, pageFileOf(row.id)) - linksTo({ [HEADER]: files[HEADER] }, row.id);
-  async function ask(row) {
-    asking = row.id;
+  const heavyOf = (card) =>
+    !card.itemTemplate &&
+    !card.synced &&
+    (card.template || linksTo(files, card.id, pageFileOf(card.id)) > 0);
+  const others = (card) =>
+    linksTo(files, card.id, pageFileOf(card.id)) - linksTo({ [HEADER]: files[HEADER] }, card.id);
+  async function ask(card) {
+    asking = card.id;
     redirectTo = GONE;
     await tick();
     root?.querySelector('.pages-list__ask .pages-list__ask-btns > :first-child')?.focus();
   }
-  const redirectOptions = (row) => [
+  const redirectOptions = (card) => [
     ...ui.pages
-      .filter((p) => p.kind === 'page' && !p.items && p.path !== '/404/' && p.path !== row.path)
+      .filter((p) => p.kind === 'page' && !p.items && p.path !== '/404/' && p.path !== card.path)
       .map((p) => ({ value: p.path, label: p.title, hint: p.path })),
     { value: GONE, label: '404 page (no redirect, the page is gone)' },
   ];
-  async function remove(row, heavy) {
-    if (row.itemTemplate) return removeTemplate(row);
-    if (row.synced) return removeSynced(row);
+  async function remove(card, heavy) {
+    if (card.itemTemplate) return removeTemplate(card);
+    if (card.synced) return removeSynced(card);
     const redirect = heavy && redirectTo !== GONE ? redirectTo : null;
     busy = true;
-    await actions.pagesOp({ op: 'delete', id: row.id, redirect });
+    await actions.pagesOp({ op: 'delete', id: card.id, redirect });
     busy = false;
     asking = '';
   }
-  async function duplicate(row) {
+  async function duplicate(card) {
     busy = true;
-    const res = await actions.pagesOp({ op: 'duplicate', id: row.id });
+    const res = await actions.pagesOp({ op: 'duplicate', id: card.id });
     busy = false;
-    if (res) toast(`“${row.title}” duplicated: ${pathOfId(res.slug)}`, { kind: 'ok' });
+    if (res) toast(`“${card.title}” duplicated: ${pathOfId(res.slug)}`, { kind: 'ok' });
   }
-  async function removeTemplate(row) {
-    const file = templateFile(row.id);
+  async function removeTemplate(card) {
+    const file = templateFile(card.id);
     if (live.store.dirtyFiles().includes(file)) {
       toast('Save or undo its unsaved changes first', { kind: 'error', files: [file] });
       return void (asking = '');
     }
     busy = true;
     try {
-      const res = await templatesOp({ op: 'delete', id: row.id });
-      if (ui.target?.kind === 'item-template' && ui.target.id === row.id)
+      const res = await templatesOp({ op: 'delete', id: card.id });
+      if (ui.target?.kind === 'item-template' && ui.target.id === card.id)
         actions.pickTarget(ui.pages.find((p) => p.kind === 'page' && p.path === '/'));
       live.store.files({}, res.removed);
-      toast(`Template “${row.title}” deleted`, { kind: 'ok', files: res.removed });
+      toast(`Template “${card.title}” deleted`, { kind: 'ok', files: res.removed });
     } catch (err) {
       toast(err.message, { kind: 'error', timeout: 0 });
     }
     busy = false;
     asking = '';
   }
-  async function removeSynced(row) {
-    const file = syncedFile(row.id);
+  async function removeSynced(card) {
+    const file = syncedFile(card.id);
     if (live.store.dirtyFiles().includes(file)) {
       toast('Save or undo its unsaved changes first', { kind: 'error', files: [file] });
       return void (asking = '');
     }
     busy = true;
     try {
-      const res = await syncedOp({ op: 'delete', id: row.id });
-      if (ui.target?.kind === 'synced' && ui.target.id === row.id)
+      const res = await syncedOp({ op: 'delete', id: card.id });
+      if (ui.target?.kind === 'synced' && ui.target.id === card.id)
         actions.pickTarget(ui.pages.find((p) => p.kind === 'page' && p.path === '/'));
       live.store.files({}, res.removed);
-      toast(`Synced section “${row.title}” deleted`, { kind: 'ok', files: res.removed });
+      toast(`Synced section “${card.title}” deleted`, { kind: 'ok', files: res.removed });
     } catch (err) {
       toast(err.message, { kind: 'error', timeout: 0 });
     }
     busy = false;
     asking = '';
   }
-  async function duplicateSynced(row) {
+  async function duplicateSynced(card) {
     busy = true;
     try {
-      const res = await syncedOp({ op: 'add', data: syncedCopyOf(files[syncedFile(row.id)]) });
+      const res = await syncedOp({ op: 'add', data: syncedCopyOf(files[syncedFile(card.id)]) });
       live.store.files({ [res.file]: res.data });
-      toast(`“${row.title}” duplicated: “${res.data.name}”`, { kind: 'ok' });
+      toast(`“${card.title}” duplicated: “${res.data.name}”`, { kind: 'ok' });
     } catch (err) {
       toast(err.message, { kind: 'error', timeout: 0 });
     }

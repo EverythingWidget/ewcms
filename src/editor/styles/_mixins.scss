@@ -22,7 +22,7 @@
   background: var(--c-warning);
 }
 
-@mixin soon-row($faint) {
+@mixin soon-card($faint) {
   box-shadow: none;
 
   &,

@@ -7,7 +7,7 @@ import { routed } from '../helpers/routed.mjs';
 import { tempDir } from '../helpers/temp-dir.mjs';
 import { cleanup, document, load, loadModule, window } from '../helpers/dom.mjs';
 import { paramPage } from '../helpers/test-layout.mjs';
-import { pageRows } from '../../src/editor/lib/pages.js';
+import { pageCards } from '../../src/editor/lib/pages.js';
 import { buildRoutes, getRoutes, sitemapXml } from '../../src/render/content/routes.js';
 import { contentFromFiles } from '../../src/render/content/files.js';
 import { checkContent, routeChecks } from '../../src/render/check/validate.js';
@@ -34,8 +34,8 @@ const files = (more = {}) =>
     ...more,
   });
 
-test('pageRows passes enabled through: only a page with "enabled": false is not enabled', () => {
-  const rows = pageRows(files({ about: page('pag-abou', 'About', { enabled: false }) }));
+test('pageCards passes enabled through: only a page with "enabled": false is not enabled', () => {
+  const rows = pageCards(files({ about: page('pag-abou', 'About', { enabled: false }) }));
   const by = Object.fromEntries(rows.map((r) => [r.id, r.enabled]));
   assert.equal(by['pag-abou'], false);
   assert.equal(by['pag-home'], true);

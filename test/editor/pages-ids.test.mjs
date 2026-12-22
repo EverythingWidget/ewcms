@@ -7,7 +7,7 @@ import { isRootFile } from '../../src/render/content/files.js';
 import { readContentDir, loadContent } from '../../src/cli/content.mjs';
 import { getRoutes } from '../../src/render/content/routes.js';
 import { pageEntries } from '../../src/editor/lib/page-entries.js';
-import { pageRows } from '../../src/editor/lib/pages.js';
+import { pageCards } from '../../src/editor/lib/pages.js';
 import { routed } from '../helpers/routed.mjs';
 import { tempDir } from '../helpers/temp-dir.mjs';
 import { pidAt } from '../helpers/page-ids.mjs';
@@ -74,7 +74,7 @@ test("renaming a slug keeps the page: same id and file, the menu's link, and it 
   const at = getRoutes(content).find((x) => x.pid === 'pag-abou');
   assert.equal(at.path, '/studio/about/');
   const files = readContentDir(root);
-  const row = pageRows(files).find((x) => x.id === 'pag-abou');
+  const row = pageCards(files).find((x) => x.id === 'pag-abou');
   assert.deepEqual([row.slug, row.path, row.linked], ['studio/about', '/studio/about/', true]);
   const entry = pageEntries(files, getRoutes(contentOf(files))).find((e) => e.pid === 'pag-abou');
   assert.equal(entry.path, '/studio/about/');
