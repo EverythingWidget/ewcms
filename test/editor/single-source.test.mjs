@@ -667,3 +667,62 @@ test('only the data layer commits, pushes, fetches or rebases in the editor', ()
     assert.doesNotMatch(src, /\b(execFile|spawn|exec)(Sync)?\(\s*['"]git['"]/, f);
   }
 });
+
+const stripGlobalStyles = (css) => css.replace(/:global\([^)]*\)/g, '');
+
+const cardProblems = (source) => {
+  const m = markup(source);
+  const css = stripGlobalStyles(styles(source));
+  const out = [];
+  for (const re of [
+    /class="(?:[^"]*\s)?card(?:--[\w-]+|__[\w-]+)?(?:\s|")/,
+    /class=\{\[[^\]]*['"]card(?:--[\w-]+|__[\w-]+)?['"]/,
+    /class:card(?:--[\w-]+|__[\w-]+)?(?![\w-])/,
+    /\bdata-card=/,
+  ]) {
+    if (re.test(m)) out.push(`markup ${re}`);
+  }
+  if (/\.card(?:--[\w-]+|__[\w-]+)?(?![\w-])/.test(css)) out.push('style .card');
+  return out;
+};
+
+const listItemProblems = (source) => {
+  const m = markup(source);
+  const css = stripGlobalStyles(styles(source));
+  const out = [];
+  for (const re of [
+    /class="(?:[^"]*\s)?list-item(?:--[\w-]+|__[\w-]+)?(?:\s|")/,
+    /class=\{\[[^\]]*['"]list-item(?:--[\w-]+|__[\w-]+)?['"]/,
+    /class:list-item(?:--[\w-]+|__[\w-]+)?(?![\w-])/,
+  ]) {
+    if (re.test(m)) out.push(`markup ${re}`);
+  }
+  if (/\.list-item(?:--[\w-]+|__[\w-]+)?(?![\w-])/.test(css)) out.push('style .list-item');
+  return out;
+};
+
+test('#317: no hand-built .card markup or styles outside Card.svelte', () => {
+  const problems = [];
+  for (const { name, text } of SOURCES) {
+    if (name === 'controls/Card.svelte') continue;
+    for (const p of cardProblems(text)) problems.push(`${name}: ${p}`);
+  }
+  assert.deepEqual(problems, []);
+  assert.ok(cardProblems('<div class="card"><div class="card__bar">Title</div></div>').length > 0);
+  assert.ok(cardProblems("<div class={['card', 'is-selected']}>Item</div>").length > 0);
+  assert.ok(cardProblems('<style>.card { padding: 8px; }</style>').length > 0);
+  assert.deepEqual(cardProblems('<style>:global(.card.page-card) { opacity: 0.5; }</style>'), []);
+});
+
+test('#317: no hand-built .list-item markup or styles outside ListItem.svelte', () => {
+  const problems = [];
+  for (const { name, text } of SOURCES) {
+    if (name === 'controls/ListItem.svelte') continue;
+    for (const p of listItemProblems(text)) problems.push(`${name}: ${p}`);
+  }
+  assert.deepEqual(problems, []);
+  assert.ok(listItemProblems('<div class="list-item"><span class="list-item__name">Row</span></div>').length > 0);
+  assert.ok(listItemProblems("<div class={['list-item', selected && 'is-selected']}>Row</div>").length > 0);
+  assert.ok(listItemProblems('<style>.list-item { gap: 8px; }</style>').length > 0);
+  assert.deepEqual(listItemProblems('<style>:global(.list-item) { gap: 8px; }</style>'), []);
+});

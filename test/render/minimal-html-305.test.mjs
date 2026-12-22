@@ -5,7 +5,8 @@ import { loadContent } from '../../src/cli/content.mjs';
 import { buildRoutes } from '../../src/render/content/routes.js';
 import { newSection, newWidget, renderSections } from '../../src/render/layout/index.js';
 import { setEditable } from '../../src/render/helpers.js';
-import { SITE_A, withImage } from '../fixtures/index.mjs';
+import { renderRoute } from '../../src/render/render.js';
+import { SITE_A, SITE_B, withImage } from '../fixtures/index.mjs';
 
 const base = withImage(loadContent(SITE_A));
 const { routes } = buildRoutes(base);
@@ -225,4 +226,78 @@ test('#305: site template list items are their own grid and keep details clip la
   assert.ok(summary.querySelector(':scope > .wgt[data-tw="wdg-sum1"]'));
   assert.ok(summary.querySelector(':scope > .wgt.li__toggle[data-tw="wdg-opn1"]'));
   assert.ok(detailsIn.querySelector(':scope > .wgt[data-tw="wdg-body"]'));
+});
+
+const SINGLE_CHILD_DIV_ALLOW = {
+  wgt: 'widget grid root directly inside section holding placement and motion attributes',
+  list__items: 'list track container holding one or more list items',
+  text: 'rich-text container holding one or more block elements',
+  header__right: 'header right-side action slot aligning toggle, CTA, and language controls',
+  mmenu: 'phone menu overlay backdrop wrapping the dropdown or drawer panel',
+};
+
+const redundantDivWrappers = (doc, usedAllow = new Set()) => {
+  const problems = [];
+  for (const div of doc.querySelectorAll('div')) {
+    if (div.attributes.length === 0) {
+      problems.push(`bare <div> wrapping ${div.children.length} element(s)`);
+      continue;
+    }
+    const parent = div.parentElement;
+    if (
+      parent?.tagName === 'SECTION' &&
+      parent.classList.contains('sec') &&
+      !div.classList.contains('wgt') &&
+      !div.classList.contains('sec__bg') &&
+      div.querySelector('.wgt')
+    ) {
+      problems.push(`extra wrapper <div class="${div.className}"> between section.sec and .wgt`);
+      continue;
+    }
+    const hasDirectText = [...div.childNodes].some(
+      (n) => n.nodeType === 3 && n.textContent.trim().length > 0,
+    );
+    if (!hasDirectText && div.children.length === 1) {
+      const matched = Object.keys(SINGLE_CHILD_DIV_ALLOW).find((cls) => div.classList.contains(cls));
+      if (matched) usedAllow.add(matched);
+      else
+        problems.push(
+          `unallowlisted single-child wrapper <div class="${div.className}"> > <${div.children[0].tagName.toLowerCase()}>`,
+        );
+    }
+  }
+  return problems;
+};
+
+test('#317: rendered SITE_A and SITE_B pages have no bare or unallowlisted single-child wrapper divs', () => {
+  const usedAllow = new Set();
+  const problems = [];
+  for (const [siteName, dir] of [
+    ['SITE_A', SITE_A],
+    ['SITE_B', SITE_B],
+  ]) {
+    const content = loadContent(dir);
+    const { routes: siteRoutes } = buildRoutes(content);
+    assert.ok(siteRoutes.length > 0, `${siteName} has no routes`);
+    for (const route of siteRoutes) {
+      const { body } = renderRoute(route, content);
+      for (const issue of redundantDivWrappers(docOf(body), usedAllow))
+        problems.push(`${siteName} ${route.path}: ${issue}`);
+    }
+  }
+  assert.deepEqual(problems, []);
+  for (const [cls, reason] of Object.entries(SINGLE_CHILD_DIV_ALLOW)) {
+    assert.ok(typeof reason === 'string' && reason.trim(), `${cls}: needs a one-line reason`);
+    assert.ok(usedAllow.has(cls), `${cls}: stale SINGLE_CHILD_DIV_ALLOW entry`);
+  }
+});
+
+test('#317: redundant wrapper check catches bare single-child divs and section-to-widget wrappers', () => {
+  assert.ok(redundantDivWrappers(docOf('<div><p>Hello</p></div>')).length > 0);
+  assert.ok(redundantDivWrappers(docOf('<div class="extra-wrap"><p>Hello</p></div>')).length > 0);
+  assert.ok(
+    redundantDivWrappers(
+      docOf('<section class="sec"><div class="wrap"><div class="wgt"></div></div></section>'),
+    ).length > 0,
+  );
 });
