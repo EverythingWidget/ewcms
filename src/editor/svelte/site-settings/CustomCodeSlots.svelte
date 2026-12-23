@@ -1,5 +1,5 @@
 <script>
-  import Card from '../controls/Card.svelte';
+  import ListItem from '../controls/ListItem.svelte';
   import Hint from '../controls/Hint.svelte';
   import Form from '../fields/Form.svelte';
   import { customCodeFormSchema } from '../../forms/panels.js';
@@ -46,7 +46,7 @@
   function card() {
     if (!open) return null;
     const wrap = document.querySelector(`[data-custom-code-slot="${CSS.escape(slotId(open))}"]`);
-    return wrap?.querySelector('.card') || wrap;
+    return wrap?.querySelector('.list-item') || wrap;
   }
 
   const title = $derived(open ? SLOT_LABELS[open] : '');
@@ -59,8 +59,7 @@
 <ul class="custom-code-slots">
   {#each SITE_SLOTS as slot (slot)}
     <li data-custom-code-slot={slotId(slot)}>
-      <Card
-        as="div"
+      <ListItem
         icon="code"
         name={SLOT_LABELS[slot]}
         meta={customCodeMeta(live.get(SITE, `/customCode/${slot}`))}
@@ -122,11 +121,11 @@
     list-style: none;
   }
 
-  .custom-code-slots :global(.card) {
+  .custom-code-slots :global(.list-item) {
     background: var(--c-code-card);
   }
 
-  .custom-code-slots :global(.card.is-selected) {
+  .custom-code-slots :global(.list-item.is-selected) {
     background: var(--c-list-item-sel);
     box-shadow: none;
   }

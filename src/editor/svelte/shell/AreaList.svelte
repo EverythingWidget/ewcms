@@ -1,5 +1,5 @@
 <script>
-  import Card from '../controls/Card.svelte';
+  import ListItem from '../controls/ListItem.svelte';
   import { GROUPS, menuOf, opensIn } from '../../areas.js';
   import { applyPlace, parseAt } from '../state/at.js';
   import { ui } from '../state/ui.svelte.js';
@@ -69,8 +69,8 @@
 
 {#snippet card(area)}
   {@const dlg = opensIn(area) === 'dialog'}
-  <Card
-    as="div"
+  <ListItem
+    tone="area"
     icon={area.icon}
     name={area.label}
     meta={area.subtitle(counts)}

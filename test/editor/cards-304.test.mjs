@@ -202,7 +202,7 @@ test('page cards, template cards, header menu cards and area list cards sit insi
   const areaTarget = fresh();
   area.mount(area.Component, { target: areaTarget, props: { live, actions } });
   area.flushSync();
-  const areaCards = [...areaTarget.querySelectorAll('ul .card')];
+  const areaCards = [...areaTarget.querySelectorAll('ul .list-item')];
   assert.ok(areaCards.length > 0);
   for (const c of areaCards) {
     assert.equal(c.parentElement.tagName, 'LI');
@@ -213,7 +213,7 @@ test('page cards, template cards, header menu cards and area list cards sit insi
   const slotsTarget = fresh();
   slots.mount(slots.Component, { target: slotsTarget, props: { live, hint: 'Custom' } });
   slots.flushSync();
-  const slotCards = [...slotsTarget.querySelectorAll('.custom-code-slots .card')];
+  const slotCards = [...slotsTarget.querySelectorAll('.custom-code-slots .list-item')];
   assert.ok(slotCards.length > 0);
   for (const c of slotCards) {
     assert.equal(c.parentElement.tagName, 'LI');

@@ -134,7 +134,6 @@ kbd {
 
 .field__label::after,
 .pane__head::after,
-.card--entry .card__name::after,
 .list-item:not(:has(.list-item__grip)) .list-item__name::after {
   @include unsaved-dot;
   content: '';
@@ -155,7 +154,6 @@ kbd {
 
 .field.is-unsaved .field__label::after,
 .pane__head.is-unsaved::after,
-.card--entry.is-unsaved .card__name::after,
 .list-item.is-unsaved:not(:has(.list-item__grip)) .list-item__name::after {
   visibility: visible;
 }
