@@ -109,16 +109,17 @@ for (const def of [...BUILTIN_WIDGETS, ...TEMPLATE_WIDGETS]) {
         def.type === 'text' ? ['content', 'layout', 'gap'] : ['content', 'layout'],
       );
       const content = schema.tabs[0].fields;
-      const flat = content.flatMap((f) => (f.list ? f.items.flat() : [f]));
+      assert.ok(content.some((f) => f.slot === 'lead'));
+      const flat = content.filter((f) => !f.slot).flatMap((f) => (f.list ? f.items.flat() : [f]));
       const gotConfig = content
-        .filter((f) => f.pointer.startsWith('/config/'))
+        .filter((f) => String(f.pointer || '').startsWith('/config/'))
         .map((f) => f.pointer);
       const root = `/sections/${data.sections[0].id}/widgets/${widget.id}`;
       assert.deepEqual(
         gotConfig,
         shownConfig.map(([ptr]) => ptr.slice(root.length)),
       );
-      const gotFields = flat.filter((f) => !f.pointer.startsWith('/config/'));
+      const gotFields = flat.filter((f) => !String(f.pointer || '').startsWith('/config/'));
       const wantFields = shownFields.filter((f) => f.type !== 'rich');
       assert.deepEqual(
         gotFields.filter((f) => f.type !== 'rich').map((f) => [f.pointer, f.label, f.type]),

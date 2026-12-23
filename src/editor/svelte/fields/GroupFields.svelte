@@ -31,7 +31,6 @@
     sourceIds,
     onsource,
     bindings = null,
-    lead,
     oncommit = undefined,
     slots = {},
     context = {},
@@ -154,7 +153,9 @@
         (c.type === 'source' || c.type === 'link' || c.options || c.type === 'boolean'),
     ) ?? [],
   );
-  const settings = $derived(g.config ? fromConfig : g.fields.filter((f) => f.setting));
+  const settings = $derived(
+    g.config ? fromConfig : g.fields.filter((f) => f.setting && (!f.slot || slots[f.slot])),
+  );
   const theme = $derived(live.get(THEME, '') || {});
   const page = $derived(live.current(g.file));
   const sectionRoleColors = $derived(
@@ -294,8 +295,11 @@
 {/snippet}
 
 {#snippet option(c)}
-  {@const value = live.get(g.file, c.ptr)}
-  {#if c.type === 'source'}
+  {#if c.slot}
+    {@render slots[c.slot]?.()}
+  {:else}
+    {@const value = live.get(g.file, c.ptr)}
+    {#if c.type === 'source'}
     <SourceField
       store={live.store}
       mode="source"
@@ -332,13 +336,13 @@
       unsaved={live.changed(g.file, c.ptr)}
       onvalue={(v) => setConfig(c, v)}
     />
+    {/if}
   {/if}
 {/snippet}
 
 <div class="group-fields">
-  {@render lead?.()}
-  {#each settings as c (c.ptr)}{@render option(c)}{/each}
-  {#if (lead || settings.length) && fields.length}<hr class="group-fields__line" />{/if}
+  {#each settings as c (c.edit ?? c.ptr)}{@render option(c)}{/each}
+  {#if settings.length && fields.length}<hr class="group-fields__line" />{/if}
   {#each runsOf(fields) as run (run.list?.edit ?? run.fields[0].edit)}
     {#if run.fields}
       {@const halves = pairedHalves(run.fields)}

@@ -34,7 +34,19 @@
   }
 
   function sourceBox(el) {
-    return el ? headEl(el).getBoundingClientRect() : null;
+    if (!el) return null;
+    const card = el.getBoundingClientRect();
+    const head = headEl(el);
+    if (head === el) return card;
+    const h = head.getBoundingClientRect();
+    return {
+      left: card.left,
+      right: card.right,
+      width: card.width,
+      top: h.top,
+      bottom: h.bottom,
+      height: h.height,
+    };
   }
 
   function draw() {

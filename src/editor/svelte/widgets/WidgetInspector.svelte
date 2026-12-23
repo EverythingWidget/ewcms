@@ -164,7 +164,6 @@
     customTabs={itemTpl ? ['content'] : []}
     group={{ id: g.id, type: g.type, widget: g.widget }}
     bindings={sourced ? bindings : null}
-    lead={showLead || type.hint ? lead : undefined}
     context={{
       widget,
       shown: placeShown,
@@ -174,7 +173,11 @@
       id: g.id,
       file: g.file,
     }}
-    slots={{ link: linkSlot, layer: layerSlot }}
+    slots={{
+      ...(showLead || type.hint ? { lead } : {}),
+      link: linkSlot,
+      layer: layerSlot,
+    }}
   >
     {#snippet children(open)}
       {#if itemTpl && open === 'content'}

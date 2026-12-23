@@ -25,7 +25,6 @@
     customTabs = [],
     group = {},
     bindings = null,
-    lead = undefined,
     label = undefined,
     icon = undefined,
     iconTitle = '',
@@ -99,7 +98,7 @@
   {@const tabFieldList = fieldsFor(tabId)}
   {@const tabGroup = { ...group, file, fields: tabFieldList, base }}
   {@const isCustom = tabs.length > 0 && customTabs.includes(tabId)}
-  {@const hasLoop = !isCustom && (tabFieldList.length > 0 || !!lead)}
+  {@const hasLoop = !isCustom && tabFieldList.length > 0}
   {#if hasLoop}<GroupFields
       g={tabGroup}
       {live}
@@ -107,7 +106,6 @@
       {sourceIds}
       {onsource}
       {bindings}
-      {lead}
       {slots}
       {context}
       oncommit={onsave}
