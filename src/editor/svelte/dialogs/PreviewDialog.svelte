@@ -113,8 +113,13 @@
         bind:value={query}
       />
       {#if step}
-        <Hint flush class="preview-dialog__hint">
-          <i class="fa-solid fa-filter" aria-hidden="true"></i>
+        <Hint
+          flush
+          class="preview-dialog__hint"
+          --hint-color="var(--c-widget-accent)"
+          --hint-gap="var(--space-1)"
+        >
+          <i class="fa-solid fa-filter preview-dialog__filter" aria-hidden="true"></i>
           Only under [{params[step - 1]}] {picks[step - 1]} · {found} of {total}
         </Hint>
       {/if}
@@ -157,13 +162,8 @@
     height: var(--size-control);
   }
 
-  :global(.preview-dialog__hint) {
-    @include row(var(--space-1));
-    color: var(--c-widget-accent);
-
-    i {
-      font-size: var(--fs-2xs);
-    }
+  .preview-dialog__filter {
+    font-size: var(--fs-2xs);
   }
 
   .preview-dialog__list {

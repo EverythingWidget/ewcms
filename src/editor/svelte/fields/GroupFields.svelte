@@ -190,7 +190,7 @@
   {:else if f.type === 'heading'}
     <p class="group-fields__heading">{f.label}</p>
   {:else if f.type === 'hint'}
-    <Hint class={f.class}>{f.text}</Hint>
+    <Hint class={f.class} --hint-margin={f.hintMargin}>{f.text}</Hint>
   {:else if f.write === 'template-missing'}
     <MissingField
       edit={f.edit}
@@ -424,7 +424,6 @@
 <div class="group-fields">
   {#each leadSlots as c (c.edit)}{@render slots[c.slot]?.()}{/each}
   {#each settings as c (c.ptr)}{@render option(c)}{/each}
-  {#if (leadSlots.length || settings.length) && fields.length}<hr class="group-fields__line" />{/if}
   {#each runsOf(fields) as run (run.list?.edit ?? run.fields[0].edit)}
     {#if run.fields}
       {@const halves = pairedHalves(run.fields)}
@@ -491,11 +490,5 @@
     font-size: var(--fs-md);
     font-weight: var(--fw-medium);
     line-height: var(--lh-16);
-  }
-
-  .group-fields__line {
-    margin: var(--space-1) 0;
-    border: 0;
-    border-top: 1px solid transparent;
   }
 </style>

@@ -623,7 +623,7 @@
     @include row(var(--space-2));
     @include muted;
     @include ellipsis;
-    color: var(--c-text-quiet);
+    color: var(--field-label-color, var(--c-text-quiet));
     --switch-margin-start: auto;
 
     &:has(:global(.field__inherit)) {

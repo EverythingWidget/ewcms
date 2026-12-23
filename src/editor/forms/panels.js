@@ -719,6 +719,7 @@ export function widgetSourceFormSchema({
           type: 'hint',
           text: hint.text,
           class: ['widget-source__hint', hint.warn && 'is-warn'],
+          hintMargin: 'calc(-1 * var(--space-2)) 0 0',
         });
     }
   }

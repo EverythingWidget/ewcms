@@ -49,10 +49,12 @@
 <div class="template-widget-fields">
   <Hint
     flush
+    clip
     class={[
       'template-widget-fields__size',
       sizes[w.id] < MIN_TEXT_PX && 'template-widget-fields__size--warn',
     ]}
+    --hint-color={sizes[w.id] < MIN_TEXT_PX ? 'var(--c-warning)' : undefined}
     data-text-size={w.id}
   >
     {sizeLine(sizes[w.id]) || 'No text in the preview'}
@@ -91,17 +93,6 @@
   .template-widget-fields {
     @include stack(var(--space-3));
     align-content: start;
-  }
-
-  :global(.template-widget-fields__size) {
-    overflow: hidden;
-    height: 16px;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  }
-
-  :global(.template-widget-fields__size--warn) {
-    color: var(--c-warning);
   }
 
   .template-widget-fields__template {

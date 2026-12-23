@@ -408,7 +408,7 @@ kbd {
   height: var(--size-label);
   box-sizing: border-box;
   @include muted;
-  color: var(--c-text-quiet);
+  color: var(--field-label-color, var(--c-text-quiet));
   line-height: var(--lh-16);
   transition: color var(--dur-fast);
 }

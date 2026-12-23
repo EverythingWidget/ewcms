@@ -43,7 +43,12 @@
   </div>
   {#if error || note}
     <div class="slug-field__note-wrap" transition:grow>
-      <Hint flush class={['slug-field__note', error && 'is-error']}>{error || note}</Hint>
+      <Hint
+        flush
+        clip
+        class={['slug-field__note', error && 'is-error']}
+        --hint-color={error ? 'var(--c-danger)' : undefined}>{error || note}</Hint
+      >
     </div>
   {/if}
 </Field>
@@ -81,13 +86,5 @@
 
   .slug-field__note-wrap {
     display: flow-root;
-  }
-
-  :global(.slug-field__note) {
-    @include ellipsis;
-  }
-
-  :global(.slug-field__note.is-error) {
-    color: var(--c-danger);
   }
 </style>
