@@ -13,101 +13,148 @@
       "id": "elements",
       "label": "Elements",
       "fields": [
-        { "slot": "titleHead" },
         {
-          "file": "site.json",
-          "pointer": "/name",
+          "type": "collapsible",
           "label": "Site name",
-          "type": "text"
+          "key": "header:title",
+          "fields": [
+            {
+              "file": "site.json",
+              "pointer": "/name",
+              "label": "Site name",
+              "type": "text"
+            }
+          ]
         },
-        { "slot": "logoHead" },
         {
-          "file": "header.json",
-          "pointer": "/logo",
+          "type": "collapsible",
           "label": "Logo",
-          "type": "image",
-          "omitEmpty": true
-        },
-        { "slot": "ctaHead" },
-        {
-          "file": "header.json",
-          "pointer": "/cta/show",
-          "label": "Show the CTA button",
-          "type": "boolean"
-        },
-        {
-          "file": "header.json",
-          "pointer": "/cta/label",
-          "label": "Label",
-          "type": "text",
-          "omitEmpty": true
-        },
-        {
-          "file": "header.json",
-          "pointer": "/cta/link",
-          "label": "Link",
-          "type": "link",
-          "write": "cta-link"
-        },
-        {
-          "file": "header.json",
-          "pointer": "/cta/style",
-          "label": "Style",
-          "type": "seg",
-          "unset": "primary",
-          "options": [
-            ["primary", "Primary"],
-            ["secondary", "Secondary"],
-            ["tertiary", "Tertiary"]
-          ]
-        },
-        { "slot": "socialHead" },
-        {
-          "file": "header.json",
-          "pointer": "/socialIcons",
-          "label": "Show social icons",
-          "type": "boolean",
-          "unset": false
-        },
-        { "slot": "socialList" },
-        { "slot": "phoneHead" },
-        {
-          "file": "header.json",
-          "pointer": "/phoneToggle/mode",
-          "label": "Phone menu button",
-          "type": "seg",
-          "write": "phone-toggle",
-          "options": [
-            ["icon", "Icon"],
-            ["text", "Text"]
+          "key": "header:logo",
+          "fields": [
+            {
+              "file": "header.json",
+              "pointer": "/logo",
+              "label": "Logo",
+              "type": "image",
+              "omitEmpty": true
+            }
           ]
         },
         {
-          "file": "header.json",
-          "pointer": "/phoneToggle/icon",
-          "label": "Icon",
-          "type": "seg",
-          "write": "phone-toggle",
-          "options": [
-            ["hamburger", "Hamburger"],
-            ["lines", "Two lines"],
-            ["plus", "Plus"],
-            ["chevron", "Arrow"]
+          "type": "collapsible",
+          "label": "CTA button",
+          "key": "header:cta",
+          "fields": [
+            {
+              "file": "header.json",
+              "pointer": "/cta/show",
+              "label": "Show the CTA button",
+              "type": "boolean"
+            },
+            {
+              "file": "header.json",
+              "pointer": "/cta/label",
+              "label": "Label",
+              "type": "text",
+              "omitEmpty": true
+            },
+            {
+              "file": "header.json",
+              "pointer": "/cta/link",
+              "label": "Link",
+              "type": "link",
+              "write": "cta-link"
+            },
+            {
+              "file": "header.json",
+              "pointer": "/cta/style",
+              "label": "Style",
+              "type": "seg",
+              "unset": "primary",
+              "options": [
+                ["primary", "Primary"],
+                ["secondary", "Secondary"],
+                ["tertiary", "Tertiary"]
+              ]
+            }
           ]
         },
         {
-          "file": "header.json",
-          "pointer": "/phoneToggle/style",
-          "label": "Button style",
-          "type": "seg",
-          "write": "phone-toggle",
-          "options": [
-            ["minimal", "Minimal"],
-            ["square", "Square"],
-            ["circle", "Circle"]
+          "type": "collapsible",
+          "label": "Social icons",
+          "key": "header:social",
+          "fields": [
+            {
+              "file": "header.json",
+              "pointer": "/socialIcons",
+              "label": "Show social icons",
+              "type": "boolean",
+              "unset": false
+            },
+            { "slot": "socialList" }
           ]
         },
-        { "slot": "phoneLabels" }
+        {
+          "type": "collapsible",
+          "label": "Phone menu",
+          "key": "header:labels",
+          "fields": [
+            {
+              "file": "header.json",
+              "pointer": "/phoneToggle/mode",
+              "label": "Phone menu button",
+              "type": "seg",
+              "write": "phone-toggle",
+              "options": [
+                ["icon", "Icon"],
+                ["text", "Text"]
+              ]
+            },
+            {
+              "file": "header.json",
+              "pointer": "/phoneToggle/icon",
+              "label": "Icon",
+              "type": "seg",
+              "write": "phone-toggle",
+              "options": [
+                ["hamburger", "Hamburger"],
+                ["lines", "Two lines"],
+                ["plus", "Plus"],
+                ["chevron", "Arrow"]
+              ]
+            },
+            {
+              "file": "header.json",
+              "pointer": "/phoneToggle/style",
+              "label": "Button style",
+              "type": "seg",
+              "write": "phone-toggle",
+              "options": [
+                ["minimal", "Minimal"],
+                ["square", "Square"],
+                ["circle", "Circle"]
+              ]
+            },
+            {
+              "file": "strings.json",
+              "pointer": "/header/menu",
+              "label": "Menu button (phones)",
+              "type": "text",
+              "placeholder": "Menu",
+              "omitEmpty": true,
+              "when": { "file": "header.json", "pointer": "/phoneToggle/mode", "is": "text" }
+            },
+            {
+              "file": "strings.json",
+              "pointer": "/header/close",
+              "label": "Close button (phones)",
+              "type": "text",
+              "placeholder": "Close",
+              "omitEmpty": true,
+              "when": { "file": "header.json", "pointer": "/phoneToggle/mode", "is": "text" }
+            }
+          ]
+        }
       ]
     },
     {

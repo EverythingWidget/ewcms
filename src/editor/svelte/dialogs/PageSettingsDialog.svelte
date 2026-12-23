@@ -72,9 +72,7 @@
   {bridge}
   name="pageSettings"
   transient
-  slots={file && !template
-    ? { slug: pageSlug, previews: seoPreviews, advanced: advancedHead, noindexHint: noindexHint }
-    : {}}
+  slots={file && !template ? { slug: pageSlug, previews: seoPreviews } : {}}
 />
 
 {#snippet pageSlug()}
@@ -82,10 +80,4 @@
 {/snippet}
 {#snippet seoPreviews()}
   <SeoSection {live} {file} actions={editor} part="previews" />
-{/snippet}
-{#snippet advancedHead()}
-  <h4 class="page-settings__advanced">Advanced</h4>
-{/snippet}
-{#snippet noindexHint()}
-  <SeoSection {live} {file} actions={editor} part="hint" />
 {/snippet}

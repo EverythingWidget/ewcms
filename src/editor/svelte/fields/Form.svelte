@@ -66,10 +66,20 @@
   function loopField(f) {
     const fieldFile = f.file || file;
     const root = f.file && f.file !== file ? '' : base;
-    const ptr = f.ptr || (f.slot ? root : root + (f.pointer === '/' ? '' : f.pointer || ''));
-    const edit = f.edit || (f.slot ? fieldFile + '#slot:' + f.slot : fieldFile + '#' + ptr);
+    const primitive = f.type === 'heading' || f.type === 'hint' || f.type === 'collapsible';
+    const ptr =
+      f.ptr || (f.slot || primitive ? root : root + (f.pointer === '/' ? '' : f.pointer || ''));
+    const edit =
+      f.edit ||
+      (f.slot
+        ? fieldFile + '#slot:' + f.slot
+        : primitive
+          ? fieldFile + '#' + f.type + ':' + (f.label || f.text || '')
+          : fieldFile + '#' + ptr);
     const at = { ...f, file: fieldFile, ptr, edit };
-    return f.list ? { ...at, items: (f.items || []).map((subs) => subs.map(loopField)) } : at;
+    if (f.list) return { ...at, items: (f.items || []).map((subs) => subs.map(loopField)) };
+    if (f.type === 'collapsible') return { ...at, fields: (f.fields || []).map(loopField) };
+    return at;
   }
 
   function fieldsFor(tabId) {

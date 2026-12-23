@@ -15,6 +15,7 @@ import widgetLayoutSchema from './widget-layout.form.schema.json';
 
 export const FORM_SCHEMA_SUFFIX = '.form.schema.json';
 export const FORM_SURFACES = Object.freeze(['inline', 'popup', 'dialog']);
+export const FORM_PRIMITIVES = Object.freeze(['heading', 'hint', 'collapsible']);
 
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
@@ -23,9 +24,14 @@ export function formTabs(schema) {
   return tabs.length >= 2 ? tabs : [];
 }
 
+const flattenFields = (fields) =>
+  (fields || []).flatMap((f) =>
+    f?.type === 'collapsible' ? [f, ...flattenFields(f.fields)] : [f],
+  );
+
 export function formFields(schema) {
   const tabs = Array.isArray(schema?.tabs) ? schema.tabs : [];
-  return [...(schema?.fields || []), ...tabs.flatMap((t) => t?.fields || [])];
+  return flattenFields([...(schema?.fields || []), ...tabs.flatMap((t) => t?.fields || [])]);
 }
 
 export function normalizeFormSchema(schema) {
@@ -48,6 +54,23 @@ export function formSchemaProblems(schema, where = 'form schema') {
   const field = (f, at) => {
     if (!isObj(f)) return out.push(where + ': ' + at + ' must be a field (an object)');
     if (typeof f.slot === 'string' && f.slot) return;
+    if (f.type === 'heading') {
+      if (typeof f.label !== 'string' || !f.label)
+        out.push(where + ': ' + at + ' heading needs a "label"');
+      return;
+    }
+    if (f.type === 'hint') {
+      if (typeof f.text !== 'string' || !f.text)
+        out.push(where + ': ' + at + ' hint needs a "text"');
+      return;
+    }
+    if (f.type === 'collapsible') {
+      if (typeof f.label !== 'string' || !f.label)
+        out.push(where + ': ' + at + ' collapsible needs a "label"');
+      if (!Array.isArray(f.fields)) out.push(where + ': ' + at + ' collapsible needs "fields"');
+      else f.fields.forEach((s, i) => field(s, at + ' field ' + (i + 1)));
+      return;
+    }
     if (typeof f.pointer !== 'string' || !f.pointer.startsWith('/'))
       out.push(where + ': ' + at + ' needs a "pointer" (a JSON pointer, "/...")');
     if (f.list) {
