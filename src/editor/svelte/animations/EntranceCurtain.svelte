@@ -4,7 +4,7 @@
   import Form from '../fields/Form.svelte';
   import { curtainFormSchema } from '../../forms/panels.js';
   import EntranceCurtainTimeline from './EntranceCurtainTimeline.svelte';
-  import EasePicker from './EasePicker.svelte';
+  import DurationEaseField from './DurationEaseField.svelte';
   import { ui } from '../state/ui.svelte.js';
   import { CURTAIN, CURTAIN_ROWS, TOTAL_MAX, curtainEdits } from './entrance-curtain.js';
   import { ANIMATIONS } from '../../../render/content/files.js';
@@ -101,29 +101,20 @@
             unsaved={changed(row.pair + '/duration') || changed(ease)}
             class={!individual && 'is-ease-inactive'}
           >
-            <div class="field__pair">
-              <Field
-                bare
-                type="number"
-                label="{row.label}: duration"
-                min={0}
-                max={TOTAL_MAX}
-                step={0.05}
-                value={value(row.pair + '/duration')}
-                help="curtainSteps"
-                helpButton={false}
-                onvalue={(v) => edit.setField(row.pair.slice(1) + '/duration', v)}
-              />
-              <EasePicker
-                {gsap}
-                value={individual ? edit.get(edit.base + ease) || shared : shared}
-                compact
-                title={individual
-                  ? ''
-                  : 'Not in effect — shared ease is active. Pick an ease to switch to per-step.'}
-                onpick={(v) => edit.setStepEase(ease, v)}
-              />
-            </div>
+            <DurationEaseField
+              {gsap}
+              label={row.label}
+              duration={value(row.pair + '/duration')}
+              ease={individual ? edit.get(edit.base + ease) || shared : shared}
+              max={TOTAL_MAX}
+              step={0.05}
+              help="curtainSteps"
+              easeTitle={individual
+                ? ''
+                : 'Not in effect — shared ease is active. Pick an ease to switch to per-step.'}
+              onduration={(v) => edit.setField(row.pair.slice(1) + '/duration', v)}
+              onease={(v) => edit.setStepEase(ease, v)}
+            />
           </Field>
         {:else}
           <Field label={row.label} unsaved={changed(row.rel)}>

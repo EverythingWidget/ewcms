@@ -1,5 +1,5 @@
 <script>
-  import EasePicker from './EasePicker.svelte';
+  import DurationEaseField from './DurationEaseField.svelte';
   import Field from '../fields/Field.svelte';
   import { ANIMATIONS } from '../../../render/content/files.js';
   import InfoHelp from '../controls/InfoHelp.svelte';
@@ -26,20 +26,16 @@
 <h3 class="pane__head">Page fade <InfoHelp label="About Page fade" help="pageFade" /></h3>
 {#each ROWS as [step, label] (step)}
   <Field {label} unsaved={changed(step)}>
-    <div class="field__pair">
-      <Field
-        bare
-        type="number"
-        label="{label}: duration"
-        min={0}
-        max={MAX}
-        step={0.05}
-        value={get(step, 'duration')}
-        help="pageFade"
-        helpButton={false}
-        onvalue={(v) => set(step, 'duration', v)}
-      />
-      <EasePicker {gsap} value={get(step, 'ease')} compact onpick={(v) => set(step, 'ease', v)} />
-    </div>
+    <DurationEaseField
+      {gsap}
+      {label}
+      duration={get(step, 'duration')}
+      ease={get(step, 'ease')}
+      max={MAX}
+      step={0.05}
+      help="pageFade"
+      onduration={(v) => set(step, 'duration', v)}
+      onease={(v) => set(step, 'ease', v)}
+    />
   </Field>
 {/each}

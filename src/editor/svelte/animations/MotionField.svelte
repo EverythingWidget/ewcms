@@ -1,6 +1,7 @@
 <script>
   import Field from '../fields/Field.svelte';
   import EasePicker from './EasePicker.svelte';
+  import DurationEaseField from './DurationEaseField.svelte';
   import { formatValue } from './motion.js';
   import SegmentedControl from '../controls/SegmentedControl.svelte';
 
@@ -34,24 +35,17 @@
     readValue={formatValue(def, value)}
     {actions}
   >
-    <div class="field__pair">
-      <Field
-        bare
-        type="number"
-        label="{def.label}: duration"
-        value={value[0]}
-        min={def.min ?? 0}
-        max={def.max}
-        step={def.step ?? 1}
-        onvalue={(v) => onvalue(def.paths[0], v)}
-      />
-      <EasePicker
-        {gsap}
-        value={value[1] ?? 'none'}
-        compact
-        onpick={(v) => onvalue(def.paths[1], v)}
-      />
-    </div>
+    <DurationEaseField
+      {gsap}
+      label={def.label}
+      duration={value[0]}
+      ease={value[1] ?? 'none'}
+      min={def.min ?? 0}
+      max={def.max}
+      step={def.step ?? 1}
+      onduration={(v) => onvalue(def.paths[0], v)}
+      onease={(v) => onvalue(def.paths[1], v)}
+    />
   </Field>
 {:else if def.kind === 'text'}
   <Field
