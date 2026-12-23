@@ -6,9 +6,7 @@
 
 // Colours are not here: they are content/theme.json's palette and role colors (Theme › Color;
 // ewcms src/render/theme/colors.js), the roles --color-* and smart colours --smart-* the engine
-// reads. The old names (--fg, --bg, --muted, --brand, …) still work as aliases of those roles in
-// a site's own CSS; don't set them here: they colour nothing of the engine (ewcms check warns).
-// Left here: what is fixed by design.
+// reads. Left here: what is fixed by design.
 @use 'site-core/tokens' as *;
 
 :root {

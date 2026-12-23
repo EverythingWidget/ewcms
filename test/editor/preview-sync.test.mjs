@@ -136,7 +136,8 @@ test('the preview connecting: the theme and the look are put on it, and the edit
   const { store, bridge, document, overlay } = setup();
   store.set(THEME, '/color', { brand: '#cc2020' });
   bridge.emit('connect');
-  assert.match(document.getElementById('theme-vars').textContent, /--brand:\s*#cc2020/);
+  assert.match(document.getElementById('theme-vars').textContent, /--palette-4:\s*#cc2020/);
+  assert.doesNotMatch(document.getElementById('theme-vars').textContent, /--brand:/);
   assert.equal(ui.previewVersion, 1);
   assert.ok(overlay.calls.includes('attach'));
   assert.equal(bridge.called('clicksChanged').length, 1);
@@ -147,7 +148,8 @@ test('a theme edit changes the preview in place and goes no further: no text or 
   const before = view.innerHTML;
   store.set(THEME, '/color', { brand: '#2050cc' });
   await settle();
-  assert.match(document.getElementById('theme-vars').textContent, /--brand:\s*#2050cc/);
+  assert.match(document.getElementById('theme-vars').textContent, /--palette-4:\s*#2050cc/);
+  assert.doesNotMatch(document.getElementById('theme-vars').textContent, /--brand:/);
   assert.deepEqual(drafts, [[THEME]]);
   assert.deepEqual(bridge.called('applyTexts'), []);
   assert.deepEqual(bridge.called('applyCurtain'), []);

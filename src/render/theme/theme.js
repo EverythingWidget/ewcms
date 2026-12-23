@@ -25,7 +25,7 @@ export const schemeValue = (v) =>
 export const isScheme = (v) => SCHEMES.includes(schemeValue(v));
 
 export const COLOR_KEYS = [
-  ['brand', 'the brand color (--brand)'],
+  ['brand', 'the brand color (palette slot 4)'],
   ['themeColor', "the browser's theme-color meta"],
   ['scheme', "the browser's color-scheme meta"],
 ];
@@ -45,13 +45,7 @@ export const schemeOf = (theme) => {
 };
 
 export function themeVarList(theme, fonts) {
-  const brand = brandOf(theme);
-  return [
-    ...(brand ? [['--brand', brand]] : []),
-    ...paletteVarList(theme),
-    ...typeVarList(theme, fonts),
-    ...layoutVarList(theme),
-  ];
+  return [...paletteVarList(theme), ...typeVarList(theme, fonts), ...layoutVarList(theme)];
 }
 
 export const themeVars = (theme, fonts) =>
@@ -59,7 +53,7 @@ export const themeVars = (theme, fonts) =>
     .map(([name, value]) => `${name}: ${value}`)
     .join('; ');
 
-export const THEME_VARS = ['--brand', ...PALETTE_VARS, ...TYPE_VARS, ...LAYOUT_VARS];
+export const THEME_VARS = [...PALETTE_VARS, ...TYPE_VARS, ...LAYOUT_VARS];
 
 const THEME_KEYS = ['palette', 'roleColors', 'roleColorsName', 'color', 'typography', 'layout', 'header'];
 

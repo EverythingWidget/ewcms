@@ -163,9 +163,3 @@ Button text is under 4.5:1 on the button color (glass and transparent: on the se
 
 The button's shape, type and blur are tokens in `theme/tokens.scss` (`--btn-radius`,
 `--btn-backdrop`, …), not colors.
-
-## Old names
-
-`--bg`, `--fg`, `--muted`, `--faint`, `--brand`, `--line`, `--header-fill` and the other old color
-tokens are aliases of the roles above, for old site CSS only. Use the roles in new CSS, and don't
-set the old names in `theme/tokens.scss`: they color nothing of the engine (`ewcms check` warns).
