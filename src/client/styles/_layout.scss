@@ -125,9 +125,12 @@
 
 @mixin fill {
   &:is(figure) {
-    height: 100%;
     max-width: none;
-    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, 1fr);
+
+    &:has(figcaption) {
+      grid-template-rows: minmax(0, 1fr) auto;
+    }
   }
   img,
   video {
@@ -144,6 +147,10 @@
 .wgt--image:not(.wgt--auto, .wgt--aspect) {
   overflow: hidden;
   @include fill;
+
+  &:is(figure) {
+    height: 100%;
+  }
 }
 
 .wgt--placed {
