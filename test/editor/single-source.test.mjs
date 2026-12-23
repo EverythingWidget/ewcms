@@ -252,7 +252,6 @@ test('every <Switch> has a name: a label or labelledby', () => {
     'controls/Button.svelte': 'the primitive: its root is the native button',
     'controls/ResetArrow.svelte': 'the shared reset arrow: its root is the native button',
     'content/PageCard.svelte': 'the page card: its open button and grip',
-    'animations/AnimLibrary.svelte': 'animations section, later pass',
     'widgets/WidgetCard.svelte': 'widget card (.widget-card), out of scope',
     'controls/Tabs.svelte': 'inner parts of the tab list',
     'controls/SegmentedControl.svelte': 'inner segment options',
