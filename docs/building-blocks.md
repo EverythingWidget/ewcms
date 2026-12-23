@@ -148,7 +148,11 @@ and stylelint do not already hold:
   <Button variant="primary" label="Publish" onclick={publish} />
   <Button variant="ghost" icon="trash" aria-label="Remove" onclick={remove} />
   ```
-- **A duration plus compact ease pair**: `animations/DurationEaseField.svelte`. The bare number `Field` and the compact `EasePicker` in one `.field__pair`, placed inside the row's `Field`. `<DurationEaseField {gsap} label="Fade in" duration={d} ease={e} max={5} step={0.05} onduration={setDuration} onease={setEase} />`. Used by `MotionField` (pair), `EntranceFade` and `EntranceCurtain`.
+- **A duration plus compact ease pair**: `animations/DurationEaseField.svelte`. The bare number `Field` and the compact `EasePicker` in one `.field__pair`, placed inside the row's `Field`. Used by `MotionField` (pair), `EntranceFade` and `EntranceCurtain`.
+  ```svelte
+  <script>import DurationEaseField from './animations/DurationEaseField.svelte';</script>
+  <DurationEaseField {gsap} label="Fade in" duration={d} ease={e} max={5} step={0.05} onduration={setDuration} onease={setEase} />
+  ```
 - **An inline delete confirm**: `ConfirmRow.svelte`. Message, optional `body` snippet (used by `PagesList` for redirect fields), Cancel + danger action `Button`, and automatic focus on Cancel when mounted. Use it for every inline delete/remove confirmation instead of hand-written confirm markup.
   ```svelte
   <script>import ConfirmRow from './controls/ConfirmRow.svelte';</script>
