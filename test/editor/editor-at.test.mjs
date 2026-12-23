@@ -290,7 +290,7 @@ test('Site settings is a dialog over the place: form=site-settings/<tab>, the de
   assert.equal(seo.surface, 'dialog');
   assert.deepEqual(
     seo.tabs.map((t) => t.id),
-    ['general', 'seo', 'forms', 'redirects', 'images', 'cookies', 'custom-code'],
+    ['general', 'seo', 'forms', 'social', 'redirects', 'images', 'cookies', 'custom-code'],
   );
   assert.equal(seo.tab, 'seo');
   assert.equal(hostOf(seo), null, 'no screen of its own');
