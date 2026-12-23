@@ -47,10 +47,7 @@
 
   const theme = () => live.get(THEME, '') || {};
 
-  const TYPE_FIELDS = [
-    ['min', 'Min (px)'],
-    ['max', 'Max (px)'],
-  ];
+
   const ownKey = $derived(JSON.stringify(typeOf(theme())));
   let themeType = $state(structuredClone(TYPE_SCALE));
   $effect(() => {
@@ -212,11 +209,43 @@
 
   const WEIGHT_OPTIONS = TYPE_WEIGHTS.map((w) => [w, String(w)]);
   const CASE_OPTIONS = TYPE_CASES.map((c) => [c, c[0].toUpperCase() + c.slice(1)]);
-  const BODY_FIELDS = [
-    ['size', 'Size (px)'],
-    ['line', 'Line height'],
-    ['letterSpacing', 'Letter spacing'],
+  const WEIGHT_FIELD = { key: 'weight', label: 'Weight', type: 'seg', options: WEIGHT_OPTIONS };
+  const caseField = (fallback) => ({
+    key: 'case',
+    label: 'Case',
+    type: 'select',
+    options: CASE_OPTIONS,
+    placeholder: (v) => v || fallback,
+  });
+  const CONTROL_TEXT_FIELDS = [
+    { key: 'size', label: 'Size (px)', type: 'number', min: 1, step: 1, empty: true, half: true },
+    { key: 'letterSpacing', label: 'Letter spacing', type: 'number', step: 0.01, empty: true, half: true },
   ];
+  const CONTROL_LOOK_FIELDS = [WEIGHT_FIELD, caseField('Uppercase')];
+  const LINE_SIZE_FIELDS = [
+    { key: 'min', label: 'Min (px)', type: 'number', min: 1, step: 1, empty: true, half: true, resetDetail: (v) => v },
+    { key: 'max', label: 'Max (px)', type: 'number', min: 1, step: 1, empty: true, half: true, resetDetail: (v) => v },
+  ];
+  const LINE_SPACING_FIELDS = [
+    { key: 'line', label: 'Line height', type: 'number', min: 0.05, step: 0.05, empty: true, half: true, resetDetail: (v) => v },
+    {
+      key: 'letterSpacing',
+      label: 'Letter spacing',
+      type: 'number',
+      step: 0.01,
+      empty: true,
+      half: true,
+      placeholder: (v) => v || '',
+      resetDetail: (v) => v || 'the theme’s',
+    },
+  ];
+  const LINE_LOOK_FIELDS = [WEIGHT_FIELD, caseField('None')];
+  const BODY_SCALE_FIELDS = [
+    { key: 'size', label: 'Size (px)', type: 'number', step: 1, empty: true },
+    { key: 'line', label: 'Line height', type: 'number', step: 0.05, empty: true },
+    { key: 'letterSpacing', label: 'Letter spacing', type: 'number', step: 0.01, empty: true },
+  ];
+  const BODY_LOOK_FIELDS = [WEIGHT_FIELD];
   const DEFAULT_WEIGHT = {
     title: 400,
     heading: 400,
@@ -257,7 +286,16 @@
       letterSpacing: bodySpacing || 'normal',
     };
   });
-  const lookValue = (k, key) => live.get(THEME, `/typography/${k}/${key}`);
+  const typeValue = (group, key) => live.get(THEME, `/typography/${group}/${key}`);
+  const typeReset = (group, key, detail) => {
+    const value = typeValue(group, key);
+    return {
+      on: key === 'case' ? !!value : value != null,
+      label: 'Use the theme’s',
+      title: detail !== undefined ? `Use the theme’s (${detail})` : 'Use the theme’s',
+      run: () => setType(group, key, undefined),
+    };
+  };
 
   function setType(k, key, value) {
     if (key === 'font' || key === 'case') {
@@ -298,7 +336,6 @@
       font: firstFamily(css.getPropertyValue('--btn-font')) || roleFontName('body'),
     };
   });
-  const buttonText = (key) => live.get(THEME, `/typography/buttons/${key}`);
 
   let themeNav = $state({});
   $effect(() => {
@@ -318,7 +355,6 @@
       case: textCase ? textCase[0].toUpperCase() + textCase.slice(1) : 'Uppercase',
     };
   });
-  const navText = (key) => live.get(THEME, `/typography/nav/${key}`);
 
   const contained = $derived.by(() => {
     return containedOf(theme());
@@ -434,76 +470,10 @@
           <div class="theme-panel__buttons">
             <p class="theme-panel__style-name">Navigation text</p>
             <div class="fields">
-              <Field
-                edit="{THEME}#/typography/nav/size"
-                label="Size (px)"
-                type="number"
-                min={1}
-                step={1}
-                empty
-                half
-                placeholder={themeNav.size ?? ''}
-                value={navText('size')}
-                unsaved={live.changed(THEME, '/typography/nav/size')}
-                reset={{
-                  on: navText('size') != null,
-                  label: 'Use the theme’s',
-                  title: 'Use the theme’s',
-                  run: () => setType('nav', 'size', undefined),
-                }}
-                onvalue={(value) => setType('nav', 'size', value)}
-              />
-              <Field
-                edit="{THEME}#/typography/nav/letterSpacing"
-                label="Letter spacing"
-                type="number"
-                step={0.01}
-                empty
-                half
-                placeholder={themeNav.letterSpacing ?? ''}
-                value={navText('letterSpacing')}
-                unsaved={live.changed(THEME, '/typography/nav/letterSpacing')}
-                reset={{
-                  on: navText('letterSpacing') != null,
-                  label: 'Use the theme’s',
-                  title: 'Use the theme’s',
-                  run: () => setType('nav', 'letterSpacing', undefined),
-                }}
-                onvalue={(value) => setType('nav', 'letterSpacing', value)}
-              />
+              {@render typeFields('nav', CONTROL_TEXT_FIELDS, themeNav)}
             </div>
             <div class="theme-panel__look">
-              <Field
-                edit="{THEME}#/typography/nav/weight"
-                label="Weight"
-                type="seg"
-                options={WEIGHT_OPTIONS}
-                value={navText('weight') ?? themeNav.weight}
-                unsaved={live.changed(THEME, '/typography/nav/weight')}
-                reset={{
-                  on: navText('weight') != null,
-                  label: 'Use the theme’s',
-                  title: 'Use the theme’s',
-                  run: () => setType('nav', 'weight', undefined),
-                }}
-                onvalue={(value) => setType('nav', 'weight', value)}
-              />
-              <Field
-                edit="{THEME}#/typography/nav/case"
-                label="Case"
-                type="select"
-                options={CASE_OPTIONS}
-                placeholder={themeNav.case || 'Uppercase'}
-                value={navText('case')}
-                unsaved={live.changed(THEME, '/typography/nav/case')}
-                reset={{
-                  on: !!navText('case'),
-                  label: 'Use the theme’s',
-                  title: 'Use the theme’s',
-                  run: () => setType('nav', 'case', undefined),
-                }}
-                onvalue={(value) => setType('nav', 'case', value)}
-              />
+              {@render typeFields('nav', CONTROL_LOOK_FIELDS, themeNav)}
             </div>
             <Hint>Navigation shape is in Theme › Layout.</Hint>
           </div>
@@ -519,114 +489,18 @@
                   />
                 </p>
                 <div class="fields">
-                  {#each TYPE_FIELDS as [key, label] (key)}
-                    <Field
-                      edit="{THEME}#/typography/{k}/{key}"
-                      {label}
-                      type="number"
-                      min={1}
-                      step={1}
-                      half
-                      empty
-                      placeholder={String(themeType[k][key])}
-                      value={live.get(THEME, `/typography/${k}/${key}`)}
-                      unsaved={live.changed(THEME, `/typography/${k}/${key}`)}
-                      reset={{
-                        on: live.get(THEME, `/typography/${k}/${key}`) != null,
-                        label: 'Use the theme’s',
-                        title: `Use the theme’s (${themeType[k][key]})`,
-                        run: () => setType(k, key, undefined),
-                      }}
-                      help="typeStyle"
-                      helpPart={k}
-                      helpButton={false}
-                      onvalue={(value) => setType(k, key, value)}
-                    />
-                  {/each}
+                  {@render typeFields(k, LINE_SIZE_FIELDS, themeType[k], k)}
                 </div>
                 <div class="fields theme-panel__spacing">
-                  <Field
-                    edit="{THEME}#/typography/{k}/line"
-                    label="Line height"
-                    type="number"
-                    min={0.05}
-                    step={0.05}
-                    empty
-                    half
-                    placeholder={String(themeType[k].line)}
-                    value={live.get(THEME, `/typography/${k}/line`)}
-                    unsaved={live.changed(THEME, `/typography/${k}/line`)}
-                    reset={{
-                      on: live.get(THEME, `/typography/${k}/line`) != null,
-                      label: 'Use the theme’s',
-                      title: `Use the theme’s (${themeType[k].line})`,
-                      run: () => setType(k, 'line', undefined),
-                    }}
-                    help="typeStyle"
-                    helpPart={k}
-                    helpButton={false}
-                    onvalue={(value) => setType(k, 'line', value)}
-                  />
-                  <Field
-                    edit="{THEME}#/typography/{k}/letterSpacing"
-                    label="Letter spacing"
-                    type="number"
-                    step={0.01}
-                    empty
-                    half
-                    placeholder={themeLook[k]?.letterSpacing || ''}
-                    value={lookValue(k, 'letterSpacing')}
-                    unsaved={live.changed(THEME, `/typography/${k}/letterSpacing`)}
-                    reset={{
-                      on: lookValue(k, 'letterSpacing') != null,
-                      label: 'Use the theme’s',
-                      title: `Use the theme’s (${themeLook[k]?.letterSpacing || 'the theme’s'})`,
-                      run: () => setType(k, 'letterSpacing', undefined),
-                    }}
-                    help="typeStyle"
-                    helpPart={k}
-                    helpButton={false}
-                    onvalue={(value) => setType(k, 'letterSpacing', value)}
-                  />
+                  {@render typeFields(
+                    k,
+                    LINE_SPACING_FIELDS,
+                    { line: themeType[k].line, letterSpacing: themeLook[k]?.letterSpacing },
+                    k,
+                  )}
                 </div>
                 <div class="theme-panel__look">
-                  <Field
-                    edit="{THEME}#/typography/{k}/weight"
-                    label="Weight"
-                    type="seg"
-                    options={WEIGHT_OPTIONS}
-                    value={lookValue(k, 'weight') ?? themeLook[k]?.weight}
-                    unsaved={live.changed(THEME, `/typography/${k}/weight`)}
-                    reset={{
-                      on: lookValue(k, 'weight') != null,
-                      label: 'Use the theme’s',
-                      title: 'Use the theme’s',
-                      run: () => setType(k, 'weight', undefined),
-                    }}
-                    help="typeStyle"
-                    helpPart={k}
-                    helpButton={false}
-                    onvalue={(value) => setType(k, 'weight', value)}
-                  />
-                  <Field
-                    edit="{THEME}#/typography/{k}/case"
-                    label="Case"
-                    type="select"
-                    options={CASE_OPTIONS}
-                    placeholder={themeLook[k]?.case || 'None'}
-                    value={lookValue(k, 'case')}
-                    unsaved={live.changed(THEME, `/typography/${k}/case`)}
-                    reset={{
-                      on: !!lookValue(k, 'case'),
-                      label: 'Use the theme’s',
-                      title: 'Use the theme’s',
-                      run: () => setType(k, 'case', undefined),
-                    }}
-                    help="typeStyle"
-                    helpPart={k}
-                    helpButton={false}
-                    onvalue={(value) => setType(k, 'case', value)}
-                  />
+                  {@render typeFields(k, LINE_LOOK_FIELDS, themeLook[k], k)}
                 </div>
                 <div class="theme-panel__style-font">
                   <Field
@@ -637,14 +511,14 @@
                     options={fontOptions}
                     placeholder={styleFontPlaceholder(k)}
                     disabled={!fontOptions.length}
-                    value={live.get(THEME, `/typography/${k}/font`)}
+                    value={typeValue(k, 'font')}
                     unsaved={live.changed(THEME, `/typography/${k}/font`)}
                     help="typeStyle"
                     helpPart={k}
                     helpButton={false}
                     onvalue={(value) => setType(k, 'font', value)}
                   />
-                  {#if live.get(THEME, `/typography/${k}/font`)}
+                  {#if typeValue(k, 'font')}
                     <div class="theme-panel__font-reset" transition:expandClip>
                       <ResetArrow
                         title={styleFontPlaceholder(k)}
@@ -660,117 +534,19 @@
           <div class="style-row theme-panel__body">
             <p class="theme-panel__style-name">Body</p>
             <div class="theme-panel__scale">
-              {#each BODY_FIELDS as [key, label] (key)}
-                <Field
-                  edit="{THEME}#/typography/body/{key}"
-                  {label}
-                  type="number"
-                  step={key === 'letterSpacing' ? 0.01 : key === 'line' ? 0.05 : 1}
-                  empty
-                  placeholder={String(themeBody[key] ?? '')}
-                  value={live.get(THEME, `/typography/body/${key}`)}
-                  unsaved={live.changed(THEME, `/typography/body/${key}`)}
-                  reset={{
-                    on: live.get(THEME, `/typography/body/${key}`) != null,
-                    label: 'Use the theme’s',
-                    title: 'Use the theme’s',
-                    run: () => setType('body', key, undefined),
-                  }}
-                  onvalue={(value) => setType('body', key, value)}
-                />
-              {/each}
+              {@render typeFields('body', BODY_SCALE_FIELDS, themeBody)}
             </div>
             <div class="theme-panel__look">
-              <Field
-                edit="{THEME}#/typography/body/weight"
-                label="Weight"
-                type="seg"
-                options={WEIGHT_OPTIONS}
-                value={live.get(THEME, '/typography/body/weight') ?? themeBody.weight}
-                unsaved={live.changed(THEME, '/typography/body/weight')}
-                reset={{
-                  on: live.get(THEME, '/typography/body/weight') != null,
-                  label: 'Use the theme’s',
-                  title: 'Use the theme’s',
-                  run: () => setType('body', 'weight', undefined),
-                }}
-                onvalue={(value) => setType('body', 'weight', value)}
-              />
+              {@render typeFields('body', BODY_LOOK_FIELDS, themeBody)}
             </div>
           </div>
           <div class="theme-panel__buttons">
             <p class="theme-panel__style-name">Button text</p>
             <div class="fields">
-              <Field
-                edit="{THEME}#/typography/buttons/size"
-                label="Size (px)"
-                type="number"
-                min={1}
-                step={1}
-                empty
-                half
-                placeholder={themeButton.size ?? ''}
-                value={buttonText('size')}
-                unsaved={live.changed(THEME, '/typography/buttons/size')}
-                reset={{
-                  on: buttonText('size') != null,
-                  label: 'Use the theme’s',
-                  title: 'Use the theme’s',
-                  run: () => setType('buttons', 'size', undefined),
-                }}
-                onvalue={(value) => setType('buttons', 'size', value)}
-              />
-              <Field
-                edit="{THEME}#/typography/buttons/letterSpacing"
-                label="Letter spacing"
-                type="number"
-                step={0.01}
-                empty
-                half
-                placeholder={themeButton.letterSpacing ?? ''}
-                value={buttonText('letterSpacing')}
-                unsaved={live.changed(THEME, '/typography/buttons/letterSpacing')}
-                reset={{
-                  on: buttonText('letterSpacing') != null,
-                  label: 'Use the theme’s',
-                  title: 'Use the theme’s',
-                  run: () => setType('buttons', 'letterSpacing', undefined),
-                }}
-                onvalue={(value) => setType('buttons', 'letterSpacing', value)}
-              />
+              {@render typeFields('buttons', CONTROL_TEXT_FIELDS, themeButton)}
             </div>
             <div class="theme-panel__look">
-              <Field
-                edit="{THEME}#/typography/buttons/weight"
-                label="Weight"
-                type="seg"
-                options={WEIGHT_OPTIONS}
-                value={buttonText('weight') ?? themeButton.weight}
-                unsaved={live.changed(THEME, '/typography/buttons/weight')}
-                reset={{
-                  on: buttonText('weight') != null,
-                  label: 'Use the theme’s',
-                  title: 'Use the theme’s',
-                  run: () => setType('buttons', 'weight', undefined),
-                }}
-                onvalue={(value) => setType('buttons', 'weight', value)}
-              />
-              <Field
-                edit="{THEME}#/typography/buttons/case"
-                label="Case"
-                type="select"
-                options={CASE_OPTIONS}
-                placeholder={themeButton.case || 'Uppercase'}
-                value={buttonText('case')}
-                unsaved={live.changed(THEME, '/typography/buttons/case')}
-                reset={{
-                  on: !!buttonText('case'),
-                  label: 'Use the theme’s',
-                  title: 'Use the theme’s',
-                  run: () => setType('buttons', 'case', undefined),
-                }}
-                onvalue={(value) => setType('buttons', 'case', value)}
-              />
+              {@render typeFields('buttons', CONTROL_LOOK_FIELDS, themeButton)}
             </div>
             <div class="theme-panel__style-font">
               <Field
@@ -783,11 +559,11 @@
                   ? themeButton.font || 'The theme’s font'
                   : 'The theme has none'}
                 disabled={!fontOptions.length}
-                value={buttonText('font')}
+                value={typeValue('buttons', 'font')}
                 unsaved={live.changed(THEME, '/typography/buttons/font')}
                 onvalue={(value) => setType('buttons', 'font', value)}
               />
-              {#if buttonText('font')}
+              {#if typeValue('buttons', 'font')}
                 <div class="theme-panel__font-reset" transition:expandClip>
                   <ResetArrow
                     title="Use the theme’s"
@@ -805,6 +581,29 @@
   {/if}
 </section>
 
+{#snippet typeFields(group, fields, defaults, helpPart = '')}
+  {#each fields as field (field.key)}
+    {@const fallback = defaults?.[field.key]}
+    <Field
+      edit="{THEME}#/typography/{group}/{field.key}"
+      label={field.label}
+      type={field.type}
+      min={field.min}
+      step={field.step}
+      empty={field.empty}
+      half={field.half}
+      options={field.options}
+      placeholder={field.placeholder ? field.placeholder(fallback) : String(fallback ?? '')}
+      value={field.type === 'seg' ? (typeValue(group, field.key) ?? fallback) : typeValue(group, field.key)}
+      unsaved={live.changed(THEME, `/typography/${group}/${field.key}`)}
+      reset={typeReset(group, field.key, field.resetDetail?.(fallback))}
+      help={helpPart ? 'typeStyle' : ''}
+      {helpPart}
+      helpButton={!helpPart}
+      onvalue={(value) => setType(group, field.key, value)}
+    />
+  {/each}
+{/snippet}
 {#snippet layoutWidths()}
   <ul class="theme-panel__widths" aria-label="Contained width at common window sizes">
     {#each WINDOWS as w (w)}
