@@ -265,7 +265,8 @@ test('every <Switch> has a name: a label or labelledby', () => {
     'fields/ColorElement.svelte':
       'swatches, custom well, opacity stepper, field reset, fold header — colour wells / inner field chrome',
     'fields/ColorSlot.svelte': 'the colour well / picker thumb',
-    'fields/Field.svelte': 'reset, image thumb, and number steppers — inner Field chrome',
+    'fields/ImageField.svelte': 'the image thumb — inner Field chrome',
+    'fields/NumberStepper.svelte': 'the number steppers — inner Field chrome',
     'fields/RichField.svelte':
       'compact 28x28 rich-text toolbar icon buttons and inline link bar Apply button',
     'fields/RoleColorsPicker.svelte': 'the role list items of the radio group, picker cells',

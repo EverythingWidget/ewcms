@@ -49,7 +49,7 @@
     {/if}
   </button>
   <span class="image-field__info">
-    {#if inner && !bare}<span class="image-field__label">{label}</span>{/if}
+    {#if inner && !bare}<span class="image-field__caption">{label}</span>{/if}
     <span
       class="image-field__name"
       title={own ? imageName(own, imageKeys(media)) : undefined}
@@ -145,13 +145,13 @@
     line-height: var(--lh-16);
   }
 
-  .image-field__label {
+  .image-field__caption {
     @include row(var(--space-2));
     @include muted;
     color: var(--c-text-quiet);
   }
 
-  .image-field__label,
+  .image-field__caption,
   .image-field__name,
   .image-field__meta {
     @include ellipsis;
