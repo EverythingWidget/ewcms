@@ -1,6 +1,7 @@
 <script>
   import { onMount, tick } from 'svelte';
   import Dropdown from './Dropdown.svelte';
+  import Input from './Input.svelte';
   import { nextOption } from './dropdown-nav.js';
 
   let {
@@ -190,7 +191,7 @@
 {#snippet header()}
   <label class="select__search">
     <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-    <input
+    <Input
       type="text"
       class="select__input"
       placeholder={search}
@@ -199,7 +200,7 @@
       aria-activedescendant={active >= 0 ? optionId(active) : undefined}
       autocomplete="off"
       spellcheck="false"
-      bind:this={input}
+      bind:element={input}
       bind:value={query}
       oninput={onsearch}
       {onkeydown}
@@ -303,7 +304,7 @@
     cursor: text;
   }
 
-  .select__input {
+  .select__search :global(.select__input) {
     flex: 1;
     min-width: 0;
     padding: 0;

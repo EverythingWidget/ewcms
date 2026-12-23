@@ -13,6 +13,7 @@
   import { plural } from '../../lib/format.js';
   import { defaultMessage, groupOfName } from '../../lib/publish-list.js';
   import Hint from '../controls/Hint.svelte';
+  import Switch from '../controls/Switch.svelte';
 
   let { live, actions } = $props();
 
@@ -138,10 +139,19 @@
 
     {#if !published}
       {#if dirty.length}
-        <label class="publish-dialog__save">
-          <input type="checkbox" bind:checked={saveFirst} onchange={onSaveFirst} />
-          Save my {plural(edits, 'unsaved edit')} first and include {edits === 1 ? 'it' : 'them'}
-        </label>
+        <div class="publish-dialog__save">
+          <Switch
+            checked={saveFirst}
+            labelledby="publish-dialog-save-label"
+            onchange={(on) => {
+              saveFirst = on;
+              onSaveFirst();
+            }}
+          />
+          <span id="publish-dialog-save-label"
+            >Save my {plural(edits, 'unsaved edit')} first and include {edits === 1 ? 'it' : 'them'}</span
+          >
+        </div>
       {/if}
       {#if toCommit}<PubFiles files={listed} />{/if}
       {#if pub.ahead}
@@ -231,11 +241,6 @@
     border-radius: var(--radius-lg);
     background: var(--amber-300-a08);
     box-shadow: inset 0 0 0 1px var(--amber-300-a25);
-    cursor: pointer;
-
-    input {
-      accent-color: var(--c-warning);
-    }
   }
 
   .publish-dialog__commits {

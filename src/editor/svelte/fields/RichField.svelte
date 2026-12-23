@@ -1,6 +1,8 @@
 <script>
   import { tick } from 'svelte';
   import Select from '../controls/Select.svelte';
+  import Input from '../controls/Input.svelte';
+  import Button from '../controls/Button.svelte';
   import {
     LINE_STYLES,
     MAX_INDENT,
@@ -456,17 +458,18 @@
   {#if linkOpen}
     <div class="rich-field__link">
       <i class="fa-solid fa-link rich-field__link-icon" aria-hidden="true"></i>
-      <input
-        bind:this={linkInputEl}
+      <Input
+        bind:element={linkInputEl}
         type="url"
-        class={['rich-field__link-input', linkError && 'is-invalid']}
+        class="rich-field__link-input"
+        invalid={linkError}
         aria-label="Link URL"
         placeholder="https://example.com"
         bind:value={linkHref}
         oninput={() => (linkError = false)}
         onkeydown={onLinkKeyDown}
       />
-      <button type="button" class="rich-field__link-apply" onclick={applyLink}>Apply</button>
+      <Button onclick={applyLink}>Apply</Button>
       <button
         type="button"
         class="rich-field__btn"
@@ -592,7 +595,7 @@
     color: var(--c-text-dim);
   }
 
-  .rich-field__link-input {
+  .rich-field__link :global(.rich-field__link-input) {
     flex: 1;
     min-width: 0;
     height: 28px;
@@ -608,24 +611,6 @@
     &:focus {
       box-shadow: var(--focus-ring);
     }
-
-    &.is-invalid {
-      box-shadow: inset 0 0 0 1px var(--c-error);
-    }
-  }
-
-  .rich-field__link-apply {
-    flex: none;
-    height: 28px;
-    padding: 0 var(--space-3);
-    border: 0;
-    border-radius: var(--radius-sm);
-    background: var(--c-text);
-    color: var(--c-on-light);
-    font: inherit;
-    font-size: var(--fs-sm);
-    font-weight: var(--fw-medium);
-    cursor: pointer;
   }
 
   .rich-field__body {

@@ -5,6 +5,7 @@
   import EntranceCurtain from './EntranceCurtain.svelte';
   import EntranceFade from './EntranceFade.svelte';
   import MotionSettings from './MotionSettings.svelte';
+  import Field from '../fields/Field.svelte';
   import SegmentedControl from '../controls/SegmentedControl.svelte';
   import { ANIMATIONS } from '../../../render/content/files.js';
   import { PAGE_MODES, pageMode } from '../../../client/anim/curtain.js';
@@ -34,12 +35,14 @@
       id="page-entrance"
       title="Page entrance"
     >
-      <SegmentedControl
-        label="Page entrance"
-        options={PAGE_MODES.map((m) => ({ value: m, text: LABELS[m] }))}
-        value={mode}
-        onchange={setMode}
-      />
+      <Field label="Page entrance" wrap>
+        <SegmentedControl
+          label="Page entrance"
+          options={PAGE_MODES.map((m) => ({ value: m, text: LABELS[m] }))}
+          value={mode}
+          onchange={setMode}
+        />
+      </Field>
       {#if mode === 'curtain'}
         <EntranceCurtain {live} {bridge} {gsap} />
       {:else if mode === 'fade'}

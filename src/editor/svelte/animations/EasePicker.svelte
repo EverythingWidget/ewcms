@@ -30,6 +30,7 @@
 
 <script>
   import Popover from '../controls/Popover.svelte';
+  import Input from '../controls/Input.svelte';
 
   let { gsap, value, onpick, compact = false, empty = null, title = '' } = $props();
 
@@ -84,7 +85,7 @@
           <span>{e.replace('power', 'p').replace('.inOut', '.io')}</span>
         </button>
       {/each}
-      <input
+      <Input
         class="ease__custom"
         type="text"
         spellcheck="false"

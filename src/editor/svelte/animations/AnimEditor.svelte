@@ -89,7 +89,7 @@
   <Field
     class="anim-editor__scroll"
     label="Scroll"
-    type="number"
+    type="slider"
     unit="%"
     min={0}
     max={100}

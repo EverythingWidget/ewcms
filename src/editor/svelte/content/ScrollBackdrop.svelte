@@ -130,7 +130,7 @@
     {@render choice('effect', 'Effect', options(EFFECTS), effect)}
     <Field
       label="Shade"
-      type="number"
+      type="slider"
       unit="%"
       min={0}
       max={Math.round(SHADE_MAX * 100)}

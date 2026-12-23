@@ -1,7 +1,7 @@
 <script>
   import { ui, closeSectionPopup, showWidget, setMode } from '../state/ui.svelte.js';
   import BackHead from '../shell/BackHead.svelte';
-  import { openPreviewDialog, openPageSettings } from '../dialogs/dialogs.svelte.js';
+  import { openPageSettings } from '../dialogs/dialogs.svelte.js';
   import Button from '../controls/Button.svelte';
   import { pathOfId } from '../../../render/content/routes.js';
   import { titleOf } from '../../lib/pages.js';
@@ -18,6 +18,7 @@
   import { mainProblem } from '../../../render/layout/source.js';
   import { backLabelOf, listUses, originCrumbs, usesLabel } from '../../lib/template-origin.js';
   import Hint from '../controls/Hint.svelte';
+  import Select from '../controls/Select.svelte';
 
   let { live, actions } = $props();
 
@@ -83,6 +84,13 @@
     template ? paramsOf(slug).map((p) => route?.params?.[p] ?? `[${p}]`) : [],
   );
   const problem = $derived(template ? mainProblem(live.content, slug) : null);
+  const previewOptions = $derived(
+    template
+      ? live.routes
+          .filter((r) => r.id === slug && r.path)
+          .map((r) => ({ value: r.path, label: paramsOf(slug).map((p) => r.params?.[p] ?? '').join(' / ') }))
+      : [],
+  );
   const entry = () => ui.pages.find((e) => e.template === pid);
   function toMain() {
     const main = live.get(pageFileOf(pid), '/main');
@@ -126,20 +134,18 @@
     {/snippet}
   </BackHead>
   {#if template}
-    <button
-      type="button"
-      class="page-head__preview"
-      title="The page every tab and the preview show: pick another"
-      aria-haspopup="dialog"
-      onclick={() =>
-        openPreviewDialog({ id: slug, onpick: (path) => actions.pickTarget(entry(), path) })}
-    >
-      <span class="page-head__label">Preview</span>
-      {#each values as v, i (i)}{#if i}<span class="page-head__sep">/</span>{/if}<span class="page-head__val"
-          >{v}</span
-        >{/each}
-      <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
-    </button>
+    <div class="page-head__preview">
+      <span class="page-head__label" id="page-head-preview-label">Preview</span>
+      <Select
+        compact
+        search="Find an item"
+        aria-label="Preview item"
+        placeholder={values.join(' / ')}
+        options={previewOptions}
+        value={route?.path}
+        onchange={(path) => actions.pickTarget(entry(), path)}
+      />
+    </div>
   {/if}
   {#if problem}
     <Hint flush tone="warn" class="page-head__problem">
@@ -211,40 +217,12 @@
     @include row(var(--space-2));
     align-self: start;
     max-width: 100%;
-    height: 24px;
-    padding: 0;
-    border: 0;
-    border-radius: var(--radius-sm);
-    background: none;
-    color: var(--c-text);
-    font: inherit;
-    font-size: var(--fs-base);
-    cursor: pointer;
-
-    &:hover .page-head__val {
-      text-decoration: underline;
-    }
-
-    &:focus-visible {
-      @include focus-ring;
-    }
-
-    i {
-      flex: none;
-      color: var(--c-text-quiet);
-      font-size: var(--fs-2xs);
-    }
   }
 
   .page-head__label {
     @include muted;
     flex: none;
     @include label-caps;
-  }
-
-  .page-head__val {
-    @include ellipsis;
-    color: var(--c-widget-accent);
   }
 
   .page-head__sep {

@@ -1,10 +1,10 @@
 <script>
   import Button from '../controls/Button.svelte';
-  import { ANIMATIONS, contentPath } from '../../../render/content/files.js';
   import { tick } from 'svelte';
   import MotionGroups from './MotionGroups.svelte';
   import { ui } from '../state/ui.svelte.js';
   import { animationOf, layerPtr, animationModel } from './motion.js';
+  import ListItem from '../controls/ListItem.svelte';
   import Hint from '../controls/Hint.svelte';
   import Form from '../fields/Form.svelte';
   import { readFormSchema } from '../../forms/schema.js';
@@ -32,7 +32,7 @@
     ui.library.name = next;
     await tick();
     const back = from && root.querySelector(`[data-name="${CSS.escape(from)}"]`);
-    (back || root.querySelector('.anim-library__head button, .anim-library__item'))?.focus();
+    (back || root.querySelector('.anim-library__head button, .list-item__main'))?.focus();
   }
 
   const replay = () => bridge.replay(uses[0]?.el);
@@ -49,21 +49,21 @@
       />
     {/if}
     <h3 class="anim-library__title">{name || 'Animations'}</h3>
-    <span class="anim-library__path">{contentPath(ANIMATIONS)}</span>
+    <span class="anim-library__path">Saved animations for this site</span>
   </header>
 
   {#if !name}
     <ul class="list" aria-label="Animations">
       {#each names as n (n)}
         <li>
-          <button type="button" class="anim-library__item" data-name={n} onclick={() => goTo(n)}>
-            <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>
-            <span>{n}</span>
-            <span class="anim-library__meta">
-              {cfg.animations[n].type} &middot; {count(onPage(n).length, 'use')} on this page &middot;
-              {count(targets(n).length, 'data-anim name')}
-            </span>
-          </button>
+          <ListItem
+            icon="wand-magic-sparkles"
+            name={n}
+            meta="{cfg.animations[n].type} · {count(onPage(n).length, 'use')} on this page · {count(targets(n).length, 'data-anim name')}"
+            go
+            data-name={n}
+            onclick={() => goTo(n)}
+          />
         </li>
       {/each}
     </ul>
@@ -126,39 +126,6 @@
 
   .anim-library__path {
     grid-area: path;
-    @include muted;
-  }
-
-  .anim-library__item {
-    width: 100%;
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: center;
-    gap: var(--space-1) var(--space-3);
-    padding: var(--space-2) var(--space-3);
-    line-height: var(--lh-16);
-    border: 0;
-    border-radius: var(--radius-lg);
-    background: var(--c-fill-hover);
-    text-align: left;
-    cursor: pointer;
-    color: var(--c-text);
-
-    i {
-      grid-row: 1 / 3;
-      color: var(--c-text-quiet);
-    }
-
-    &:hover {
-      background: var(--c-fill-active);
-    }
-
-    &:focus-visible {
-      @include focus-ring;
-    }
-  }
-
-  .anim-library__meta {
     @include muted;
   }
 

@@ -1,5 +1,6 @@
 <script>
   import Button from '../controls/Button.svelte';
+  import ResetArrow from '../controls/ResetArrow.svelte';
   import ColorPickerPopover from './ColorPickerPopover.svelte';
 
   let { name, hex, follows, unsaved = false, onpick, reset, edit, live } = $props();
@@ -40,15 +41,7 @@
     />
   </span>
   <span class="color-slot__reset">
-    {#if reset?.on}
-      <Button
-        variant="ghost"
-        icon="rotate-left"
-        aria-label={reset.label}
-        title={reset.title}
-        onclick={reset.run}
-      />
-    {/if}
+    <ResetArrow shown={!!reset?.on} label={reset?.label} title={reset?.title} onclick={() => reset?.on && reset.run()} />
   </span>
 </div>
 
