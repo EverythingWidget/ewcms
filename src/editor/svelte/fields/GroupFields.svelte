@@ -11,7 +11,7 @@
   import { undoToast } from '../state/toasts.svelte.js';
   import MissingField from './MissingField.svelte';
   import ImageList from './ImageList.svelte';
-  import { runsOf, isSource } from './content-groups.js';
+  import { runsOf, isSource, contentSettings } from './content-groups.js';
   import { parse } from '../../lib/pointer.js';
   import { openMedia } from '../state/media.svelte.js';
   import { pairedHalves } from '../sources/source-items.js';
@@ -147,18 +147,11 @@
       (f) => f.slot !== 'lead' && (f.type !== 'rich' || g.sourceItem) && !f.setting && whenOk(f),
     ),
   );
-  const fromConfig = $derived(
-    g.config?.filter(
-      (c) =>
-        c.tab !== 'layout' &&
-        c.key !== 'custom' &&
-        c.key !== 'items' &&
-        !c.lead &&
-        !c.list &&
-        (c.type === 'source' || c.type === 'link' || c.options || c.type === 'boolean'),
-    ) ?? [],
+  const settings = $derived(
+    (g.config ? contentSettings(g.config) : (g.fields || []).filter((f) => f.setting)).filter(
+      whenOk,
+    ),
   );
-  const settings = $derived(g.config ? fromConfig : g.fields.filter((f) => f.setting));
   const theme = $derived(live.get(THEME, '') || {});
   const page = $derived(live.current(g.file));
   const sectionRoleColors = $derived(
