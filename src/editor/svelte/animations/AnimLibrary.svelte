@@ -1,11 +1,18 @@
 <script>
   import Button from '../controls/Button.svelte';
   import { tick } from 'svelte';
-  import MotionGroups from './MotionGroups.svelte';
+  import Form from '../fields/Form.svelte';
+  import Select from '../controls/Select.svelte';
+  import {
+    addMotionProp,
+    motionAddOptions,
+    motionGroupsFormSchema,
+  } from '../../forms/panels.js';
   import { ui } from '../state/ui.svelte.js';
   import { animationOf, layerPtr, animationModel } from './motion.js';
   import ListItem from '../controls/ListItem.svelte';
   import Hint from '../controls/Hint.svelte';
+  import { ANIMATIONS } from '../../../render/content/files.js';
 
   let { live, bridge, cfg, items, sections = [], gsap } = $props();
 
@@ -31,6 +38,12 @@
   }
 
   const replay = () => bridge.replay(uses[0]?.el);
+  const ptr = $derived(name ? layerPtr(m, null, 'animation') : '');
+  const groupsSchema = $derived(
+    name ? motionGroupsFormSchema(live, { file: ANIMATIONS, ptr, m, scope: 'animation' }) : null,
+  );
+  const add = (which, prop) =>
+    addMotionProp(live, { file: ANIMATIONS, ptr, m, scope: 'animation', which, prop });
 </script>
 
 <div class="anim-library" bind:this={root}>
@@ -82,17 +95,38 @@
       </Button>
     </div>
     {#key name}
-      <MotionGroups
-        {live}
-        {gsap}
-        {m}
-        scope="animation"
-        ptr={layerPtr(m, null, 'animation')}
-        key="library"
-      />
+      {#if groupsSchema}
+        <Form
+          schema={groupsSchema}
+          {live}
+          transient
+          context={{ gsap }}
+          slots={{ fromAdd, toAdd }}
+        />
+      {/if}
     {/key}
   {/if}
 </div>
+
+{#snippet fromAdd()}
+  <Select
+    aria-label="Add a property"
+    value=""
+    placeholder="+ Property"
+    options={motionAddOptions(m, 'from').map(([value, label]) => ({ value, label }))}
+    onchange={(k) => k && add('from', k)}
+  />
+{/snippet}
+
+{#snippet toAdd()}
+  <Select
+    aria-label="Add a property"
+    value=""
+    placeholder="+ Property"
+    options={motionAddOptions(m, 'to').map(([value, label]) => ({ value, label }))}
+    onchange={(k) => k && add('to', k)}
+  />
+{/snippet}
 
 <style lang="scss">
   @use '../../styles/mixins' as *;

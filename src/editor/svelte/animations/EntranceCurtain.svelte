@@ -1,12 +1,10 @@
 <script>
   import Button from '../controls/Button.svelte';
-  import Field from '../fields/Field.svelte';
   import Form from '../fields/Form.svelte';
-  import { curtainFormSchema } from '../../forms/panels.js';
+  import { curtainFormSchema, curtainStepsFormSchema } from '../../forms/panels.js';
   import EntranceCurtainTimeline from './EntranceCurtainTimeline.svelte';
-  import DurationEaseField from './DurationEaseField.svelte';
   import { ui } from '../state/ui.svelte.js';
-  import { CURTAIN, CURTAIN_ROWS, TOTAL_MAX, curtainEdits } from './entrance-curtain.js';
+  import { CURTAIN, curtainEdits } from './entrance-curtain.js';
   import { ANIMATIONS } from '../../../render/content/files.js';
   import InfoHelp from '../controls/InfoHelp.svelte';
   import ListItem from '../controls/ListItem.svelte';
@@ -26,7 +24,6 @@
     return live.read(() => edit.sharedEase());
   });
   const value = (rel) => live.read(() => edit.shown(rel));
-  const changed = (rel) => rel !== '/stay' && live.changed(edit.file, edit.base + rel);
 
   const STEPS_ID = 'curtain:steps';
   const popup = createPopup();
@@ -38,6 +35,9 @@
     null;
   const curtainSchema = $derived(
     curtainFormSchema(ANIMATIONS, CURTAIN, { total: value('/total'), ease: shared }),
+  );
+  const stepsSchema = $derived(
+    curtainStepsFormSchema(ANIMATIONS, CURTAIN, edit, { individual, shared }),
   );
 </script>
 
@@ -92,46 +92,7 @@
   >
     <div class="entrance-curtain__steps-body">
       <InfoHelp label="About Step timings" help="curtainSteps" />
-      {#each CURTAIN_ROWS as row (row.label)}
-        {#if row.pair}
-          {@const ease = row.pair + '/ease'}
-          <Field
-            label={row.label}
-            unsaved={changed(row.pair + '/duration') || changed(ease)}
-            class={!individual && 'is-ease-inactive'}
-          >
-            <DurationEaseField
-              {gsap}
-              label={row.label}
-              duration={value(row.pair + '/duration')}
-              ease={individual ? edit.get(edit.base + ease) || shared : shared}
-              max={TOTAL_MAX}
-              step={0.05}
-              help="curtainSteps"
-              easeTitle={individual
-                ? ''
-                : 'Not in effect — shared ease is active. Pick an ease to switch to per-step.'}
-              onduration={(v) => edit.setField(row.pair.slice(1) + '/duration', v)}
-              onease={(v) => edit.setStepEase(ease, v)}
-            />
-          </Field>
-        {:else}
-          <Field label={row.label} unsaved={changed(row.rel)}>
-            <Field
-              bare
-              type="number"
-              label={row.label}
-              min={0}
-              max={TOTAL_MAX}
-              step={0.05}
-              value={value(row.rel)}
-              help="curtainSteps"
-              helpButton={false}
-              onvalue={(v) => edit.setField(row.rel.slice(1), v)}
-            />
-          </Field>
-        {/if}
-      {/each}
+      <Form schema={stepsSchema} {live} transient context={{ edit, gsap }} />
     </div>
   </SettingsPopup>
 {/if}

@@ -134,9 +134,11 @@ test('#220: the Step timings meta says shared or individual eases', () => {
 test('#220: editing a step in the popup updates animations.json', () => {
   const c = setup();
   c.click(c.card());
-  const input = [...c.popup().querySelectorAll('input')].find(
-    (i) => i.getAttribute('aria-label') === 'Text in starts (s)',
-  );
+  const field = [...c.popup().querySelectorAll('.field')].find((f) => {
+    const label = f.querySelector('.field__label');
+    return label && label.textContent.trim().split(/\s+/).join(' ') === 'Text in starts (s)';
+  });
+  const input = field?.querySelector('input');
   assert.ok(input, 'Text in starts input');
   input.value = '0.2';
   input.dispatchEvent(new Event('input', { bubbles: true }));

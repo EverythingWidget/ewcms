@@ -2,8 +2,7 @@
   import Button from '../controls/Button.svelte';
   import Field from '../fields/Field.svelte';
   import Form from '../fields/Form.svelte';
-  import { widgetMotionFormSchema } from '../../forms/panels.js';
-  import MotionField from '../animations/MotionField.svelte';
+  import { motionGroupsFormSchema, widgetMotionFormSchema } from '../../forms/panels.js';
   import Popover from '../controls/Popover.svelte';
   import { ui } from '../state/ui.svelte.js';
   import {
@@ -12,13 +11,10 @@
     TIMING,
     dig,
     formatValue,
-    inherited,
     isTiming,
-    keepFor,
     propFields,
     widgetModel,
   } from '../animations/motion.js';
-  import { compile } from '../../lib/pointer.js';
   import Hint from '../controls/Hint.svelte';
 
   let { live, bridge, gsap, cfg, file, at, j, el = null, onlibrary } = $props();
@@ -59,8 +55,6 @@
     });
   });
 
-  const pathsOf = (def) => def.paths || [def.path];
-  const each = (def, fn) => (def.paths ? def.paths.map(fn) : fn(def.path));
   const defs = $derived(
     (GROUPS[m.type] || [TIMING])
       .filter((g) => Array.isArray(g))
@@ -79,12 +73,7 @@
       }
     });
   });
-  const own = (def) => pathsOf(def).some((p) => dig(m.layers.widget, p) !== undefined);
-  const GSAP = { duration: 0.5, ease: 'power1.out', delay: 0, stagger: 0 };
-  const fallback = (p) => cfg.defaults?.[p.at(-1)] ?? GSAP[p.at(-1)];
-  const inheritedOf = (p) => inherited(m, 'widget', p)[0] ?? fallback(p);
-  const valueOf = (def) => each(def, (p) => dig(m.layers.widget, p) ?? inheritedOf(p));
-  const unsavedOf = (def) => pathsOf(def).some((p) => live.changed(file, ptr + compile(p)));
+  const own = (def) => dig(m.layers.widget, def.path) !== undefined;
 
   const timingOpen = $derived(!!ui.sections['motion:timing']);
   const shown = $derived(
@@ -97,22 +86,19 @@
   const scrolls = $derived(
     !!el && shown.some((def) => ['start', 'scrub'].includes(def.path?.at(-1))),
   );
-
-  function setValue(path, value) {
-    live.store.set(file, ptr + compile(path), value, {
-      key: `anim:${ptr}:${path.join('.')}`,
-      keep: keepFor('widget'),
-      source: 'motion',
-    });
-  }
-  const reset = (def) =>
-    live.store.batch(
-      () =>
-        pathsOf(def).forEach((p) =>
-          live.store.remove(file, ptr + compile(p), { keep: keepFor('widget') }),
-        ),
-      { source: 'motion' },
-    );
+  const timingSchema = $derived(
+    known
+      ? motionGroupsFormSchema(live, {
+          file,
+          ptr,
+          m,
+          scope: 'widget',
+          widget: true,
+          several,
+          timingOpen,
+        })
+      : null,
+  );
 
   const scrolled = () => (el ? Math.round(bridge.scrubProgress(el) * 100) : 0);
   let progress = $state(scrolled());
@@ -197,23 +183,9 @@
     </Button>
     {#if shown.length}
       <div class="widget-motion__timing">
-        {#each shown as def (def.label)}
-          {@const mine = own(def)}
-          <MotionField
-            {def}
-            {gsap}
-            view={mine ? 'edit' : 'dim'}
-            value={valueOf(def)}
-            unsaved={unsavedOf(def)}
-            onvalue={setValue}
-            reset={{
-              on: mine,
-              title: 'Use the animation’s value',
-              label: `${def.label}: use the animation’s value`,
-              run: () => reset(def),
-            }}
-          />
-        {/each}
+        {#if timingSchema}
+          <Form schema={timingSchema} {live} transient context={{ gsap }} />
+        {/if}
         {#if scrolls}
           <Field
             class="mf"

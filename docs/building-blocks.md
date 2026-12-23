@@ -148,10 +148,10 @@ and stylelint do not already hold:
   <Button variant="primary" label="Publish" onclick={publish} />
   <Button variant="ghost" icon="trash" aria-label="Remove" onclick={remove} />
   ```
-- **A duration plus compact ease pair**: `animations/DurationEaseField.svelte`. The bare number `Field` and the compact `EasePicker` in one `.field__pair`, placed inside the row's `Field`. Used by `MotionField` (pair), `EntranceFade` and `EntranceCurtain`.
+- **An ease**: `animations/EasePicker.svelte`. `Field` of `type="ease"` renders it. Form schemas declare `{ "type": "ease" }`; `GroupFields` passes `gsap` from the form context. `<Field label="Ease" type="ease" {gsap} value={ease} onvalue={setEase} />`
   ```svelte
-  <script>import DurationEaseField from './animations/DurationEaseField.svelte';</script>
-  <DurationEaseField {gsap} label="Fade in" duration={d} ease={e} max={5} step={0.05} onduration={setDuration} onease={setEase} />
+  <script>import EasePicker from './animations/EasePicker.svelte';</script>
+  <EasePicker {gsap} value={ease} compact onpick={setEase} />
   ```
 - **An inline delete confirm**: `ConfirmRow.svelte`. Message, optional `body` snippet (used by `PagesList` for redirect fields), Cancel + danger action `Button`, and automatic focus on Cancel when mounted. Use it for every inline delete/remove confirmation instead of hand-written confirm markup.
   ```svelte
@@ -303,9 +303,7 @@ and stylelint do not already hold:
 
 Use the one named; a new third copy makes the cleanup bigger. (From the duplicate-systems audit; strike a line here in the commit that finishes it.)
 
-- ~~**Motion fields.**~~ Done: `MotionField` is a Field (kinds map onto Field types, or Field's
-  `children` for a segmented row, an ease, or a duration + ease pair). The `.f` chrome is gone.
-  A new motion control is a Field.
+- ~~**Motion fields.**~~ Done: motion, entrance, and scroll backdrop fields come from JSON form schemas via `Form`. Ease is `Field` `type="ease"`.
 - ~~**Sliders and numbers.**~~ Done: a number on a range is `Field` `type="slider"`
   (`Slider.svelte`; first: a section's Shade and Tile). `type="number"` stays for a number that
   isn't a range (Rows, Scroll, the motion numbers until they move). The curtain timeline and the
@@ -370,7 +368,7 @@ synced section editors: that fixture has no templates or synced sections.
 | Areas list | (none) | `src/editor/areas.js`, `src/editor/svelte/shell/AreaList.svelte` |
 | Pages list | `&at=pages` | `src/editor/svelte/content/ContentPanel.svelte`, `src/editor/svelte/content/PagesList.svelte`, `src/editor/svelte/content/PageCard.svelte` |
 | Page › Sections | `&at=page` | `src/editor/svelte/content/PageHead.svelte`, `src/editor/svelte/sections/SectionToolbar.svelte`, `src/editor/svelte/sections/SectionsList.svelte`, `src/editor/svelte/sections/SectionCard.svelte`, `src/editor/svelte/widgets/WidgetCard.svelte` |
-| Page › Page motion | `&at=page&form=pag-lyos/motion` | `src/editor/svelte/content/PageMotionPanel.svelte` |
+| Page › Page motion | `&at=page&form=pag-lyos/motion` | `src/editor/svelte/content/PageMotionPanel.svelte`, `src/editor/forms/scroll-backdrop.form.schema.json`, `src/editor/forms/entrance-page-curtain.form.schema.json` |
 | Page › Style | `&at=page&form=pag-lyos/style` | `src/editor/svelte/content/PageStylePanel.svelte` |
 | Header › Menu / Elements / Style | `&at=header&form=header/menu`, `&at=header&form=header/elements`, `&at=header&form=header/style` | `src/editor/svelte/content/HeaderPart.svelte`, `src/editor/svelte/content/ContentPanel.svelte` |
 | Footer | `&at=footer` | `src/editor/svelte/content/ContentPanel.svelte`, `src/editor/svelte/sections/SectionsList.svelte` |
@@ -382,8 +380,8 @@ synced section editors: that fixture has no templates or synced sections.
 | Templates | `&at=templates` | `src/editor/svelte/templates/TemplatesPanel.svelte`, `src/editor/svelte/content/PagesList.svelte` |
 | Item template editor | path `/__template/<tpl-id>/?edit&at=page` | `src/editor/svelte/templates/TemplatePanel.svelte`, `src/editor/svelte/templates/TemplateWidgetFields.svelte`, `src/widgets/list/template-preview.js` |
 | Synced section editor | path `/__synced/<sy-id>/?edit&at=page` | `src/editor/svelte/content/ContentPanel.svelte`, `src/render/synced-preview.js` |
-| Animations | `&at=animations` | `src/editor/svelte/animations/AnimationsPanel.svelte`, `src/editor/svelte/animations/MotionSettings.svelte`, `src/editor/svelte/animations/EntranceCard.svelte` |
-| Animations › library animation | `&at=animations&form=animation/fade-up` (`animation/<name>`; old `&at=animations/<name>` links still open it) | `src/editor/svelte/animations/AnimLibrary.svelte`, `src/editor/svelte/animations/MotionGroups.svelte` |
+| Animations | `&at=animations` | `src/editor/svelte/animations/AnimationsPanel.svelte`, `src/editor/forms/motion-defaults.form.schema.json`, `src/editor/forms/entrance-fade.form.schema.json`, `src/editor/forms/entrance-curtain.form.schema.json`, `src/editor/svelte/animations/EntranceCard.svelte` |
+| Animations › library animation | `&at=animations&form=animation/fade-up` (`animation/<name>`; old `&at=animations/<name>` links still open it) | `src/editor/svelte/animations/AnimLibrary.svelte`, `src/editor/forms/motion.form.schema.json` |
 | Site settings dialog | `&form=site-settings/general`, `&form=site-settings/<tab>` (tabs `general`, `seo`, `forms`, `social`, `redirects`, `images`, `cookies`, `custom-code`; it opens over the place, so `at` stays the place under it; old `&at=site-settings` links still open it) | `src/editor/forms/site-settings.form.schema.json`, `src/editor/svelte/site-settings/SiteSettingsPanel.svelte`, `src/editor/svelte/site-settings/RedirectSettings.svelte`, `src/editor/svelte/site-settings/SocialLinks.svelte`, `src/editor/svelte/site-settings/CustomCodeSlots.svelte` |
 | Media dialog | `&at=media`, `&at=media&form=media/<key>` (old `&dialog=media…` links still open it; the Media picker is not in the URL) | `src/editor/svelte/dialogs/MediaDialog.svelte`, `src/editor/svelte/state/media.svelte.js` |
 | Sources dialog | `&at=sources`, `&at=sources/<source>` (a source with no item open; old `&dialog=sources…` links still open it) | `src/editor/svelte/dialogs/SourcesDialog.svelte`, `src/editor/svelte/dialogs/ExplorerSplit.svelte` |

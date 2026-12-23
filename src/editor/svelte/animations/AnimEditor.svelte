@@ -2,8 +2,7 @@
   import Button from '../controls/Button.svelte';
   import Field from '../fields/Field.svelte';
   import Form from '../fields/Form.svelte';
-  import { animEditorFormSchema } from '../../forms/panels.js';
-  import MotionGroups from './MotionGroups.svelte';
+  import { animEditorFormSchema, motionGroupsFormSchema } from '../../forms/panels.js';
   import { ui, clearAnim } from '../state/ui.svelte.js';
   import { GENERIC_TYPES, animModel, keepFor, layerPtr } from './motion.js';
   import { ANIMATIONS } from '../../../render/content/files.js';
@@ -77,6 +76,9 @@
         )
       : null,
   );
+  const groupsSchema = $derived(
+    ptr() ? motionGroupsFormSchema(live, { file: fileOf(), ptr: ptr(), m, scope }) : null,
+  );
 </script>
 
 <div class="anim-editor__head">
@@ -139,7 +141,9 @@
     onclick={() => onlibrary(m.animationName)}
   />
 </div>
-<MotionGroups {live} {gsap} {m} {scope} file={fileOf()} ptr={ptr()} />
+{#if groupsSchema}
+  <Form schema={groupsSchema} {live} transient context={{ gsap }} />
+{/if}
 {#if hasOverrides}
   <Button
     variant="danger"

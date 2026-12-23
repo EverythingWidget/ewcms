@@ -426,7 +426,7 @@
                   ? { value: v, text, swatch: look.swatch, off: look.off, disabled: look.disabled }
                   : { value: v, text, off: look?.off, disabled: look?.disabled, title: look?.title },
           )}
-          value={own || unset}
+          value={own === undefined || own === null || own === '' ? unset : own}
           {onfocus}
           onchange={put}
         />
