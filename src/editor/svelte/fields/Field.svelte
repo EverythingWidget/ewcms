@@ -7,10 +7,8 @@
   import SegmentsInput from './SegmentsInput.svelte';
   import { segmentOfName } from './segments-input.js';
   import { showValue } from '../../lib/show-value.js';
-  import { atLimit, stepNumber } from '../../lib/number-step.js';
   import { commitDelay } from '../../lib/commit-delay.js';
   import Button from '../controls/Button.svelte';
-  import BusyIndicator from '../shell/BusyIndicator.svelte';
   import InfoHelp from '../controls/InfoHelp.svelte';
   import Select from '../controls/Select.svelte';
   import SegmentedControl from '../controls/SegmentedControl.svelte';
@@ -21,9 +19,11 @@
   import EasePicker from '../animations/EasePicker.svelte';
   import CodeEditor from '../controls/CodeEditor.svelte';
   import RichField from './RichField.svelte';
+  import ImageField from './ImageField.svelte';
+  import NumberStepper from './NumberStepper.svelte';
   import Slider from '../controls/Slider.svelte';
-  import { fallback, openMedia, imageLine, thumbUrl, media } from '../state/media.svelte.js';
-  import { editorName, imageKeys, imageName } from '../../lib/editor-name.js';
+  import { fallback, openMedia, thumbUrl } from '../state/media.svelte.js';
+  import { editorName } from '../../lib/editor-name.js';
   import Switch from '../controls/Switch.svelte';
   import ErrorMessage from '../controls/ErrorMessage.svelte';
   import { helpId } from '../../lib/help-texts.js';
@@ -172,17 +172,6 @@
     const next = parseValue(type, e.currentTarget.value);
     invalid = next === undefined;
     if (!invalid) commitTyped(next);
-  }
-
-  let numEl = $state(null);
-  const atMin = $derived(atLimit({ value: own, placeholder, min, max, dir: -1 }));
-  const atMax = $derived(atLimit({ value: own, placeholder, min, max, dir: 1 }));
-  function stepBy(dir) {
-    const next = stepNumber({ value: own, placeholder, min, max, step, dir });
-    if (next === null) return;
-    invalid = false;
-    if (numEl) numEl.value = String(next);
-    put(next);
   }
 
   const withSegments = $derived(isSegments(value));
@@ -393,68 +382,19 @@
           </span>
         {/if}
       {:else if image}
-        <div class={['field__image', !own && 'is-empty', asDefault && 'is-default']}>
-          <button
-            type="button"
-            class={['field__image-thumb', grab && 'is-grab']}
-            aria-label={own
-              ? `Change ${label}: ${imageName(own, imageKeys(media))}`
-              : `Choose ${label}`}
-            title={grab ? 'Drag to move (Alt+↑/↓), click to change' : undefined}
-            aria-keyshortcuts={grab ? 'Alt+ArrowUp Alt+ArrowDown' : undefined}
-            onpointerdown={grab}
-            onclick={change}
-          >
-            {#if own}
-              <img src={thumbUrl(own)} alt="" draggable="false" {@attach fallback(own)} />
-              {#if media.busy[own] !== undefined}
-                <BusyIndicator overlay />
-              {/if}
-            {:else if fallbackImage}
-              <img
-                class="field__image-fallback"
-                src={thumbUrl(fallbackImage)}
-                alt=""
-                draggable="false"
-                {@attach fallback(fallbackImage)}
-              />
-            {:else}
-              <i class="fa-solid fa-plus" aria-hidden="true"></i>
-            {/if}
-          </button>
-          <span class="field__image-info">
-            {#if inner && !bare}<span class="field__label">{label}</span>{/if}
-            <span
-              class="field__image-name"
-              title={own ? imageName(own, imageKeys(media)) : undefined}
-              >{own
-                ? imageName(own, imageKeys(media))
-                : fallbackImage
-                  ? imageName(fallbackImage, imageKeys(media))
-                  : asDefault
-                    ? 'No default image'
-                    : 'No image'}</span
-            >
-            {#if own}<span class="field__image-meta">{imageLine(own)}</span>{/if}
-            {#if !own && fallbackImage && fallbackNote}
-              <span class="field__image-meta field__image-meta--wrap">{fallbackNote}</span>
-            {/if}
-          </span>
-          <Button
-            variant="ghost"
-            icon="images"
-            aria-label={own ? `Change ${label} in Media` : `Choose ${label} in Media`}
-            onclick={change}
-          />
-          {#if remove || own}
-            <Button
-              variant="ghost"
-              icon="xmark"
-              aria-label="Remove {label}"
-              onclick={remove ?? (() => put(''))}
-            />
-          {/if}
-        </div>
+        <ImageField
+          {label}
+          {own}
+          {fallbackImage}
+          {fallbackNote}
+          {asDefault}
+          {inner}
+          {bare}
+          {grab}
+          {remove}
+          onchange={change}
+          onclear={() => put('')}
+        />
       {:else if type === 'seg'}
         <SegmentedControl
           label={labelId ? undefined : label}
@@ -549,54 +489,26 @@
           {oninput}
         />
       {:else if type === 'number'}
-        <span class={['number-field', invalid && 'is-invalid']}>
-          <Input
-            id={uid}
-            class="number-field__input"
-            type="number"
-            aria-label={bare ? label : undefined}
-            spellcheck={false}
-            {min}
-            {max}
-            {step}
-            {placeholder}
-            {disabled}
-            bind:element={numEl}
-            attach={[show(own)]}
-            {onfocus}
-            onblur={(e) => {
-              commitDone();
-              // a typed value the field limited (e.g. past max) shows as the value kept
-              const text = String(own ?? '');
-              if (e.currentTarget.value !== text && !e.currentTarget.validity?.badInput)
-                e.currentTarget.value = text;
-            }}
-            {oninput}
-          />
-          {#if unit}<span class="number-field__unit">{unit}</span>{/if}
-          <span class="number-field__steps" role="group" aria-label="Change {label}">
-            <button
-              type="button"
-              class="number-field__step"
-              aria-label="Decrease {label}"
-              title="Decrease"
-              tabindex="-1"
-              disabled={disabled || atMin}
-              onmousedown={(e) => e.preventDefault()}
-              onclick={() => stepBy(-1)}
-              ><i class="fa-solid fa-minus" aria-hidden="true"></i></button
-            ><button
-              type="button"
-              class="number-field__step"
-              aria-label="Increase {label}"
-              title="Increase"
-              tabindex="-1"
-              disabled={disabled || atMax}
-              onmousedown={(e) => e.preventDefault()}
-              onclick={() => stepBy(1)}><i class="fa-solid fa-plus" aria-hidden="true"></i></button
-            >
-          </span>
-        </span>
+        <NumberStepper
+          id={uid}
+          {label}
+          {own}
+          {placeholder}
+          {min}
+          {max}
+          {step}
+          {unit}
+          {bare}
+          {disabled}
+          {invalid}
+          {onfocus}
+          {oninput}
+          {commitDone}
+          onstep={(next) => {
+            invalid = false;
+            put(next);
+          }}
+        />
       {:else}
         <Input
           id={uid}
@@ -696,107 +608,10 @@
     margin-top: var(--space-2);
   }
 
-  .field__image {
-    @include row(var(--space-3));
-    height: 64px;
-    padding-right: var(--space-2);
-    border-radius: var(--radius-md);
-    overflow: hidden;
-    background: var(--field-bg);
-  }
-
-  .field__image-thumb {
-    position: relative;
-    flex: none;
-    display: grid;
-    place-items: center;
-    width: 64px;
-    height: 64px;
-    padding: 0;
-    border: 0;
-    border-radius: var(--radius-md) 0 0 var(--radius-md);
-    overflow: hidden;
-    cursor: pointer;
-    color: var(--c-text-quiet);
-    background: var(--field-tile);
-    font-size: var(--fs-lg);
-    transition: background var(--dur-fast);
-
-    &.is-grab {
-      cursor: grab;
-    }
-
-    &:hover {
-      color: var(--c-text);
-      background: var(--c-control-hover);
-    }
-
-    &:hover img {
-      filter: brightness(1.15);
-    }
-
-    &:focus-visible,
-    .is-selected & {
-      @include focus-ring;
-    }
-
-    img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      -webkit-user-drag: none;
-    }
-  }
-
-  .field__image-info {
-    flex: 1;
-    min-width: 0;
-    display: grid;
-    font-size: var(--fs-base);
-    line-height: var(--lh-16);
-  }
-
   .field__label {
     @include row(var(--space-2));
     @include muted;
-    color: var(--c-text-quiet);
-  }
-
-  .field__label,
-  .field__image-name,
-  .field__image-meta {
     @include ellipsis;
-  }
-
-  .field__image-meta--wrap {
-    overflow: visible;
-    white-space: normal;
-    text-overflow: clip;
-  }
-
-  .field__image-name {
-    color: var(--c-text-strong);
-    font-weight: var(--fw-medium);
-
-    .is-empty & {
-      color: var(--c-text-quiet);
-      font-weight: var(--fw-regular);
-    }
-  }
-
-  .field__image-fallback {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    opacity: var(--o-dim);
-  }
-
-  .field__image-meta {
-    @include muted;
     color: var(--c-text-quiet);
-  }
-
-  .field__image.is-default :is(.field__image-thumb img, .field__image-name) {
-    opacity: var(--o-dim);
   }
 </style>

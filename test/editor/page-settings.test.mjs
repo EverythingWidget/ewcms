@@ -212,7 +212,7 @@ test('page settings: an empty Title, Description and Social image show what they
   assert.ok(placeholders.includes('Using the site’s description (Site settings › SEO)'));
   assert.match(target.textContent, /Using the site’s image \(Site settings › SEO\)/);
   assert.ok(
-    target.querySelector('.field__image-fallback'),
+    target.querySelector('.image-field__fallback'),
     'the site image shows dimmed in the thumb',
   );
   dialogs.closeDialog('pageSettings');
@@ -229,7 +229,7 @@ test('page settings: a field that is set shows its own value, not the fallback',
   };
   const { target, app } = dialogOf('pages/pag-abou.json', 'About', liveOf(own));
   assert.ok([...target.querySelectorAll('input')].some((i) => i.value === 'About us'));
-  assert.ok(!target.querySelector('.field__image-fallback'));
+  assert.ok(!target.querySelector('.image-field__fallback'));
   assert.ok(!/Using the site’s image/.test(target.textContent));
   dialogs.closeDialog('pageSettings');
   unmount(app);

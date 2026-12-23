@@ -13,7 +13,7 @@
     ondrop: (d) => onmove(d.j, d.over.to),
     count: () => items.length,
     onmove: (from, to) => onmove(from, to),
-    focus: (to) => list.querySelector(`[data-image-card="${to}"] .field__image-thumb`)?.focus(),
+    focus: (to) => list.querySelector(`[data-image-card="${to}"] .image-field__thumb`)?.focus(),
     scroller: () => list,
     grabbing: true,
     swallowClick: true,
@@ -74,6 +74,6 @@
 
     @include drop-line(var(--space-5));
 
-    @include item-actions(':global(.field__image > .button)');
+    @include item-actions(':global(.image-field > .button)');
   }
 </style>

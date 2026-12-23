@@ -19,7 +19,7 @@ const settle = async (flushSync) => {
 
 const lists = [
   ['ListField', 'ListField.svelte', 'item', '<span>Row</span>', '[data-list-field-item]', '.list-field__grip'],
-  ['ImageList', 'ImageList.svelte', 'row', '<button class="field__image-thumb">Pick</button>', '[data-image-card]', '.field__image-thumb'],
+  ['ImageList', 'ImageList.svelte', 'row', '<button class="image-field__thumb">Pick</button>', '[data-image-card]', '.image-field__thumb'],
 ];
 
 for (const [name, file, rowProp, rowHtml, rowSelector, focusSelector] of lists) {
