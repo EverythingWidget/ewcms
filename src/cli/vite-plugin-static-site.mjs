@@ -29,7 +29,7 @@ const WIDGETS_FILE = enginePath('src/widgets/index.js');
 const RENDER_MODULE = fsUrl(RENDER_FILE);
 const WIDGETS_MODULE = fsUrl(WIDGETS_FILE);
 
-export const shellFile = (root) =>
+const shellFile = (root) =>
   [path.join(root, 'index.html'), enginePath('src/render/shell/index.html')].find((f) => fs.existsSync(f));
 const readShell = (file) => withEngineUrls(fs.readFileSync(file, 'utf8'));
 
@@ -105,8 +105,8 @@ export const fill = (
   return insert(html, '<!--custom-body-end-->', customCode?.bodyEnd ?? '');
 };
 
-export const EDITOR_CONFIG = 'virtual:editor-config';
-export const CONTENT_ALIAS = '@site-content';
+const EDITOR_CONFIG = 'virtual:editor-config';
+const CONTENT_ALIAS = '@site-content';
 
 export const editorConfigModule = (site) =>
   `export default ${JSON.stringify({
@@ -117,18 +117,18 @@ export const editorConfigModule = (site) =>
     fonts: fontsOf(site.themeMeta?.fonts),
   })};\n`;
 
-export const SITE_WIDGETS = 'virtual:site-widgets';
-export const SITE_WIDGET_CLIENTS = 'virtual:site-widgets/client';
+const SITE_WIDGETS = 'virtual:site-widgets';
+const SITE_WIDGET_CLIENTS = 'virtual:site-widgets/client';
 
 const posixRel = (root, p) => path.relative(root, p).split(path.sep).join('/');
 const languageDirs = (root) => loadSiteConfig(root).languages.map((l) => contentDirOf(root, l));
-export const siteShellId = (root) => posixPath(path.resolve(root, 'index.html'));
+const siteShellId = (root) => posixPath(path.resolve(root, 'index.html'));
 export const isVirtualShell = (id, root, paths = path) =>
   sameFile(id, paths.join(root, 'index.html'), paths) &&
   !fs.existsSync(path.join(root, 'index.html'));
 
 // "//" parses as a URL with no host and throws; the caller answers 404
-export function requestUrl(req) {
+function requestUrl(req) {
   try {
     return new URL(req.url, 'http://localhost');
   } catch {
@@ -144,7 +144,7 @@ export function wantsPage(pathname, accept = '') {
 
 const OPTIONAL_LAYER_STUB = "// none in the site's theme\n";
 
-export function writeThemeLayers(site) {
+function writeThemeLayers(site) {
   const dir = path.join(site.generatedDir, 'theme-layers');
   fs.mkdirSync(dir, { recursive: true });
   for (const file of THEME_LAYERS) {

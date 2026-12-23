@@ -10,7 +10,7 @@ const ID_LABEL = {
 };
 const ID_EXAMPLE = { wdg: 'wdg-7qpa' };
 
-export function idProblem(id, kind) {
+function idProblem(id, kind) {
   if (isId(id, kind)) return '';
   if (id === undefined || id === null || id === '') return 'it is missing';
   if (typeof id !== 'string') return `it is ${JSON.stringify(id)}, not text`;

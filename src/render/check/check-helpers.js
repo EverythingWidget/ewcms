@@ -9,8 +9,8 @@ import { nearestKey, unknownKeyProblems } from './unknown-keys.js';
 
 export const whole = (v, min) => Number.isInteger(v) && v >= min;
 
-export const MAX_ROWS = 999;
-export const MAX_RATIO = 20;
+const MAX_ROWS = 999;
+const MAX_RATIO = 20;
 
 function checkArea(p, key, cols = COLS, rows = true, defaults = false, optionalRows = false) {
   const out = [];

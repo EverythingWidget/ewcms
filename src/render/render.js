@@ -27,7 +27,7 @@ export { templatePreview, templateOfPath } from '../widgets/index.js';
 export { syncedPreview, syncedOfPath } from './synced-preview.js';
 export { typeSpecimen, isTypeSpecimen } from './layout/type-specimen.js';
 export { seoWarnings, siteBase } from './seo.js';
-export { isPreviewTarget, PREVIEW_ROBOTS, previewHeaders } from './preview-build.js';
+export { isPreviewTarget, PREVIEW_ROBOTS } from './preview-build.js';
 export { siteHeaders } from './headers.js';
 export {
   buildRedirects,

@@ -270,7 +270,7 @@ const HEX = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i;
 export const isSlot = (v) => Number.isInteger(v) && v >= 1 && v <= PALETTE_SIZE;
 const isHex = (v) => typeof v === 'string' && HEX.test(v);
 
-export const isPaletteColor = (v) => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v);
+const isPaletteColor = (v) => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v);
 
 export const isRoleValue = (v, transparent = false, glass = false) =>
   isSlot(v) || isHex(v) || (transparent && v === 'transparent') || (glass && v === 'glass');

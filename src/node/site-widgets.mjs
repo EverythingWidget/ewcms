@@ -22,7 +22,7 @@ export function widgetModulesOf(root) {
   });
 }
 
-export async function loadSiteWidgets(root, load = (file) => import(pathToFileURL(file).href)) {
+async function loadSiteWidgets(root, load = (file) => import(pathToFileURL(file).href)) {
   const defs = [];
   for (const m of widgetModulesOf(root)) {
     const mod = await load(m.index);
@@ -58,7 +58,7 @@ export async function widgetClientsModule(root, load) {
   );
 }
 
-export async function typedWidgetModulesOf(root, load) {
+async function typedWidgetModulesOf(root, load) {
   const mods = widgetModulesOf(root);
   const defs = await loadSiteWidgets(root, load);
   return mods.map((m, i) => ({ ...m, type: defs[i]?.type }));

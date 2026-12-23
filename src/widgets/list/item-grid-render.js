@@ -9,7 +9,7 @@ import {
 } from '../../render/layout/index.js';
 import { withRootAttrs } from '../../render/layout/root-attrs.js';
 
-export function itemRows(widgets, section = {}) {
+function itemRows(widgets, section = {}) {
   const s = { widgets: widgets || [] };
   const min = minRowsOf(section);
   const mmin = Math.ceil(min / 2);
@@ -51,6 +51,3 @@ export function itemGridBody(widgets, parts) {
     .join('');
 }
 
-export function itemGridHtml(widgets, parts, section = {}, cls = '') {
-  return `<div class="sec sec--item${cls}" style="${itemGridVars(widgets, section)}">${itemGridBody(widgets, parts)}</div>`;
-}

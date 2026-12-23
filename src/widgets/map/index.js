@@ -1,7 +1,7 @@
 import { parseMap } from '../embed/parse.js';
 import { embedPreset } from '../embed/preset.js';
 
-export const map = embedPreset({
+const map = embedPreset({
   type: 'map',
   label: 'Map',
   icon: 'location-dot',

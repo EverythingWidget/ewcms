@@ -73,7 +73,7 @@ function fillsOf(raw, opacity, palette, behind, site) {
   };
 }
 
-export const LINE_CONTRAST = Object.freeze({ key: 'line', on: 'background', min: 3 });
+const LINE_CONTRAST = Object.freeze({ key: 'line', on: 'background', min: 3 });
 
 export function contrastResults(theme, name, { template = null } = {}) {
   const palette = paletteOf(theme);

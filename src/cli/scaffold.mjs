@@ -6,7 +6,7 @@ import { CONFIG_FILE, DEFAULTS, loadSiteConfig } from './site-config.mjs';
 import { repoEnv } from '../node/git-env.mjs';
 import { listDir } from './list-dir.mjs';
 
-export const DEFAULT_SITE = enginePath('default-site');
+const DEFAULT_SITE = enginePath('default-site');
 
 const RENAMED = { gitignore: '.gitignore' };
 
@@ -46,9 +46,9 @@ export function installedCommit(engine = ENGINE) {
   return '';
 }
 
-export const ENGINE_REPO = 'https://github.com/EverythingWidget/ewcms.git';
+const ENGINE_REPO = 'https://github.com/EverythingWidget/ewcms.git';
 
-export function remoteTagCommit(tag, repo = ENGINE_REPO) {
+function remoteTagCommit(tag, repo = ENGINE_REPO) {
   try {
     const out = execFileSync(
       'git',

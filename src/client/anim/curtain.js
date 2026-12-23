@@ -13,8 +13,6 @@ const CURTAIN_DEFAULTS = {
   out: { duration: 0.8, ease: 'expo.inOut' },
 };
 
-export const CURTAIN_MODES = ['global', 'off'];
-
 const num = (v, d) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
 
 export function normalizeCurtain(raw) {

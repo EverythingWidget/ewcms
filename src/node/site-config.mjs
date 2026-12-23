@@ -60,7 +60,7 @@ function languagesFrom(data) {
   return [...new Set([lang, ...listed])];
 }
 
-export function langContentDir(root, data = siteJson(root)) {
+function langContentDir(root, data = siteJson(root)) {
   const contentRoot = path.dirname(DEFAULTS.contentDir);
   const lang = String(data.lang || '').trim();
   const fallback = { contentDir: DEFAULTS.contentDir, warning: '' };

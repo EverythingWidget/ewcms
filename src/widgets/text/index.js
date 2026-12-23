@@ -23,7 +23,7 @@ import { STYLE_KEYS } from '../list/item-style.js';
 const HEX = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i;
 const GAP = 'gap';
 const px = (list) => list.map((n) => [n, `${n} px`]);
-export const cardFillCss = (fill) =>
+const cardFillCss = (fill) =>
   roleOf(fill)
     ? `var(${roleOf(fill).css})`
     : typeof fill === 'string' && HEX.test(fill)

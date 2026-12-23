@@ -118,8 +118,8 @@ const ENLARGE_BACKGROUND_ROW = {
 
 const COLUMNS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'];
 export const MAX_GAP = 24;
-export const gapOf = (c) => (Number.isInteger(c?.gap) && c.gap >= 0 ? Math.min(c.gap, MAX_GAP) : 0);
-export const gapProblem = (gap) =>
+const gapOf = (c) => (Number.isInteger(c?.gap) && c.gap >= 0 ? Math.min(c.gap, MAX_GAP) : 0);
+const gapProblem = (gap) =>
   gap === undefined || (Number.isInteger(gap) && gap >= 0 && gap <= MAX_GAP)
     ? ''
     : `config.gap must be a whole number of cells from 0 to ${MAX_GAP} (0: the items side by side)`;
@@ -254,7 +254,7 @@ const TEMPLATE_FIELDS = [
   },
 ];
 
-export const list = {
+const list = {
   type: 'list',
   added: { size: 'auto', span: 'all' },
   list: true,

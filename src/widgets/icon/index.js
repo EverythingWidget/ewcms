@@ -16,7 +16,7 @@ const COLOR_OPTIONS = [
   ['accent', 'Accent', { role: 'accent' }],
 ];
 
-export const icon = {
+const icon = {
   type: 'icon',
   label: 'Icon',
   icon: 'icons',

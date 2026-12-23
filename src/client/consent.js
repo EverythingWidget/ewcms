@@ -2,7 +2,7 @@ import { CONSENT_KEY, CONSENT_CODE_ID, CONSENT_SIGNALS } from '../render/consent
 
 let injected = false;
 
-export function consentCodeFrom(doc = document) {
+function consentCodeFrom(doc = document) {
   const el = doc.getElementById(CONSENT_CODE_ID);
   if (!el) return null;
   try {

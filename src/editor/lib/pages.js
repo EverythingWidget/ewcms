@@ -35,7 +35,7 @@ export const pageIds = (files) => tableOf(files).pages.map((r) => r.key);
  * The home (or 404) page's own slug counts too: its URL is "/" for now, but the slug is its
  * URL again once another page is home.
  */
-export function usedSlugs(files, except = []) {
+function usedSlugs(files, except = []) {
   const out = new Set();
   for (const { key, pid } of tableOf(files).pages) {
     if (except.includes(pid)) continue;

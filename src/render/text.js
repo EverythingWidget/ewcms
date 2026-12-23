@@ -14,12 +14,12 @@ export const LINE_STYLES = [
   ['small', 'Small', 'p'],
 ];
 const STYLE_IDS = LINE_STYLES.map(([s]) => s);
-export const tagOf = (style) => LINE_STYLES.find(([s]) => s === style)?.[2] || 'p';
+const tagOf = (style) => LINE_STYLES.find(([s]) => s === style)?.[2] || 'p';
 export const styleLabel = (style) => LINE_STYLES.find(([s]) => s === style)?.[1] || style;
 export const MARKS = ['b', 'i', 's'];
-export const LISTS = ['bullet', 'number'];
+const LISTS = ['bullet', 'number'];
 export const MAX_INDENT = 3;
-export const ALIGNS = ['center', 'right'];
+const ALIGNS = ['center', 'right'];
 const LINE_KEYS = ['style', 'list', 'indent', 'quote', 'fit', 'align', 'text'];
 const TEXT_RUN_KEYS = ['t', 'marks', 'link'];
 const PROPERTY_RUN_KEYS = ['property', 'format'];
@@ -29,7 +29,7 @@ export const indentOf = (line) =>
     ? line.indent
     : 0;
 export const quoteOf = (line) => line?.quote === true && !listOf(line);
-export const fitOf = (line) => line?.fit === true;
+const fitOf = (line) => line?.fit === true;
 export const alignOf = (line) => (ALIGNS.includes(line?.align) ? line.align : undefined);
 const withText = (line, text) => ({
   style: line.style,
@@ -45,7 +45,7 @@ const isText = (r) => isObject(r) && typeof r.t === 'string';
 const isProperty = (r) => isObject(r) && typeof r.property === 'string';
 export const isRichBody = (v) =>
   Array.isArray(v) && v.every((l) => isObject(l) && typeof l.style === 'string' && Array.isArray(l.text));
-export const runLength = (r) => (isText(r) ? r.t.length : 1);
+const runLength = (r) => (isText(r) ? r.t.length : 1);
 export const lineLength = (line) => (line?.text || []).reduce((n, r) => n + runLength(r), 0);
 
 export function checkBody(body, key = 'body') {
@@ -328,7 +328,7 @@ function mapRange(body, from, to, fn) {
   return out;
 }
 
-export function runsIn(body, from, to) {
+function runsIn(body, from, to) {
   const [s, e] = ordered(from, to);
   const got = [];
   mapRange(body, s, e, (r) => (got.push(r), r));

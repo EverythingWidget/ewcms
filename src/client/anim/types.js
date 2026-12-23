@@ -1,4 +1,4 @@
-import { gsap, ScrollTrigger, SplitText, finePointer } from '../lib/env.js';
+import { gsap, SplitText, finePointer } from '../lib/env.js';
 import { flags } from './flags.js';
 
 const tweenVars = (spec, extra = {}) => ({
@@ -264,4 +264,3 @@ export const types = {
   'hover-preview': hoverPreview,
 };
 
-export { ScrollTrigger };

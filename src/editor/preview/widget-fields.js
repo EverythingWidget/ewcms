@@ -8,7 +8,7 @@ const WIDGET = /^\/sections\/([^/]+)\/widgets\/([^/]+)\/([^/]+)/;
 export const settingOf = (widget, key) =>
   widgetType(widget?.type)?.settings?.find((f) => f?.key === key);
 
-export const configOf = (widget, key) =>
+const configOf = (widget, key) =>
   widgetType(widget?.type)?.config?.find((c) => c?.key === key);
 
 export function settingAt(store, edit) {
@@ -19,7 +19,7 @@ export function settingAt(store, edit) {
   return settingOf(widget, m[3]);
 }
 
-export function ownElements(node, on) {
+function ownElements(node, on) {
   if (node.matches?.(on)) return [node];
   return [...node.querySelectorAll(on)].filter((el) => {
     const outer = el.parentElement?.closest(on);

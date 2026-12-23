@@ -59,7 +59,7 @@ export function halfArea(pos) {
   return { col, span: Math.max(1, end - col + 1), row, rows: Math.max(1, Math.ceil(p.rows / 2)) };
 }
 
-export const STACK_GAP = 4;
+const STACK_GAP = 4;
 
 const ownPhone = (widget) => {
   const m = phoneOf(widget);
@@ -142,11 +142,11 @@ export const phoneOf = (widget) =>
 export const storesRows = (widget) => widget?.size === 'aspect' || widget?.size === 'rows';
 export const isVerticalDivider = (widget) =>
   widget?.type === 'divider' && widget?.config?.direction === 'vertical';
-export const allowsRows = (widget) => storesRows(widget) || isVerticalDivider(widget);
+const allowsRows = (widget) => storesRows(widget) || isVerticalDivider(widget);
 
 const isRows = (v) => Number.isInteger(v) && v >= 1;
 
-export function phoneRowsFor(widget, span = MCOLS) {
+function phoneRowsFor(widget, span = MCOLS) {
   const p = placeOf(baseOf(widget));
   return widget?.size === 'rows'
     ? Math.max(1, Math.round((p.rows * span) / p.span))

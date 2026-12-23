@@ -59,8 +59,6 @@ export function itemFields(file, item, i, schema) {
   });
 }
 
-export const valueAt = (item, path) => path.reduce((v, k) => v?.[k], item);
-
 export const newItem = (list, schema) => newItemOf(schema, list);
 
 export function pairedHalves(fields) {

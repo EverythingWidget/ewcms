@@ -7,9 +7,7 @@ import { logoSizeProblems } from '../shell/logo-size.js';
 import { checkHeaderRows } from '../shell/header-rows.js';
 import { HEADER_LOOK_KEYS, checkHeaderSurface } from './header-look.js';
 
-export { isThemeColor };
-
-export const SCHEMES = Object.freeze([
+const SCHEMES = Object.freeze([
   'normal',
   'light',
   'dark',
@@ -19,12 +17,12 @@ export const SCHEMES = Object.freeze([
   'only dark',
 ]);
 
-export const schemeValue = (v) =>
+const schemeValue = (v) =>
   typeof v === 'string' ? v.trim().toLowerCase().replace(/\s+/g, ' ') : '';
 
-export const isScheme = (v) => SCHEMES.includes(schemeValue(v));
+const isScheme = (v) => SCHEMES.includes(schemeValue(v));
 
-export const COLOR_KEYS = [
+const COLOR_KEYS = [
   ['brand', 'the brand color (palette slot 4)'],
   ['themeColor', "the browser's theme-color meta"],
   ['scheme', "the browser's color-scheme meta"],

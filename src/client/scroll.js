@@ -1,4 +1,4 @@
-import { ScrollTrigger, reducedMotion } from './lib/env.js';
+import { reducedMotion } from './lib/env.js';
 
 const behavior = () => (reducedMotion() ? 'instant' : 'smooth');
 
@@ -10,6 +10,3 @@ export function lockScroll(locked) {
   document.documentElement.classList.toggle('is-locked', locked);
 }
 
-export function refresh() {
-  ScrollTrigger.refresh();
-}

@@ -1,6 +1,6 @@
 import { isTemplateId } from '../../render/content/files.js';
 
-export const TEMPLATE_PREVIEW = '/__template/';
+const TEMPLATE_PREVIEW = '/__template/';
 export const templatePreviewPath = (id) => `${TEMPLATE_PREVIEW}${id}/`;
 export function templateOfPath(pathname = '') {
   const m = /^\/__template\/([^/]+)\/$/.exec(pathname);

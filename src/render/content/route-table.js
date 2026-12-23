@@ -10,7 +10,7 @@ export const routeOf = (value) =>
 const EMPTY = Object.freeze({ pages: [], redirects: [], pidOf: new Map(), keyOf: new Map() });
 const memo = new WeakMap();
 
-export function routeTable(data) {
+function routeTable(data) {
   if (!isObject(data)) return EMPTY;
   if (memo.has(data)) return memo.get(data);
   const pages = Object.entries(isObject(data.routes) ? data.routes : {})

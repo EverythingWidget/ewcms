@@ -1,7 +1,7 @@
 export const MAX_TOTAL_ATTACHMENT_BYTES = 12 * 1024 * 1024;
-export const SKIP_MAX_DIMENSION = 2560;
-export const SKIP_MAX_BYTES = 1_500_000;
-export const TARGET_MAX_OUTPUT_BYTES = 2_500_000;
+const SKIP_MAX_DIMENSION = 2560;
+const SKIP_MAX_BYTES = 1_500_000;
+const TARGET_MAX_OUTPUT_BYTES = 2_500_000;
 
 const RESIZE_ATTEMPTS = [
   { maxSide: 2560, quality: 88 },
@@ -34,7 +34,7 @@ function bytesToStream(bytes) {
   });
 }
 
-export function bytesToBase64(bytes) {
+function bytesToBase64(bytes) {
   let binary = '';
   const chunkSize = 0x8000;
   for (let offset = 0; offset < bytes.length; offset += chunkSize) {
@@ -44,7 +44,7 @@ export function bytesToBase64(bytes) {
   return btoa(binary);
 }
 
-export function sanitizeFilename(name) {
+function sanitizeFilename(name) {
   const leaf = String(name || '')
     .split(/[\\/]/)
     .pop()
@@ -53,7 +53,7 @@ export function sanitizeFilename(name) {
   return cleaned || 'attachment';
 }
 
-export function toJpegFilename(name) {
+function toJpegFilename(name) {
   const safe = sanitizeFilename(name);
   const dot = safe.lastIndexOf('.');
   const base = dot > 0 ? safe.slice(0, dot) : safe;
@@ -66,7 +66,7 @@ function getExtension(name) {
   return dot > 0 ? safe.slice(dot) : '';
 }
 
-export function isRasterImageFile(file) {
+function isRasterImageFile(file) {
   const mime = String(file?.type || '').toLowerCase();
   if (mime === 'image/svg+xml') return false;
   if (mime.startsWith('image/')) return true;

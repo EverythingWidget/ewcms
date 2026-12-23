@@ -1,7 +1,4 @@
-import { parseEmbed, EMBED_KEYS, embedValue } from './parse.js';
 import { renderEmbed, skipPublicEmbed } from './render.js';
-
-export { EMBED_KEYS, embedValue };
 
 export function embedPreset(spec) {
   const { type, key, parse, aspect } = spec;
@@ -34,7 +31,7 @@ export function embedPreset(spec) {
 }
 
 // Branch on `code`: the human error text is for the editor, not for checks.
-export function checkEmbed(type, key, r) {
+function checkEmbed(type, key, r) {
   if (r.ok) return [];
   if (r.code === 'script') {
     return [`"${key}" must not be a script: put scripts in Custom code (it runs on every page)`];
@@ -47,4 +44,3 @@ export function checkEmbed(type, key, r) {
   return [`"${key}" must be an iframe, pasted HTML, or a page URL`];
 }
 
-export { parseEmbed };

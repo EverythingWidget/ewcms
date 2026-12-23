@@ -3,7 +3,7 @@ import { isTemplateId } from '../../render/content/files.js';
 import { detailsOf } from './details.js';
 import { itemWidgets } from './item-grid.js';
 
-export const INNER_MODES = ['property', 'match', 'all', 'item'];
+const INNER_MODES = ['property', 'match', 'all', 'item'];
 const NAME = /^[\w-]+$/;
 const SLUG = /^[a-z0-9][a-z0-9-]*$/;
 export function innerItems(ctx, source, item) {
@@ -84,7 +84,7 @@ export const innerTemplates = (tpl) =>
     .filter((w) => w?.type === 'list' && isTemplateId(w.config?.template))
     .map((w) => w.config.template);
 
-export const holdsList = (tpl) => flatWidgets(tpl).some((w) => w?.type === 'list');
+const holdsList = (tpl) => flatWidgets(tpl).some((w) => w?.type === 'list');
 
 export const flatWidgets = (tpl) => itemWidgets(tpl);
 

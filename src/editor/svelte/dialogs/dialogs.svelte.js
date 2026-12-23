@@ -2,7 +2,7 @@ import { tick, untrack } from 'svelte';
 import { ui } from '../state/ui.svelte.js';
 import { pageFileOf, sourceIdOf, templateFile, templateIdOf } from '../../../render/content/files.js';
 
-export const DIALOGS = [
+const DIALOGS = [
   'publish',
   'media',
   'sources',
@@ -81,8 +81,6 @@ export const openMakeSynced = ({ file, at }) => openDialog('makeSynced', { file,
 export const openItemDialog = (params) =>
   openDialog('itemDialog', { at: undefined, id: '', ...params });
 
-export const openPreviewDialog = ({ id, onpick }) => openDialog('previewDialog', { id, onpick });
-
 export const openSaveFailed = ({ message, files = [] }) =>
   openDialog('saveFailed', { message, files });
 
@@ -139,7 +137,7 @@ export function arrange(names, all) {
   }
 }
 
-export const itemId = (it, index) => it?.id || String(index + 1);
+const itemId = (it, index) => it?.id || String(index + 1);
 
 const PAGE_FILE = /^pages\/(pag-[a-z0-9]+)\.json$/;
 

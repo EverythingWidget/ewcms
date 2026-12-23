@@ -13,7 +13,7 @@ export const STACK_TYPES = [
   ['icon', 'Icon'],
   ['details', 'Summary and details'],
 ];
-export const typeLabel = (type) => widgetType(type)?.label || STACK_TYPES.find(([t]) => t === type)?.[1] || type;
+const typeLabel = (type) => widgetType(type)?.label || STACK_TYPES.find(([t]) => t === type)?.[1] || type;
 
 export function newStackWidget(type, property = 'title', open = 'View', listProperty = 'images') {
   if (type === 'list')

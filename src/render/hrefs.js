@@ -12,11 +12,11 @@ export function isSafeHref(href) {
   const scheme = /^([a-z][a-z0-9+.-]*):/i.exec(s);
   return !scheme || ['http', 'https', 'mailto', 'tel'].includes(scheme[1].toLowerCase());
 }
-export const isRelativeHref = (href) => {
+const isRelativeHref = (href) => {
   const s = typeof href === 'string' ? href.trim() : '';
   return s !== '' && !/^[a-z][a-z0-9+.-]*:/i.test(s) && !/^[/#?]/.test(s);
 };
-export const RELATIVE_HREF =
+const RELATIVE_HREF =
   'a link path starts with / (/people/) or is an #anchor: a path without one is tried from the page it is on';
 
 export function isDraftHref(href) {
@@ -34,7 +34,7 @@ export const UNSAFE_HREF =
 export const linkKind = (v) =>
   isObject(v) ? (KINDS.filter((k) => v[k] !== undefined)[0] ?? null) : null;
 
-export const NEW_TAB_ONLY = '"newTab" works only on a Button\'s link, a menu item and the CTA';
+const NEW_TAB_ONLY = '"newTab" works only on a Button\'s link, a menu item and the CTA';
 
 export function linkProblem(v, extra = []) {
   if (!isObject(v)) return 'a link: { "page" }, { "item" } or { "href" }';
@@ -62,7 +62,7 @@ export const newTabAttrs = (link, href) =>
 
 export const asLink = (v) => (v === undefined || v === null || v === '' ? undefined : v);
 
-export const pageRoute = (ctx, id) => ctx.routes?.find((r) => r.pid === id && !r.template) || null;
+const pageRoute = (ctx, id) => ctx.routes?.find((r) => r.pid === id && !r.template) || null;
 
 export function hrefOf(ctx, link, where = 'a link') {
   const safe = (href) => {

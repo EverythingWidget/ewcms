@@ -1,4 +1,4 @@
-export const WIDTHS = [480, 960, 1600];
+const WIDTHS = [480, 960, 1600];
 const QUALITY = 78;
 export const FORMAT = { ext: 'webp', type: 'image/webp' };
 

@@ -2,7 +2,7 @@ import { ANIMATIONS } from '../../../render/content/files.js';
 import { normalizeCurtain, curtainPlan } from '../../../client/anim/curtain.js';
 
 export const CURTAIN = '/transitions/page/curtain';
-export const TOTAL_MAX = 12;
+const TOTAL_MAX = 12;
 const EASE_PTRS = ['/in/ease', '/labelIn/ease', '/labelOut/ease', '/out/ease'];
 
 export const CURTAIN_ROWS = [

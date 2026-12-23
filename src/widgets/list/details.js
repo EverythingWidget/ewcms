@@ -4,9 +4,9 @@ import { itemWidgets } from './item-grid.js';
 import { segmentText } from '../../render/layout/segments.js';
 import { esc } from '../../render/helpers.js';
 
-export const DETAILS_KEYS = ['template', 'several', 'icon', 'screenReaderName', 'open'];
-export const ICONS = ['plus', 'none'];
-export const OPENS = ['none', 'first'];
+const DETAILS_KEYS = ['template', 'several', 'icon', 'screenReaderName', 'open'];
+const ICONS = ['plus', 'none'];
+const OPENS = ['none', 'first'];
 
 export const details = {
   type: 'details',
@@ -116,7 +116,7 @@ export function opensHtml(id, summary, details, open, name = '') {
 
 const isSegments = (v) => Array.isArray(v) && v.every((p) => typeof p === 'string' || isObject(p));
 
-export function detailsWidgetProblems(w, at) {
+function detailsWidgetProblems(w, at) {
   const out = [];
   const c = w.config;
   if (!isObject(c)) return [`${at}.config must be an object: { "template": "tpl-…" }`];

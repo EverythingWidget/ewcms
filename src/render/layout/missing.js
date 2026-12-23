@@ -16,7 +16,7 @@ const comesOutEmpty = (v, scope) =>
       v.length > 0 &&
       v.every((p) => (isPropertySegment(p) ? emptySegment(p, scope) : !String(p?.t ?? '').trim()));
 
-export const needsOf = (widget) =>
+const needsOf = (widget) =>
   Array.isArray(widget?.config?.needs)
     ? widget.config.needs.filter((k) => typeof k === 'string' && k)
     : [];

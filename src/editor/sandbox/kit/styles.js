@@ -21,4 +21,3 @@ inject('.kit-app', appSrc);
 inject('.kit-list', listSrc);
 
 export const APP = 'kit-app';
-export const LIST = 'kit-list';

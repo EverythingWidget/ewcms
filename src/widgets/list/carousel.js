@@ -12,7 +12,7 @@ export const CAROUSEL = {
   deepLink: [false, true],
 };
 export const CAROUSEL_KEYS = Object.keys(CAROUSEL);
-export const ARRANGEMENTS = ['grid', 'carousel'];
+const ARRANGEMENTS = ['grid', 'carousel'];
 export const VISIBLE_KEYS = ['visible', 'visiblePhone'];
 const isVisibleCount = (v) => Number.isFinite(v) && v >= 1;
 

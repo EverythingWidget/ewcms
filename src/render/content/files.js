@@ -10,7 +10,7 @@ export const setContentDir = (dir) => {
   if (dir) CONTENT_DIR = String(dir).replace(/\/+$/, '');
 };
 export const TEMPLATES = 'templates';
-export const TEMPLATE_ID = /^tpl-[a-z0-9]{4,12}$/;
+const TEMPLATE_ID = /^tpl-[a-z0-9]{4,12}$/;
 export const isTemplateId = (id) => typeof id === 'string' && TEMPLATE_ID.test(id);
 export const PRESET_FROM = Object.freeze([
   'preset:card',
@@ -23,15 +23,15 @@ export const isTemplateRef = (id) => PRESET_FROM.includes(id) || isTemplateId(id
 export const templateFile = (id) => `${TEMPLATES}/${id}.json`;
 const TEMPLATE_FILE = /^templates\/(tpl-[a-z0-9]{4,12})\.json$/;
 export const templateIdOf = (file) => TEMPLATE_FILE.exec(file || '')?.[1] ?? null;
-export const SYNCED = 'synced';
-export const SYNCED_ID = /^sy-[a-z0-9]{4,12}$/;
+const SYNCED = 'synced';
+const SYNCED_ID = /^sy-[a-z0-9]{4,12}$/;
 export const isSyncedId = (id) => typeof id === 'string' && SYNCED_ID.test(id);
 export const syncedFile = (id) => `${SYNCED}/${id}.json`;
 const SYNCED_FILE = /^synced\/(sy-[a-z0-9]{4,12})\.json$/;
 export const syncedIdOf = (file) => SYNCED_FILE.exec(file || '')?.[1] ?? null;
 export const isSyncedRef = (s) => isObject(s) && s.synced !== undefined;
 
-export function resolveSynced(sections, synced, where = 'a page') {
+function resolveSynced(sections, synced, where = 'a page') {
   if (!Array.isArray(sections) || !sections.some(isSyncedRef)) return sections;
   return sections.map((s) => {
     if (!isSyncedRef(s)) return s;
@@ -122,7 +122,7 @@ export function pageIdOf(file, at) {
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export const isSlug = (s) => SLUG.test(String(s ?? ''));
 
-export const RESERVED = ['home', '404', 'edit', 'assets', 'media', 'sandbox'];
+const RESERVED = ['home', '404', 'edit', 'assets', 'media', 'sandbox'];
 export const isReserved = (parent, name) => !parent && RESERVED.includes(name);
 
 const PARAM_NAME = '[a-z][a-z0-9-]*';
@@ -233,7 +233,7 @@ export function siteOf(files) {
   return out;
 }
 
-export function headerOf(files) {
+function headerOf(files) {
   const shared = isObject(files[HEADER]) ? files[HEADER] : {};
   const own = isObject(files[LANG_HEADER]) ? files[LANG_HEADER] : {};
   const labels = isObject(own.labels) ? own.labels : {};

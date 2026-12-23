@@ -1,5 +1,5 @@
-export const NUDGE = 1;
-export const NUDGE_BIG = 5;
+const NUDGE = 1;
+const NUDGE_BIG = 5;
 
 export const selectedIds = (ui) =>
   ui.multi?.length ? [...ui.multi] : ui.widget ? [ui.widget] : [];

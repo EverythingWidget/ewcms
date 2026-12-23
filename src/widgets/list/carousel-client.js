@@ -79,7 +79,7 @@ export function showSlide(root, i) {
   root.dataset.index = String(i);
 }
 
-export function showView(root, mode) {
+function showView(root, mode) {
   const grid = root.querySelector(':scope > [data-car-grid]');
   if (!grid) return;
   root.dataset.view = mode;
@@ -96,7 +96,7 @@ export function carouselClient(root) {
   return carouselControl(root).stop;
 }
 
-export function carouselControl(root) {
+function carouselControl(root) {
   const n = Number(root.dataset.count) || 0;
   if (!n) return { go: () => {}, stop: () => {} };
   const alsoGrid = !!root.querySelector(':scope > [data-car-grid]');

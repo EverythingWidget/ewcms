@@ -35,8 +35,8 @@ function setAttr(node, name, value) {
   return true;
 }
 
-export const pageView = (doc) => doc?.querySelector('[data-router-view]') || null;
-export const footerOf = (doc) => doc?.querySelector('[data-footer]') || null;
+const pageView = (doc) => doc?.querySelector('[data-router-view]') || null;
+const footerOf = (doc) => doc?.querySelector('[data-footer]') || null;
 
 export const previewFile = (doc) => pageView(doc)?.dataset.pageFile || '';
 

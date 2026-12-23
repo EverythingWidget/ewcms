@@ -6,7 +6,7 @@ export const MOCKS_DIR = enginePath('src', 'editor', 'sandbox', 'mocks');
 const EXT = /\.(svelte|html)$/;
 const NAME = /^[\w.-]+$/;
 
-export function mockPath(dir, file) {
+function mockPath(dir, file) {
   if (typeof file !== 'string' || !NAME.test(file) || !EXT.test(file) || file.startsWith('.'))
     return null;
   const root = path.resolve(dir);
@@ -14,7 +14,7 @@ export function mockPath(dir, file) {
   return path.dirname(p) === root && path.relative(root, p) === file ? p : null;
 }
 
-export function listMocks(dir = MOCKS_DIR) {
+function listMocks(dir = MOCKS_DIR) {
   if (!fs.existsSync(dir)) return [];
   return fs
     .readdirSync(dir, { withFileTypes: true })
@@ -27,7 +27,7 @@ export function listMocks(dir = MOCKS_DIR) {
     .sort((a, b) => b.mtime - a.mtime || a.name.localeCompare(b.name));
 }
 
-export function deleteMock(dir, name) {
+function deleteMock(dir, name) {
   if (typeof name !== 'string') throw new Error('No mock name');
   const files = EXT.test(name) ? [name] : [`${name}.svelte`, `${name}.html`];
   const paths = files.map((f) => mockPath(dir, f));
@@ -38,7 +38,7 @@ export function deleteMock(dir, name) {
   return gone.map((p) => path.basename(p));
 }
 
-export function deleteOlder(dir, days, now = Date.now()) {
+function deleteOlder(dir, days, now = Date.now()) {
   if (!(Number.isFinite(days) && days >= 0)) throw new Error('"olderThanDays" must be 0 or more');
   const before = now - days * 86400000;
   const old = listMocks(dir).filter((m) => m.mtime < before);
@@ -63,7 +63,7 @@ function readJSON(req) {
   });
 }
 
-export function mocksMiddleware(dir = MOCKS_DIR) {
+function mocksMiddleware(dir = MOCKS_DIR) {
   return async (req, res, next) => {
     const url = new URL(req.url, 'http://x');
     const send = (status, body) => {

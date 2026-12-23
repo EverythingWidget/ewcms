@@ -6,7 +6,7 @@ export const DESCRIPTION_MAX = 160;
 
 export const siteBase = (site) => String(site?.url || '').replace(/\/+$/, '');
 
-export const absolute = (site, url) => (isExternal(url) ? url : siteBase(site) + url);
+const absolute = (site, url) => (isExternal(url) ? url : siteBase(site) + url);
 
 export function fillTitle(site, page) {
   const tpl = String(site?.titleTemplate || '{page} | {site}').replaceAll(

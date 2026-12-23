@@ -44,7 +44,7 @@ const parseJSON = (text) => {
   }
 };
 
-export const GROUPS = ['content', 'sources', 'templates', 'theme', 'media', 'other'];
+const GROUPS = ['content', 'sources', 'templates', 'theme', 'media', 'other'];
 
 export const MAX_FILE_BYTES = 95 * 1024 * 1024;
 

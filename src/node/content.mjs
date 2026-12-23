@@ -129,7 +129,7 @@ export function loadContent(root, drafts = {}, lang) {
   return content;
 }
 
-export function defaultPathsOf(routes) {
+function defaultPathsOf(routes) {
   const pages = {};
   const items = {};
   for (const r of routes) {

@@ -2,8 +2,8 @@ import { COLS } from '../layout/grid.js';
 import { MAX_HEADER_ROWS } from './header-rows.js';
 import { isObject } from '../is.js';
 
-export const MENU_KEY = 'menuArea';
-export const MENU_AREA_KEYS = ['col', 'span', 'row', 'rows'];
+const MENU_KEY = 'menuArea';
+const MENU_AREA_KEYS = ['col', 'span', 'row', 'rows'];
 export const MENU_DEFAULT = Object.freeze({ col: 1, span: COLS, row: 1 });
 export const HEADER_AREAS = Object.freeze({
   logo: 'logoArea',
@@ -12,7 +12,7 @@ export const HEADER_AREAS = Object.freeze({
   social: 'socialArea',
 });
 export const HEADER_AREA_KEYS = Object.values(HEADER_AREAS);
-export const MENU_ALIGNS = ['start', 'center', 'end'];
+const MENU_ALIGNS = ['start', 'center', 'end'];
 const MENU_ALIGN_FLEX = { start: 'flex-start', end: 'flex-end' };
 const withAlign = (out, align) => {
   if (MENU_ALIGN_FLEX[align]) out.align = align;

@@ -36,7 +36,7 @@ const arrowNE = '<span class="arrow-ne" aria-hidden="true">↗</span>';
 
 const hasLink = (item) => !!linkKind(item);
 
-export function linkOf(ctx, item) {
+function linkOf(ctx, item) {
   return hrefOf(ctx, item, `${contentPath(HEADER)}: "${item.label}"`) || '#';
 }
 

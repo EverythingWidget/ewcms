@@ -40,7 +40,7 @@ export const bannerOffWarning = (site) =>
     ? 'The cookie banner is off, so Custom code that needs consent (a Needs consent snippet or a Google tag) loads for every visitor without asking. Turn the banner on, or leave it off on purpose.'
     : '';
 
-export function bannerText(ctx) {
+function bannerText(ctx) {
   const site = ctx?.site ?? ctx;
   const own = typeof site?.cookieBannerText === 'string' ? site.cookieBannerText.trim() : '';
   return own || t(ctx?.site ? ctx : { site }, 'consent.text');

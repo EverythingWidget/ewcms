@@ -40,7 +40,7 @@ const ROOT_NAMES = {
   [STRINGS]: 'Text',
 };
 
-export function sourceName(id, files) {
+function sourceName(id, files) {
   if (!id) return '';
   files = filesNow(files);
   const schema = schemaOf(

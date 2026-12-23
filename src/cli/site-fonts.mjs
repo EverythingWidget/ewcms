@@ -3,9 +3,9 @@ import path from 'node:path';
 import { FAMILY_NAME, TYPE_WEIGHTS } from '../render/layout/type.js';
 import { isObject } from '../render/is.js';
 
-export const FONTS_FOLDER = 'fonts';
-export const FONT_RECORD = 'index.json';
-export const FONT_URL = '/fonts/';
+const FONTS_FOLDER = 'fonts';
+const FONT_RECORD = 'index.json';
+const FONT_URL = '/fonts/';
 
 const WOFF2_AGENT =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36';
@@ -13,15 +13,15 @@ const WOFF2_AGENT =
 const fontsDir = (site) => path.join(site.generatedDir, FONTS_FOLDER);
 const recordFile = (site) => path.join(fontsDir(site), FONT_RECORD);
 
-export const fontSlug = (family) =>
+const fontSlug = (family) =>
   family
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '') || 'font';
 
-export const fontFileName = (family, weight) => `${fontSlug(family)}-${weight}.woff2`;
+const fontFileName = (family, weight) => `${fontSlug(family)}-${weight}.woff2`;
 
-export function familiesOf(theme) {
+function familiesOf(theme) {
   const list = isObject(theme?.typography) ? theme.typography.families : undefined;
   if (!Array.isArray(list)) return [];
   const out = [];
@@ -40,7 +40,7 @@ export function familiesOf(theme) {
   return out;
 }
 
-export function readTheme(site) {
+function readTheme(site) {
   try {
     return JSON.parse(fs.readFileSync(path.join(site.contentRootDir, 'theme.json'), 'utf8'));
   } catch {
@@ -128,14 +128,14 @@ export async function syncSiteFonts(site, { fetchImpl = globalThis.fetch, strict
   return { files: availableFonts(site), failed };
 }
 
-export function availableFonts(site) {
+function availableFonts(site) {
   const wanted = wantedOf(familiesOf(readTheme(site)));
   return wanted.filter((w) => fs.existsSync(path.join(fontsDir(site), w.file)));
 }
 
 const quote = (name) => `"${name.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
 
-export function siteFontsHead(site) {
+function siteFontsHead(site) {
   const files = availableFonts(site);
   if (!files.length) return '';
   const faces = files.map(

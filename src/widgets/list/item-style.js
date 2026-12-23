@@ -82,7 +82,7 @@ export function styleProblems(style) {
   return out;
 }
 
-export const cleanStyle = (style) =>
+const cleanStyle = (style) =>
   isObject(style)
     ? Object.fromEntries(Object.entries(style).filter(([k, v]) => STYLE_KEYS[k]?.includes(v)))
     : {};
