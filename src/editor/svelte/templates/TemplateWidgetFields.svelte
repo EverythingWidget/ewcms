@@ -13,6 +13,7 @@
   import { innerChoice, innerTemplates } from '../../../widgets/list/nested.js';
   import { MIN_TEXT_PX, sizeLine, textSizes } from '../../lib/small-text.js';
   import Hint from '../controls/Hint.svelte';
+  import MatchRow from '../controls/MatchRow.svelte';
   import { ITEM_LINK, itemSubPages } from '../../../widgets/list/item-link.js';
   import {
     ITEMS_FROM,
@@ -194,7 +195,10 @@
 <div class="template-widget-fields">
   <Hint
     flush
-    class={['template-widget-fields__size', sizes[w.id] < MIN_TEXT_PX && 'template-widget-fields__size--warn']}
+    class={[
+      'template-widget-fields__size',
+      sizes[w.id] < MIN_TEXT_PX && 'template-widget-fields__size--warn',
+    ]}
     data-text-size={w.id}
   >
     {sizeLine(sizes[w.id]) || 'No text in the preview'}
@@ -213,27 +217,30 @@
     {#if f.type === 'match'}
       {@const src = w.source || {}}
       {@const mode = src.mode === 'item' ? 'all' : src.mode}
-      <div class="template-widget-fields__match">
-        <Field
-          edit={`${file}#${b}/source/where/rules/0/property`}
-          label={f.theirs}
-          type="select"
-          value={src.where?.rules?.[0]?.property || ''}
-          options={propsOf(src.from)}
-          disabled={mode !== 'match'}
-          onvalue={(v) => setRule(b, 'property', v)}
-        />
-        <span class="template-widget-fields__is">{f.between}</span>
-        <Field
-          edit={`${file}#${b}/source/where/rules/0/parent`}
-          label={f.ours}
-          type="select"
-          value={src.where?.rules?.[0]?.parent || ''}
-          options={propsOf(from)}
-          disabled={mode !== 'match'}
-          onvalue={(v) => setRule(b, 'parent', v)}
-        />
-      </div>
+      <MatchRow align="end" between={f.between} disabled={mode !== 'match'}>
+        {#snippet left()}
+          <Field
+            edit={`${file}#${b}/source/where/rules/0/property`}
+            label={f.theirs}
+            type="select"
+            value={src.where?.rules?.[0]?.property || ''}
+            options={propsOf(src.from)}
+            disabled={mode !== 'match'}
+            onvalue={(v) => setRule(b, 'property', v)}
+          />
+        {/snippet}
+        {#snippet right()}
+          <Field
+            edit={`${file}#${b}/source/where/rules/0/parent`}
+            label={f.ours}
+            type="select"
+            value={src.where?.rules?.[0]?.parent || ''}
+            options={propsOf(from)}
+            disabled={mode !== 'match'}
+            onvalue={(v) => setRule(b, 'parent', v)}
+          />
+        {/snippet}
+      </MatchRow>
     {:else if f.editTemplate}
       {@const tid = valueOf(f) || ''}
       <div class="template-widget-fields__template" data-template-picker>
@@ -265,11 +272,7 @@
         edit={`${file}#${b}/${f.key}`}
         label={f.label}
         type={f.type || 'text'}
-        properties={f.properties
-          ? f.itemLinkChoice
-            ? linkProperties
-            : allProperties
-          : null}
+        properties={f.properties ? (f.itemLinkChoice ? linkProperties : allProperties) : null}
         value={shownValue(f)}
         names={f.properties ? names : null}
         formats={!!f.properties}
@@ -304,19 +307,6 @@
   .template-widget-fields {
     @include stack(var(--space-3));
     align-content: start;
-  }
-
-  .template-widget-fields__match {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-    gap: var(--space-2);
-    align-items: end;
-  }
-
-  .template-widget-fields__is {
-    height: var(--size-control);
-    line-height: var(--size-control);
-    color: var(--c-text-quiet);
   }
 
   :global(.template-widget-fields__size) {

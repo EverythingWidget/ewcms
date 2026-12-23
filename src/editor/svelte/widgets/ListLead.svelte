@@ -7,8 +7,13 @@
   import TemplateActions from '../templates/TemplateActions.svelte';
   import { PRESETS, templatePickerGroups } from '../../../widgets/list/presets.js';
   import Select from '../controls/Select.svelte';
+  import MatchRow from '../controls/MatchRow.svelte';
   import { sourceOf, widgetFromOf } from '../../../render/layout/source.js';
-  import { showOnlyFields, showOnlyItems, showOnlyValues } from '../../../widgets/list/show-only.js';
+  import {
+    showOnlyFields,
+    showOnlyItems,
+    showOnlyValues,
+  } from '../../../widgets/list/show-only.js';
 
   let { g, live, base, list = false, shown, sourceIds, onsource } = $props();
 
@@ -64,7 +69,6 @@
     });
   const leadSchema = $derived(listLeadFormSchema(g.file, base, templateId, templateOptions));
   let note = $state('');
-
 </script>
 
 {#snippet tip()}
@@ -87,51 +91,44 @@
     />
   </div>
 
-  <WidgetSource
-    {g}
-    {live}
-    {base}
-    {list}
-    {shown}
-    {sourceIds}
-    {onsource}
-    {tip}
-  />
+  <WidgetSource {g} {live} {base} {list} {shown} {sourceIds} {onsource} {tip} />
 
   {#if showOnlyOn}
     <div class="list-lead__show-only" data-show-only>
       <Field label="Show only items where" type="none">
-        {#snippet tip()}<b>Show only</b>: of the source’s items, only those whose property has the value
-          you pick (one property, one value). <b>All items</b> shows every item. Changing the items in
-          Sources changes what the List shows.{/snippet}
-        <div class="list-lead__show-only-row">
-          <Select
-            aria-label="Show only: property"
-            value={showOnly.property}
-            options={[
-              { value: '', label: 'All items' },
-              ...soFields.map((f) => ({ value: f.key, label: f.label })),
-            ]}
-            onchange={pickShowOnlyProperty}
-          />
-          <span class="list-lead__is">is</span>
-          <Select
-            aria-label="Show only: value"
-            value={String(showOnly.value)}
-            placeholder={showOnly.property ? 'Pick a value' : '—'}
-            disabled={!showOnly.property}
-            options={soValues.map((v) => ({
-              value: v,
-              label: v,
-              hint: `${count(showOnly.property, v)}`,
-            }))}
-            onchange={pickShowOnlyValue}
-          />
-        </div>
+        {#snippet tip()}<b>Show only</b>: of the source’s items, only those whose property has the
+          value you pick (one property, one value). <b>All items</b> shows every item. Changing the items
+          in Sources changes what the List shows.{/snippet}
+        <MatchRow disabled={!showOnly.property}>
+          {#snippet left()}
+            <Select
+              aria-label="Show only: property"
+              value={showOnly.property}
+              options={[
+                { value: '', label: 'All items' },
+                ...soFields.map((f) => ({ value: f.key, label: f.label })),
+              ]}
+              onchange={pickShowOnlyProperty}
+            />
+          {/snippet}
+          {#snippet right()}
+            <Select
+              aria-label="Show only: value"
+              value={String(showOnly.value)}
+              placeholder={showOnly.property ? 'Pick a value' : '—'}
+              disabled={!showOnly.property}
+              options={soValues.map((v) => ({
+                value: v,
+                label: v,
+                hint: `${count(showOnly.property, v)}`,
+              }))}
+              onchange={pickShowOnlyValue}
+            />
+          {/snippet}
+        </MatchRow>
       </Field>
     </div>
   {/if}
-
 </div>
 
 <style lang="scss">
@@ -150,16 +147,5 @@
   .list-lead__show-only {
     @include stack(var(--space-2));
     min-width: 0;
-  }
-
-  .list-lead__show-only-row {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-    gap: var(--space-2);
-    align-items: center;
-  }
-
-  .list-lead__is {
-    color: var(--c-text-quiet);
   }
 </style>
