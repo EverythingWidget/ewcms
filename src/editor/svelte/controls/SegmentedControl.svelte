@@ -120,14 +120,14 @@
 <style lang="scss">
   @use '../../styles/mixins' as *;
 
-  :global(.segmented-control) {
+  .segmented-control {
     display: flex;
     border-radius: var(--radius-md);
     background: var(--field-bg);
     overflow: hidden;
   }
 
-  :global(.segmented-control__btn) {
+  .segmented-control__btn {
     flex: 1;
     min-width: 0;
     border: 0;
@@ -146,30 +146,29 @@
     line-height: var(--lh-16);
   }
 
-  :global(.segmented-control__btn:not(.is-selected):hover) {
+  .segmented-control__btn:not(.is-selected):hover {
     background: var(--field-hover);
     color: var(--c-text-strong);
   }
 
-  :global(.segmented-control__btn.is-selected) {
+  .segmented-control__btn.is-selected {
     background: var(--seg-active-bg, var(--selected-bg));
     color: var(--seg-active-color, var(--selected-fg));
   }
 
-  :global(.segmented-control.is-disabled),
-  :global(.is-seg-disabled) {
+  .segmented-control.is-disabled {
     --seg-color: var(--c-text-faint);
     --seg-active-bg: var(--field-hover);
     --seg-active-color: var(--c-text-dim);
   }
 
-  :global(.segmented-control.is-disabled .segmented-control__btn) {
+  .segmented-control.is-disabled .segmented-control__btn {
     cursor: default;
   }
 
-  :global(.segmented-control--thumbs) {
+  .segmented-control--thumbs {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(var(--seg-cols, 2), minmax(0, 1fr));
     gap: var(--space-2);
     background: none;
     box-shadow: none;
@@ -177,7 +176,7 @@
     border-radius: 0;
   }
 
-  :global(.segmented-control--thumbs .segmented-control__btn) {
+  .segmented-control--thumbs .segmented-control__btn {
     display: flex;
     flex-direction: column;
     align-items: stretch;
@@ -188,28 +187,28 @@
     letter-spacing: 0;
   }
 
-  :global(.segmented-control--thumbs .segmented-control__btn.is-selected) {
+  .segmented-control--thumbs .segmented-control__btn.is-selected {
     background: var(--field-bg);
     box-shadow: inset 0 0 0 2px var(--c-text);
     color: var(--c-text);
   }
 
-  :global(.segmented-control--thumbs.is-disabled .segmented-control__btn),
-  :global(.segmented-control--thumbs.is-disabled .segmented-control__btn.is-selected) {
+  .segmented-control--thumbs.is-disabled .segmented-control__btn,
+  .segmented-control--thumbs.is-disabled .segmented-control__btn.is-selected {
     background: var(--field-bg-dim);
     color: var(--c-text-faint);
   }
 
-  :global(.segmented-control--thumbs.is-disabled .segmented-control__btn.is-selected) {
+  .segmented-control--thumbs.is-disabled .segmented-control__btn.is-selected {
     box-shadow: inset 0 0 0 2px var(--c-text-quiet);
   }
 
-  :global(.segmented-control__btn.is-off) {
+  .segmented-control__btn.is-off {
     opacity: var(--o-disabled);
     cursor: not-allowed;
   }
 
-  :global(.segmented-control--icon .segmented-control__btn) {
+  .segmented-control--icon .segmented-control__btn {
     display: inline-flex;
     flex: none;
     align-items: center;
@@ -221,7 +220,7 @@
     line-height: 1;
   }
 
-  :global(.segmented-control--stacked .segmented-control__btn) {
+  .segmented-control--stacked .segmented-control__btn {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -229,7 +228,7 @@
     padding: var(--space-1);
   }
 
-  :global(.segmented-control--compact .segmented-control__btn) {
+  .segmented-control--compact .segmented-control__btn {
     display: flex;
     flex: 1 1 auto;
     gap: var(--space-1);
@@ -240,11 +239,11 @@
     white-space: nowrap;
   }
 
-  :global(.segmented-control__ic) {
+  .segmented-control__ic {
     font-size: var(--fs-xs);
   }
 
-  :global(.segmented-control__swatch) {
+  .segmented-control__swatch {
     display: inline-block;
     width: 8px;
     height: 8px;
@@ -254,7 +253,7 @@
     vertical-align: -1px;
   }
 
-  :global(.segmented-control__hset) {
+  .segmented-control__hset {
     display: flex;
     flex: none;
     height: var(--size-control);
@@ -264,7 +263,7 @@
     justify-self: start;
   }
 
-  :global(.segmented-control__hset-btn) {
+  .segmented-control__hset-btn {
     display: grid;
     flex: 1;
     place-items: center;
@@ -281,17 +280,17 @@
       background var(--dur-fast);
   }
 
-  :global(.segmented-control__hset-btn:hover) {
+  .segmented-control__hset-btn:hover {
     color: var(--c-text-strong);
     background: var(--field-hover);
   }
 
-  :global(.segmented-control__hset-btn.is-selected) {
+  .segmented-control__hset-btn.is-selected {
     background: var(--selected-bg);
     color: var(--selected-fg);
   }
 
-  :global(.segmented-control__hset-btn:focus-visible) {
+  .segmented-control__hset-btn:focus-visible {
     @include focus-ring;
   }
 </style>

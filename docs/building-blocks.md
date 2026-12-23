@@ -74,7 +74,7 @@ and stylelint do not already hold:
     <Select id="lang" value={lang} options={languages} onchange={setLang} />
   </Field>
   ```
-- **An on/off**: `Switch.svelte` (32×16px; a Field of `type="boolean"` renders it). In a Field row use the Field; in a bar or heading use it alone. Needs `label` or `labelledby`. `<Switch label="Show the CTA button" checked={!!cta.show} onchange={setCtaShow} />`
+- **An on/off**: `Switch.svelte` (32×16px; a Field of `type="boolean"` renders it). In a Field row use the Field; in a bar or heading use it alone. Needs `label` or `labelledby`. A parent that owns the row sets `--switch-margin-start` (`auto` on a Field label or pane head). `<Switch label="Show the CTA button" checked={!!cta.show} onchange={setCtaShow} />`
   ```svelte
   <script>import Switch from './controls/Switch.svelte';</script>
   <Switch label="Show the CTA button" checked={!!cta.show} onchange={setCtaShow} />
@@ -84,7 +84,7 @@ and stylelint do not already hold:
   <script>import Slider from './controls/Slider.svelte';</script>
   <Slider label="Shade" min={0} max={100} unit="%" value={shade} onvalue={setShade} />
   ```
-- **A choice of 2–5 options**: `SegmentedControl.svelte` (a Field of `type="seg"` renders it). Default `mode="radio"`: one always picked, arrow keys. `mode="buttons"`: the same joined look, each button an action (no picked one). `variant` `icon` / `hset` / `compact` / `stacked` (a picture over its text, via `content`: the Aspect popup's ratio outlines). `<Field label="Columns" type="seg" options={COLUMNS} value={cols} onvalue={setCols} />`; actions: `<SegmentedControl mode="buttons" variant="hset" label="Layer" options={[{ value: 'forward', text: 'Bring forward', onclick: () => layer(1) }, …]} />`
+- **A choice of 2–5 options**: `SegmentedControl.svelte` (a Field of `type="seg"` renders it). Default `mode="radio"`: one always picked, arrow keys. `mode="buttons"`: the same joined look, each button an action (no picked one). `variant` `icon` / `hset` / `compact` / `stacked` (a picture over its text, via `content`: the Aspect popup's ratio outlines). Looks callers used to force go through `--seg-color`, `--seg-active-bg`, `--seg-active-color`, and `--seg-cols` (thumbs columns, default 2). `<Field label="Columns" type="seg" options={COLUMNS} value={cols} onvalue={setCols} />`; actions: `<SegmentedControl mode="buttons" variant="hset" label="Layer" options={[{ value: 'forward', text: 'Bring forward', onclick: () => layer(1) }, …]} />`
   ```svelte
   <script>import SegmentedControl from './controls/SegmentedControl.svelte';</script>
   <SegmentedControl label="Columns" options={COLUMNS} value={cols} onchange={setCols} />

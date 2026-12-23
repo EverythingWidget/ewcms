@@ -35,8 +35,8 @@
 </div>
 
 <style lang="scss">
-  .divider-shape-picker :global(.segmented-control--thumbs) {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+  .divider-shape-picker {
+    --seg-cols: 4;
   }
 
   .divider-shape-picker :global(.thumb-choice__pic) {

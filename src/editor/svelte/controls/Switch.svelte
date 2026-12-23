@@ -25,10 +25,11 @@
 />
 
 <style lang="scss">
-  :global(.switch) {
+  .switch {
     flex: none;
     appearance: none;
     margin: 0;
+    margin-inline-start: var(--switch-margin-start, 0);
     width: 32px;
     height: 16px;
     border-radius: var(--radius-pill);
@@ -41,26 +42,17 @@
       background-color var(--dur-fast);
   }
 
-  :global(.switch:checked) {
+  .switch:checked {
     background-image: radial-gradient(circle, var(--c-bg) 5px, transparent 6px);
     background-position: 16px 0;
     background-color: var(--c-text);
     box-shadow: none;
   }
 
-  :global(.switch:focus-visible) {
+  .switch:focus-visible {
     outline: none;
     box-shadow:
       0 0 0 2px var(--c-bg),
       0 0 0 3px var(--focus-line);
-  }
-
-  :global(.pane__head .switch),
-  :global(.field__label > .switch) {
-    margin-inline-start: auto;
-  }
-
-  :global(.field__inherit + .switch) {
-    margin-left: 0;
   }
 </style>

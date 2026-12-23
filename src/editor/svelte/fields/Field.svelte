@@ -622,5 +622,10 @@
     @include muted;
     @include ellipsis;
     color: var(--c-text-quiet);
+    --switch-margin-start: auto;
+
+    &:has(:global(.field__inherit)) {
+      --switch-margin-start: 0;
+    }
   }
 </style>

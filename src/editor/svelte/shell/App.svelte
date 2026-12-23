@@ -213,20 +213,22 @@
         onchange={(v) => (ui.viewport = v)}
       />
       {#if editing}
-        <Button
-          variant="ghost"
-          icon="rotate-left"
-          aria-label="Undo ({MOD}+Z)"
-          disabled={!live.canUndo}
-          onclick={() => live.store.undo()}
-        />
-        <Button
-          variant="ghost"
-          icon="rotate-right"
-          aria-label="Redo ({MOD}+Shift+Z)"
-          disabled={!live.canRedo}
-          onclick={() => live.store.redo()}
-        />
+        <div class="app__history">
+          <Button
+            variant="ghost"
+            icon="rotate-left"
+            aria-label="Undo ({MOD}+Z)"
+            disabled={!live.canUndo}
+            onclick={() => live.store.undo()}
+          />
+          <Button
+            variant="ghost"
+            icon="rotate-right"
+            aria-label="Redo ({MOD}+Shift+Z)"
+            disabled={!live.canRedo}
+            onclick={() => live.store.redo()}
+          />
+        </div>
       {/if}
     </footer>
   </aside>
@@ -373,11 +375,13 @@
     > :global(.info-help) {
       margin: 0;
     }
+  }
 
-    // Undo / Redo sit at the end of the foot
-    > :global(.segmented-control + .button) {
-      margin-inline-start: auto;
-    }
+  .app__history {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-inline-start: auto;
   }
 
   .app__pending {

@@ -22,7 +22,7 @@
   const schema = $derived(scrollBackdropFormSchema(live, file));
 </script>
 
-<h3 class={['pane__head', live.changed(file, '/backdrop') && 'is-unsaved']} id="backdrop">
+<h3 class={['pane__head', 'scroll-backdrop__head', live.changed(file, '/backdrop') && 'is-unsaved']} id="backdrop">
   Backdrop
   {#if name}<span class="pane__name">{name}</span>{/if}
   <Switch
@@ -43,7 +43,16 @@
 </div>
 
 <style lang="scss">
-  .scroll-backdrop--off :global(:is(.field__label, .segmented-control__btn)) {
+  .scroll-backdrop__head {
+    --switch-margin-start: auto;
+  }
+
+  .scroll-backdrop--off {
+    --seg-color: var(--c-text-faint);
+    --seg-active-color: var(--c-text-faint);
+  }
+
+  .scroll-backdrop--off :global(.field__label) {
     color: var(--c-text-faint);
   }
 </style>
