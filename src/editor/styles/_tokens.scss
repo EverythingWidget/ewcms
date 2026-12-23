@@ -9,17 +9,13 @@
   --gray-16: #161616;
   --gray-1c: #1c1c1c;
   --gray-21: #212121;
-  --gray-22: #222;
   --gray-26: #262625;
   --gray-2a: #2a2a2a;
   --gray-2b: #2b2b2b;
   --gray-2f: #2f2f2f;
-  --gray-31: #313131;
-  --gray-34: #343433;
   --gray-38: #383838;
   --gray-3a: #3a3a38;
   --gray-4f: #4f4f4d;
-  --gray-6f: #6f6f6f;
   --gray-86: #868582;
   --gray-aa: #aaa;
   --gray-c1: #c1c1c1;
@@ -35,7 +31,6 @@
   --amber-300: #ffcf7a;
   --orange-400: #f0a040;
   --sand-50: #f2efe9;
-  --sand-200: #e6dcc4;
   --sand-300: #cfc8b8;
   --sand-400: #c1aa74;
   --sand-900: #24221d;
@@ -43,19 +38,13 @@
   --teal-950: #0a1715;
   --white-a03: rgb(255 255 255 / 0.03);
   --white-a04: rgb(255 255 255 / 0.04);
-  --white-a05: rgb(255 255 255 / 0.05);
-  --white-a06: rgb(255 255 255 / 0.06);
   --white-a08: rgb(255 255 255 / 0.08);
   --white-a10: rgb(255 255 255 / 0.1);
   --white-a12: rgb(255 255 255 / 0.12);
-  --white-a14: rgb(255 255 255 / 0.14);
-  --white-a18: rgb(255 255 255 / 0.18);
   --white-a20: rgb(255 255 255 / 0.2);
   --white-a40: rgb(255 255 255 / 0.4);
-  --white-a50: rgb(255 255 255 / 0.5);
   --white-a55: rgb(255 255 255 / 0.55);
   --white-a70: rgb(255 255 255 / 0.7);
-  --black-a18: rgb(0 0 0 / 0.18);
   --black-a30: rgb(0 0 0 / 0.3);
   --black-a35: rgb(0 0 0 / 0.35);
   --black-a40: rgb(0 0 0 / 0.4);
@@ -73,9 +62,6 @@
   --amber-300-a08: rgb(255 207 122 / 0.08);
   --amber-300-a15: rgb(255 207 122 / 0.15);
   --amber-300-a25: rgb(255 207 122 / 0.25);
-  --red-300-a08: rgb(255 138 122 / 0.08);
-  --red-300-a25: rgb(255 138 122 / 0.25);
-  --sand-200-a35: rgb(230 220 196 / 0.35);
   --brand-a06: rgb(207 200 184 / 0.06);
 
   --c-bg: var(--gray-03);
@@ -95,9 +81,6 @@
   --c-widget-card: var(--teal-950);
   --c-widget-accent: var(--teal-400);
   --c-widget-line-hover: color-mix(in srgb, var(--c-widget-accent) 50%, transparent);
-  --shadow-pop:
-    0 1px 2px var(--black-a30), 0 4px 8px var(--black-a30), 0 12px 24px var(--black-a35),
-    0 24px 48px var(--black-a45);
   --shadow-pop-widget:
     0 0 0 2px var(--c-widget-accent), 0 2px 4px var(--black-a50), 0 16px 40px var(--black-a65),
     0 40px 96px var(--black-a80);
@@ -118,7 +101,6 @@
   --c-text-soft: var(--gray-c1);
   --c-tab-line: var(--white-a10);
   --c-panel-head: var(--gray-16);
-  --c-panel-bar: var(--gray-13);
   --shadow-panel:
     0 24px 60px -20px var(--black-a70), 0 8px 24px var(--black-a35), 0 2px 6px var(--black-a30);
   --c-line-peek: var(--white-a70);
@@ -162,7 +144,6 @@
   --radius-md: 8px;
   --radius-lg: 12px;
   --size-unsaved: 6px;
-  --radius-xl: 16px;
   --radius-2xl: 20px;
   --radius-3xl: 28px;
   --radius-pill: 999px;
