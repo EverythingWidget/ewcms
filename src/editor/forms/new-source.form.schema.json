@@ -2,5 +2,13 @@
   "id": "new-source",
   "title": "New source",
   "surface": "inline",
-  "fields": []
+  "fields": [
+    {
+      "pointer": "/name",
+      "label": "Name",
+      "type": "text",
+      "hint": "It starts with a Title and an Image property. Add more after."
+    },
+    { "slot": "actions" }
+  ]
 }

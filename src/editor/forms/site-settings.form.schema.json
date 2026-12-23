@@ -7,42 +7,200 @@
     {
       "id": "general",
       "label": "Name & Details",
-      "fields": []
+      "fields": [
+        {
+          "type": "hint",
+          "text": "Used on every page: search engines' details about you. The preview shows them after Save."
+        },
+        {
+          "file": "lang/site.json",
+          "pointer": "/name",
+          "label": "Site name",
+          "type": "text"
+        },
+        {
+          "file": "lang/site.json",
+          "pointer": "/jobTitle",
+          "label": "Job title (for search engines)",
+          "type": "text"
+        },
+        {
+          "pointer": "/country",
+          "label": "Country code (for search engines, e.g. NL)",
+          "type": "text"
+        },
+        {
+          "pointer": "/lang",
+          "label": "Language",
+          "type": "select",
+          "write": "site-setting"
+        },
+        { "slot": "languages" }
+      ]
     },
     {
       "id": "seo",
       "label": "SEO",
-      "fields": []
+      "fields": [
+        {
+          "type": "hint",
+          "text": "What search engines and social cards show. Pages can set their own in page settings; these are the defaults."
+        },
+        {
+          "file": "lang/site.json",
+          "pointer": "/title",
+          "label": "Home page title (in full)",
+          "type": "text"
+        },
+        {
+          "file": "lang/site.json",
+          "pointer": "/titleTemplate",
+          "label": "Title of other pages: {page} is the page, {site} the site name",
+          "type": "text"
+        },
+        {
+          "file": "lang/site.json",
+          "pointer": "/description",
+          "label": "Description (pages without their own)",
+          "type": "multiline"
+        },
+        {
+          "pointer": "/socialImage",
+          "label": "Social image (pages without their own)",
+          "type": "image"
+        },
+        {
+          "pointer": "/url",
+          "label": "Site URL (canonical links, og:url, sitemap.xml)",
+          "type": "text"
+        },
+        {
+          "pointer": "/robots",
+          "label": "Search engines",
+          "type": "select",
+          "unset": "index",
+          "options": [
+            ["index", "Index the site"],
+            ["noindex", "Keep the whole site out (noindex)"]
+          ]
+        }
+      ]
     },
     {
       "id": "forms",
       "label": "Forms",
-      "fields": []
+      "fields": [
+        {
+          "type": "hint",
+          "text": "Where contact forms send (a form can pick its own in Content). The Cloudflare function emails through Resend with the keys set in the Cloudflare Pages project, never here (see docs/agents.md). In bun run dev it only logs the message."
+        },
+        {
+          "pointer": "/forms/target",
+          "label": "Forms send to",
+          "type": "select",
+          "unset": "function",
+          "options": [
+            ["function", "Cloudflare function (/api/contact)"],
+            ["endpoint", "External endpoint (a URL)"],
+            ["email", "Email link (mailto)"]
+          ]
+        },
+        {
+          "pointer": "/forms/endpoint",
+          "label": "External endpoint (https://…, e.g. Formspree)",
+          "type": "text",
+          "placeholder": "https://formspree.io/f/…",
+          "write": "site-setting"
+        },
+        {
+          "pointer": "/forms/turnstileSiteKey",
+          "label": "Turnstile site key (optional spam check) (empty: off)",
+          "type": "text",
+          "write": "site-setting"
+        },
+        {
+          "type": "hint",
+          "text": "Email link: the visitor’s mail app, to the site email (not set)."
+        }
+      ]
     },
     {
       "id": "social",
       "label": "Social links",
-      "fields": []
+      "fields": [{ "slot": "social" }]
     },
     {
       "id": "redirects",
       "label": "Redirects",
-      "fields": []
+      "fields": [{ "slot": "redirects" }]
     },
     {
       "id": "images",
       "label": "Images",
-      "fields": []
+      "fields": [
+        {
+          "type": "hint",
+          "text": "Images you upload in the editor go to Cloudflare R2 (keys in .env.local, see docs/agents.md). The site shows them from this address once it is set. Local images keep working."
+        },
+        {
+          "pointer": "/mediaUrl",
+          "label": "Image address (R2 public URL)",
+          "type": "text",
+          "placeholder": "https://photos.eeliyarasta.com",
+          "write": "site-setting"
+        }
+      ]
     },
     {
       "id": "cookies",
       "label": "Cookies",
-      "fields": []
+      "fields": [
+        {
+          "pointer": "/cookieBanner",
+          "label": "Cookie banner",
+          "type": "boolean",
+          "unset": false
+        },
+        {
+          "type": "hint",
+          "text": "Asks visitors to accept or decline on the published site. It works with Google Consent Mode: Google tags in Custom code load at once with consent denied, and are granted on Accept. Other Custom code marked Needs consent runs only after Accept. Map, Video and Embed load either way. Off by default."
+        },
+        {
+          "file": "lang/site.json",
+          "pointer": "/cookieBannerText",
+          "label": "Banner text",
+          "type": "multiline",
+          "write": "site-setting"
+        },
+        { "slot": "cookieStyle" },
+        {
+          "pointer": "/cookieBannerPlace",
+          "label": "Place",
+          "type": "seg",
+          "unset": "bottom",
+          "write": "site-setting",
+          "options": [
+            ["bottom", "Bottom"],
+            ["top", "Top"]
+          ]
+        },
+        {
+          "pointer": "/cookieBannerSide",
+          "label": "Side",
+          "type": "seg",
+          "unset": "right",
+          "write": "site-setting",
+          "options": [
+            ["right", "Right"],
+            ["left", "Left"]
+          ]
+        }
+      ]
     },
     {
       "id": "custom-code",
       "label": "Custom code",
-      "fields": []
+      "fields": [{ "slot": "customCode" }]
     }
   ]
 }

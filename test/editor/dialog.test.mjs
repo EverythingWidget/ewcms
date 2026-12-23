@@ -303,6 +303,7 @@ test('Site settings opens as the large dialog with its tabs as a vertical rail',
   document.body.append(target);
   const live = {
     get: () => undefined,
+    current: () => ({}),
     changed: () => false,
     store: { set() {} },
     files: { 'site.json': {} },

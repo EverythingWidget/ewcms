@@ -1,8 +1,19 @@
-import { HEADER, THEME } from '../../render/content/files.js';
+import { HEADER, LANG_HEADER, THEME, siteFileOf } from '../../render/content/files.js';
+import { newId } from '../../render/layout/ids.js';
+import { menuIds } from '../lib/pages.js';
+import { TYPE_WEIGHTS } from '../../render/layout/type.js';
+import { DEFAULT_BANNER_TEXT, BANNER_LOOK } from '../../render/consent.js';
 import { MAX_HEADER_ROWS } from '../../render/shell/header-rows.js';
 import { previewWithColumns } from '../../widgets/list/template-preview.js';
 import { fillOf } from '../../render/layout/place.js';
-import { COLS, heightOf, phoneHeightOf, ratioOf, rowsOf, sizeOf } from '../../render/layout/index.js';
+import {
+  COLS,
+  heightOf,
+  phoneHeightOf,
+  ratioOf,
+  rowsOf,
+  sizeOf,
+} from '../../render/layout/index.js';
 import { CONTAINED_MIN, isMaxWidth } from '../../render/layout/contain.js';
 import { clampSpaceRows } from '../../render/layout/space.js';
 import { BUTTON_SURFACES, NAV_ACTIVE_STYLES } from '../../render/layout/contain.js';
@@ -55,6 +66,11 @@ export function writeFormField(live, f, value, ctx = {}) {
   if (f.write === 'curtain') return writeCurtain(live, f, value, ctx);
   if (f.write === 'page-own') return writePageOwn(live, f, value);
   if (f.write === 'template-join') return writeTemplateJoin(live, f, value);
+  if (f.write === 'site-setting') return writeSiteSetting(live, f, value);
+  if (f.write === 'menu-label') return writeMenuLabel(live, f, value, ctx);
+  if (f.write === 'menu-link') return writeMenuLink(live, f, value, ctx);
+  if (f.write === 'menu-items') return writeMenuItems(live, f, value, ctx);
+  if (f.write === 'theme-typography') return writeThemeTypography(live, f, value);
   const next = f.omitEmpty && (value === '' || value === false) ? undefined : omit(value, f.unset);
   live.store.set(file, ptr, next, {
     source: 'panel',
@@ -103,7 +119,9 @@ function writeAspect(live, f, value, ctx) {
   if (value && typeof value === 'object') {
     if (value.size !== undefined) value = value.size;
     else if (value.aspect && ratioOf(value.aspect))
-      return setWidget(live.store, loc.file, loc.at, loc.j, { aspect: String(value.aspect).trim() });
+      return setWidget(live.store, loc.file, loc.at, loc.j, {
+        aspect: String(value.aspect).trim(),
+      });
     else if (value.rows !== undefined)
       return setWidget(live.store, loc.file, loc.at, loc.j, { rows: value.rows });
   }
@@ -390,7 +408,8 @@ function writeWidgetAnimation(live, f, value) {
   if (!value) live.store.remove(f.file, ptr, { keep: 4, source: 'motion-structure' });
   else {
     const motion = live.get(f.file, ptr);
-    const next = motion && typeof motion === 'object' ? { ...motion, animation: value } : { animation: value };
+    const next =
+      motion && typeof motion === 'object' ? { ...motion, animation: value } : { animation: value };
     live.store.set(f.file, ptr, next, { source: 'motion-structure' });
   }
 }
@@ -413,6 +432,109 @@ function writePageOwn(live, f, value) {
 
 function writeTemplateJoin(live, f, value) {
   live.store.set(f.file, f.ptr, value, { source: 'panel' });
+}
+
+function writeSiteSetting(live, f, value) {
+  const key = String(f.pointer || f.ptr || '').replace(/^\//, '');
+  const file = f.file || siteFileOf(key);
+  let next = value;
+  if (key === 'mediaUrl') next = String(value ?? '').trim();
+  else if (key === 'forms/endpoint' || key === 'forms/turnstileSiteKey')
+    next = String(value ?? '').trim() || undefined;
+  else if (key === 'cookieBannerText') {
+    const t = typeof value === 'string' ? value.trim() : '';
+    next = !t || t === DEFAULT_BANNER_TEXT ? undefined : value;
+  } else if (BANNER_LOOK[key]) next = value === BANNER_LOOK[key][0] ? undefined : value;
+  else if (key === 'lang') next = value;
+  live.store.set(file, f.ptr || `/${key}`, next, {
+    key: `text:${file}#${f.ptr || `/${key}`}`,
+    source: 'panel',
+  });
+}
+
+const menuList = (live) => {
+  const list = live.get(HEADER, '/menu');
+  return Array.isArray(list) ? list : [];
+};
+const menuAt = (list, path) =>
+  path.length === 1 ? list[path[0]] : list[path[0]]?.children?.[path[1]];
+const changeMenu = (live, fn) => {
+  const list = structuredClone(menuList(live));
+  fn(list);
+  live.store.set(HEADER, '/menu', list, { source: 'panel' });
+};
+
+function writeMenuLabel(live, f, value, ctx) {
+  const path = ctx.path || [];
+  let entry = menuAt(menuList(live), path);
+  if (!entry) return;
+  const taken = () => menuIds({ menu: menuList(live) });
+  if (!entry.id) {
+    const id = newId('mn', taken());
+    changeMenu(live, (list) => {
+      menuAt(list, path).id = id;
+    });
+    entry = { ...entry, id };
+  }
+  const all = f.pointer === '/all';
+  const ptr = `/labels/${entry.id}${all ? '.all' : ''}`;
+  live.store.set(LANG_HEADER, ptr, value || undefined, {
+    key: `text:${LANG_HEADER}#${ptr}`,
+    source: 'panel',
+    keep: 1,
+  });
+}
+
+function writeMenuLink(live, f, value, ctx) {
+  const path = ctx.path || [];
+  changeMenu(live, (list) => {
+    const item = menuAt(list, path);
+    if (!item) return;
+    delete item.page;
+    delete item.item;
+    delete item.href;
+    if (value) Object.assign(item, value);
+    else delete item.newTab;
+  });
+}
+
+function writeMenuItems(live, f, value, ctx) {
+  const path = ctx.path || [];
+  changeMenu(live, (list) => {
+    const item = menuAt(list, path);
+    if (!item) return;
+    if (value) item.items = value;
+    else delete item.items;
+  });
+}
+
+function writeThemeTypography(live, f, value) {
+  const parts = String(f.pointer || '')
+    .replace(/^\/typography\/?/, '')
+    .split('/')
+    .filter(Boolean);
+  if (parts[0] === 'fonts') {
+    const role = parts[1];
+    const v = typeof value === 'string' ? value.trim() : '';
+    live.store.set(THEME, `/typography/fonts/${role}`, v || undefined, {
+      key: `text:${THEME}#/typography/fonts/${role}`,
+      source: 'panel',
+    });
+    return;
+  }
+  const [group, key] = parts;
+  if (key === 'font' || key === 'case') {
+    const v = typeof value === 'string' ? value.trim() : '';
+    value = v || undefined;
+  } else if (key === 'weight') {
+    if (value !== undefined && !TYPE_WEIGHTS.includes(value)) return;
+  } else if (key === 'letterSpacing') {
+    if (value !== undefined && !(typeof value === 'number' && Number.isFinite(value))) return;
+  } else if (value !== undefined && !(typeof value === 'number' && value > 0)) return;
+  live.store.set(THEME, `/typography/${group}/${key}`, value, {
+    key: `text:${THEME}#/typography/${group}/${key}`,
+    source: 'panel',
+  });
 }
 
 function writeHeaderLook(live, f, value) {

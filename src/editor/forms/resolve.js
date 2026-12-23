@@ -9,7 +9,13 @@ import color from './color.form.schema.json';
 import typography from './typography.form.schema.json';
 import layout from './layout.form.schema.json';
 import sourceProperties from './source-properties.form.schema.json';
-import animation from './animation.form.schema.json';
+
+const ANIMATION = {
+  id: 'animation',
+  title: 'Animation',
+  save: 'animations.json',
+  surface: 'inline',
+};
 
 export { languageOfPath };
 
@@ -162,16 +168,16 @@ export function resolveForm(value, opts = {}) {
       field,
     );
   }
-  if (head === animation.id) {
+  if (head === ANIMATION.id) {
     const [, name = '', ...more] = parts.map(decode);
-    const library = files[animation.save]?.animations;
+    const library = files[ANIMATION.save]?.animations;
     if (!name || more.length || (library && !Object.hasOwn(library, name))) return null;
     return {
-      ...schema(animation.id, animation.title, {
-        save: animation.save,
-        surface: animation.surface,
+      ...schema(ANIMATION.id, ANIMATION.title, {
+        save: ANIMATION.save,
+        surface: ANIMATION.surface,
       }),
-      form: animation.id,
+      form: ANIMATION.id,
       target: { kind: 'animation', name },
     };
   }

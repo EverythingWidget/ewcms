@@ -8,20 +8,6 @@ import { propertyTypeOf } from '../../../render/layout/bindings.js';
 import { targetFile } from '../../overlay/layout-sync.js';
 import { TEXT_TYPES } from '../../../render/content/property-types.js';
 
-export const SITE_SETTINGS = [
-  ['name', 'Site name', 'text'],
-  ['jobTitle', 'Job title (for search engines)', 'text'],
-  ['country', 'Country code (for search engines, e.g. NL)', 'text'],
-];
-
-export const SEO_SETTINGS = [
-  ['title', 'Home page title (in full)', 'text'],
-  ['titleTemplate', 'Title of other pages: {page} is the page, {site} the site name', 'text'],
-  ['description', 'Description (pages without their own)', 'multiline'],
-  ['socialImage', 'Social image (pages without their own)', 'image'],
-  ['url', 'Site URL (canonical links, og:url, sitemap.xml)', 'text'],
-];
-
 export const isSource = (file) => sourceIdOf(file) !== null;
 
 const isItemPtr = (file, parts) => isSource(file) && parts[0] === 'items' && /^\d+$/.test(parts[1]);

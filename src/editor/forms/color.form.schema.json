@@ -3,5 +3,5 @@
   "title": "Color",
   "save": "theme.json",
   "surface": "inline",
-  "fields": []
+  "fields": [{ "slot": "colorElement" }]
 }

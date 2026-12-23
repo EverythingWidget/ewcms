@@ -3,5 +3,35 @@
   "title": "Menu item",
   "save": "header.json",
   "surface": "popup",
-  "fields": []
+  "fields": [
+    {
+      "file": "lang/header.json",
+      "pointer": "/label",
+      "label": "Label",
+      "type": "text",
+      "write": "menu-label",
+      "omitEmpty": true
+    },
+    {
+      "pointer": "/",
+      "label": "Link",
+      "type": "link",
+      "write": "menu-link"
+    },
+    {
+      "pointer": "/items",
+      "label": "Dropdown: the items of",
+      "type": "select",
+      "write": "menu-items"
+    },
+    {
+      "file": "lang/header.json",
+      "pointer": "/all",
+      "label": "Link to the page at the top of the dropdown (empty: none)",
+      "type": "text",
+      "write": "menu-label",
+      "omitEmpty": true
+    },
+    { "slot": "setHome" }
+  ]
 }

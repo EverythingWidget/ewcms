@@ -68,6 +68,7 @@ function setup() {
           ? LABELS[ptr.slice('/labels/'.length)]
           : undefined,
     changed: () => false,
+    current: () => ({}),
     schema: () => null,
     store: {
       set: (file, ptr, value) => sets.push({ file, ptr, value }),
@@ -93,7 +94,9 @@ function setup() {
 }
 
 const titles = (el) =>
-  [...el.querySelectorAll(':scope > li > .page-card .page-card__title > span')].map((s) => s.textContent);
+  [...el.querySelectorAll(':scope > li > .page-card .page-card__title > span')].map(
+    (s) => s.textContent,
+  );
 
 test('the tree: top links in order, dropdown links nested under their item', () => {
   const f = setup();
@@ -102,7 +105,10 @@ test('the tree: top links in order, dropdown links nested under their item', () 
   const kids = top.querySelectorAll(':scope > li')[1].querySelector('.header-part__kids');
   assert.deepEqual(titles(kids), ['People', 'Places']);
   assert.equal(top.querySelectorAll('.header-part__kids').length, 1);
-  assert.equal(f.cardOf('People').querySelector('.page-card__path').textContent, '/photography/people/');
+  assert.equal(
+    f.cardOf('People').querySelector('.page-card__path').textContent,
+    '/photography/people/',
+  );
   assert.equal(
     f.cardOf('Instagram').querySelector('.page-card__path').textContent,
     'https://instagram.com/eeliya',
@@ -138,14 +144,19 @@ test('Set as home page: the "home" pages op for its page; not offered on the hom
   await new Promise((r) => setTimeout(r, 0));
   assert.deepEqual(f.ops, [{ op: 'home', id: 'pag-abou' }]);
   f.fire(f.cardOf('Photography').querySelector('.page-card__open'), 'dblclick');
-  assert.equal(document.querySelector('.settings-popup .header-part__sethome button').disabled, false);
+  assert.equal(
+    document.querySelector('.settings-popup .header-part__sethome button').disabled,
+    false,
+  );
   unmount(f.app);
 });
 
 test("a dropdown's 'all' link field says where the link is: at the top", () => {
   const f = setup();
   f.fire(f.cardOf('Photography').querySelector('.page-card__open'), 'dblclick');
-  const labels = [...document.querySelectorAll('.settings-popup .field__label')].map((l) => l.textContent);
+  const labels = [...document.querySelectorAll('.settings-popup .field__label')].map(
+    (l) => l.textContent,
+  );
   const all = labels.find((t) => /dropdown/.test(t) && /Link to the page/.test(t));
   assert.ok(all, labels.join(' | '));
   assert.match(all, /top of the dropdown/);
@@ -161,10 +172,18 @@ test('+ on a top card adds a link inside it and opens it; remove takes the link 
   assert.equal(added.value[2].children.length, 1);
   const { id } = added.value[2].children[0];
   assert.match(id, /^mn-[a-z0-9]{4}$/);
-  assert.deepEqual(f.sets.at(-1), { file: 'lang/header.json', ptr: `/labels/${id}`, value: 'New link' });
+  assert.deepEqual(f.sets.at(-1), {
+    file: 'lang/header.json',
+    ptr: `/labels/${id}`,
+    value: 'New link',
+  });
   f.sets.length = 0;
   f.fire(f.cardOf('Places').querySelector('[aria-label="Remove Places from menu"]'), 'click');
-  assert.deepEqual(f.sets[0], { file: 'lang/header.json', ptr: '/labels/mn-plac', value: undefined });
+  assert.deepEqual(f.sets[0], {
+    file: 'lang/header.json',
+    ptr: '/labels/mn-plac',
+    value: undefined,
+  });
   assert.deepEqual(
     f.sets.at(-1).value[1].children.map((c) => c.id),
     ['mn-peop'],
