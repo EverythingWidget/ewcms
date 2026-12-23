@@ -18,13 +18,13 @@ export { checkContentOf };
 
 const VITE_CONFIGS = ['vite.config.js', 'vite.config.mjs', 'vite.config.ts'];
 
-async function viteConfig(root, extra = {}) {
+async function viteConfig(root, extra = {}, site = {}) {
   const cacheDir = process.env.EWCMS_VITE_CACHE_DIR;
   const cache = cacheDir ? { cacheDir } : {};
   const own = VITE_CONFIGS.map((f) => path.join(root, f)).find((f) => fs.existsSync(f));
   if (own) return { configFile: own, root, ...cache, ...extra };
   const { siteConfig } = await import('./vite.js');
-  return { configFile: false, ...siteConfig({ root }), ...cache, ...extra };
+  return { configFile: false, ...siteConfig({ root, ...site }), ...cache, ...extra };
 }
 
 const images = async (root, opts) => {
@@ -146,14 +146,18 @@ export async function build(root, opts = {}) {
   warnLang(root);
   await images(root, opts);
   const { build: viteBuild } = await import('vite');
-  await viteBuild(await viteConfig(root));
+  await viteBuild(await viteConfig(root, {}, { devtools: false }));
 }
 
 export async function preview(root, opts = {}) {
   const { preview: vitePreview } = await import('vite');
   if (opts.port && opts.port !== 'auto') await assertPortFree(Number(opts.port));
   const server = await vitePreview(
-    await viteConfig(root, { preview: { port: opts.port || 4173, strictPort: !!opts.port } }),
+    await viteConfig(
+      root,
+      { preview: { port: opts.port || 4173, strictPort: !!opts.port } },
+      { devtools: false },
+    ),
   );
   server.printUrls();
 }

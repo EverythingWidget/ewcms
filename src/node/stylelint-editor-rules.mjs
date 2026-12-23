@@ -1,4 +1,6 @@
-import stylelint from 'stylelint';
+import { createRequire } from 'node:module';
+
+const stylelint = createRequire(import.meta.url)('stylelint');
 
 const {
   createPlugin,
