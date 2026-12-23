@@ -40,8 +40,6 @@
       const sib = siblings(list, path);
       sib.splice(to, 0, ...sib.splice(path.at(-1), 1));
     });
-  // the menu's structure is the shared header.json, its labels the default language's
-  // header.json "labels" by item id ("<id>.all": a dropdown's top link)
   const labelKey = (entry, all = false) => (entry?.id ? `${entry.id}${all ? '.all' : ''}` : null);
   const labelOf = (entry, all = false) => {
     const key = labelKey(entry, all);

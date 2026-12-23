@@ -40,14 +40,13 @@ export function createLive(store) {
   let files = {};
   let changesAt = -1;
   let changes = 0;
-  // one copy of each file per version, shared by every reader (live.current, live.base)
   let copiesAt = -1;
-  let currents = {};
-  let bases = {};
-  const shared = (map, from, file) => {
+  let sharedCurrents = {};
+  let sharedBases = {};
+  const sharedCopy = (map, from, file) => {
     if (copiesAt !== version) {
-      currents = {};
-      bases = {};
+      sharedCurrents = {};
+      sharedBases = {};
       copiesAt = version;
     }
     const copies = map();
@@ -57,7 +56,6 @@ export function createLive(store) {
 
   return {
     store,
-    /** Shared by every reader. Don't change it. */
     get files() {
       if (filesAt !== version) {
         files = { ...store.current };
@@ -65,7 +63,6 @@ export function createLive(store) {
       }
       return files;
     },
-    /** Shared. Don't change it. */
     get content() {
       version;
       return contentNow();
@@ -74,7 +71,6 @@ export function createLive(store) {
       version;
       return routesNow();
     },
-    /** Shared. Don't change it. */
     get ctx() {
       version;
       return ctxNow();
@@ -82,17 +78,14 @@ export function createLive(store) {
     routeOf(path) {
       return this.routes.find((r) => r.path === path);
     },
-    /** Shared by every reader of this version. Don't change it. */
     current(file) {
       version;
-      return shared(() => currents, store.current, file);
+      return sharedCopy(() => sharedCurrents, store.current, file);
     },
-    /** Shared by every reader of this version. Don't change it. */
     base(file) {
       version;
-      return shared(() => bases, store.base, file);
+      return sharedCopy(() => sharedBases, store.base, file);
     },
-    /** Don't change it in place. */
     get(file, ptr) {
       version;
       return store.get(file, ptr);

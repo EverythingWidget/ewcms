@@ -34,7 +34,6 @@
       closeCustomCode();
       return;
     }
-    // before CodeEditor mounts: its onUpdate can fire as it opens, and setHtml would write with needsDraft still false
     needsDraft = record(slot).needsConsent;
     openCustomCode(slot);
   }

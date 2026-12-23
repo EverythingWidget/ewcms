@@ -28,7 +28,6 @@
   >{/if}
 
 <style lang="scss">
-  // in the page for screen readers and LLM agents, never drawn
   .info-help__describedby {
     position: absolute;
     width: 1px;

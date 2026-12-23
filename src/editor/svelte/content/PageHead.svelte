@@ -24,7 +24,6 @@
 
   const files = $derived(live.files);
   const t = $derived(ui.target);
-  // the page is its id (t.pid); its slug is looked up, so a renamed slug can't leave this stale
   const pid = $derived(t?.kind === 'page' ? (t.pid ?? null) : null);
   const slug = $derived((pid && tableOf(files).keyOf.get(pid)) || null);
   const path = $derived(slug ? pathOfId(slugOfPage(files, pid)) : '');

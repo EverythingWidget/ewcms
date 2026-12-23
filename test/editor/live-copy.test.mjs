@@ -2,6 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createStore } from '../../src/editor/store.js';
 
+const { createLive } = await import('../../src/editor/svelte/state/live.svelte.js');
+
 const { watch: watchWith } = await import('../fixtures/live-reads.svelte.js');
 const { flushSync: flush } = await import(
   new URL('src/index-client.js', import.meta.resolve('svelte/package.json')).href
@@ -55,5 +57,29 @@ test('live.copy: a copy, new per change, not the store`s own', () => {
   assert.equal(w.columns(), '3');
   assert.equal(store.get(FILE, `${BASE}/config/columns`), '3');
   w.stop();
+});
+
+test('live.current, live.base, live.files, live.content, live.ctx and live.get share one object per version; live.copy does not', () => {
+  const store = storeWith();
+  const live = createLive(store);
+  const current = live.current(FILE);
+  const base = live.base(FILE);
+  const files = live.files;
+  const content = live.content;
+  const ctx = live.ctx;
+  const got = live.get(FILE, BASE);
+  assert.equal(live.current(FILE), current);
+  assert.equal(live.base(FILE), base);
+  assert.equal(live.files, files);
+  assert.equal(live.content, content);
+  assert.equal(live.ctx, ctx);
+  assert.equal(live.get(FILE, BASE), got);
+  assert.notEqual(live.copy(FILE, BASE), got);
+  current.sections[0].widgets[0].config.columns = '9';
+  assert.equal(live.current(FILE).sections[0].widgets[0].config.columns, '9');
+  assert.equal(store.get(FILE, `${BASE}/config/columns`), '3');
+  setColumns(store, '5');
+  assert.notEqual(live.current(FILE), current);
+  assert.equal(live.current(FILE).sections[0].widgets[0].config.columns, '5');
 });
 

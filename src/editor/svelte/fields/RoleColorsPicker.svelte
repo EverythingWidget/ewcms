@@ -135,13 +135,11 @@
       background: var(--field-hover);
     }
 
-    /* picked: normal list item background, marked by the focus ring only */
     &.is-selected {
       box-shadow: var(--focus-ring);
       color: var(--c-text-strong);
     }
 
-    /* unset: the site's list item shows as picked, but only as a dashed outline */
     &.is-following {
       box-shadow: none;
       outline: 1px dashed var(--c-text-faint);

@@ -72,7 +72,6 @@
   const elsewhere = $derived(sel.length > 0 && !sel.some((id) => ids.includes(id)));
   const blocked = $derived(ui.mod && elsewhere);
 
-  // a widget listed after one it shows above on the page: the nearest such one listed before it
   const marks = $derived.by(() => {
     const order = readingOrder(widgets).map((w) => w.id);
     const out = {};
