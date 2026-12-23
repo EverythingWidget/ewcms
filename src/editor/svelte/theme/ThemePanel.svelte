@@ -47,7 +47,6 @@
 
   const theme = () => live.get(THEME, '') || {};
 
-
   const ownKey = $derived(JSON.stringify(typeOf(theme())));
   let themeType = $state(structuredClone(TYPE_SCALE));
   $effect(() => {
@@ -219,15 +218,49 @@
   });
   const CONTROL_TEXT_FIELDS = [
     { key: 'size', label: 'Size (px)', type: 'number', min: 1, step: 1, empty: true, half: true },
-    { key: 'letterSpacing', label: 'Letter spacing', type: 'number', step: 0.01, empty: true, half: true },
+    {
+      key: 'letterSpacing',
+      label: 'Letter spacing',
+      type: 'number',
+      step: 0.01,
+      empty: true,
+      half: true,
+    },
   ];
   const CONTROL_LOOK_FIELDS = [WEIGHT_FIELD, caseField('Uppercase')];
   const LINE_SIZE_FIELDS = [
-    { key: 'min', label: 'Min (px)', type: 'number', min: 1, step: 1, empty: true, half: true, resetDetail: (v) => v },
-    { key: 'max', label: 'Max (px)', type: 'number', min: 1, step: 1, empty: true, half: true, resetDetail: (v) => v },
+    {
+      key: 'min',
+      label: 'Min (px)',
+      type: 'number',
+      min: 1,
+      step: 1,
+      empty: true,
+      half: true,
+      resetDetail: (v) => v,
+    },
+    {
+      key: 'max',
+      label: 'Max (px)',
+      type: 'number',
+      min: 1,
+      step: 1,
+      empty: true,
+      half: true,
+      resetDetail: (v) => v,
+    },
   ];
   const LINE_SPACING_FIELDS = [
-    { key: 'line', label: 'Line height', type: 'number', min: 0.05, step: 0.05, empty: true, half: true, resetDetail: (v) => v },
+    {
+      key: 'line',
+      label: 'Line height',
+      type: 'number',
+      min: 0.05,
+      step: 0.05,
+      empty: true,
+      half: true,
+      resetDetail: (v) => v,
+    },
     {
       key: 'letterSpacing',
       label: 'Letter spacing',
@@ -382,16 +415,7 @@
       {bridge}
       at="theme"
       transient
-      slots={element === 'layout'
-        ? {
-            widths: layoutWidths,
-            buttonShape: buttonShapeHead,
-            buttonHint: buttonHint,
-            navShape: navShapeHead,
-            navHint: navHint,
-            listDefaults: listDefaultsHead,
-          }
-        : {}}
+      slots={element === 'layout' ? { widths: layoutWidths } : {}}
     >
       {#if element === 'color'}
         <ColorElement {live} {bridge} />
@@ -482,11 +506,7 @@
               <div class="style-row">
                 <p class="theme-panel__style-name">
                   {name} · {tag.toUpperCase()}
-                  <InfoHelp
-                    label="About {name}"
-                    help="typeStyle"
-                    helpPart={k}
-                  />
+                  <InfoHelp label="About {name}" help="typeStyle" helpPart={k} />
                 </p>
                 <div class="fields">
                   {@render typeFields(k, LINE_SIZE_FIELDS, themeType[k], k)}
@@ -594,7 +614,9 @@
       half={field.half}
       options={field.options}
       placeholder={field.placeholder ? field.placeholder(fallback) : String(fallback ?? '')}
-      value={field.type === 'seg' ? (typeValue(group, field.key) ?? fallback) : typeValue(group, field.key)}
+      value={field.type === 'seg'
+        ? (typeValue(group, field.key) ?? fallback)
+        : typeValue(group, field.key)}
       unsaved={live.changed(THEME, `/typography/${group}/${field.key}`)}
       reset={typeReset(group, field.key, field.resetDetail?.(fallback))}
       help={helpPart ? 'typeStyle' : ''}
@@ -612,21 +634,6 @@
       </li>
     {/each}
   </ul>
-{/snippet}
-{#snippet buttonShapeHead()}
-  <p class="theme-panel__style-name">Button shape</p>
-{/snippet}
-{#snippet buttonHint()}
-  <Hint>Button text is in Theme › Typography.</Hint>
-{/snippet}
-{#snippet navShapeHead()}
-  <p class="theme-panel__style-name">Navigation shape</p>
-{/snippet}
-{#snippet navHint()}
-  <Hint>Navigation text is in Theme › Typography.</Hint>
-{/snippet}
-{#snippet listDefaultsHead()}
-  <p class="theme-panel__style-name">List defaults</p>
 {/snippet}
 
 <style lang="scss">

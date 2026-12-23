@@ -49,7 +49,7 @@
       "write": "theme-layout"
     },
     { "slot": "widths" },
-    { "slot": "buttonShape" },
+    { "type": "heading", "label": "Button shape" },
     {
       "pointer": "/layout/buttons/radius",
       "label": "Corner radius (px)",
@@ -78,8 +78,8 @@
         ["flat", "Flat"]
       ]
     },
-    { "slot": "buttonHint" },
-    { "slot": "navShape" },
+    { "type": "hint", "text": "Button text is in Theme › Typography." },
+    { "type": "heading", "label": "Navigation shape" },
     {
       "pointer": "/layout/nav/radius",
       "label": "Corner radius (px)",
@@ -102,8 +102,8 @@
         ["underline", "Underline"]
       ]
     },
-    { "slot": "navHint" },
-    { "slot": "listDefaults" },
+    { "type": "hint", "text": "Navigation text is in Theme › Typography." },
+    { "type": "heading", "label": "List defaults" },
     {
       "pointer": "/layout/list/radius",
       "label": "Corner radius (px)",

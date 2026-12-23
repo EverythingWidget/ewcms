@@ -30,7 +30,7 @@
       "omitEmpty": true
     },
     { "slot": "previews" },
-    { "slot": "advanced" },
+    { "type": "heading", "label": "Advanced" },
     {
       "pointer": "/meta/noindex",
       "label": "Hide from search",
@@ -43,6 +43,6 @@
       "type": "text",
       "omitEmpty": true
     },
-    { "slot": "noindexHint" }
+    { "type": "hint", "text": "Noindex: search engines skip it and it leaves sitemap.xml." }
   ]
 }

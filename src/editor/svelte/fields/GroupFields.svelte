@@ -1,5 +1,7 @@
 <script>
   import Field from './Field.svelte';
+  import Hint from '../controls/Hint.svelte';
+  import Collapsible from '../controls/Collapsible.svelte';
   import LinkField from './LinkField.svelte';
   import ListField from './ListField.svelte';
   import AspectField from './AspectField.svelte';
@@ -79,14 +81,9 @@
   function setValue(f, value) {
     if (
       f.write ||
-      [
-        'aspect',
-        'grid-position',
-        'placement',
-        'role-colors',
-        'divider-shape',
-        'link',
-      ].includes(f.type) ||
+      ['aspect', 'grid-position', 'placement', 'role-colors', 'divider-shape', 'link'].includes(
+        f.type,
+      ) ||
       f.unset !== undefined ||
       f.omitEmpty
     )
@@ -129,7 +126,9 @@
   const whenMatch = (f, w) => {
     if (w.viewport && ui.viewport !== w.viewport) return false;
     if (w.pointer) {
-      const v = live.get(f.file || g.file, w.abs || (g.base || '') + w.pointer);
+      const whenFile = w.file || f.file || g.file;
+      const path = w.abs || (whenFile === g.file ? (g.base || '') + w.pointer : w.pointer);
+      const v = live.get(whenFile, path);
       if (w.truthy && !v) return false;
       if (w.not !== undefined && v === w.not) return false;
       if (w.is !== undefined && v !== w.is) return false;
@@ -163,7 +162,11 @@
   const optionList = (c) =>
     (c.options ?? []).map((opt) =>
       Array.isArray(opt) && opt[2]?.role
-        ? [opt[0], opt[1], { ...opt[2], swatch: roleSwatch(theme, sectionRoleColors, opt[2].role, page) }]
+        ? [
+            opt[0],
+            opt[1],
+            { ...opt[2], swatch: roleSwatch(theme, sectionRoleColors, opt[2].role, page) },
+          ]
         : opt,
     );
   const helpKey = (f) => (f.help && HELP_TEXTS[f.help] ? f.help : '');
@@ -181,6 +184,18 @@
 {#snippet field(f, half, extra = {})}
   {#if f.slot}
     {@render slots[f.slot]?.()}
+  {:else if f.type === 'heading'}
+    <p class="group-fields__heading">{f.label}</p>
+  {:else if f.type === 'hint'}
+    <Hint>{f.text}</Hint>
+  {:else if f.type === 'collapsible'}
+    {@const nested = (f.fields || []).filter(whenOk)}
+    {@const nestedHalves = pairedHalves(nested)}
+    <Collapsible title={f.label} key={f.key || ''} open={f.open ?? true}>
+      {#each nested as child (child.edit)}
+        {@render field(child, nestedHalves.has(child.edit))}
+      {/each}
+    </Collapsible>
   {:else if f.type === 'boolean' && f.nest && slots[f.nest]}
     <Field
       {...f}
@@ -266,7 +281,9 @@
       onfocus={() => bridge?.focusEdit?.(f.edit)}
       onvalue={(value) => setValue(f, value)}
       oncommit={oncommit ? () => oncommit(f) : undefined}
-      properties={bindings && f.propertyType && f.type !== 'boolean' ? bindings.properties(f.propertyType) : null}
+      properties={bindings && f.propertyType && f.type !== 'boolean'
+        ? bindings.properties(f.propertyType)
+        : null}
       itemLabel={bindings?.itemLabel ?? ''}
       formats={!!bindings && f.textual}
       resolved={bindings?.resolved(f) ?? ''}
@@ -391,10 +408,22 @@
     gap: var(--gap-fields);
   }
 
+  .group-fields__heading {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0 0 var(--space-2);
+    min-height: 24px;
+    color: var(--c-text-strong);
+    font-family: var(--f-mono);
+    font-size: var(--fs-md);
+    font-weight: var(--fw-medium);
+    line-height: var(--lh-16);
+  }
+
   .group-fields__line {
     margin: var(--space-1) 0;
     border: 0;
     border-top: 1px solid transparent;
   }
-
 </style>

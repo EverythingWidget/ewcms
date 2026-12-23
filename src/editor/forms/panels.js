@@ -118,38 +118,37 @@ export function headerFormSchema(live, { tab = 'style', phone = false } = {}) {
       return { ...t, fields };
     }
     if (t.id === 'elements') {
-      const fields = t.fields
-        .filter(
-          (f) =>
-            (f.pointer !== '/phoneToggle/icon' && f.pointer !== '/phoneToggle/style') ||
-            phoneToggle.mode === 'icon',
-        )
-        .map((f) => {
-          if (f.pointer === '/name') return { ...f, file: LANG_SITE, ptr: '/name' };
-          if (f.pointer === '/cta/label')
-            return { ...f, file: LANG_HEADER, ptr: '/cta/label' };
-          if (f.pointer === '/cta/link')
-            return {
-              ...f,
-              file: HEADER_FILE,
-              ptr: '/cta',
-              value: live.get(HEADER_FILE, '/cta'),
-            };
-          if (f.pointer === '/phoneToggle/mode')
-            return { ...f, value: phoneToggle.mode };
-          if (f.pointer === '/phoneToggle/icon')
-            return { ...f, value: phoneToggle.icon };
-          if (f.pointer === '/phoneToggle/style')
-            return { ...f, value: phoneToggle.style };
-          if (f.pointer === '/cta/style')
-            return { ...f, value: live.get(HEADER_FILE, '/cta/style') ?? 'primary' };
-          if (f.pointer === '/socialIcons')
-            return { ...f, value: live.get(HEADER_FILE, '/socialIcons') === true };
-          if (f.pointer === '/cta/show')
-            return { ...f, value: !!live.get(HEADER_FILE, '/cta/show') };
-          return f;
-        });
-      return { ...t, fields };
+      const mapElements = (list) =>
+        (list || [])
+          .filter(
+            (f) =>
+              f.type === 'collapsible' ||
+              (f.pointer !== '/phoneToggle/icon' && f.pointer !== '/phoneToggle/style') ||
+              phoneToggle.mode === 'icon',
+          )
+          .map((f) => {
+            if (f.type === 'collapsible') return { ...f, fields: mapElements(f.fields) };
+            if (f.pointer === '/name') return { ...f, file: LANG_SITE, ptr: '/name' };
+            if (f.pointer === '/cta/label') return { ...f, file: LANG_HEADER, ptr: '/cta/label' };
+            if (f.pointer === '/cta/link')
+              return {
+                ...f,
+                file: HEADER_FILE,
+                ptr: '/cta',
+                value: live.get(HEADER_FILE, '/cta'),
+              };
+            if (f.pointer === '/phoneToggle/mode') return { ...f, value: phoneToggle.mode };
+            if (f.pointer === '/phoneToggle/icon') return { ...f, value: phoneToggle.icon };
+            if (f.pointer === '/phoneToggle/style') return { ...f, value: phoneToggle.style };
+            if (f.pointer === '/cta/style')
+              return { ...f, value: live.get(HEADER_FILE, '/cta/style') ?? 'primary' };
+            if (f.pointer === '/socialIcons')
+              return { ...f, value: live.get(HEADER_FILE, '/socialIcons') === true };
+            if (f.pointer === '/cta/show')
+              return { ...f, value: !!live.get(HEADER_FILE, '/cta/show') };
+            return f;
+          });
+      return { ...t, fields: mapElements(t.fields) };
     }
     return t;
   });
@@ -251,8 +250,7 @@ export function sectionFormSchema(live, { file, at, id, title, phone = false, se
         })
         .map((f) => {
           const ptr = base + f.pointer;
-          if (f.type === 'role-colors')
-            return { ...f, file, ptr, fallback: site };
+          if (f.type === 'role-colors') return { ...f, file, ptr, fallback: site };
           if (f.pointer === '/background/image')
             return {
               ...f,

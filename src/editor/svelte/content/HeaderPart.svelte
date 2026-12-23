@@ -1,5 +1,4 @@
 <script>
-  import Collapsible from '../controls/Collapsible.svelte';
   import Field from '../fields/Field.svelte';
   import LinkField from '../fields/LinkField.svelte';
   import Button from '../controls/Button.svelte';
@@ -13,7 +12,7 @@
   import { listDrag, itemsOf } from '../controls/list-drag.svelte.js';
   import { toast, undoToast } from '../state/toasts.svelte.js';
   import { ui, openMenuItem, closeMenuItem } from '../state/ui.svelte.js';
-  import { HEADER, LANG_HEADER, SITE, STRINGS, THEME } from '../../../render/content/files.js';
+  import { HEADER, LANG_HEADER, SITE, THEME } from '../../../render/content/files.js';
   import { newId } from '../../../render/layout/ids.js';
   import { menuIds } from '../../lib/pages.js';
   import { editorName } from '../../lib/editor-name.js';
@@ -21,7 +20,6 @@
   import { containedOf, gridRowPx } from '../../../render/layout/contain.js';
   import Hint from '../controls/Hint.svelte';
   import { openSiteSettings } from '../dialogs/dialogs.svelte.js';
-  import { phoneToggleOf } from '../../../render/shell/header.js';
   import { linkKind } from '../../../render/hrefs.js';
 
   let { live, actions, tab = 'menu' } = $props();
@@ -213,7 +211,6 @@
       });
   }
 
-  const phoneToggle = $derived(phoneToggleOf({ phoneToggle: live.get(HEADER, '/phoneToggle') }));
   const socialLinks = $derived.by(() => {
     const list = live.get(SITE, '/social');
     return Array.isArray(list) ? list : [];
@@ -316,33 +313,6 @@
   </PageCard>
 {/snippet}
 
-{#snippet label(key, title, fallback)}
-  <Field
-    edit="{STRINGS}#/header/{key}"
-    label={title}
-    placeholder={fallback}
-    value={live.get(STRINGS, `/header/${key}`)}
-    unsaved={live.changed(STRINGS, `/header/${key}`)}
-    onvalue={(v) =>
-      live.store.set(STRINGS, `/header/${key}`, v || undefined, {
-        source: 'panel',
-        key: `strings:header/${key}`,
-      })}
-  />
-{/snippet}
-
-{#snippet titleHead()}
-  <Collapsible key="header:title" title="Site name" />
-{/snippet}
-{#snippet logoHead()}
-  <Collapsible key="header:logo" title="Logo" />
-{/snippet}
-{#snippet ctaHead()}
-  <Collapsible key="header:cta" title="CTA button" />
-{/snippet}
-{#snippet socialHead()}
-  <Collapsible key="header:social" title="Social icons" />
-{/snippet}
 {#snippet socialList()}
   {#if socialLinks.length}
     <ul class="header-part__social">
@@ -353,15 +323,6 @@
   {:else}
     <Hint>No social links yet. Add them in Site settings › Social links.</Hint>
     <Button variant="ghost" onclick={() => openSiteSettings('social')}>Open Social links</Button>
-  {/if}
-{/snippet}
-{#snippet phoneHead()}
-  <Collapsible key="header:labels" title="Phone menu" />
-{/snippet}
-{#snippet phoneLabels()}
-  {#if phoneToggle.mode !== 'icon'}
-    {@render label('menu', 'Menu button (phones)', 'Menu')}
-    {@render label('close', 'Close button (phones)', 'Close')}
   {/if}
 {/snippet}
 
@@ -432,15 +393,7 @@
     schema={headerFormSchema(live, { tab: 'elements', phone: phoneView })}
     {live}
     transient
-    slots={{
-      titleHead: titleHead,
-      logoHead: logoHead,
-      ctaHead: ctaHead,
-      socialHead: socialHead,
-      socialList: socialList,
-      phoneHead: phoneHead,
-      phoneLabels: phoneLabels,
-    }}
+    slots={{ socialList: socialList }}
   />
 {/if}
 

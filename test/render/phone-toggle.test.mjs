@@ -13,9 +13,15 @@ import { SITE_A } from '../fixtures/index.mjs';
 const base = loadContent(SITE_A);
 const { routes } = buildRoutes(base);
 const toggleOf = (phoneToggle, strings) => {
-  const content = { ...base, header: { ...base.header, phoneToggle }, ...(strings ? { strings } : {}) };
+  const content = {
+    ...base,
+    header: { ...base.header, phoneToggle },
+    ...(strings ? { strings } : {}),
+  };
   const html = header({ ...content, routes });
-  return parseHTML('<!doctype html><html><body>' + html + '</body></html>').document.querySelector('[data-menu-toggle]');
+  return parseHTML('<!doctype html><html><body>' + html + '</body></html>').document.querySelector(
+    '[data-menu-toggle]',
+  );
 };
 
 test('phoneToggleOf: defaults style to minimal, accepts square and circle, falls back on unknown values', () => {
@@ -74,7 +80,8 @@ test('phone toggle: each icon renders its own closed-state shape', () => {
 });
 
 test('header.json check: phoneToggle mode, icon and style must be known values', () => {
-  const problems = (phoneToggle) => checkContent('header.json', { version: 1, menu: [], phoneToggle });
+  const problems = (phoneToggle) =>
+    checkContent('header.json', { version: 1, menu: [], phoneToggle });
   assert.deepEqual(problems(undefined), []);
   assert.deepEqual(problems({}), []);
   assert.deepEqual(problems({ mode: 'text' }), []);
@@ -84,7 +91,10 @@ test('header.json check: phoneToggle mode, icon and style must be known values',
     assert.deepEqual(problems({ mode: 'icon', style }), []);
   assert.match(problems({ mode: 'image' })[0], /phoneToggle\.mode must be one of "icon", "text"/);
   assert.match(problems({ icon: 'star' })[0], /phoneToggle\.icon must be one of/);
-  assert.match(problems({ style: 'pill' })[0], /phoneToggle\.style must be one of "minimal", "square", "circle"/);
+  assert.match(
+    problems({ style: 'pill' })[0],
+    /phoneToggle\.style must be one of "minimal", "square", "circle"/,
+  );
   assert.match(problems('icon')[0], /"phoneToggle" must be an object/);
   assert.match(problems({ colour: 'red' })[0], /"colour" is not a phoneToggle key/);
 });
@@ -94,23 +104,34 @@ test('headerFormSchema: includes /phoneToggle/style with value in icon mode and 
   const { HEADER: H, THEME: T } = await import('../../src/render/content/files.js');
   const makeLive = (phoneToggle) => {
     const store = createStore();
-    store.load({ [H]: { version: 1, menu: [], ...(phoneToggle ? { phoneToggle } : {}) }, [T]: { version: 1 } });
+    store.load({
+      [H]: { version: 1, menu: [], ...(phoneToggle ? { phoneToggle } : {}) },
+      [T]: { version: 1 },
+    });
     return {
       store,
       get: (file, ptr) => store.get(file, ptr),
       current: (file) => store.get(file, ''),
     };
   };
-  const iconFields = headerFormSchema(makeLive({ mode: 'icon', style: 'square' }), { tab: 'elements' }).fields;
+  const { formFields } = await import('../../src/editor/forms/schema.js');
+  const iconFields = formFields(
+    headerFormSchema(makeLive({ mode: 'icon', style: 'square' }), { tab: 'elements' }),
+  );
   const styleField = iconFields.find((f) => f.pointer === '/phoneToggle/style');
   assert.ok(styleField);
   assert.equal(styleField.value, 'square');
 
-  const defaultFields = headerFormSchema(makeLive(undefined), { tab: 'elements' }).fields;
+  const defaultFields = formFields(headerFormSchema(makeLive(undefined), { tab: 'elements' }));
   assert.equal(defaultFields.find((f) => f.pointer === '/phoneToggle/style')?.value, 'minimal');
 
-  const textFields = headerFormSchema(makeLive({ mode: 'text', style: 'circle' }), { tab: 'elements' }).fields;
-  assert.equal(textFields.find((f) => f.pointer === '/phoneToggle/style'), undefined);
+  const textFields = formFields(
+    headerFormSchema(makeLive({ mode: 'text', style: 'circle' }), { tab: 'elements' }),
+  );
+  assert.equal(
+    textFields.find((f) => f.pointer === '/phoneToggle/style'),
+    undefined,
+  );
 });
 
 test('phone toggle: opening the menu gives the close state and the name "Close", closing restores "Menu"', async () => {
@@ -175,9 +196,13 @@ test('Header panel: the "Phone menu" collapsible switches between the icon picke
     flushSync();
   };
   const group = (name) =>
-    [...target.querySelectorAll('[role="radiogroup"]')].find((g) => g.getAttribute('aria-label') === name);
+    [...target.querySelectorAll('[role="radiogroup"]')].find(
+      (g) => g.getAttribute('aria-label') === name,
+    );
   const radio = (g, text) =>
-    [...g.querySelectorAll('[role="radio"]')].find((b) => (b.getAttribute('aria-label') || b.textContent.trim()) === text);
+    [...g.querySelectorAll('[role="radio"]')].find(
+      (b) => (b.getAttribute('aria-label') || b.textContent.trim()) === text,
+    );
   const collapsible = [...target.querySelectorAll('*')].find(
     (el) => el.children.length === 0 && el.textContent.trim() === 'Phone menu',
   );
@@ -186,7 +211,12 @@ test('Header panel: the "Phone menu" collapsible switches between the icon picke
   assert.ok(group('Button style'), 'Icon mode shows the button style picker');
   assert.equal(radio(group('Icon'), 'Hamburger').getAttribute('aria-checked'), 'true');
   assert.equal(radio(group('Button style'), 'Minimal').getAttribute('aria-checked'), 'true');
-  assert.equal([...target.querySelectorAll('input')].some((i) => i.closest('.field')?.textContent.includes('Menu button')), false);
+  assert.equal(
+    [...target.querySelectorAll('input')].some((i) =>
+      i.closest('.field')?.textContent.includes('Menu button'),
+    ),
+    false,
+  );
 
   click(radio(group('Icon'), 'Plus'));
   assert.deepEqual(store.get(H, '/phoneToggle'), { icon: 'plus' });
@@ -198,7 +228,10 @@ test('Header panel: the "Phone menu" collapsible switches between the icon picke
   assert.deepEqual(store.get(H, '/phoneToggle'), { icon: 'plus', style: 'circle', mode: 'text' });
   assert.equal(group('Icon'), undefined);
   assert.equal(group('Button style'), undefined);
-  const field = (title) => [...target.querySelectorAll('input')].find((i) => i.closest('.field')?.textContent.includes(title));
+  const field = (title) =>
+    [...target.querySelectorAll('input')].find((i) =>
+      i.closest('.field')?.textContent.includes(title),
+    );
   assert.ok(field('Menu button (phones)'));
   const close = field('Close button (phones)');
   assert.ok(close);
