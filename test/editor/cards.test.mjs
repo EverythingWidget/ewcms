@@ -222,6 +222,24 @@ test('page cards, template cards, header menu cards and area list cards sit insi
   ui.pages = prevPages;
 });
 
+test('Card applies variant and tone classes for widget, page, section, and collapsible looks', async () => {
+  const { Component, mount, flushSync } = await load('controls/Card.svelte');
+  const looks = [
+    { variant: 'widget', tone: 'widget' },
+    { variant: 'page', tone: 'page' },
+    { variant: 'section' },
+    { variant: 'collapsible' },
+  ];
+  for (const props of looks) {
+    const target = fresh();
+    mount(Component, { target, props: { title: 'Look', ...props } });
+    flushSync();
+    const card = target.querySelector('.card');
+    assert.ok(card.classList.contains(`card--${props.variant}`), props.variant);
+    if (props.tone) assert.ok(card.classList.contains(`card--tone-${props.tone}`), props.tone);
+  }
+});
+
 test('ListItem entries in dialogs and menus are list items, not cards', async () => {
   const { Component, mount, flushSync } = await load('controls/ListItem.svelte');
   const ul = document.createElement('ul');

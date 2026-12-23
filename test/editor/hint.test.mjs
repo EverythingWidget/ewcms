@@ -80,3 +80,12 @@ test('a button in a warn note is still a button (a whole-line link)', () => {
   assert.equal(clicks, 1);
   h.done();
 });
+
+test('clip and flush classes render on the note', () => {
+  const h = setup({ clip: true, flush: true, class: 'slug-field__note' }, 'Clipped note');
+  const c = h.root.getAttribute('class');
+  assert.match(c, /\bhint--clip\b/);
+  assert.match(c, /\bhint--flush\b/);
+  assert.match(c, /\bslug-field__note\b/);
+  h.done();
+});

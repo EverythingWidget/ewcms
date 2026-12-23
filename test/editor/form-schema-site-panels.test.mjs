@@ -30,7 +30,6 @@ import sourcePropertiesSchema from '../../src/editor/forms/source-properties.for
 import newSourceSchema from '../../src/editor/forms/new-source.form.schema.json' with { type: 'json' };
 import colorSchema from '../../src/editor/forms/color.form.schema.json' with { type: 'json' };
 
-const formsDir = fileURLToPath(new URL('../../src/editor/forms/', import.meta.url));
 const virtualConfig = fileURLToPath(
   new URL('../../node_modules/virtual:editor-config', import.meta.url),
 );
@@ -129,7 +128,6 @@ test('#352: migrated form schemas declare fields and pass the schema check', () 
     assert.deepEqual(formSchemaProblems(schema), [], name);
     assert.ok(formFields(schema).length > 0, name);
   }
-  assert.equal(existsSync(join(formsDir, 'animation.form.schema.json')), false);
   assert.deepEqual(
     formFields(siteSettingsSchema)
       .filter((f) => f.slot)

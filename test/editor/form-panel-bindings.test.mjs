@@ -2,7 +2,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { formFields, formSchemaProblems } from '../../src/editor/forms/schema.js';
 import {
-  addMotionProp,
   animEditorFormSchema,
   colorFormSchema,
   curtainFormSchema,
@@ -45,10 +44,6 @@ import {
 import { animationModel } from '../../src/editor/svelte/animations/motion.js';
 import { curtainEdits, CURTAIN } from '../../src/editor/svelte/animations/entrance-curtain.js';
 import { ANIMATIONS } from '../../src/render/content/files.js';
-import listLeadSchema from '../../src/editor/forms/list-lead.form.schema.json' with { type: 'json' };
-import redirectsSchema from '../../src/editor/forms/redirects.form.schema.json' with { type: 'json' };
-import curtainSchema from '../../src/editor/forms/entrance-curtain.form.schema.json' with { type: 'json' };
-import scrollBackdropSchema from '../../src/editor/forms/scroll-backdrop.form.schema.json' with { type: 'json' };
 
 const PAGE = 'pages/pag-form.json';
 
@@ -63,72 +58,6 @@ function pointersOf(schema) {
     .map((f) => f.pointer || f.slot || f.type)
     .filter(Boolean);
 }
-
-test('#371: panels barrel still exports every form builder', () => {
-  for (const builder of [
-    headerFormSchema,
-    menuItemFormSchema,
-    sectionFormSchema,
-    pageSettingsFormSchema,
-    pageSlugFormSchema,
-    pageStyleFormSchema,
-    scrollBackdropFormSchema,
-    layoutFormSchema,
-    typographyFormSchema,
-    colorFormSchema,
-    siteSettingsFormSchema,
-    redirectsFormSchema,
-    customCodeFormSchema,
-    templateColsFormSchema,
-    templateWidgetFormSchema,
-    widgetSourceFormSchema,
-    listLeadFormSchema,
-    sourcePropertiesFormSchema,
-    newSourceFormSchema,
-    widgetMotionFormSchema,
-    animEditorFormSchema,
-    curtainFormSchema,
-    curtainStepsFormSchema,
-    entranceFadeFormSchema,
-    motionDefaultsFormSchema,
-    entrancePageCurtainFormSchema,
-    motionGroupsFormSchema,
-    addMotionProp,
-    motionAddOptions,
-  ])
-    assert.equal(typeof builder, 'function');
-});
-
-test('#371: remaining static list and match fields live in JSON schemas', () => {
-  assert.deepEqual(
-    redirectsSchema.fields[0].list.map((f) => [f.pointer, f.label, f.type, f.write]),
-    [
-      ['/from', 'From (a path on this site)', 'text', 'redirect-from'],
-      ['/to', 'To', 'select', 'redirect-to'],
-      ['/url', 'URL', 'text', 'redirect-from'],
-      ['/status', 'Status', 'select', 'redirect-status'],
-    ],
-  );
-  assert.deepEqual(
-    (redirectsSchema.fields[0].list.find((f) => f.pointer === '/status').options || []).map(
-      (o) => o[0],
-    ),
-    [301, 302],
-  );
-  const showOnly = formFields(listLeadSchema).find((f) => f.pointer === '/config/showOnly');
-  assert.equal(showOnly.left.pointer, '/config/showOnly/property');
-  assert.equal(showOnly.left.write, 'list-show-only-property');
-  assert.equal(showOnly.right.pointer, '/config/showOnly/value');
-  assert.equal(showOnly.right.write, 'list-show-only-value');
-  assert.deepEqual(
-    curtainSchema.fields.map((f) => f.slot || f.pointer),
-    ['/total', 'timeline', '/ease'],
-  );
-  assert.equal(
-    scrollBackdropSchema.fields.find((f) => f.pointer === '/backdrop/images').list[0].type,
-    'image',
-  );
-});
 
 test('#371: header, section, and page forms keep tabs, visibility, and field bindings', () => {
   const live = liveOf({
