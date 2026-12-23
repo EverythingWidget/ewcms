@@ -195,7 +195,7 @@ export function widgetFormSchema(widget, base = ['sections', 0, 'widgets', 0], f
   const root = pointer(base);
   const content = def
     ? [
-        { slot: 'lead', setting: true },
+        { slot: 'lead' },
         ...contentSettings(def.config).map((c) => settingField(c, root, base)),
         ...registryFields(file, base, widget, def).map((f) =>
           f.list ? listField(f, root) : schemaField(f, root),

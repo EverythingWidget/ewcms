@@ -141,7 +141,12 @@
     if (!w) return true;
     return Array.isArray(w) ? w.every((c) => whenMatch(f, c)) : whenMatch(f, w);
   };
-  const fields = $derived(g.fields.filter((f) => (f.type !== 'rich' || g.sourceItem) && !f.setting && whenOk(f)));
+  const leadSlots = $derived(g.fields.filter((f) => f.slot === 'lead' && slots[f.slot]));
+  const fields = $derived(
+    g.fields.filter(
+      (f) => f.slot !== 'lead' && (f.type !== 'rich' || g.sourceItem) && !f.setting && whenOk(f),
+    ),
+  );
   const fromConfig = $derived(
     g.config?.filter(
       (c) =>
@@ -153,9 +158,7 @@
         (c.type === 'source' || c.type === 'link' || c.options || c.type === 'boolean'),
     ) ?? [],
   );
-  const settings = $derived(
-    g.config ? fromConfig : g.fields.filter((f) => f.setting && (!f.slot || slots[f.slot])),
-  );
+  const settings = $derived(g.config ? fromConfig : g.fields.filter((f) => f.setting));
   const theme = $derived(live.get(THEME, '') || {});
   const page = $derived(live.current(g.file));
   const sectionRoleColors = $derived(
@@ -295,11 +298,8 @@
 {/snippet}
 
 {#snippet option(c)}
-  {#if c.slot}
-    {@render slots[c.slot]?.()}
-  {:else}
-    {@const value = live.get(g.file, c.ptr)}
-    {#if c.type === 'source'}
+  {@const value = live.get(g.file, c.ptr)}
+  {#if c.type === 'source'}
     <SourceField
       store={live.store}
       mode="source"
@@ -336,13 +336,13 @@
       unsaved={live.changed(g.file, c.ptr)}
       onvalue={(v) => setConfig(c, v)}
     />
-    {/if}
   {/if}
 {/snippet}
 
 <div class="group-fields">
-  {#each settings as c (c.edit ?? c.ptr)}{@render option(c)}{/each}
-  {#if settings.length && fields.length}<hr class="group-fields__line" />{/if}
+  {#each leadSlots as c (c.edit)}{@render slots[c.slot]?.()}{/each}
+  {#each settings as c (c.ptr)}{@render option(c)}{/each}
+  {#if (leadSlots.length || settings.length) && fields.length}<hr class="group-fields__line" />{/if}
   {#each runsOf(fields) as run (run.list?.edit ?? run.fields[0].edit)}
     {#if run.fields}
       {@const halves = pairedHalves(run.fields)}

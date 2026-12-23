@@ -287,6 +287,7 @@
         .replace(/\//g, '~1'),
     surface: 'inline',
     fields: [
+      { slot: 'lead' },
       {
         pointer: '/alt',
         key: 'alt',
@@ -578,6 +579,9 @@
           <Hint flush>{imageLine(key)}</Hint>
 
           <div class="media-dialog__image-form">
+            {#snippet imageLead()}{#if !media.images[key]?.alt}<b class="media-dialog__alt-missing"
+                  >No alt text yet: add one</b
+                >{/if}{/snippet}
             <Form
               schema={imageForm}
               live={imageLive}
@@ -586,11 +590,8 @@
               halves
               transient={!!(pick || multi)}
               onsave={(f) => (f.key === 'alt' ? saveAlt() : saveCredit())}
-            >
-              {#snippet lead()}{#if !media.images[key]?.alt}<b class="media-dialog__alt-missing"
-                    >No alt text yet: add one</b
-                  >{/if}{/snippet}
-            </Form>
+              slots={media.images[key]?.alt ? {} : { lead: imageLead }}
+            />
           </div>
 
           <Field label={uses.length ? `Used in ${plural(uses.length, 'place')}` : 'Not used'}>

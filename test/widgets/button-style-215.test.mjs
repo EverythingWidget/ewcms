@@ -48,7 +48,7 @@ test('Style is a Content seg right under Link, showing Primary while unset', () 
   const w = { id: 'wdg-b', type: 'button', label: 'Go', config: {} };
   const content = widgetFormSchema(w).tabs.find((t) => t.id === 'content').fields;
   const keys = content.map((f) => f.pointer);
-  const link = keys.findIndex((p) => p.endsWith('/config/link'));
+  const link = keys.findIndex((p) => p?.endsWith('/config/link'));
   assert.ok(link >= 0);
   assert.ok(keys[link + 1].endsWith('/config/style'), keys.join(' '));
   const style = content[link + 1];

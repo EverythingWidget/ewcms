@@ -32,6 +32,7 @@ test('a widget schema keeps what the field loop needs: property type, list item 
         listsSeen++;
         assert.ok('item' in f && 'image' in f, type + ': a list keeps its item and image');
       } else if (f.setting) settingsSeen++;
+      else if (f.slot) continue;
       else if (!f.pointer.startsWith('/config/')) {
         fieldsSeen++;
         assert.ok('propertyType' in f && 'textual' in f, type + ' ' + f.pointer + ': its property type is kept');
