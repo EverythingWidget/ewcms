@@ -29,7 +29,7 @@
   import WidgetToolbar from '../widgets/WidgetToolbar.svelte';
   import TemplateCols from '../templates/TemplateCols.svelte';
   import { templateOfPath } from '../../../widgets/list/template-preview.js';
-  import { ui, closePopup, setMode } from '../state/ui.svelte.js';
+  import { ui, setMode } from '../state/ui.svelte.js';
   import { writeUrl } from '../state/persist.js';
   import { MOD, plural } from '../../lib/format.js';
   import { swapView } from '../../lib/slide.js';
@@ -125,13 +125,6 @@
   $effect(() => {
     const name = live.get(LANG_SITE, '/name');
     document.title = `${live.changes ? '● ' : ''}Editor${name ? ` · ${name}` : ''}`;
-  });
-
-  $effect(() => {
-    if (ui.widget && untrack(() => ui.multi.length)) ui.multi = [];
-  });
-  $effect(() => {
-    if (!ui.widget) closePopup();
   });
 
   function onBeforeUnload(e) {
@@ -399,7 +392,7 @@
       color: var(--c-text);
     }
 
-    &-dot {
+    .app__pending-dot {
       @include unsaved-dot;
       background: var(--c-success);
 

@@ -1,5 +1,4 @@
 <script>
-  import { untrack } from 'svelte';
   import BusyIndicator from '../shell/BusyIndicator.svelte';
   import Collapsible from '../controls/Collapsible.svelte';
   import AreaHead from '../shell/AreaHead.svelte';
@@ -17,10 +16,6 @@
   import InfoHelp from '../controls/InfoHelp.svelte';
 
   let { live, bridge, actions } = $props();
-
-  $effect(() => {
-    if (ui.library.name) untrack(() => (ui.sections['animations:motion'] = true));
-  });
 
   const gsap = $derived.by(() => {
     ui.previewVersion;

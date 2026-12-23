@@ -89,21 +89,7 @@
   } = $props();
 
   const uid = $props.id();
-  let rootEl = $state();
-  // the help text describes the field's controls (what takes focus), not the (i) or the buttons
-  $effect(() => {
-    const id = help ? helpId(help, helpPart) : undefined;
-    const root = rootEl;
-    if (!root) return;
-    for (const c of root.querySelectorAll(
-      'input, textarea, select, [contenteditable], [role="combobox"], [role="radiogroup"], [role="radio"], [aria-haspopup]',
-    )) {
-      if (c.closest('.field') !== root) continue;
-      if (id) c.setAttribute('aria-describedby', id);
-      else if (c.getAttribute('aria-describedby')?.startsWith('help-'))
-        c.removeAttribute('aria-describedby');
-    }
-  });
+  const describedBy = $derived(help ? helpId(help, helpPart) : undefined);
   // no control under the label: type none / boolean (the switch is in the label row) or a
   // choice that is no property, and no children passed
   const hasCtrl = $derived(
@@ -282,7 +268,6 @@
     view === 'read' && 'is-read',
   ]}
   data-edit={edit}
-  bind:this={rootEl}
 >
   {#if !bare && !inner && !hideLabel}<svelte:element
       this={labelFor ? 'label' : 'span'}
@@ -311,13 +296,21 @@
         <span class="field__value">{readValue ?? value}</span>
       {/if}
       {#if type === 'boolean'}
-        <Switch {label} checked={!!value} {disabled} {onfocus} onchange={onvalue} />
+        <Switch
+          {label}
+          checked={!!value}
+          {disabled}
+          {onfocus}
+          onchange={onvalue}
+          aria-describedby={describedBy}
+        />
       {/if}
       {#if properties}
         <span class={['field__pick', withSegments && 'is-bound']}>
           <Select
             compact
             aria-label="{label}: its value"
+            aria-describedby={describedBy}
             value={pickValue}
             options={pickOptions}
             onchange={pick}
@@ -339,7 +332,7 @@
   {#if view !== 'read' && hasCtrl}
     <div class="field__ctrl" inert={view === 'inherit'}>
       {#if children}
-        {@render children()}
+        {@render children(describedBy)}
       {:else if type === 'none' || wholeChoice?.choice}
         <!-- no control: the label row says it all (a switch in `actions`); a choice that is no
          property (the Button's "Item's link") has no value of its own either -->
@@ -368,6 +361,7 @@
           {placeholder}
           {onfocus}
           {onvalue}
+          describedBy={describedBy}
           ref={add}
         />
         {#if pickValue === MIXED && addOptions.length}
@@ -375,6 +369,7 @@
             <Select
               compact
               aria-label="{label}: add a property"
+              aria-describedby={describedBy}
               value=""
               placeholder="+ Property"
               options={addOptions}
@@ -400,6 +395,7 @@
         <SegmentedControl
           label={labelId ? undefined : label}
           labelledby={labelId}
+          describedBy={describedBy}
           {variant}
           content={options.some(([, , look]) => look?.drawn) ? drawnIcon : undefined}
           options={options.map(([v, text, look]) =>
@@ -440,16 +436,17 @@
           {axes}
           {disabled}
           {onfocus}
+          describedBy={describedBy}
           onchange={put}
         />
       {:else if type === 'divider-shape'}
-        <DividerShapePicker labelledby={labelId} value={own} onpick={put} />
+        <DividerShapePicker labelledby={labelId} value={own} describedBy={describedBy} onpick={put} />
       {:else if type === 'ease'}
-        <EasePicker {gsap} value={own} compact onpick={put} />
+        <EasePicker {gsap} value={own} compact describedBy={describedBy} onpick={put} />
       {:else if type === 'code'}
-        <CodeEditor value={own} {label} onvalue={put} />
+        <CodeEditor value={own} {label} describedBy={describedBy} onvalue={put} />
       {:else if type === 'rich'}
-        <RichField id={uid} value={own} {label} {onfocus} onvalue={put} />
+        <RichField id={uid} value={own} {label} {onfocus} describedBy={describedBy} onvalue={put} />
       {:else if type === 'slider'}
         <Slider
           value={own}
@@ -461,12 +458,14 @@
           id={uid}
           {disabled}
           {onfocus}
+          describedBy={describedBy}
           onvalue={put}
         />
       {:else if type === 'select'}
         <Select
           id={uid}
           aria-label={label}
+          aria-describedby={describedBy}
           value={own ?? ''}
           placeholder={placeholder || 'Pick…'}
           {disabled}
@@ -485,6 +484,7 @@
           {invalid}
           {placeholder}
           attach={[show(own)]}
+          aria-describedby={describedBy}
           {onfocus}
           onblur={commitDone}
           {oninput}
@@ -502,6 +502,7 @@
           {bare}
           {disabled}
           {invalid}
+          describedBy={describedBy}
           {onfocus}
           {oninput}
           {commitDone}
@@ -516,6 +517,7 @@
           {invalid}
           type={type === 'date' ? type : 'text'}
           aria-label={bare ? label : undefined}
+          aria-describedby={describedBy}
           spellcheck={true}
           list={suggestions.length ? `${uid}-list` : undefined}
           {placeholder}

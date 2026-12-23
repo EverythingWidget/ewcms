@@ -100,7 +100,6 @@
     const v = isPage && ui.sections[`pagetab:${file}`];
     return TABS.some(([t]) => t === v) ? v : 'sections';
   });
-  const shownTab = $derived(tab);
   function pickTab(v) {
     if (ui.section && v !== 'sections') closeSectionPopup();
     ui.sections[`pagetab:${file}`] = v;
@@ -126,6 +125,7 @@
 
   function openLibrary(name = '') {
     ui.library = { name };
+    if (name) ui.sections['animations:motion'] = true;
     actions.setPanel('animations');
   }
 
@@ -233,7 +233,7 @@
     {#if isPage}
       <Tabs
         tabs={TABS}
-        value={shownTab}
+        value={tab}
         onpick={pickTab}
         label="Page"
         class="page-tabs"
@@ -251,7 +251,7 @@
         panel="{tabsId}-panel"
       />
     {/if}
-    {#if file && !busy && shownTab === 'sections'}
+    {#if file && !busy && tab === 'sections'}
       <SectionToolbar {live} {file} {bridge} onsection={enterSection} onadd={pickWidget} />
     {/if}
     <section
@@ -259,15 +259,15 @@
       id="{tabsId}-panel"
       role={isPage || isHeader ? 'tabpanel' : undefined}
       aria-labelledby={isPage
-        ? `${tabsId}-${shownTab}`
+        ? `${tabsId}-${tab}`
         : isHeader
           ? `${tabsId}-${headerTab}`
           : undefined}
-      onclick={shownTab === 'sections' ? deselect : undefined}
+      onclick={tab === 'sections' ? deselect : undefined}
     >
       {#if busy}
         <BusyIndicator />
-      {:else if file && shownTab === 'sections'}
+      {:else if file && tab === 'sections'}
         <div class="content-panel__list">
           <SectionsList
             {live}
@@ -281,9 +281,9 @@
           />
         </div>
       {:else}
-        {#if isPage && shownTab === 'motion'}
+        {#if isPage && tab === 'motion'}
           <PageMotionPanel {live} {actions} {file} />
-        {:else if isPage && shownTab === 'style'}
+        {:else if isPage && tab === 'style'}
           <PageStylePanel {live} {file} />
         {:else if ui.target.id === 'header'}
           <HeaderPart {live} {actions} tab={headerTab} />

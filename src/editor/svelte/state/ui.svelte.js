@@ -134,6 +134,8 @@ export function showWidget(id, popup = !!id) {
   if (popup) closeCustomCode();
   ui.widget = id;
   ui.popup = popup;
+  if (id) ui.multi = [];
+  else closePopup();
 }
 
 export function openSectionPopup(id) {
@@ -200,6 +202,8 @@ export function clearSelection() {
   ui.selSections = [];
   ui.selection = null;
   ui.link = null;
+  ui.multi = [];
+  closePopup();
   if (ui.picked) pickElement(null);
 }
 
@@ -211,6 +215,7 @@ export function deselect() {
   ui.selSection = null;
   ui.selSections = [];
   ui.link = null;
+  closePopup();
 }
 
 export function peekSection(id, from) {

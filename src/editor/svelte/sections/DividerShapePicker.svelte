@@ -2,7 +2,7 @@
   import ThumbChoice from '../controls/ThumbChoice.svelte';
   import { DIVIDER_SHAPES, dividerPath } from '../../../render/layout/divider.js';
 
-  let { value = '', onpick, labelledby = undefined } = $props();
+  let { value = '', onpick, labelledby = undefined, describedBy } = $props();
 
   const OPTIONS = DIVIDER_SHAPES.map((shape) => ({
     value: shape,
@@ -17,6 +17,7 @@
   <ThumbChoice
     label={labelledby ? undefined : 'Shape'}
     {labelledby}
+    {describedBy}
     options={OPTIONS}
     {value}
     onchange={onpick}

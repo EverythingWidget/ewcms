@@ -8,6 +8,7 @@
     onfocus,
     label,
     labelledby,
+    describedBy,
     disabled = false,
     thumb,
   } = $props();
@@ -27,6 +28,7 @@
     {onfocus}
     {label}
     {labelledby}
+    {describedBy}
     {disabled}
     content={tile}
   />

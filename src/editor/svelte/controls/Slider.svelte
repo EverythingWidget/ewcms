@@ -12,6 +12,7 @@
     id,
     origin,
     disabled = false,
+    describedBy,
     onvalue,
     onfocus,
   } = $props();
@@ -108,6 +109,7 @@
     spellcheck="false"
     autocomplete="off"
     aria-label={label}
+    aria-describedby={describedBy}
     {disabled}
     value={typed ?? formatValue(now, step)}
     onfocus={() => onfocus?.()}

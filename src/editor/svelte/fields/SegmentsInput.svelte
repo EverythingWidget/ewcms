@@ -11,6 +11,7 @@
     label = '',
     onfocus,
     onvalue,
+    describedBy,
     ref = null,
   } = $props();
 
@@ -69,6 +70,7 @@
   role="textbox"
   tabindex="0"
   aria-label={label}
+  aria-describedby={describedBy}
   aria-multiline={multiline}
   data-placeholder={placeholder}
   spellcheck="true"

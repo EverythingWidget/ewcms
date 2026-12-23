@@ -1,6 +1,6 @@
 <script>
   import Input from '../controls/Input.svelte';
-  import { tick, untrack } from 'svelte';
+  import { tick } from 'svelte';
   import { closeDialog } from './dialogs.svelte.js';
   import Dialog from './Dialog.svelte';
   import Button from '../controls/Button.svelte';
@@ -26,11 +26,12 @@
 
   let dialog = $state();
   let title = $state('');
-  let typed = $state('');
+  let typedSlug = $state('');
   let source = $state('');
   let linked = $state(false);
   let menuParent = $state('');
   let busy = $state(false);
+  let slugTyped = $state(false);
 
   const files = $derived(live.files);
   const menuParents = $derived.by(() => {
@@ -45,11 +46,7 @@
       })),
     ];
   });
-  let slugTyped = $state(false);
-  $effect(() => {
-    const auto = slugify(title);
-    if (!untrack(() => slugTyped)) typed = auto;
-  });
+  const typed = $derived(slugTyped ? typedSlug : slugify(title));
   const slug = $derived(cleanSlug(typed));
   const param = $derived(isTemplate(slug));
   const subPage = $derived(isItemSubPage(slug));
@@ -81,7 +78,7 @@
       dialog.querySelector('input')?.focus();
   }
   function reset() {
-    title = typed = '';
+    title = typedSlug = '';
     slugTyped = false;
   }
 
@@ -130,7 +127,7 @@
     <SlugField
       {files}
       value={typed}
-      onvalue={(v) => ((typed = v), (slugTyped = v !== ''))}
+      onvalue={(v) => ((typedSlug = v), (slugTyped = v !== ''))}
       {source}
       onsource={(v) => (source = v)}
       {error}

@@ -10,6 +10,7 @@
     placeholder = '',
     id,
     'aria-label': ariaLabel,
+    'aria-describedby': describedBy,
     onchange,
     option: optionSnippet,
     selected: selectedSnippet,
@@ -153,6 +154,7 @@
   {id}
   role="combobox"
   aria-label={ariaLabel}
+  aria-describedby={describedBy}
   aria-haspopup="listbox"
   aria-expanded={open}
   aria-controls={listId}

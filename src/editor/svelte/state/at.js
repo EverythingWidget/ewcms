@@ -67,6 +67,7 @@ export function applyPlace({ panel, edit, sub }, areas = AREAS) {
   const at = withAt(areas).find((a) => a.id === panel)?.at;
   // the Pages list has no tab (null), a page its own
   if (at?.field) write(at.field, edit || !at.edit ? sub || at.start || '' : null);
+  if (ui.library.name) ui.sections['animations:motion'] = true;
 }
 
 export function formOfPlace(place, state = ui, areas = AREAS) {

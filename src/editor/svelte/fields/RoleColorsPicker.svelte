@@ -69,8 +69,16 @@
     run: () => save(undefined),
   }}
 >
+  {#snippet children(describedBy)}
   <!-- svelte-ignore a11y_interactive_supports_focus -->
-  <div class="role-colors-picker" role="radiogroup" aria-label={label} bind:this={group} onkeydown={keydown}>
+  <div
+    class="role-colors-picker"
+    role="radiogroup"
+    aria-label={label}
+    aria-describedby={describedBy}
+    bind:this={group}
+    onkeydown={keydown}
+  >
     {#each ROLE_COLORS as [name, text] (name)}
       {@const on = name === shown}
       <button
@@ -78,6 +86,7 @@
         role="radio"
         class={['role-colors-picker__list-item', on && 'is-selected', on && following && 'is-following']}
         aria-checked={on}
+        aria-describedby={describedBy}
         tabindex={on ? 0 : -1}
         onclick={() => write(name)}
       >
@@ -91,6 +100,7 @@
       </button>
     {/each}
   </div>
+  {/snippet}
 </Field>
 
 <style lang="scss">
@@ -125,13 +135,13 @@
       background: var(--field-hover);
     }
 
-    // picked: normal list item background, marked by the focus ring only
+    /* picked: normal list item background, marked by the focus ring only */
     &.is-selected {
       box-shadow: var(--focus-ring);
       color: var(--c-text-strong);
     }
 
-    // unset: the site's list item shows as picked, but only as a dashed outline
+    /* unset: the site's list item shows as picked, but only as a dashed outline */
     &.is-following {
       box-shadow: none;
       outline: 1px dashed var(--c-text-faint);

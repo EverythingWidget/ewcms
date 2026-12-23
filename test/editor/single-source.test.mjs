@@ -543,9 +543,7 @@ test('no selection or hover field is written outside ui.svelte.js', () => {
     .map((f) => f.replaceAll('\\', '/'))
     .filter((f) => /\.(js|mjs|svelte)$/.test(f) && f !== 'svelte/state/ui.svelte.js');
   assert.ok(files.length > 100, `only ${files.length} editor files scanned`);
-  // App.svelte keeps one on purpose: a widget opened anywhere drops the several selected
-  const kept = /if \(ui\.widget && untrack\(\(\) => ui\.multi\.length\)\) ui\.multi = \[\];/;
-  for (const f of files) assert.doesNotMatch(read(`src/editor/${f}`).replace(kept, ''), write, f);
+  for (const f of files) assert.doesNotMatch(read(`src/editor/${f}`), write, f);
 });
 
 const WIDGET_NAMES = [...BUILTIN_WIDGETS, ...TEMPLATE_WIDGETS].map((t) => t.type).join('|');

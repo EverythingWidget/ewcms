@@ -11,6 +11,7 @@
     onchange,
     onfocus,
     disabled = false,
+    describedBy,
   } = $props();
 
   let open = $state(false);
@@ -56,6 +57,7 @@
   class={['placement-picker', open && 'is-open']}
   aria-haspopup="dialog"
   aria-expanded={open}
+  aria-describedby={describedBy}
   {disabled}
   aria-label="{label}: {name}"
   onclick={() => (open = !open)}

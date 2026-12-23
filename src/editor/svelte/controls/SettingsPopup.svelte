@@ -20,6 +20,7 @@
     showLocate = true,
     nav = undefined,
     panels = false,
+    onopen = undefined,
     children,
   } = $props();
 
@@ -93,6 +94,7 @@
   bind:this={el}
   {onkeydown}
   {@attach portal}
+  {@attach onopen}
 >
   <header
     class="settings-popup__head"

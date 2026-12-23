@@ -15,6 +15,7 @@
     bare = false,
     disabled = false,
     invalid = false,
+    describedBy,
     onfocus,
     oninput,
     commitDone,
@@ -39,6 +40,7 @@
     class="number-field__input"
     type="number"
     aria-label={bare ? label : undefined}
+    aria-describedby={describedBy}
     spellcheck={false}
     {min}
     {max}

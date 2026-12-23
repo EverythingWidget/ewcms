@@ -1,8 +1,12 @@
+<script module>
+  export const layoutFlow = $state({ n: 0 });
+</script>
+
 <script>
   import { untrack } from 'svelte';
   import { layerWidget, linkWidget } from '../../overlay/layout-ops.js';
   import { shownRows as shownRowsIn } from '../../overlay/shown-rows.js';
-  import { COLS, MCOLS, linkOf } from '../../../render/layout/index.js';
+  import { linkOf } from '../../../render/layout/index.js';
   import { widgetType } from '../../../widgets/index.js';
   import { nameOf } from '../fields/content-groups.js';
   import { ui } from '../state/ui.svelte.js';
@@ -11,9 +15,8 @@
   import InfoHelp from '../controls/InfoHelp.svelte';
   import SegmentedControl from '../controls/SegmentedControl.svelte';
   import { widgetTabOf } from '../../forms/widget-tabs.js';
-  import { layoutParts, shownRows as rowsShown } from '../../lib/widget-layout.js';
+  import { layoutParts } from '../../lib/widget-layout.js';
   import Hint from '../controls/Hint.svelte';
-  import { NEW_ROWS } from '../../overlay/layout-ops.js';
 
   let {
     live,
@@ -23,8 +26,6 @@
     j,
     id,
     widget,
-    shown = $bindable({ col: 1, span: 1, row: 1, cols: 120 }),
-    shownRows = $bindable(1),
     part = 'measure',
   } = $props();
 
@@ -41,7 +42,6 @@
 
   const phoneView = $derived(ui.viewport === 'phone');
   const SETTLED_FRAMES = 10;
-  let flowed = $state(0);
   const layoutShown = $derived(widgetTabOf(ui.form) === 'layout');
   const phoneNow = () => ui.viewport === 'phone';
   $effect(() => {
@@ -66,7 +66,7 @@
       queued = true;
       queueMicrotask(() => {
         queued = false;
-        untrack(() => flowed++);
+        untrack(() => layoutFlow.n++);
       });
     });
     mo.observe(doc.documentElement, {
@@ -75,7 +75,7 @@
       childList: true,
       subtree: true,
     });
-    untrack(() => flowed++);
+    untrack(() => layoutFlow.n++);
     const win = doc.defaultView;
     let frames = 0;
     let raf = 0;
@@ -85,7 +85,7 @@
       const row = shownRowsIn(doc, [id], { phone: phoneNow() })[id]?.row ?? 0;
       same = row === last ? same + 1 : 0;
       last = row;
-      if (same === 0) untrack(() => flowed++);
+      if (same === 0) untrack(() => layoutFlow.n++);
       if (same < SETTLED_FRAMES && ++frames < 90) raf = win.requestAnimationFrame(again);
     };
     raf = win.requestAnimationFrame(again);
@@ -93,41 +93,6 @@
       mo.disconnect();
       win.cancelAnimationFrame(raf);
     };
-  });
-  const shownPlace = $derived.by(() => {
-    void live.content;
-    void flowed;
-    const cols = phoneView ? MCOLS : COLS;
-    if (!layoutShown) return { col: 1, span: 1, row: 1, cols };
-    const doc = bridge?.doc;
-    const el =
-      doc?.querySelector(`[data-widget="${CSS.escape(id)}"]`) ||
-      doc?.querySelector(`.sec--item > [data-tw="${CSS.escape(id)}"]`);
-    const st = el && doc.defaultView.getComputedStyle(el);
-    const col = st ? parseInt(st.getPropertyValue(phoneView ? '--mc' : '--c'), 10) : NaN;
-    const span = st ? parseInt(st.getPropertyValue(phoneView ? '--ms' : '--s'), 10) : NaN;
-    const row = shownRowsIn(doc, [id], { phone: phoneView })[id]?.row;
-    return {
-      col: Number.isInteger(col) && col > 0 ? col : 1,
-      span: Number.isInteger(span) && span > 0 ? span : 1,
-      row: row || 1,
-      cols,
-    };
-  });
-  $effect(() => {
-    if (part !== 'measure') return;
-    const next = shownPlace;
-    const rows = rowsShown(bridge.doc, id, widget, phoneView, NEW_ROWS);
-    untrack(() => {
-      if (
-        shown.col !== next.col ||
-        shown.span !== next.span ||
-        shown.row !== next.row ||
-        shown.cols !== next.cols
-      )
-        shown = next;
-      if (shownRows !== rows) shownRows = rows;
-    });
   });
   function shownStart() {
     const el = bridge.doc?.querySelector?.(`[data-id="${CSS.escape(id)}"]`);
