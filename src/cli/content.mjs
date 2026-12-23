@@ -116,7 +116,7 @@ export function loadContent(root, drafts = {}, lang) {
   const site = loadSiteConfig(root);
   const [defaultLang] = site.languages;
   lang ||= defaultLang;
-  const content = languageContent(root, lang, lang === defaultLang ? drafts : {});
+  const content = languageContent(root, lang, drafts);
   if (site.languages.length > 1) {
     const otherPaths = site.languages
       .filter((l) => l !== lang)
@@ -142,19 +142,26 @@ export function defaultPathsOf(routes) {
   return { pages, items };
 }
 
-export function otherPageIds(root) {
-  const [, ...others] = loadSiteConfig(root).languages;
+export function otherPageIds(root, lang) {
+  const languages = loadSiteConfig(root).languages;
+  const current = lang || languages[0];
   return new Set(
-    others.flatMap((l) =>
-      walkJson(path.join(contentDirOf(root, l), 'pages')).map((n) => n.replace(/\.json$/, '')),
-    ),
+    languages
+      .filter((l) => l !== current)
+      .flatMap((l) =>
+        walkJson(path.join(contentDirOf(root, l), 'pages')).map((n) => n.replace(/\.json$/, '')),
+      ),
   );
 }
 
-export function otherLanguagePaths(root) {
-  if (loadSiteConfig(root).languages.length < 2) return [];
+export function otherLanguagePaths(root, lang) {
+  const site = loadSiteConfig(root);
+  if (site.languages.length < 2) return [];
+  const current = lang || site.languages[0];
   try {
-    return loadContent(root).otherPaths || [];
+    return site.languages
+      .filter((l) => l !== current)
+      .flatMap((l) => [...pathsOf(languageContent(root, l, {}))]);
   } catch {
     return [];
   }

@@ -15,6 +15,7 @@ import {
   editableFiles,
   readMediaManifest,
   readImages,
+  languagesOp,
 } from './local-data-layer.mjs';
 import { pagesOp } from './pages-ops.mjs';
 import { templatesOp, syncedOp, sourcesOp } from './library-ops.mjs';
@@ -153,11 +154,11 @@ const MAX_SESSIONS = 20;
 export const draftsFor = (drafts, session) =>
   (isSession(session) && Object.hasOwn(drafts, session) && drafts[session]) || {};
 
-export function draftOp(root, drafts, files, session) {
+export function draftOp(root, drafts, files, session, lang) {
   if (!isSession(session)) return { status: 400, body: { error: 'No draft session' } };
   if (!files || typeof files !== 'object' || Array.isArray(files))
     return { status: 400, body: { error: 'No files' } };
-  const known = editableFiles(root);
+  const known = editableFiles(root, lang);
   const kept = Object.fromEntries(
     Object.entries(files).filter(([f, data]) => known.has(f) && checkContent(f, data).length === 0),
   );
@@ -194,17 +195,25 @@ export function editorMiddleware({
         return sendJSON(res, 403, { error: 'The editor only accepts requests from localhost.' });
       const route = `${req.method} ${(req.url || '').split('?')[0]}`;
 
-      if (route === 'GET /content') return sendJSON(res, 200, data.load());
+      const langOf = (req, body) => {
+        const q = new URL(req.url || '', 'http://local').searchParams.get('lang');
+        return (body && body.lang) || q || undefined;
+      };
+
+      if (route === 'GET /content') return sendJSON(res, 200, data.load(langOf(req)));
 
       if (route === 'POST /save') {
-        const { status, body } = data.save((await readJSON(req)).files);
-        if (body.ok) log(`editor saved ${body.written.map((n) => diskRel(root, n)).join(', ')}`);
+        const bodyIn = await readJSON(req);
+        const lang = langOf(req, bodyIn);
+        const { status, body } = data.save(bodyIn.files, lang);
+        if (body.ok)
+          log(`editor saved ${body.written.map((n) => diskRel(root, n, lang)).join(', ')}`);
         return sendJSON(res, status, body);
       }
 
       if (route === 'POST /draft') {
-        const { files, session } = await readJSON(req);
-        const { status, body } = draftOp(root, drafts, files, session);
+        const bodyIn = await readJSON(req);
+        const { status, body } = draftOp(root, drafts, bodyIn.files, bodyIn.session, langOf(req, bodyIn));
         return sendJSON(res, status, body);
       }
 
@@ -287,6 +296,13 @@ export function editorMiddleware({
           log(
             `editor templates: ${body.removed.length ? 'deleted' : 'added'} ${loadSiteConfig(root).templatesRel}/${body.id}.json`,
           );
+        return sendJSON(res, status, body);
+      }
+
+      if (route === 'POST /languages') {
+        const op = await readJSON(req);
+        const { status, body } = languagesOp(root, op, onWrite);
+        if (body.ok) log(`editor languages: ${op.op} ${op.lang}`);
         return sendJSON(res, status, body);
       }
 

@@ -303,7 +303,15 @@ test('in edit mode the breadcrumb is disabled while the language selector stays 
   const live = makeLive({
     'site.json': { version: 1, lang: 'en', languages: ['en', 'nl', 'de'], url: 'https://example.com' },
   });
-  const bar = mountBar(live);
+  const switched = [];
+  ui.lang = 'en';
+  const bar = mountBar(live, {
+    setPanel() {},
+    switchLanguage(code) {
+      switched.push(code);
+      ui.lang = code;
+    },
+  });
   assert.equal(bar.nav().hasAttribute('data-disabled'), true);
   assert.equal(bar.nav().querySelectorAll('button').length, 0);
 
@@ -324,6 +332,7 @@ test('in edit mode the breadcrumb is disabled while the language selector stays 
 
   listItems[1].click();
   flushSync();
+  assert.deepEqual(switched, ['nl']);
   assert.equal(langBtn.textContent.trim(), 'NL');
 
   bar.clean();

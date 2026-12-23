@@ -1,5 +1,27 @@
 import { CONTENT_DIR, contentRoot } from '../../render/content/files.js';
 
+export function languageOfPath(pathname = '/', languages = []) {
+  const [first] = String(pathname).split('/').filter(Boolean);
+  const [, ...others] = languages;
+  return first && others.includes(first) ? first : languages[0] || '';
+}
+
+export function prefixOfLang(lang, languages = []) {
+  const [fallback] = languages;
+  return !lang || lang === fallback ? '' : `/${lang}`;
+}
+
+export function pathInLanguage(path, lang, languages = []) {
+  const current = languageOfPath(path, languages);
+  const from = prefixOfLang(current, languages);
+  let rest = String(path || '/');
+  if (from && (rest === from || rest.startsWith(`${from}/`))) rest = rest.slice(from.length) || '/';
+  if (!rest.startsWith('/')) rest = `/${rest}`;
+  const to = prefixOfLang(lang, languages);
+  if (!to) return rest;
+  return rest === '/' ? `${to}/` : `${to}${rest}`;
+}
+
 export const LANGUAGES = [
   ['en', 'English'],
   ['nl', 'Nederlands'],

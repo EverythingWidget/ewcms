@@ -15,6 +15,8 @@ export const DIALOGS = [
   'previewDialog',
   'saveFailed',
   'unsavedEdits',
+  'switchUnsaved',
+  'missingTranslation',
   'firstRun',
   'about',
 ];
@@ -86,6 +88,12 @@ export const openSaveFailed = ({ message, files = [] }) =>
 
 export const openUnsavedEdits = ({ t, page = '', files = [], onrestore, ondiscard }) =>
   openDialog('unsavedEdits', { t, page, files, onrestore, ondiscard });
+
+export const openSwitchUnsaved = ({ onsave, ondiscard, oncancel }) =>
+  openDialog('switchUnsaved', { onsave, ondiscard, oncancel });
+
+export const openMissingTranslation = ({ lang, oncreate, oncancel }) =>
+  openDialog('missingTranslation', { lang, oncreate, oncancel });
 
 const dialogs = {};
 let mounted = $state(0);

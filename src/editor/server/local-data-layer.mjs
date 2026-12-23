@@ -47,25 +47,30 @@ import { menuIds } from '../lib/pages.js';
 
 export { status, publish, GROUPS, MAX_FILE_BYTES, blockedReason };
 
-export const contentDirOf = (root) => loadSiteConfig(root).contentDir;
-export const contentRel = (root) => loadSiteConfig(root).contentRel;
+export const contentDirOf = (root, lang) => {
+  const site = loadSiteConfig(root);
+  return !lang || lang === site.languages[0] ? site.contentDir : path.join(site.contentRootDir, lang);
+};
+export const contentRel = (root, lang) =>
+  path.relative(root, contentDirOf(root, lang)).split(path.sep).join('/');
 
-export const diskRel = (root, file) =>
-  path.relative(root, contentFilePath(root, file)).split(path.sep).join('/');
+export const diskRel = (root, file, lang) =>
+  path.relative(root, contentFilePath(root, file, lang)).split(path.sep).join('/');
 
 export const CREATABLE = [THEME, LANG_SITE, LANG_HEADER];
 
-export function editableFiles(root) {
+export function editableFiles(root, lang) {
   assertNoSettingsFolder(root);
   const files = [];
+  const dir = contentDirOf(root, lang);
   for (const folder of FOLDERS) {
-    for (const name of walkJson(path.join(contentDirOf(root), folder))) {
+    for (const name of walkJson(path.join(dir, folder))) {
       const file = `${folder}/${name}`;
       if (isContentFile(file) && file !== IMAGES) files.push(file);
     }
   }
   for (const file of LANG_FILES)
-    if (CREATABLE.includes(file) || fs.existsSync(path.join(contentDirOf(root), langFileName(file))))
+    if (CREATABLE.includes(file) || fs.existsSync(path.join(dir, langFileName(file))))
       files.push(file);
   for (const file of ROOT_FILES)
     if (file !== IMAGES && (CREATABLE.includes(file) || fs.existsSync(contentFilePath(root, file))))
@@ -74,13 +79,13 @@ export function editableFiles(root) {
   return new Set(files);
 }
 
-export const readContentFiles = (root) =>
+export const readContentFiles = (root, lang) =>
   Object.fromEntries(
-    [...editableFiles(root)].map((f) => [
+    [...editableFiles(root, lang)].map((f) => [
       f,
-      CREATABLE.includes(f) && !fs.existsSync(contentFilePath(root, f))
+      CREATABLE.includes(f) && !fs.existsSync(contentFilePath(root, f, lang))
         ? { version: VERSION }
-        : readContentFile(root, f, { check: false }),
+        : readContentFile(root, f, { check: false, lang }),
     ]),
   );
 
@@ -91,7 +96,7 @@ export const readMediaManifest = (root) =>
 export const readImages = (root) =>
   fs.existsSync(contentFilePath(root, IMAGES)) ? readContentFile(root, IMAGES).images || {} : {};
 
-function sourceProblems(root, files, disk) {
+function sourceProblems(root, files, disk, lang) {
   const names = Object.keys(files);
   const ids = new Set([...names.map(sourceIdOf), ...names.map(schemaIdOf)].filter(Boolean));
   const read = (file) =>
@@ -99,8 +104,8 @@ function sourceProblems(root, files, disk) {
       ? files[file]
       : file in disk
         ? disk[file]
-        : fs.existsSync(contentFilePath(root, file))
-          ? readContentFile(root, file, { check: false })
+        : fs.existsSync(contentFilePath(root, file, lang))
+          ? readContentFile(root, file, { check: false, lang })
           : undefined;
   const images = read(IMAGES)?.images || {};
   const imageExists = imageChecker(readMediaManifest(root), images);
@@ -109,7 +114,7 @@ function sourceProblems(root, files, disk) {
     const own = read(schemaFile(id));
     const schema = schemaOf({ sources: { [id]: list }, schemas: { [id]: own } }, id);
     return checkItems(list, schema, { imageExists, own: !!own && typeof own === 'object' }).map(
-      (p) => `${contentRel(root)}/${sourceFile(id)}: ${p}`,
+      (p) => `${contentRel(root, lang)}/${sourceFile(id)}: ${p}`,
     );
   });
 }
@@ -130,16 +135,16 @@ function bindingErrors(root, files, content) {
     .map((p) => p.message);
 }
 
-function routeErrors(root, files, disk) {
+function routeErrors(root, files, disk, lang) {
   const names = Object.keys(files);
   if (!names.includes(ROUTES)) return [];
-  return routeChecks({ ...editableOf(root, disk), ...files }, { elsewhere: otherPageIds(root) })
+  return routeChecks({ ...editableOf(root, disk, lang), ...files }, { elsewhere: otherPageIds(root, lang) })
     .problems;
 }
 
-function savedContent(root, files, disk) {
+function savedContent(root, files, disk, lang) {
   const site = loadSiteConfig(root);
-  setContentDir(site.contentRel);
+  setContentDir(contentRel(root, lang));
   return {
     ...contentFromFiles({ ...disk, ...files }),
     media: readMediaManifest(root),
@@ -147,15 +152,15 @@ function savedContent(root, files, disk) {
   };
 }
 
-function editableOf(root, disk) {
+function editableOf(root, disk, lang) {
   return Object.fromEntries(
-    [...editableFiles(root)].map((f) => [
+    [...editableFiles(root, lang)].map((f) => [
       f,
       f in disk
         ? disk[f]
-        : CREATABLE.includes(f) && !fs.existsSync(contentFilePath(root, f))
+        : CREATABLE.includes(f) && !fs.existsSync(contentFilePath(root, f, lang))
           ? { version: VERSION }
-          : readContentFile(root, f, { check: false }),
+          : readContentFile(root, f, { check: false, lang }),
     ]),
   );
 }
@@ -182,31 +187,30 @@ export function otherLabelsGone(root, menu) {
   });
 }
 
-export function save(root, files, onWrite = () => {}) {
+export function save(root, files, onWrite = () => {}, lang) {
   const names = Object.keys(files && typeof files === 'object' ? files : {});
-  const editable = editableFiles(root);
+  const editable = editableFiles(root, lang);
   const bad = names.filter((n) => !editable.has(n));
   if (!names.length || bad.length)
     return { status: 400, body: { error: 'Not writable: ' + (bad.join(', ') || '(nothing)') } };
   for (const n of names) files[n] = omitDefaults(n, files[n]);
   const shape = names.flatMap((n) =>
-    checkContent(n, files[n]).map((p) => diskRel(root, n) + ': ' + p),
+    checkContent(n, files[n]).map((p) => diskRel(root, n, lang) + ': ' + p),
   );
   let problems = shape;
   if (!shape.length) {
-    // one read of the content folder for every check
-    const disk = readContentDir(root);
-    const content = savedContent(root, files, disk);
+    const disk = readContentDir(root, lang);
+    const content = savedContent(root, files, disk, lang);
     problems = [
-      ...routeErrors(root, files, disk),
-      ...sourceProblems(root, files, disk),
+      ...routeErrors(root, files, disk, lang),
+      ...sourceProblems(root, files, disk, lang),
       ...bindingErrors(root, files, content),
       ...motionErrors(root, files, content),
     ];
   }
   if (problems.length)
     return { status: 400, body: { error: 'Not saved. ' + problems.join('; '), problems } };
-  const texts = new Map(names.map((n) => [contentFilePath(root, n), formatJSON(files[n])]));
+  const texts = new Map(names.map((n) => [contentFilePath(root, n, lang), formatJSON(files[n])]));
   if (names.includes(HEADER))
     for (const [file, data] of otherLabelsGone(root, files[HEADER])) texts.set(file, formatJSON(data));
   onWrite(texts);
@@ -214,18 +218,84 @@ export function save(root, files, onWrite = () => {}) {
   return { status: 200, body: { ok: true, written: names } };
 }
 
+const LANG_CODE = /^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/;
+const SCAFFOLD = ['footer.json', 'header.json', 'site.json', 'strings.json'];
+
+function listedOf(data, lang) {
+  const listed = Array.isArray(data.languages) ? data.languages.map(String) : [];
+  return listed.length ? listed : [lang];
+}
+
+function copyScaffold(root, lang) {
+  const from = loadSiteConfig(root).languages[0];
+  const src = contentDirOf(root, from);
+  const dest = contentDirOf(root, lang);
+  fs.mkdirSync(path.join(dest, 'pages'), { recursive: true });
+  for (const name of SCAFFOLD) {
+    const a = path.join(src, name);
+    const b = path.join(dest, name);
+    if (fs.existsSync(a) && !fs.existsSync(b)) fs.copyFileSync(a, b);
+  }
+  if (!fs.existsSync(path.join(dest, 'footer.json')))
+    writeFileAtomic(path.join(dest, 'footer.json'), formatJSON({ version: VERSION, sections: [] }));
+  for (const folder of ['sources', 'synced']) {
+    const a = path.join(src, folder);
+    const b = path.join(dest, folder);
+    if (fs.existsSync(a) && !fs.existsSync(b)) fs.cpSync(a, b, { recursive: true });
+  }
+}
+
+export function languagesOp(root, { op, lang } = {}, onWrite = () => {}) {
+  const fail = (status, error) => ({ status, body: { error } });
+  const code = String(lang || '').trim();
+  if (!LANG_CODE.test(code)) return fail(400, `"${code}" is not a language code like "en" or "nl"`);
+  const file = contentFilePath(root, 'site.json');
+  let data;
+  try {
+    data = JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch (err) {
+    return fail(400, `Fix the content first: ${err.message}`);
+  }
+  const fallback = String(data.lang || '').trim() || 'en';
+  const listed = listedOf(data, fallback);
+  if (op === 'add') {
+    if (listed.includes(code) && fs.existsSync(contentDirOf(root, code)))
+      return fail(400, `"${code}" is a language already`);
+    const languages = listed.includes(fallback) ? listed : [fallback, ...listed];
+    if (!languages.includes(code)) languages.push(code);
+    const next = { ...data, languages };
+    const text = formatJSON(next);
+    copyScaffold(root, code);
+    onWrite(new Map([[file, text]]));
+    writeFileAtomic(file, text);
+    return { status: 200, body: { ok: true, languages, lang: code } };
+  }
+  if (op === 'remove') {
+    if (code === fallback) return fail(400, 'The default language stays');
+    if (!listed.includes(code)) return fail(400, `"${code}" is not a language of this site`);
+    const languages = listed.filter((l) => l !== code);
+    const next = { ...data };
+    if (languages.length > 1) next.languages = languages;
+    else delete next.languages;
+    const text = formatJSON(next);
+    onWrite(new Map([[file, text]]));
+    writeFileAtomic(file, text);
+    return { status: 200, body: { ok: true, languages: languages.length > 1 ? languages : [fallback] } };
+  }
+  return fail(400, `Unknown languages op "${op ?? ''}"`);
+}
+
 export function createLocalDataLayer(root, { env = {}, onWrite = () => {} } = {}) {
   return {
-    load: () => ({
+    load: (lang) => ({
       mode: 'dev',
-      files: readContentFiles(root),
+      files: readContentFiles(root, lang),
       media: readMediaManifest(root),
       images: readImages(root),
-      // the other languages' paths: the redirect list knows them (save-flow.js ui.otherPaths)
-      otherPaths: otherLanguagePaths(root),
+      otherPaths: otherLanguagePaths(root, lang),
       r2: !r2Config(env).missing,
     }),
-    save: (files) => save(root, files, onWrite),
+    save: (files, lang) => save(root, files, onWrite, lang),
     status: () => status(root),
     publish: (message) => publish(root, message),
   };

@@ -104,6 +104,15 @@ export function createStore() {
       future = [];
       emit(Object.keys(files), 'load');
     },
+    replace(files) {
+      for (const name of Object.keys(current)) {
+        if (!(name in files)) {
+          delete base[name];
+          delete current[name];
+        }
+      }
+      this.load(files);
+    },
     get: (file, ptr) => get(current[file], ptr),
     changedAt: (file, ptr) =>
       !equal(get(tidy(file, current[file]), ptr), get(tidy(file, base[file]), ptr)),

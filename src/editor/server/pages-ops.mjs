@@ -59,24 +59,45 @@ const PROTECTED = new Set(['home', '404']);
 
 export function pagesOp(
   root,
-  { op, id: pid, slug, title, source, key, redirect, before: beforePid, menuParent } = {},
+  { op, id: pid, slug, title, source, key, redirect, before: beforePid, menuParent, lang, from } = {},
   onWrite = () => {},
 ) {
-  const abs = (file) => contentFilePath(root, file);
+  const abs = (file) => contentFilePath(root, file, lang);
   const fail = (status, error) => ({ status, body: { error } });
-  if (!['add', 'slug', 'order', 'delete', 'duplicate', 'home'].includes(op))
+  if (!['add', 'slug', 'order', 'delete', 'duplicate', 'home', 'translate'].includes(op))
     return fail(400, `Unknown pages op "${op ?? ''}"`);
+  if (op === 'translate') return translateOp();
+  function translateOp() {
+    const to = lang;
+    const srcLang = from || loadSiteConfig(root).languages[0];
+    if (!pid) return fail(400, 'No page to translate');
+    if (!to) return fail(400, 'Pick the language to create');
+    const src = contentFilePath(root, pageFileOf(pid), srcLang);
+    const dest = contentFilePath(root, pageFileOf(pid), to);
+    if (!fs.existsSync(src)) return fail(404, `No page "${pid}"`);
+    if (fs.existsSync(dest)) return fail(400, `The ${to} version already exists`);
+    let data;
+    try {
+      data = JSON.parse(fs.readFileSync(src, 'utf8'));
+    } catch (err) {
+      return fail(400, `Fix the content first: ${err.message}`);
+    }
+    onWrite();
+    fs.mkdirSync(path.dirname(dest), { recursive: true });
+    writeFileAtomic(dest, formatJSON(omitDefaults(pageFileOf(pid), data)));
+    return { status: 200, body: { ok: true, id: pid, created: [pageFileOf(pid)], removed: [] } };
+  }
   let before;
   try {
-    before = readContentDir(root);
+    before = readContentDir(root, lang);
   } catch (err) {
     return fail(400, `Fix the content first: ${err.message}`);
   }
   const table = tableOf(before);
   // the other languages' paths before the op: a rename moves them too (redirects follow)
   const multilingual = loadSiteConfig(root).languages.length > 1;
-  const otherBefore = multilingual ? otherRoutePaths(root) : new Map();
-  const otherPathsBefore = multilingual ? otherLanguagePaths(root) : [];
+  const otherBefore = multilingual ? otherRoutePaths(root, lang) : new Map();
+  const otherPathsBefore = multilingual ? otherLanguagePaths(root, lang) : [];
   const done = (body) => ({
     status: 200,
     body: { ok: true, created: [], removed: [], ...body, ...keepRedirects() },
@@ -133,14 +154,14 @@ export function pagesOp(
   function keepRedirects() {
     let after;
     try {
-      after = readContentDir(root);
+      after = readContentDir(root, lang);
     } catch {
       return {};
     }
     const old = redirectsOf(after);
     const otherMoves = new Map();
     if (multilingual && ['slug', 'home'].includes(op)) {
-      const now = otherRoutePaths(root);
+      const now = otherRoutePaths(root, lang);
       for (const [key, from] of otherBefore) {
         const to = now.get(key);
         if (to && to !== from) otherMoves.set(from, to);
@@ -150,7 +171,7 @@ export function pagesOp(
     const moved = moves.size
       ? moveRedirects(old, moves, { add: !plan?.noRedirect })
       : { list: old, added: [] };
-    const otherPaths = multilingual ? otherLanguagePaths(root) : [];
+    const otherPaths = multilingual ? otherLanguagePaths(root, lang) : [];
     const { list, pruned } = pruneRedirects(moved.list, sitePaths(after, otherPaths));
     if (JSON.stringify(list) !== JSON.stringify(old))
       writeData(ROUTES, withRoutes(after[ROUTES], { redirects: list }));
@@ -200,7 +221,7 @@ export function pagesOp(
       if (!hasSource(source)) return fail(400, `No source "${source ?? ''}"`);
       if (badKey(key)) return fail(400, `"${key}" is not a property name`);
       onWrite();
-      const main = itemListWidget(root, source, ids, paramsOf(to), key);
+      const main = itemListWidget(root, source, ids, paramsOf(to), key, lang);
       writeData(file, {
         version: VERSION,
         kind: 'page',
@@ -380,7 +401,7 @@ export function pagesOp(
           for (const [a, b] of renames) if (rule?.param === a) ((rule.param = b), (edited = true));
       if (k === slugNow && isTemplate(to) && !data.main) {
         const ids = new Set();
-        const main = itemListWidget(root, nextSource, ids, now);
+        const main = itemListWidget(root, nextSource, ids, now, undefined, lang);
         data.main = main.id;
         data.sections = [...(data.sections || []), { ...newSection(ids, [main]), width: 'full' }];
         edited = true;
@@ -392,7 +413,7 @@ export function pagesOp(
       if (edited) writeData(file, data);
     }
     if (!plan && renames.length) {
-      const list = redirectsOf(readContentDir(root));
+      const list = redirectsOf(readContentDir(root, lang));
       const at = placeOf(to).split('[]')[0];
       const renamed = renames.reduce((l, [a, b]) => renameParam(l, at, a, b), list);
       if (JSON.stringify(renamed) !== JSON.stringify(list))
@@ -435,7 +456,7 @@ export function pagesOp(
     applyPlan();
     let oldHome = name;
     try {
-      oldHome = slugOfPage(readContentDir(root), oldHomePid) ?? name;
+      oldHome = slugOfPage(readContentDir(root, lang), oldHomePid) ?? name;
     } catch {
       // content that can't be read: the shared slug it got
     }
@@ -498,8 +519,9 @@ export function pagesOp(
   }
 }
 
-function otherRoutePaths(root) {
-  const [, ...others] = loadSiteConfig(root).languages;
+function otherRoutePaths(root, lang) {
+  const languages = loadSiteConfig(root).languages;
+  const current = lang || languages[0];
   let all;
   try {
     all = languageRoutes(root);
@@ -507,16 +529,18 @@ function otherRoutePaths(root) {
     return new Map(); // content that can't be read: the check names why
   }
   return new Map(
-    others.flatMap((l) =>
-      all[l].map((r) => [`${l}|${r.pid}|${JSON.stringify(r.params || {})}`, r.path]),
-    ),
+    languages
+      .filter((l) => l !== current)
+      .flatMap((l) =>
+        all[l].map((r) => [`${l}|${r.pid}|${JSON.stringify(r.params || {})}`, r.path]),
+      ),
   );
 }
 
-function itemListWidget(root, source, ids, params, key) {
-  const list = itemsOf(readContentFile(root, sourceFile(source), { check: false }));
-  const own = fs.existsSync(path.join(contentDirOf(root), schemaFile(source)))
-    ? readContentFile(root, schemaFile(source), { check: false })
+function itemListWidget(root, source, ids, params, key, lang) {
+  const list = itemsOf(readContentFile(root, sourceFile(source), { check: false, lang }));
+  const own = fs.existsSync(path.join(contentDirOf(root, lang), schemaFile(source)))
+    ? readContentFile(root, schemaFile(source), { check: false, lang })
     : undefined;
   const schema = schemaOf({ sources: { [source]: list }, schemas: { [source]: own } }, source);
   const where = defaultWhere(params, schema);
