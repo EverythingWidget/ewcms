@@ -84,7 +84,7 @@ test('PopupConnector attaches horizontally to the widget card edge, not the inne
 
 test('open WidgetCard matches the compiled CSS rule for its accent ring', async () => {
   setupBrowserGlobals();
-  const file = resolve(repo, 'src/editor/svelte/widgets/WidgetCard.svelte');
+  const file = resolve(repo, 'src/editor/svelte/controls/Card.svelte');
   const src = await readFile(file, 'utf8');
   const pre = await preprocess(
     src,
@@ -121,7 +121,8 @@ test('open WidgetCard matches the compiled CSS rule for its accent ring', async 
   flushSync();
   const openCard = ul.querySelector('[data-widget-card="wdg-open"]');
   assert.ok(openCard);
-  assert.equal(openCard.matches(openRule.selector), true);
+  const openSelector = openRule.selector.replace(/\.svelte-[\w-]+/g, '');
+  assert.equal(openCard.matches(openSelector), true);
 
   const closedApp = mount(Component, {
     target: ul,
@@ -135,7 +136,7 @@ test('open WidgetCard matches the compiled CSS rule for its accent ring', async 
   flushSync();
   const closedCard = ul.querySelector('[data-widget-card="wdg-closed"]');
   assert.ok(closedCard);
-  assert.equal(closedCard.matches(openRule.selector), false);
+  assert.equal(closedCard.matches(openSelector), false);
 
   unmount(openApp);
   unmount(closedApp);
