@@ -1,7 +1,8 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createPopup } from '../../src/editor/lib/widget-popup.js';
-import { load, cleanup, document, window } from '../helpers/dom.mjs';
+import { createStore } from '../../src/editor/store.js';
+import { load, loadModule, cleanup, document, window } from '../helpers/dom.mjs';
 
 after(cleanup);
 after(() => {
@@ -15,10 +16,20 @@ const NAV = 40;
 const MAX = Math.min(600, 844 - 24);
 let cardTop = 100;
 let winH = 844;
-const rect = (left, top, width, height) => ({ left, top, width, height, right: left + width, bottom: top + height });
+const rect = (left, top, width, height) => ({
+  left,
+  top,
+  width,
+  height,
+  right: left + width,
+  bottom: top + height,
+});
 
-let tabHeights = {};
-const saved = ['offsetHeight', 'scrollHeight'].map((k) => [k, Object.getOwnPropertyDescriptor(window.HTMLElement.prototype, k)]);
+let panelHeights = {};
+const saved = ['offsetHeight', 'scrollHeight'].map((k) => [
+  k,
+  Object.getOwnPropertyDescriptor(window.HTMLElement.prototype, k),
+]);
 
 async function boot() {
   const mod = await load('SettingsPopup.svelte');
@@ -40,24 +51,31 @@ async function boot() {
   const has = (el, c) => String(el.getAttribute?.('class') || '').split(/\s+/).includes(c);
   const navHeight = (pop) =>
     [...pop.children].some((c) => c.getAttribute?.('role') === 'tablist') ? NAV : 0;
-  const content = (body) => {
-    const scope = body.parentElement || body;
-    const open = scope.querySelector('[role="tab"][aria-selected="true"]');
-    return open ? tabHeights[open.textContent.trim()] : Number(body.querySelector('[data-h]')?.getAttribute('data-h') || 0);
+  const bodyContentHeight = (body) => {
+    const panels = [...body.querySelectorAll('[role="tabpanel"]')];
+    if (panels.length) {
+      return Math.max(
+        0,
+        ...panels.map((p) => panelHeights[p.getAttribute('data-tab')] ?? Number(p.getAttribute('data-h') || 0)),
+      );
+    }
+    return Number(body.querySelector('[data-h]')?.getAttribute('data-h') || 0);
   };
+  const cap = () => Math.min(600, globalThis.innerHeight - 24);
   Object.defineProperty(proto, 'offsetHeight', {
     configurable: true,
     get() {
       if (has(this, 'settings-popup__head')) return HEAD;
       if (this.getAttribute?.('role') === 'tablist' && has(this.parentElement, 'settings-popup')) return NAV;
-      if (has(this, 'settings-popup__body')) {
-        const pop = this.parentElement;
-        const set = parseFloat(pop.style.height);
-        return set ? set - HEAD - navHeight(pop) : content(this);
-      }
       if (has(this, 'settings-popup')) {
         const set = parseFloat(this.style.height);
-        return set || HEAD + navHeight(this) + content(this.querySelector('.settings-popup__body'));
+        if (set) return set;
+        const body = this.querySelector('.settings-popup__body');
+        return Math.min(cap(), HEAD + navHeight(this) + (body ? bodyContentHeight(body) : 0));
+      }
+      if (has(this, 'settings-popup__body')) {
+        const pop = this.parentElement;
+        return Math.max(0, pop.offsetHeight - HEAD - navHeight(pop));
       }
       return 0;
     },
@@ -65,7 +83,7 @@ async function boot() {
   Object.defineProperty(proto, 'scrollHeight', {
     configurable: true,
     get() {
-      if (has(this, 'settings-popup__body')) return Math.max(this.offsetHeight, content(this));
+      if (has(this, 'settings-popup__body')) return Math.max(this.offsetHeight, bodyContentHeight(this));
       return 0;
     },
   });
@@ -77,7 +95,7 @@ const memory = () => {
   return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v) };
 };
 
-async function open(html, { navHtml = '' } = {}) {
+async function openPopup(html, { navHtml = '', panels = false } = {}) {
   const { Component, mount, unmount, flushSync, createRawSnippet } = await boot();
   const card = document.createElement('div');
   card.className = 'card';
@@ -96,12 +114,12 @@ async function open(html, { navHtml = '' } = {}) {
       onclose: () => {},
       card: () => card,
       nav: navHtml ? createRawSnippet(() => ({ render: () => navHtml })) : undefined,
-      children: createRawSnippet(() => ({ render: () => '<div>' + html + '</div>' })),
+      panels,
+      children: createRawSnippet(() => ({ render: () => html })),
     },
   });
   flushSync();
   const root = document.querySelector('.settings-popup');
-  if (html.includes('role="tablist"') || navHtml.includes('role="tablist"')) wireTabs(root, flushSync);
   await new Promise((r) => setTimeout(r, 5));
   flushSync();
   return {
@@ -116,67 +134,177 @@ async function open(html, { navHtml = '' } = {}) {
   };
 }
 
-const tabsHtml = (names) =>
-  '<div role="tablist">' +
-  names.map((n, i) => '<button role="tab" aria-selected="' + (i === 0) + '">' + n + '</button>').join('') +
-  '</div><div class="panel"></div>';
-
-function wireTabs(root, flush) {
-  for (const t of root.querySelectorAll('[role="tab"]'))
-    t.addEventListener('click', () => {
-      for (const o of root.querySelectorAll('[role="tab"]')) o.setAttribute('aria-selected', String(o === t));
-      flush();
-    });
+async function openTabbedForm(tabs) {
+  await boot();
+  const { Component: Form, mount, unmount, flushSync } = await load('fields/Form.svelte');
+  const { createLive } = await loadModule('state/live.svelte.js');
+  const store = createStore();
+  store.load({
+    'pages/pag-home.json': {
+      version: 1,
+      kind: 'page',
+      id: 'pag-home',
+      title: 'Home',
+      show: true,
+    },
+  });
+  const live = createLive(store);
+  const card = document.createElement('div');
+  card.className = 'card';
+  document.body.append(card);
+  const target = document.createElement('div');
+  document.body.append(target);
+  const app = mount(Form, {
+    target,
+    props: {
+      schema: {
+        id: 'sec-1',
+        title: 'Section 1',
+        surface: 'popup',
+        element: 'sec-1',
+        save: 'pages/pag-home.json#',
+        tabs,
+      },
+      live,
+      tone: 'section',
+      icon: 'grip-lines',
+      popup: createPopup(memory()),
+      onclose: () => {},
+      card: () => card,
+    },
+  });
+  flushSync();
+  await new Promise((r) => setTimeout(r, 5));
+  flushSync();
+  const root = document.querySelector('.settings-popup');
+  return {
+    root,
+    flush: flushSync,
+    height: () => root.offsetHeight,
+    async done() {
+      await unmount(app);
+      card.remove();
+      target.remove();
+    },
+  };
 }
 
-test('switching section popup tabs does not change the popup height', async () => {
-  tabHeights = { Layout: 180, Style: 420, Divider: 300 };
-  const p = await open(tabsHtml(['Layout', 'Style', 'Divider']));
+const THREE_TABS = [
+  { id: 'layout', label: 'Layout', fields: [{ pointer: '/show', label: 'Show on desktop', type: 'boolean' }] },
+  { id: 'style', label: 'Style', fields: [{ pointer: '/title', label: 'Title', type: 'text' }] },
+  { id: 'divider', label: 'Divider', fields: [] },
+];
+
+test('clicking or editing a control inside SettingsPopup does not reset scrollTop or write inline height', async () => {
+  panelHeights = { layout: 1500, style: 420, divider: 300 };
+  const p = await openTabbedForm(THREE_TABS);
+  const activePanel = p.root.querySelector('[role="tabpanel"]:not([aria-hidden="true"])');
+  const heightWrites = [];
+  const origSetProperty = p.root.style.setProperty.bind(p.root.style);
+  p.root.style.setProperty = (prop, val, ...rest) => {
+    if (prop === 'height') heightWrites.push(val);
+    return origSetProperty(prop, val, ...rest);
+  };
+  let heightAssigns = 0;
+  const origHeightDesc = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(p.root.style), 'height');
+  Object.defineProperty(p.root.style, 'height', {
+    configurable: true,
+    get() {
+      return origHeightDesc?.get ? origHeightDesc.get.call(this) : '';
+    },
+    set(v) {
+      heightAssigns++;
+      if (origHeightDesc?.set) origHeightDesc.set.call(this, v);
+    },
+  });
+
+  activePanel.scrollTop = 240;
+  const toggle = activePanel.querySelector('[role="switch"], input, button');
+  assert.ok(toggle);
+  toggle.dispatchEvent(new window.Event('click', { bubbles: true }));
+  toggle.dispatchEvent(new window.Event('input', { bubbles: true }));
+  toggle.dispatchEvent(new window.Event('change', { bubbles: true }));
+  p.flush();
+  await new Promise((r) => setTimeout(r, 5));
+
+  assert.equal(activePanel.scrollTop, 240);
+  assert.equal(heightAssigns, 0);
+  assert.deepEqual(heightWrites, []);
+  assert.equal(p.root.style.height, '');
+  await p.done();
+
+  panelHeights = {};
+  const plain = await openPopup('<div data-h="1200"><button type="button">Act</button></div>');
+  const body = plain.root.querySelector('.settings-popup__body');
+  body.scrollTop = 180;
+  body.querySelector('button').dispatchEvent(new window.Event('click', { bubbles: true }));
+  plain.flush();
+  assert.equal(body.scrollTop, 180);
+  assert.equal(plain.root.style.height, '');
+  await plain.done();
+});
+
+test('switching tabbed popup tabs keeps all panels stacked, updates inert, and keeps one height', async () => {
+  panelHeights = { layout: 180, style: 420, divider: 300 };
+  const p = await openTabbedForm(THREE_TABS);
   const first = p.height();
-  const seen = [first];
-  for (const name of ['Style', 'Divider', 'Layout']) {
+  assert.equal(first, HEAD + NAV + panelHeights.style);
+  assert.equal(p.root.style.height, '');
+
+  const panels = () => [...p.root.querySelectorAll('[role="tabpanel"]')];
+  assert.equal(panels().length, 3);
+  assert.deepEqual(
+    panels().map((el) => [el.getAttribute('data-tab'), Boolean(el.inert), el.getAttribute('aria-hidden')]),
+    [
+      ['layout', false, null],
+      ['style', true, 'true'],
+      ['divider', true, 'true'],
+    ],
+  );
+
+  for (const [name, id] of [
+    ['Style', 'style'],
+    ['Divider', 'divider'],
+    ['Layout', 'layout'],
+  ]) {
     [...p.root.querySelectorAll('[role="tab"]')].find((t) => t.textContent.trim() === name).click();
     p.flush();
-    await new Promise((r) => setTimeout(r, 5));
-    seen.push(p.height());
+    assert.equal(p.height(), first);
+    assert.equal(p.root.querySelector('[role="tabpanel"]:not([aria-hidden="true"])').getAttribute('data-tab'), id);
+    assert.equal(p.root.querySelectorAll('[role="tabpanel"][aria-hidden="true"]').length, 2);
   }
-  assert.equal(p.root.querySelector('[role="tab"][aria-selected="true"]').textContent.trim(), 'Layout');
-  assert.ok(seen.every((h) => h === first), 'one height on every tab: ' + seen.join(', '));
-  assert.equal(first, HEAD + tabHeights.Style, 'as tall as the tallest tab');
   await p.done();
 });
 
-test("a popup whose tallest tab is shorter than the maximum is only as tall as that content", async () => {
-  tabHeights = { Layout: 120, Style: 200, Divider: 160 };
-  const p = await open(tabsHtml(['Layout', 'Style', 'Divider']));
-  assert.ok(p.height() < MAX, 'not forced to the maximum');
-  assert.equal(p.height(), HEAD + tabHeights.Style);
-  await p.done();
+test('popup height matches the tallest tab under 600px and caps at min(600px, innerHeight - 24)', async () => {
+  panelHeights = { layout: 120, style: 200, divider: 160 };
+  const short = await openTabbedForm(THREE_TABS);
+  assert.ok(short.height() < MAX);
+  assert.equal(short.height(), HEAD + NAV + panelHeights.style);
+  await short.done();
 
-  tabHeights = {};
-  const plain = await open('<div data-h="150">short</div>');
-  assert.ok(plain.height() < MAX, 'a popup without tabs is not forced to the maximum');
+  panelHeights = { layout: 180, style: 1500, divider: 300 };
+  const tall = await openTabbedForm(THREE_TABS);
+  assert.equal(tall.height(), MAX);
+  await tall.done();
+
+  panelHeights = {};
+  const plain = await openPopup('<div data-h="150">short</div>');
+  assert.ok(plain.height() < MAX);
   assert.equal(plain.height(), HEAD + 150);
   await plain.done();
 });
 
-test('a tab taller than the maximum stops at the maximum height', async () => {
-  tabHeights = { Layout: 180, Style: 1500, Divider: 300 };
-  const p = await open(tabsHtml(['Layout', 'Style', 'Divider']));
-  assert.equal(p.height(), MAX);
-  await p.done();
-});
-
-test('on a short window the popup bottom stays inside the window after it opens', async () => {
+test('on a short window the popup caps at innerHeight - 24 and stays inside the window', async () => {
   const savedInner = globalThis.innerHeight;
   cardTop = 268;
   try {
-    tabHeights = { Layout: 180, Style: 420, Divider: 300 };
+    panelHeights = { layout: 180, style: 420, divider: 300 };
     winH = 500;
-    const p = await open(tabsHtml(['Layout', 'Style', 'Divider']));
+    const p = await openTabbedForm(THREE_TABS);
     const top = parseFloat(p.root.style.top);
     const bottom = top + p.height();
-    assert.ok(p.height() > HEAD + tabHeights.Layout, 'the popup grew to the tallest tab');
+    assert.equal(p.height(), 500 - 24);
     assert.ok(bottom <= 500, 'bottom ' + bottom + ' is inside the 500px window');
     await p.done();
   } finally {
@@ -184,19 +312,4 @@ test('on a short window the popup bottom stays inside the window after it opens'
     winH = 844;
     globalThis.innerHeight = savedInner;
   }
-});
-
-test('measureTabs measures all tabs when tablist lives in the nav slot outside body', async () => {
-  tabHeights = { Layout: 180, Style: 420, Divider: 300 };
-  const navHtml =
-    '<div role="tablist">' +
-    ['Layout', 'Style', 'Divider']
-      .map((n, i) => '<button role="tab" aria-selected="' + (i === 0) + '">' + n + '</button>')
-      .join('') +
-    '</div>';
-  const p = await open('<div class="panel"></div>', { navHtml });
-  assert.equal(p.root.querySelector('.settings-popup__body [role="tab"]'), null);
-  assert.equal(p.height(), HEAD + NAV + tabHeights.Style);
-  assert.equal(p.root.querySelector('[role="tab"][aria-selected="true"]').textContent.trim(), 'Layout');
-  await p.done();
 });

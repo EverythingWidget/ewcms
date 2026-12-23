@@ -93,7 +93,7 @@ export function createTargetNav({
       popup: ui.popup,
       widgetTab: widgetTabOf(ui.form),
       panelY: document.querySelector('.app__panel .app__body')?.scrollTop || 0,
-      popupY: document.querySelector('.settings-popup .settings-popup__body')?.scrollTop || 0,
+      popupY: (document.querySelector('.settings-popup .settings-popup__panel:not([aria-hidden="true"])') || document.querySelector('.settings-popup .settings-popup__body'))?.scrollTop || 0,
       path: bridge.path() || ui.path,
     };
   }
@@ -141,7 +141,7 @@ export function createTargetNav({
     openPopup();
     await tick();
     await new Promise((r) => requestAnimationFrame(() => r()));
-    const body = document.querySelector('.settings-popup .settings-popup__body');
+    const body = document.querySelector('.settings-popup .settings-popup__panel:not([aria-hidden="true"])') || document.querySelector('.settings-popup .settings-popup__body');
     if (body) body.scrollTop = o.popupY;
   }
 

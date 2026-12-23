@@ -132,6 +132,18 @@
     </div>
   {/if}
 
+  <WidgetLayout
+    {live}
+    {bridge}
+    file={g.file}
+    {at}
+    {j}
+    id={g.id}
+    {widget}
+    bind:shown={placeShown}
+    bind:shownRows={placeRows}
+  />
+
   <Form
     schema={formSchema}
     {live}
@@ -165,22 +177,11 @@
     slots={{ link: linkSlot, layer: layerSlot }}
   >
     {#snippet children(open)}
-      <div class="widget-inspector__body">
-        <WidgetLayout
-          {live}
-          {bridge}
-          file={g.file}
-          {at}
-          {j}
-          id={g.id}
-          {widget}
-          bind:shown={placeShown}
-          bind:shownRows={placeRows}
-        />
-        {#if itemTpl && open === 'content'}
+      {#if itemTpl && open === 'content'}
+        <div class="widget-inspector__body">
           <TemplateWidgetFields {live} {bridge} file={g.file} {j} />
-        {/if}
-      </div>
+        </div>
+      {/if}
     {/snippet}
   </Form>
 </div>

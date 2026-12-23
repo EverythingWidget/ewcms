@@ -66,7 +66,7 @@ function openPopup(section = {}, { viewport = 'desktop', bridge = null } = {}) {
 }
 
 const fieldLabels = (dialog) =>
-  [...dialog.querySelectorAll('.field__label')].map((el) => {
+  [...(dialog.querySelector('[role="tabpanel"]:not([aria-hidden="true"])') || dialog).querySelectorAll('.field__label')].map((el) => {
     const copy = el.cloneNode(true);
     for (const n of copy.querySelectorAll('.info-help__describedby')) n.remove();
     return copy.textContent.trim();

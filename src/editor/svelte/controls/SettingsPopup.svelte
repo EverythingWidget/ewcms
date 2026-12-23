@@ -1,5 +1,5 @@
 <script>
-  import { flushSync, tick } from 'svelte';
+  import { tick } from 'svelte';
   import Button from './Button.svelte';
   import PopupConnector from './PopupConnector.svelte';
   import { locate } from '../../overlay/reveal.js';
@@ -19,6 +19,7 @@
     focus = undefined,
     showLocate = true,
     nav = undefined,
+    panels = false,
     children,
   } = $props();
 
@@ -41,64 +42,9 @@
     });
   });
   $effect(() => {
-    const fit = () => (pos = clampPos(pos, win()));
-    addEventListener('resize', fit);
-    return () => removeEventListener('resize', fit);
-  });
-
-  let body = $state();
-  let held = 0;
-
-  const natural = () => el.offsetHeight - body.offsetHeight + body.scrollHeight;
-  const allowed = () => Math.min(600, innerHeight - 24);
-
-  function measureTabs() {
-    const tabs = [...el.querySelectorAll('[role="tab"]')];
-    if (tabs.length < 2) return natural();
-    const open = tabs.find((t) => t.getAttribute('aria-selected') === 'true');
-    let most = 0;
-    for (const t of tabs) {
-      if (t.getAttribute('aria-selected') !== 'true') {
-        t.click();
-        flushSync();
-      }
-      most = Math.max(most, natural());
-    }
-    if (open && open.getAttribute('aria-selected') !== 'true') {
-      open.click();
-      flushSync();
-    }
-    return most;
-  }
-
-  function fit(all = false) {
-    if (!el || !body) return;
-    el.style.height = '';
-    held = Math.max(held, all ? measureTabs() : natural());
-    el.style.height = held ? Math.min(held, allowed()) + 'px' : '';
-    if (!dragging) place();
-  }
-
-  $effect(() => {
-    const now = id;
-    tick().then(() => {
-      if (now !== id || !el) return;
-      held = 0;
-      fit(true);
-    });
-  });
-  $effect(() => {
-    if (!body) return;
-    const resized = () => fit();
-    addEventListener('resize', resized);
-    const edited = () => fit();
-    for (const type of ['click', 'input', 'change']) body.addEventListener(type, edited);
-    const node = body;
-    fit(true);
-    return () => {
-      removeEventListener('resize', resized);
-      for (const type of ['click', 'input', 'change']) node.removeEventListener(type, edited);
-    };
+    const clamp = () => (pos = clampPos(pos, win()));
+    addEventListener('resize', clamp);
+    return () => removeEventListener('resize', clamp);
   });
 
   let from = null;
@@ -170,7 +116,7 @@
     <Button variant="ghost" icon="xmark" aria-label="Close" title="Close (Esc)" onclick={close} />
   </header>
   {@render nav?.()}
-  <div class="settings-popup__body" bind:this={body}>
+  <div class={['settings-popup__body', panels && 'settings-popup__body--panels']}>
     {@render children?.()}
   </div>
 </div>
@@ -262,13 +208,34 @@
     height: var(--size-row);
   }
 
-  // vertical only: same as .app__body: a vertical scrollbar must not open a horizontal one
   .settings-popup__body {
-    flex: 1;
+    flex: 1 1 auto;
     min-width: 0;
     min-height: 0;
     padding: var(--space-3);
     overflow: hidden auto;
     overscroll-behavior: contain;
+  }
+
+  .settings-popup__body--panels {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .settings-popup__body--panels > :global(.settings-popup__panel) {
+    grid-area: 1 / 1;
+    min-width: 0;
+    min-height: 0;
+    padding: var(--space-3);
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+  }
+
+  .settings-popup__body--panels > :global(.settings-popup__panel.is-hidden) {
+    visibility: hidden;
+    pointer-events: none;
   }
 </style>

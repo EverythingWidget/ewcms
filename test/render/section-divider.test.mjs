@@ -268,8 +268,9 @@ before(async () => {
 });
 after(cleanup);
 
+const activePanel = (target) => target.querySelector('[role="tabpanel"]:not([aria-hidden="true"])') || target;
 const labelsOf = (target) =>
-  [...target.querySelectorAll('.field__label')].map((el) => el.textContent.trim());
+  [...activePanel(target).querySelectorAll('.field__label')].map((el) => el.textContent.trim());
 
 test('corners divider passes check, renders without an SVG mask, and overlaps the next section', () => {
   assert.deepEqual(
@@ -328,7 +329,7 @@ test('the Divider tab has an on/off switch, shows 8 shapes when on, and hides Re
   assert.ok(toggle);
   assert.equal(toggle.checked, false);
   assert.deepEqual(labelsOf(dialog), ['Divider']);
-  assert.equal(dialog.querySelectorAll('[role="radio"]').length, 0);
+  assert.equal(activePanel(dialog).querySelectorAll('[role="radio"]').length, 0);
   unmount(app);
 
   store.load({ [F]: page([sec('sec-aaaa', { divider: { shape: 'wave' } })]) });
@@ -341,7 +342,7 @@ test('the Divider tab has an on/off switch, shows 8 shapes when on, and hides Re
   flushSync();
   const dialog2 = document.body.querySelector('[role="dialog"]');
   assert.equal(dialog2.querySelector('[role="switch"]').checked, true);
-  const tiles = [...dialog2.querySelectorAll('[role="radio"]')].map((el) => el.textContent.trim());
+  const tiles = [...activePanel(dialog2).querySelectorAll('[role="radio"]')].map((el) => el.textContent.trim());
   assert.deepEqual(tiles, [
     'Wave',
     'Curve',
@@ -353,7 +354,7 @@ test('the Divider tab has an on/off switch, shows 8 shapes when on, and hides Re
     'Corners',
   ]);
   assert.deepEqual(labelsOf(dialog2), ['Divider', 'Height (rows)', 'Repeats']);
-  const picked = [...dialog2.querySelectorAll('[role="radio"][aria-checked="true"]')].map((el) =>
+  const picked = [...activePanel(dialog2).querySelectorAll('[role="radio"][aria-checked="true"]')].map((el) =>
     el.textContent.trim(),
   );
   assert.deepEqual(picked, ['Wave']);
@@ -370,7 +371,7 @@ test('the Divider tab has an on/off switch, shows 8 shapes when on, and hides Re
   const dialog3 = document.body.querySelector('[role="dialog"]');
   assert.equal(dialog3.querySelector('[role="switch"]').checked, true);
   assert.deepEqual(labelsOf(dialog3), ['Divider', 'Height (rows)']);
-  const pickedCorners = [...dialog3.querySelectorAll('[role="radio"][aria-checked="true"]')].map((el) =>
+  const pickedCorners = [...activePanel(dialog3).querySelectorAll('[role="radio"][aria-checked="true"]')].map((el) =>
     el.textContent.trim(),
   );
   assert.deepEqual(pickedCorners, ['Corners']);
@@ -391,7 +392,7 @@ test('the Style tab ends at the background and has no divider fields', () => {
   });
   flushSync();
   const dialog = document.body.querySelector('[role="dialog"]');
-  assert.ok(dialog.textContent.includes('Background image'));
+  assert.ok(activePanel(dialog).textContent.includes('Background image'));
   assert.ok(!labelsOf(dialog).includes('Shape'));
   assert.ok(!labelsOf(dialog).includes('Height (rows)'));
   unmount(app);

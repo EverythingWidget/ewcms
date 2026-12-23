@@ -75,17 +75,17 @@
 {/snippet}
 
 <style lang="scss">
-  :global(.settings-popup--section .settings-popup__body > .group-fields) {
+  :global(.settings-popup--section :is(.settings-popup__body, .settings-popup__panel) > .group-fields) {
     display: grid;
     grid-template-columns: max-content minmax(0, 1fr);
   }
 
-  :global(.settings-popup--section .settings-popup__body > .group-fields > *) {
+  :global(.settings-popup--section :is(.settings-popup__body, .settings-popup__panel) > .group-fields > *) {
     grid-column: 1 / -1;
     min-width: 0;
   }
 
-  :global(.settings-popup--section .settings-popup__body > .group-fields > .is-half) {
+  :global(.settings-popup--section :is(.settings-popup__body, .settings-popup__panel) > .group-fields > .is-half) {
     grid-column: auto;
   }
 </style>

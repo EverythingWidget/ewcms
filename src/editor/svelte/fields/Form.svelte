@@ -73,14 +73,12 @@
     return f.list ? { ...at, items: (f.items || []).map((subs) => subs.map(loopField)) } : at;
   }
 
-  const fields = $derived(
-    (tabs.length ? tabs.find((t) => t.id === openTab)?.fields || [] : form.fields || []).map(
+  function fieldsFor(tabId) {
+    return (tabs.length ? tabs.find((t) => t.id === tabId)?.fields || [] : form.fields || []).map(
       loopField,
-    ),
-  );
-  const g = $derived({ ...group, file, fields, base });
-  const custom = $derived(tabs.length > 0 && customTabs.includes(openTab));
-  const loop = $derived(!custom && (fields.length > 0 || !!lead));
+    );
+  }
+
   const element = $derived(surface === 'popup' ? form.element || '' : '');
 </script>
 
@@ -97,9 +95,13 @@
 
 {#snippet nav()}{@render tabBar(size === 'l' ? 'vertical' : 'horizontal')}{/snippet}
 
-{#snippet fieldsOf()}
-  {#if loop}<GroupFields
-      {g}
+{#snippet tabFields(tabId)}
+  {@const tabFieldList = fieldsFor(tabId)}
+  {@const tabGroup = { ...group, file, fields: tabFieldList, base }}
+  {@const isCustom = tabs.length > 0 && customTabs.includes(tabId)}
+  {@const hasLoop = !isCustom && (tabFieldList.length > 0 || !!lead)}
+  {#if hasLoop}<GroupFields
+      g={tabGroup}
       {live}
       {bridge}
       {sourceIds}
@@ -110,7 +112,11 @@
       {context}
       oncommit={onsave}
     />{/if}
-  {@render children?.(openTab)}
+  {@render children?.(tabId)}
+{/snippet}
+
+{#snippet fieldsOf()}
+  {@render tabFields(openTab)}
 {/snippet}
 
 {#snippet body()}
@@ -144,8 +150,24 @@
     {onclose}
     {card}
     nav={tabs.length ? tabBar : undefined}
+    panels={tabs.length > 1}
   >
-    {@render fieldsOf()}
+    {#if tabs.length > 1}
+      {#each tabs as t (t.id)}
+        {@const active = t.id === openTab}
+        <div
+          class={['settings-popup__panel', !active && 'is-hidden']}
+          role="tabpanel"
+          data-tab={t.id}
+          inert={!active}
+          aria-hidden={!active ? 'true' : undefined}
+        >
+          {@render tabFields(t.id)}
+        </div>
+      {/each}
+    {:else}
+      {@render fieldsOf()}
+    {/if}
   </SettingsPopup>
 {:else}
   <div class={['form', halves && 'form--halves']} data-at={at || undefined}>
