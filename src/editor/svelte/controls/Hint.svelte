@@ -16,7 +16,7 @@
 </div>
 
 <style lang="scss">
-  :global(:where(.hint)) {
+  :where(.hint) {
     margin: 0;
     color: var(--c-text-quiet);
   }

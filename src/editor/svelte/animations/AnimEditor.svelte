@@ -206,14 +206,13 @@
   }
 
   .anim-editor__scope {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
     margin-bottom: var(--space-4);
 
     &-id {
       text-transform: none;
-    }
-
-    :global(.segmented-control) {
-      margin-bottom: var(--space-2);
     }
   }
 </style>
