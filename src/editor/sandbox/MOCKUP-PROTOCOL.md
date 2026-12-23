@@ -25,8 +25,7 @@
   mockup: `bun run mock:copy -- <dir> --reset` (origin/main, keeps `node_modules`,
   `src/editor/sandbox/mocks/` and shots). `--check` says if origin/main moved. Push is disabled in the
   clone; never delete or re-clone it. Don't touch Eeliya's uncommitted work.
-- **Eeliya's PCs.** Home (Windows): `S:\eeliyarasta-website\sandbox\mocks\`. Work PC (WSL):
-  `~/work/eeliyarasta-website/sandbox/mocks/`. Push files: §5.
+- **Local site folder.** Home (Windows) and Work PC (WSL): `<site-dir>/sandbox/mocks/`. Push files: §5.
 - **A change to an existing editor part: use the real editor** in your standing clone. Edit the
   real components there. `bun run dev -- --port auto` starts the dev server on the first free
   port from 5300 (another server may hold 5173) and prints its URL (serves
@@ -166,4 +165,4 @@ Pack the mock files as base64:
 **Work PC**, in the ewcms checkout: `'<b64>' | bun scripts/mock-push.mjs [--rm old-a,old-b]`
 **Windows PC**: per file,
 `[IO.File]::WriteAllBytes("$d\a.svelte",[Convert]::FromBase64String('<b64>'))` with
-`$d='S:\eeliyarasta-website\sandbox\mocks'`. Reply with the viewer links.
+`$d='<site-dir>/sandbox/mocks'`. Reply with the viewer links.

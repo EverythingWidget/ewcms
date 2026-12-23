@@ -1,6 +1,6 @@
 # Decisions
 
-Settled decisions by Eeliya: don't re-propose one without a new reason. When a ticket settles a decision, the coder adds one line here. How things work is in [docs/](docs/README.md); this file only records what was chosen and why.
+Settled decisions by Eeliya: don't re-propose one without a new reason. When a ticket settles a decision, the coder adds one line here. How things work is in the [docs](../README.md); this file only records what was chosen and why.
 
 ## Engine
 

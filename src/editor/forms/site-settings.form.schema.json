@@ -146,7 +146,7 @@
           "pointer": "/mediaUrl",
           "label": "Image address (R2 public URL)",
           "type": "text",
-          "placeholder": "https://photos.eeliyarasta.com",
+          "placeholder": "https://media.example.com",
           "write": "site-setting"
         }
       ]
