@@ -10,7 +10,7 @@ import { checkContent } from '../../src/render/check/validate.js';
 import { seoOf, siteBase } from '../../src/render/seo.js';
 import { newWidget, newSection, renderSections } from '../../src/render/layout/index.js';
 import { carouselClient, showSlide } from '../../src/widgets/list/carousel-client.js';
-import { handleContact } from '../../src/functions/contact.js';
+import worker from '../../src/worker/contact/index.js';
 import { SITE_A, withImage } from '../fixtures/index.mjs';
 
 const base = loadContent(SITE_A);
@@ -177,16 +177,29 @@ test('site.url ending in /: one base for canonical and sitemap, and & in a path 
   assert.doesNotMatch(xml, /ex\.com\/\//);
 });
 
-test('the no-JS answer page: _page=/\\evil.com links back to /', async () => {
-  const res = await handleContact(
+test('the generic worker refuses a redirect path of /\\evil.com', async () => {
+  const sent = [];
+  const res = await worker.fetch(
     new Request('https://example.com/api/contact', {
       method: 'POST',
       headers: { accept: 'text/html' },
-      body: new URLSearchParams({ _page: '/\\evil.com', email: 'x' }),
+      body: new URLSearchParams({
+        email: 'ann@example.com',
+        message: 'Hello',
+        redirect: '/\\evil.com',
+      }),
     }),
-    {},
+    {
+      CONTACT_TO: 'me@example.com',
+      EMAIL: {
+        async send(payload) {
+          sent.push(payload);
+          return { messageId: 'x' };
+        },
+      },
+    },
   );
-  const page = await res.text();
-  const href = /<a [^>]*href="([^"]*)"/.exec(page)?.[1];
-  assert.equal(href, '/');
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get('location'), null);
+  assert.equal(sent.length, 1);
 });

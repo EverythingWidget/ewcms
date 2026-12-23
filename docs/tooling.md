@@ -42,7 +42,7 @@ Fast tests sit in `test/{render,widgets,client,cli,editor}/` by the behaviour th
 ## Linting
 
 - **ESLint** (`eslint.config.js`): JS recommended + Svelte recommended (Svelte 5, a11y checks).
-  Browser globals for `src/`; worker globals for the Pages Functions; the Node
+  Browser globals for `src/`; worker globals for `src/worker/`; the Node
   globals (which Bun has) for `src/cli/`, `src/editor/server/`, `scripts/`, `test/` and
   configs. `console.log` warns in browser code.
 - **Stylelint** (`stylelint.config.mjs`): standard SCSS rules, relaxed, BEM class names

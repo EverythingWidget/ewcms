@@ -92,7 +92,7 @@
       "fields": [
         {
           "type": "hint",
-          "text": "Where contact forms send (a form can pick its own in Content). The Cloudflare function emails through Resend with the keys set in the Cloudflare Pages project, never here (see docs/agents.md). In bun run dev it only logs the message."
+          "text": "Where contact forms send (a form can pick its own in Content). The Cloudflare Worker emails through its EMAIL binding, configured in the Worker, never here (see docs/agents.md). In bun run dev it only logs the message."
         },
         {
           "pointer": "/forms/target",

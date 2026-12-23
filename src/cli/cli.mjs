@@ -112,7 +112,7 @@ export async function dev(root, opts = {}) {
       console.warn(`! the running ewcms's commit is unknown: package.json pins #${pin.ref}`);
     const made = scaffoldSite(root, { pin });
     console.log(
-      `New site in ${root}: ${made.length} default-site file(s) (${CONFIG_FILE}, content/, theme/, public/, functions/), ewcms #${pin.ref}`,
+      `New site in ${root}: ${made.length} default-site file(s) (${CONFIG_FILE}, content/, theme/, public/), ewcms #${pin.ref}`,
     );
     if (made.includes('package.json')) installSite(root);
   }

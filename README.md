@@ -12,8 +12,8 @@ A **site** is only its own things; ewcms is everything else:
 | ------------------------------------------------ | -------------------------------------------------------------------------------- |
 | `content/` (JSON), `media/` (source images)      | `src/render` (render, routes, validation), `src/client` (browser JS and styles)  |
 | `theme/` (tokens, fonts, `meta.json`)            | `src/editor` (the editor app and its dev-server endpoints in `server/`)          |
-| `public/`, `ewcms.config.mjs`, `package.json`    | `src/cli` (command, Vite plugin, build, images, R2), `src/functions` (contact)  |
-| optional `widgets/`, `functions/api/contact.js`  | `default-site/`, `src/render/shell/index.html`, `src/cli/bin.mjs`, `src/cli/vite.js`, `src/editor/sandbox/` (mock kit) |
+| `public/`, `ewcms.config.mjs`, `package.json`    | `src/cli` (command, Vite plugin, build, images, R2), `src/worker/contact` (contact) |
+| optional `widgets/`                              | `default-site/`, `src/render/shell/index.html`, `src/cli/bin.mjs`, `src/cli/vite.js`, `src/editor/sandbox/` (mock kit) |
 
 The file map is in [AGENTS.md](AGENTS.md).
 
