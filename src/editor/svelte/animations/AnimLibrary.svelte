@@ -32,6 +32,7 @@
   async function goTo(next) {
     const from = name;
     ui.library.name = next;
+    if (next) ui.sections['animations:motion'] = true;
     await tick();
     const back = from && root.querySelector(`[data-name="${CSS.escape(from)}"]`);
     (back || root.querySelector('.anim-library__head button, .list-item__main'))?.focus();

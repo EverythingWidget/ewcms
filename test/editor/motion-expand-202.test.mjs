@@ -7,6 +7,7 @@ let unmount;
 let flushSync;
 let AnimationsPanel;
 let ui;
+let applyPlace;
 
 before(async () => {
   globalThis.matchMedia = () => ({ matches: true });
@@ -17,6 +18,7 @@ before(async () => {
     flushSync,
   } = await load('animations/AnimationsPanel.svelte'));
   ({ ui } = await loadModule('state/ui.svelte.js'));
+  ({ applyPlace } = await loadModule('state/at.js'));
 });
 after(cleanup);
 
@@ -49,15 +51,15 @@ test('#202: the Motion section starts closed, and opens when a library animation
   delete ui.sections['animations:motion'];
   const c = setup();
   assert.equal(c.isOpen(), false, 'closed by default');
-  ui.library.name = 'fade-up';
+  applyPlace({ panel: 'animations', edit: false, sub: 'fade-up' });
   flushSync();
   assert.equal(c.isOpen(), true, 'a library animation opens Motion');
   c.done();
 });
 
 test('#202: loading with a library animation already set opens the Motion section', () => {
-  ui.library.name = 'fade-up';
   delete ui.sections['animations:motion'];
+  applyPlace({ panel: 'animations', edit: false, sub: 'fade-up' });
   const c = setup();
   assert.equal(c.isOpen(), true);
   c.done();

@@ -5,7 +5,7 @@
   import 'prism-code-editor/prism/languages/markup';
   import 'prism-code-editor/languages/html';
 
-  let { value = '', onvalue, label = 'Custom code' } = $props();
+  let { value = '', onvalue, label = 'Custom code', describedBy } = $props();
 
   let root = $state();
   let editor;
@@ -27,6 +27,7 @@
       },
     });
     editor.textarea.setAttribute('aria-label', label);
+    if (describedBy) editor.textarea.setAttribute('aria-describedby', describedBy);
     return () => {
       editor?.remove();
       editor = null;
@@ -36,6 +37,11 @@
   $effect(() => {
     const v = value ?? '';
     if (editor && v !== editor.value) editor.setOptions({ value: v });
+  });
+  $effect(() => {
+    if (!editor) return;
+    if (describedBy) editor.textarea.setAttribute('aria-describedby', describedBy);
+    else editor.textarea.removeAttribute('aria-describedby');
   });
 </script>
 

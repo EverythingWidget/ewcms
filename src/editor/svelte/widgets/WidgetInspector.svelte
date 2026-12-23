@@ -12,8 +12,11 @@
   import WidgetLayout from './WidgetLayout.svelte';
   import { widgetTabOf } from '../../forms/widget-tabs.js';
   import { widgetFormSchema } from '../../forms/schema.js';
+  import { shownPlace, shownRows as rowsShown } from '../../lib/widget-layout.js';
+  import { NEW_ROWS } from '../../overlay/layout-ops.js';
   import TemplateWidgetFields from '../templates/TemplateWidgetFields.svelte';
   import Hint from '../controls/Hint.svelte';
+  import { layoutFlow } from './WidgetLayout.svelte';
 
   let {
     g,
@@ -113,8 +116,20 @@
     surface: popup ? 'popup' : 'inline',
     element: g.id,
   });
-  let placeShown = $state({ col: 1, span: 1, row: 1, cols: 120 });
-  let placeRows = $state(1);
+  const phoneView = $derived(ui.viewport === 'phone');
+  const layoutShown = $derived(tab === 'layout');
+  const placeShown = $derived.by(() => {
+    ui.previewVersion;
+    layoutFlow.n;
+    live.content;
+    return shownPlace(bridge?.doc, g.id, phoneView, layoutShown);
+  });
+  const placeRows = $derived.by(() => {
+    ui.previewVersion;
+    layoutFlow.n;
+    live.content;
+    return rowsShown(bridge?.doc, g.id, widget, phoneView, NEW_ROWS);
+  });
 </script>
 
 {#if !bare}<ViewTop {bridge} id={g.id} {onback} />{/if}
@@ -140,8 +155,6 @@
     {j}
     id={g.id}
     {widget}
-    bind:shown={placeShown}
-    bind:shownRows={placeRows}
   />
 
   <Form

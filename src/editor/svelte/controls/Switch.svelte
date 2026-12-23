@@ -8,6 +8,7 @@
     disabled = false,
     onfocus,
     class: cls,
+    'aria-describedby': describedBy,
   } = $props();
 </script>
 
@@ -19,6 +20,7 @@
   {disabled}
   aria-label={label}
   aria-labelledby={labelledby}
+  aria-describedby={describedBy}
   {title}
   {onfocus}
   onchange={(e) => onchange?.(e.currentTarget.checked)}

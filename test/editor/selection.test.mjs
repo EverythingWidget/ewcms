@@ -105,8 +105,8 @@ test('the pop-up and section helpers: open, close, show, deselect sections, clea
   u.showWidget('wdg-3', true);
   assert.deepEqual(
     [ui.widget, ui.popup, ui.multi],
-    ['wdg-3', true, ['wdg-1', 'wdg-2']],
-    'only those two',
+    ['wdg-3', true, []],
+    'showing one widget clears multi',
   );
   u.showWidget(null, false);
   assert.deepEqual([ui.widget, ui.popup], [null, false]);

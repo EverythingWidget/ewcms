@@ -6,6 +6,7 @@
     onfocus,
     label,
     labelledby,
+    describedBy,
     title,
     mode = 'radio',
     variant = '',
@@ -77,6 +78,7 @@
   role={radio ? 'radiogroup' : 'group'}
   aria-label={label}
   aria-labelledby={labelledby}
+  aria-describedby={describedBy}
   {title}
   onkeydown={keydown}
 >
@@ -87,6 +89,7 @@
       role={radio ? 'radio' : undefined}
       aria-checked={radio ? on : undefined}
       aria-label={o.label ?? (iconic ? o.text : undefined)}
+      aria-describedby={radio ? describedBy : undefined}
       aria-disabled={o.off || undefined}
       tabindex={radio ? (i === stop ? 0 : -1) : undefined}
       disabled={o.disabled || disabled}

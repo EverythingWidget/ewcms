@@ -32,7 +32,7 @@
   import Popover from '../controls/Popover.svelte';
   import Input from '../controls/Input.svelte';
 
-  let { gsap, value, onpick, compact = false, empty = null, title = '' } = $props();
+  let { gsap, value, onpick, compact = false, empty = null, title = '', describedBy } = $props();
 
   const GRID_W = 4 * 62 + 3 * 4 + 2 * 8;
 
@@ -57,6 +57,7 @@
     class="ease__toggle"
     aria-haspopup="dialog"
     aria-expanded={open}
+    aria-describedby={describedBy}
     onclick={() => (open = !open)}
   >
     <span class="ease__big"

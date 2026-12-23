@@ -5,7 +5,7 @@
   import GroupFields from './GroupFields.svelte';
   import { normalizeFormSchema } from '../../forms/schema.js';
   import { formPath, setForm, closeForm } from '../state/ui.svelte.js';
-  import { onDestroy, untrack } from 'svelte';
+  import { onDestroy } from 'svelte';
 
   let {
     schema,
@@ -48,15 +48,18 @@
     const want = tab ?? ownTab;
     return tabs.some((t) => t.id === want) ? want : (tabs[0]?.id ?? '');
   });
+  function writeForm() {
+    if (!transient) setForm(formPath(form.id, tabs, openTab));
+  }
   function pickTab(id) {
     ownTab = id;
     ontab?.(id);
+    writeForm();
   }
-
-  $effect(() => {
-    const path = formPath(form.id, tabs, openTab);
-    if (!transient) untrack(() => setForm(path));
-  });
+  function openForm() {
+    writeForm();
+  }
+  openForm();
   onDestroy(() => transient || closeForm());
 
   const save = $derived(String(form.save || ''));
@@ -144,6 +147,7 @@
     title={form.title}
     {size}
     {onclose}
+    onopen={openForm}
     nav={tabs.length ? nav : undefined}
     side={size === 'l'}
   >
@@ -154,6 +158,7 @@
     {tone}
     id={element}
     title={form.title}
+    onopen={openForm}
     label={label ?? form.title}
     {icon}
     {iconTitle}
@@ -184,7 +189,7 @@
     {/if}
   </SettingsPopup>
 {:else}
-  <div class={['form', halves && 'form--halves']} data-at={at || undefined}>
+  <div class={['form', halves && 'form--halves']} data-at={at || undefined} {@attach openForm}>
     {@render body()}
   </div>
 {/if}

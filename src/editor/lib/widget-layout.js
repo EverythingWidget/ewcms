@@ -1,6 +1,7 @@
 import { WIDGET_TYPES } from '../../widgets/index.js';
 import { placementOf } from '../../render/layout/place.js';
-import { baseOf } from '../../render/layout/index.js';
+import { baseOf, COLS, MCOLS } from '../../render/layout/index.js';
+import { shownRows as shownRowsIn } from '../overlay/shown-rows.js';
 import { WIDGET_TABS, GAP_TAB, widgetTabOf } from '../forms/widget-tabs.js';
 
 export { WIDGET_TABS, GAP_TAB, widgetTabOf };
@@ -35,6 +36,24 @@ export function boxLabels(placement) {
         ['fit', 'Fit', 'Fit: as big as its content'],
         ['fill', 'Fill', 'Fill: over the whole widget'],
       ];
+}
+
+export function shownPlace(doc, id, phone, layoutShown) {
+  const cols = phone ? MCOLS : COLS;
+  if (!layoutShown) return { col: 1, span: 1, row: 1, cols };
+  const el =
+    doc?.querySelector(`[data-widget="${CSS.escape(id)}"]`) ||
+    doc?.querySelector(`.sec--item > [data-tw="${CSS.escape(id)}"]`);
+  const st = el && doc.defaultView.getComputedStyle(el);
+  const col = st ? parseInt(st.getPropertyValue(phone ? '--mc' : '--c'), 10) : NaN;
+  const span = st ? parseInt(st.getPropertyValue(phone ? '--ms' : '--s'), 10) : NaN;
+  const row = shownRowsIn(doc, [id], { phone })[id]?.row;
+  return {
+    col: Number.isInteger(col) && col > 0 ? col : 1,
+    span: Number.isInteger(span) && span > 0 ? span : 1,
+    row: row || 1,
+    cols,
+  };
 }
 
 export function shownRows(doc, id, widget, phone, fallback) {

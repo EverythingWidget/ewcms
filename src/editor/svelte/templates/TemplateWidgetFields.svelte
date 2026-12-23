@@ -9,18 +9,13 @@
   import { widgetType } from '../../../widgets/index.js';
   import { MIN_TEXT_PX, sizeLine, textSizes } from '../../lib/small-text.js';
   import Hint from '../controls/Hint.svelte';
+  import { ui } from '../state/ui.svelte.js';
 
   let { live, bridge = null, file, j } = $props();
 
-  let sizes = $state({});
-  $effect(() => {
-    const read = () => {
-      const next = textSizes(bridge?.doc);
-      if (JSON.stringify(next) !== JSON.stringify(sizes)) sizes = next;
-    };
-    read();
-    const t = setInterval(read, 700);
-    return () => clearInterval(t);
+  const sizes = $derived.by(() => {
+    ui.previewVersion;
+    return textSizes(bridge?.doc);
   });
 
   const tpl = $derived.by(() => {

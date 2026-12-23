@@ -36,6 +36,7 @@
     label = 'Rich text',
     onfocus = undefined,
     onvalue = undefined,
+    describedBy = undefined,
   } = $props();
 
   let editorEl = $state();
@@ -491,6 +492,7 @@
     tabindex="0"
     aria-multiline="true"
     aria-label={label}
+    aria-describedby={describedBy}
     onfocus={() => {
       syncSelection();
       onfocus?.();
