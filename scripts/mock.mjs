@@ -1,5 +1,5 @@
 /**
- * Screenshot editor UI mocks (sandbox/mocks/<name>.svelte or .html, sandbox/MOCKUP-PROTOCOL.md):
+ * Screenshot editor UI mocks (src/editor/sandbox/mocks/<name>.svelte or .html, src/editor/sandbox/MOCKUP-PROTOCOL.md):
  *
  *   bun run mock -- <name> [<name> ...] [--width N] [--out path] [--bare] [--scrollbars]
  *                  [--variant name] [--dpr 1] [--keep-profile]
@@ -10,7 +10,7 @@
  * Playwright library (scripts/shot.mjs; CHROME, else Playwright's bundled Chromium), waits for the
  * mock's ready flag (#sandbox[data-ready], src/editor/lib/page-ready.js) and prints the PNG's path.
  * Scrollbars are hidden (they take no room) unless --scrollbars, or the mock exports
- * `scrollbars = true` from its <script module> (sandbox/main.js). A mock that exports
+ * `scrollbars = true` from its <script module> (src/editor/sandbox/main.js). A mock that exports
  * `variants` ([{ name, props }]) gets one PNG per variant (<name>-<variant>.png), or only
  * --variant's.
  */
@@ -18,12 +18,12 @@ import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync, existsSync, openSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { numberArg, openShot, textArg, waitReady } from './shot.mjs';
-import { loadState } from '../sandbox/kit/ready.js';
+import { loadState } from '../src/editor/sandbox/kit/ready.js';
 import { dirname, join, resolve } from 'node:path';
 import { enginePath, mockSite } from '../src/cli/engine.mjs';
 import { MOCKS_DIR, MOCK_PORT, PID_FILE } from './mock-api.mjs';
-import { variantFile } from '../sandbox/kit/variants.js';
-import { POPUP_RECTS, withPopups } from '../sandbox/kit/popups.js';
+import { variantFile } from '../src/editor/sandbox/kit/variants.js';
+import { POPUP_RECTS, withPopups } from '../src/editor/sandbox/kit/popups.js';
 
 const USAGE =
   'usage: bun run mock -- <name> [<name> ...] [--width N] [--out path] [--bare] [--scrollbars] [--variant name] [--dpr 1] [--keep-profile]';
@@ -65,7 +65,7 @@ for (const n of names)
     n !== 'kit-demo' &&
     !['svelte', 'html'].some((x) => existsSync(join(MOCKS_DIR, `${n}.${x}`)))
   ) {
-    console.error(`No mock sandbox/mocks/${n}.svelte (or .html)`);
+    console.error(`No mock src/editor/sandbox/mocks/${n}.svelte (or .html)`);
     process.exit(1);
   }
 
@@ -82,7 +82,7 @@ if (!(await up())) {
   const log = openSync(join(tmpdir(), `mock-vite-${port}.log`), 'a');
   // node + the engine's CLI (no npx, no shell): the same on Windows. The site: engine.mjs mockSite
   const site = mockSite();
-  const cli = enginePath('bin', 'ewcms.mjs');
+  const cli = enginePath('src', 'cli', 'bin.mjs');
   const server = spawn(process.execPath, [cli, 'dev', '--port', String(port), '--no-images'], {
     cwd: site,
     detached: true,
@@ -138,7 +138,7 @@ try {
     }
   };
   // everything drawn, also what reaches out of the panel (an open menu) and an open Popover or
-  // Dropdown (portalled to body: sandbox/kit/popups.js); with none open, the same area as ever
+  // Dropdown (portalled to body: src/editor/sandbox/kit/popups.js); with none open, the same area as ever
   const measure = async () => withPopups(await measureRoot(), await evaluate(POPUP_RECTS));
   const measureRoot = () =>
     evaluate(`(() => {

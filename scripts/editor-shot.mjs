@@ -1,7 +1,7 @@
 /**
  * Screenshot the real editor (?edit) with Playwright on the installed Chrome, waiting for the
  * editor's ready flag (data-ready on #editor, src/editor/lib/page-ready.js;
- * sandbox/MOCKUP-PROTOCOL.md §3):
+ * src/editor/sandbox/MOCKUP-PROTOCOL.md §3):
  *
  *   bun run editor:shot -- <url?edit> [--out file.png] [--width N] [--height N] [--dpr 1]
  *                         [--click "<css selector>"]... [--js "<expression>"]...
@@ -91,7 +91,7 @@ function killTree(child) {
 
 export async function startDevServer({ root = DEFAULT_SERVE_ROOT, command, readyTimeoutMs = 120000 } = {}) {
   const port = await freePort();
-  const [cmd, ...args] = command ? command(port) : ['bun', 'bin/ewcms.mjs', 'dev', '--root', root, '--port', String(port)];
+  const [cmd, ...args] = command ? command(port) : ['bun', 'src/cli/bin.mjs', 'dev', '--root', root, '--port', String(port)];
   const child = spawn(cmd, args, { stdio: ['ignore', 'ignore', 'pipe'], detached: process.platform !== 'win32', windowsHide: true });
   let stderr = '';
   child.stderr.on('data', (d) => (stderr += d));

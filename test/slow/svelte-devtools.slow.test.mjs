@@ -1,4 +1,4 @@
-// covers: vite.js, package.json, .mcp.json
+// covers: src/cli/vite.js, package.json, .mcp.json
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -6,7 +6,7 @@ import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { createServer, build } from 'vite';
-import { siteConfig } from '../../vite.js';
+import { siteConfig } from '../../src/cli/vite.js';
 import { ENGINE, enginePath, fsUrl } from '../../src/cli/engine.mjs';
 import { partitionChangedFiles } from '../../scripts/check-changed.mjs';
 import { tempDir } from '../helpers/temp-dir.mjs';

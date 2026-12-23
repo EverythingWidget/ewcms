@@ -37,7 +37,7 @@ test('no test file starts a server on a fixed port', () => {
 test('a fixed port is recognised, a free port is not', () => {
   assert.deepEqual(
     fixedPorts(
-      "spawn('bun', ['bin/ewcms.mjs', 'dev', '--port', String(PORT)])\nconst PORT = 5391;",
+      "spawn('bun', ['src/cli/bin.mjs', 'dev', '--port', String(PORT)])\nconst PORT = 5391;",
     ),
     ['5391'],
   );

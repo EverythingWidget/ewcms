@@ -1,21 +1,8 @@
 #!/usr/bin/env bun
-/**
- * ewcms: the site's commands (src/cli/cli.mjs). Run in the site's folder (the site's package.json scripts do):
- *
- *   ewcms dev [--port N] [--host] [--no-images]   (in an empty folder: a new site first)
- *   ewcms build [--no-images]
- *   ewcms preview [--port N]
- *   ewcms check [--links] [--no-lint]
- *   ewcms images
- *   ewcms publish-media
- *
- * --root <dir> runs it for another site's folder. In a workspace with ewcms checked out, the
- * workspace's ewcms runs (src/cli/locate.mjs), whichever copy bun install put in the site's node_modules.
- */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { preferredEngine } from '../src/cli/locate.mjs';
+import { preferredEngine } from './locate.mjs';
 
 // Started by Node (a `node …/ewcms` call, or a script runner that picks Node): ewcms needs Bun, so
 // run this same file with bun, the same arguments, stdio and exit code. Before anything loads the
@@ -54,7 +41,7 @@ if (typeof Bun === 'undefined') {
 }
 
 // This copy of ewcms, or the workspace's (src/cli/locate.mjs): hand over before loading anything
-const self = fs.realpathSync(fileURLToPath(new URL('..', import.meta.url)));
+const self = fs.realpathSync(fileURLToPath(new URL('../..', import.meta.url)));
 const rootArg = process.argv.indexOf('--root');
 const siteDir = path.resolve(rootArg > 0 ? process.argv[rootArg + 1] : process.cwd());
 let engine = self;
@@ -67,17 +54,17 @@ try {
 // (that one's own check finds itself: no loop)
 if (engine !== self) {
   if (process.env.EWCMS_VERBOSE) console.log(`ewcms: ${self} hands over to ${engine}`);
-  await import(pathToFileURL(path.join(engine, 'bin', 'ewcms.mjs')).href);
+  await import(pathToFileURL(path.join(engine, 'src', 'cli', 'bin.mjs')).href);
 } else await main();
 
 async function main() {
   // ASCII output where Unicode would arrive garbled (Windows, piped: src/cli/term.mjs)
-  const term = await import('../src/cli/term.mjs');
+  const term = await import('./term.mjs');
   if (term.wantsAscii()) term.asciiOutput();
   // the site's own files that import ewcms/… get this engine's (src/cli/resolve-plugin.mjs)
-  (await import('../src/cli/resolve-plugin.mjs')).useEngine(self);
-  const cli = await import('../src/cli/cli.mjs');
-  const { ENGINE_VERSION } = await import('../src/cli/engine.mjs');
+  (await import('./resolve-plugin.mjs')).useEngine(self);
+  const cli = await import('./cli.mjs');
+  const { ENGINE_VERSION } = await import('./engine.mjs');
 
   const [command, ...rest] = process.argv.slice(2);
   const opts = { images: true, lint: true, links: false };
@@ -87,8 +74,7 @@ async function main() {
     if (a === '--port') {
       const v = rest[++i];
       opts.port = v === 'auto' ? 'auto' : Number(v); // auto: a free port from 5300 (#95)
-    }
-    else if (a === '--root') opts.root = rest[++i];
+    } else if (a === '--root') opts.root = rest[++i];
     else if (a === '--host') opts.host = true;
     else if (a === '--no-images') opts.images = false;
     else if (a === '--no-lint') opts.lint = false;
@@ -102,7 +88,8 @@ async function main() {
   // `<command> --help` / `-h`: that command's help, and nothing runs or is written
   const COMMAND_HELP = {
     dev: 'usage: ewcms dev [--port N] [--host] [--no-images] [--yes]   (outside a site: asks before creating one; --yes skips the question)',
-    build: 'usage: ewcms build [--no-images] [--preview]   (--preview, EWCMS_PREVIEW=1 or a Cloudflare Pages branch other than main: noindex, no trackers, no canonicals)',
+    build:
+      'usage: ewcms build [--no-images] [--preview]   (--preview, EWCMS_PREVIEW=1 or a Cloudflare Pages branch other than main: noindex, no trackers, no canonicals)',
     preview: 'usage: ewcms preview [--port N]',
     check: 'usage: ewcms check [--links] [--no-lint]',
     images: 'usage: ewcms images',
@@ -111,7 +98,9 @@ async function main() {
   const COMMANDS = Object.keys(COMMAND_HELP);
   if (COMMANDS.includes(command) && rest.some((a) => a === '--help' || a === '-h')) {
     const lines = COMMAND_HELP[command];
-    console.log(`ewcms ${ENGINE_VERSION}\n${lines}\n\n--root <dir> runs it for another site's folder.`);
+    console.log(
+      `ewcms ${ENGINE_VERSION}\n${lines}\n\n--root <dir> runs it for another site's folder.`,
+    );
     return;
   }
 
@@ -133,7 +122,7 @@ usage: ewcms <dev | build | preview | check | images | publish-media> [options]`
         if (!(await cli.check(root, opts))) process.exitCode = 1;
         break;
       case 'images': {
-        const { buildImages } = await import('../src/cli/images.mjs');
+        const { buildImages } = await import('./images.mjs');
         await buildImages(root);
         break;
       }

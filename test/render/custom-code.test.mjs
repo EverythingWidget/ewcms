@@ -26,7 +26,7 @@ const content = (siteMore = {}, pages = {}) =>
 const routeOf = (c, path) => buildRoutes(c).routes.find((r) => r.path === path);
 
 const shellOf = ({ head, body, customCode }) =>
-  read('index.html')
+  read('src/render/shell/index.html')
     .replace('<!--ssr-head-->', () => head)
     .replace('<!--ssr-body-->', () => body)
     .replace('<!--custom-body-end-->', () => customCode?.bodyEnd ?? '');
@@ -121,7 +121,7 @@ test('checkContent accepts { html, needsConsent } on known slots and rejects str
 });
 
 test('index.html has the raw markers', () => {
-  const shell = read('index.html');
+  const shell = read('src/render/shell/index.html');
   assert.match(shell, /<body>\s*<!--ssr-body-->\s*<!--custom-body-end-->\s*<\/body>/);
 });
 

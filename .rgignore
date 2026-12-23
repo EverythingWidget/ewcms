@@ -1,7 +1,7 @@
 # Searches skip what is large, generated or binary. `rg --no-ignore` (or -uu) reads them anyway.
 bun.lock
-sandbox/docs/*.png
-sandbox/kit/assets
+src/editor/sandbox/docs/*.png
+src/editor/sandbox/kit/assets
 *.woff
 *.woff2
 *.png

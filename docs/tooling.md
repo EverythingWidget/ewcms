@@ -3,7 +3,7 @@
 ## Bun
 
 ewcms runs on Bun (1.4 or newer) everywhere: the CLI, the editor's dev-server endpoints, scripts
-and tests. `bin/ewcms.mjs` starts with `#!/usr/bin/env bun`; started by Node, it runs itself
+and tests. `src/cli/bin.mjs` starts with `#!/usr/bin/env bun`; started by Node, it runs itself
 again with bun. There is no `package-lock.json`. Bun does not run a dependency's install script
 unless the project trusts it: `@parcel/watcher`'s is left blocked.
 
@@ -42,12 +42,12 @@ Fast tests sit in `test/{render,widgets,client,cli,editor}/` by the behaviour th
 ## Linting
 
 - **ESLint** (`eslint.config.js`): JS recommended + Svelte recommended (Svelte 5, a11y checks).
-  Browser globals for `src/` and `sandbox/`; worker globals for the Pages Functions; the Node
+  Browser globals for `src/`; worker globals for the Pages Functions; the Node
   globals (which Bun has) for `src/cli/`, `src/editor/server/`, `scripts/`, `test/` and
   configs. `console.log` warns in browser code.
 - **Stylelint** (`stylelint.config.mjs`): standard SCSS rules, relaxed, BEM class names
   (`block__elem--mod`), Svelte `<style>` blocks too.
-- **Editor-only rules** (`scripts/stylelint-editor-rules.mjs`, for `src/editor/**`):
+- **Editor-only rules** (`scripts/stylelint-editor-rules.mjs`, for `src/editor/**` except `src/editor/sandbox/`):
   - `local/grid-4px`: padding, margin, gap, sizes, radius, offsets, inset and translate in
     multiples of 4px (0, 1px and 999px pills are fine; font sizes, line heights, borders and
     %/em/vw are not checked).
@@ -63,7 +63,7 @@ Fast tests sit in `test/{render,widgets,client,cli,editor}/` by the behaviour th
 `git config core.hooksPath .githooks`, only in a git checkout of ewcms itself).
 Don't run the full suite yourself: the pre-push hook runs it. While working, run only the related test files (`bun test test/render/foo.test.mjs`). If the push fails on a test, rerun only that file, fix it or confirm it's a flake, then push again.
 
-Pushing runs the fast tests, then only the slow, browser and tool tests the push needs. A test that starts a real program (git, a build, a server, bun) is a slow test, named `*.slow.test.mjs`; a browser test is `*.browser.test.mjs`. Both start with one line naming the app files or folders they check (a folder ends in `/`): `// covers: src/editor/server/publish.mjs, src/cli/`. `scripts/tests-for-push.mjs` reads the pushed changes and runs, one file at a time, every slow or browser test whose covers line matches a changed file, and every one that changed itself. `test/tools` runs when the push changes `scripts/`, `sandbox/` or `bin/`. A test with no covers line is a fast test and always runs. A test that starts checking a new file adds it to its covers line. `bun run test:slow` and `bun run test:browser` run every slow or browser test on demand. A behaviour gets a browser test only when no fast test (linkedom or pure functions) can check it, meaning it truly needs real layout, real focus or selection, or the real browser; this holds for a new case in an existing browser file too. A new browser test or case needs Eeliya's OK.
+Pushing runs the fast tests, then only the slow, browser and tool tests the push needs. A test that starts a real program (git, a build, a server, bun) is a slow test, named `*.slow.test.mjs`; a browser test is `*.browser.test.mjs`. Both start with one line naming the app files or folders they check (a folder ends in `/`): `// covers: src/editor/server/publish.mjs, src/cli/`. `scripts/tests-for-push.mjs` reads the pushed changes and runs, one file at a time, every slow or browser test whose covers line matches a changed file, and every one that changed itself. `test/tools` runs when the push changes `scripts/`, `src/editor/sandbox/` or `src/cli/bin.mjs`. A test with no covers line is a fast test and always runs. A test that starts checking a new file adds it to its covers line. `bun run test:slow` and `bun run test:browser` run every slow or browser test on demand. A behaviour gets a browser test only when no fast test (linkedom or pure functions) can check it, meaning it truly needs real layout, real focus or selection, or the real browser; this holds for a new case in an existing browser file too. A new browser test or case needs Eeliya's OK.
 
 ## Workflow for coding jobs
 
@@ -126,8 +126,8 @@ join it by themselves. **Last step of a mockup job, once the mockup is decided:*
 
 ## Mockups
 
-Editor UI mockups are made in the mock sandbox (`sandbox/`, served by `bun run mock:serve` on
-port 5199). Follow [sandbox/MOCKUP-PROTOCOL.md](../sandbox/MOCKUP-PROTOCOL.md): one sheet with
-all likely variants, fixed mock data, kit helpers from `sandbox/kit/`. Mocks
-(`sandbox/mocks/<name>.svelte`) are git-ignored; never commit them.
+Editor UI mockups are made in the mock sandbox (`src/editor/sandbox/`, served by `bun run mock:serve` on
+port 5199). Follow [src/editor/sandbox/MOCKUP-PROTOCOL.md](../src/editor/sandbox/MOCKUP-PROTOCOL.md): one sheet with
+all likely variants, fixed mock data, kit helpers from `src/editor/sandbox/kit/`. Mocks
+(`src/editor/sandbox/mocks/<name>.svelte`) are git-ignored; never commit them.
 

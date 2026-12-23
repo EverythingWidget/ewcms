@@ -10,7 +10,9 @@ const docs = read('docs/building-blocks.md');
 const files = (dir) =>
   readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
     e.isDirectory()
-      ? files(dir + e.name + '/')
+      ? e.name === 'sandbox'
+        ? []
+        : files(dir + e.name + '/')
       : /\.(svelte|js)$/.test(e.name)
         ? [[dir + e.name, read(dir + e.name)]]
         : [],

@@ -8,7 +8,7 @@ import { checkLinks } from '../../src/cli/check-links.mjs';
 import { checkContent } from '../../src/render/check/validate.js';
 import { tempDir } from '../helpers/temp-dir.mjs';
 
-const SHELL = fs.readFileSync(fileURLToPath(new URL('../../index.html', import.meta.url)), 'utf8');
+const SHELL = fs.readFileSync(fileURLToPath(new URL('../../src/render/shell/index.html', import.meta.url)), 'utf8');
 
 const renderShell = (publicDir, favicon = '') =>
   fill(

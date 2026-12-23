@@ -7,7 +7,7 @@ import { BLOCK_ALLOW } from './scripts/block-allow.mjs';
 export default {
   extends: ['stylelint-config-standard-scss'],
   plugins: local,
-  ignoreFiles: ['dist/**', '.generated/**', 'media/**', 'node_modules/**', 'public/**', 'sandbox/mocks/**'],
+  ignoreFiles: ['dist/**', '.generated/**', 'media/**', 'node_modules/**', 'public/**', 'src/editor/sandbox/mocks/**'],
   rules: {
     // blank lines and alpha notation are left to the author
     'rule-empty-line-before': null,
@@ -39,6 +39,7 @@ export default {
     },
     {
       files: ['src/editor/**/*.{scss,svelte}'],
+      ignoreFiles: ['src/editor/sandbox/**'],
       rules: {
         'local/grid-4px': true,
         'local/no-alpha-text-color': true,

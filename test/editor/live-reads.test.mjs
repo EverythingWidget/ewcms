@@ -38,7 +38,7 @@ test('only live.svelte.js reads the change counter: no live.version anywhere els
   const { execFileSync } = await import('node:child_process');
   const { join, resolve } = await import('node:path');
   const root = resolve(fileURLToPath(new URL('../..', import.meta.url)));
-  const DIRS = ['src', 'sandbox', 'default-site'];
+  const DIRS = ['src', 'default-site'];
   const code = (f) => /\.(svelte|js|mjs)$/.test(f);
   function tracked() {
     try {
@@ -56,7 +56,7 @@ test('only live.svelte.js reads the change counter: no live.version anywhere els
       return null;
     }
   }
-  const SKIP = new Set([join(root, 'sandbox/mocks')]);
+  const SKIP = new Set([join(root, 'src/editor/sandbox/mocks')]);
   const walk = (dir) =>
     readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
       const f = join(dir, e.name);

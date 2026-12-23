@@ -1,12 +1,4 @@
-/**
- * An open Popover or Dropdown is portalled to document.body, outside #sandbox, so the shot's
- * area (what #sandbox holds) cuts it off. scripts/mock.mjs measures each open one's rect
- * (`body > .popover`, with what it holds) and widens the shot to take them in. No popup open: the
- * area is returned unchanged.
- */
 const PAD = 16; // the room left around the area, as scripts/mock.mjs measure() leaves
-
-/** `box` ({ x, y, width, height }) widened to hold `popups` ([{ left, top, right, bottom }]). */
 export function withPopups(box, popups) {
   if (!popups?.length) return box;
   let left = box.x;
@@ -21,8 +13,6 @@ export function withPopups(box, popups) {
   }
   return { x: left, y: top, width: right - left, height: bottom - top };
 }
-
-/** The page script (a string) listing the rects of the open popups: `body > .popover` and inside. */
 export const POPUP_RECTS = `(() => {
   const out = [];
   for (const pov of document.querySelectorAll('body > .popover')) {

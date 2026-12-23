@@ -1,4 +1,4 @@
-import { processAttachments } from '../../worker/contact/images.js';
+import { processAttachments } from '../worker/contact/images.js';
 
 export const MIN_SECONDS = 3;
 const MAX_FIELDS = 30;

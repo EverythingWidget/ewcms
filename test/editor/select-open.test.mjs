@@ -13,7 +13,7 @@ let createRawSnippet;
 before(async () => {
   ({ Component: Select, mount, unmount, flushSync } = await load('Select.svelte'));
   ({ Component: OptionListItem } = await load('OptionListItem.svelte'));
-  ({ Component: Variant, createRawSnippet } = await load('sandbox/kit/Variant.svelte'));
+  ({ Component: Variant, createRawSnippet } = await load('src/editor/sandbox/kit/Variant.svelte'));
 });
 
 after(cleanup);

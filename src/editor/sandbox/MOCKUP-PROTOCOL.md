@@ -5,7 +5,7 @@
 1. **One sheet, all likely variants.** Put every variant Eeliya might pick side by side in the
    first screenshot; label the current one "(current)". Show only the changed setting.
 2. **At most one crop per screenshot, no zooms** unless something looks wrong.
-3. **Skip `sandbox/README.md`.** Read this file, plus the `docs/building-blocks.md` entry of
+3. **Skip `src/editor/sandbox/README.md`.** Read this file, plus the `docs/building-blocks.md` entry of
    each component you use (props are in the kit headers too).
 4. **Use the kit helpers** (`import … from '../kit/index.js'`): `Compare`, `Variant`,
    `OpenPopup` (a popup open under a field), `Panel`, `SectionCard`, …. No wrapper divs to
@@ -14,16 +14,16 @@
    site data only if Eeliya asks.
 6. **DPR 1** (the default); `--dpr N` only on request.
 7. **"mup" = mockup only**: never build in `src/` until Eeliya approves. "jex" = explain only.
-8. **Mocks are local**: `sandbox/mocks/<name>.svelte` is git-ignored; never commit them.
+8. **Mocks are local**: `src/editor/sandbox/mocks/<name>.svelte` is git-ignored; never commit them.
 9. Real editor styles, tokens, icons; 4px grid; no layout shifts. Restyling something:
-   read `sandbox/docs/DESIGN.md` first.
+   read `src/editor/sandbox/docs/DESIGN.md` first.
 
 ## 1. Where to make a mock
 
 - **One standing clone per agent** (default for a bot). `bun run mock:copy -- <dir>` clones
   origin/main at your own `<dir>` (+ `bun install`) first, reuses it later. New
   mockup: `bun run mock:copy -- <dir> --reset` (origin/main, keeps `node_modules`,
-  `sandbox/mocks/` and shots). `--check` says if origin/main moved. Push is disabled in the
+  `src/editor/sandbox/mocks/` and shots). `--check` says if origin/main moved. Push is disabled in the
   clone; never delete or re-clone it. Don't touch Eeliya's uncommitted work.
 - **Eeliya's PCs.** Home (Windows): `S:\eeliyarasta-website\sandbox\mocks\`. Work PC (WSL):
   `~/work/eeliyarasta-website/sandbox/mocks/`. Push files: §5.
@@ -34,7 +34,7 @@
   `bun run editor:shot -- "http://localhost:<port>/?edit" --out <file.png>`, with that port
   (open it by its `at` URL, §3). Never commit or push from that clone. The sandbox kit
   is for brand-new UI.
-- **Server.** `bun run mock` starts one if needed, writing its PID to `sandbox/.mock-server.pid`;
+- **Server.** `bun run mock` starts one if needed, writing its PID to `src/editor/sandbox/.mock-server.pid`;
   for `bun run mock:serve`/`bun run dev` note the real Vite process's PID
   (`ss -ltnp` on its port), not the wrapper's. Keep it through all rounds, then `kill <pid>`.
   Never `pkill`.
@@ -47,9 +47,9 @@ Real Field (or any trigger) in a `Variant`; its popup open under it with `OpenPo
 <!-- mock: Content box: segmented row vs popover list -->
 <script>
   import { Compare, Variant, OpenPopup } from '../kit/index.js';
-  import Field from '../../src/editor/svelte/fields/Field.svelte';
-  import SegmentedControl from '../../src/editor/svelte/controls/SegmentedControl.svelte';
-  import OptionListItem from '../../src/editor/svelte/controls/OptionListItem.svelte';
+  import Field from '../../svelte/fields/Field.svelte';
+  import SegmentedControl from '../../svelte/controls/SegmentedControl.svelte';
+  import OptionListItem from '../../svelte/controls/OptionListItem.svelte';
   const OPTIONS = [
     { value: 'cover', label: 'Cover' },
     { value: 'fill', label: 'Fill' },
@@ -90,7 +90,7 @@ Real Field (or any trigger) in a `Variant`; its popup open under it with `OpenPo
   `center`); never copy its styles.
 - Pictures: inline `data:image/svg+xml,…` or `sampleLive` data.
 - **Kit photos** (if needed): `portrait.webp`, `landscape.webp`,
-  `square.webp` in `sandbox/kit/assets/`. A sandbox mock imports one:
+  `square.webp` in `src/editor/sandbox/kit/assets/`. A sandbox mock imports one:
   `import portrait from '../kit/assets/portrait.webp';`. For the real editor (Media window,
   fixture pages), start the dev server with `EWCMS_KIT_PHOTOS=1`: a `/media/…` size missing on
   disk is then the kit photo of the nearest shape.
@@ -139,7 +139,7 @@ Real Field (or any trigger) in a `Variant`; its popup open under it with `OpenPo
      `<details><summary>Mockup patch</summary>` then a ```diff fence with the patch, then
      `</details>`; the same with `<summary>shots.txt</summary>` and a plain fence.
   4. **Cleanup:** `bun run shot:clean` removes your own profile, delete that mockup's files from
-     `sandbox/mocks/` (`<name>.svelte` / `.html`, history and thumbnails), run
+     `src/editor/sandbox/mocks/` (`<name>.svelte` / `.html`, history and thumbnails), run
      `bun run mock:copy -- <dir> --reset` (undoes `src/`, fixture and generated changes), and stop
      your own dev server (`kill <pid>`, §1).
 - **Redo, or build from an approved mockup:** `bun run mock:copy -- <dir> --apply <patch file>`
@@ -155,7 +155,7 @@ Import from `'../kit/index.js'`; props in each header.
 `Compare`, `Variant`, `OpenPopup`, `Panel`, `SectionCard`, `WidgetCard`, `Dialog`, `EditorState`
 (pass `files={SAMPLE_FILES}`), `sampleLive('short' | 'full' | 'states')`, `widget(…)`, `hold(promise)`.
 `kit-demo` shows every piece. An editor component not in the kit:
-`'../../src/editor/svelte/<folder>/<Name>.svelte'`. Name a mock `<area>-<topic>.svelte`.
+`'../../svelte/<folder>/<Name>.svelte'`. Name a mock `<area>-<topic>.svelte`.
 
 ## 5. Push to a PC
 

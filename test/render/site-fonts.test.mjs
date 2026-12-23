@@ -106,7 +106,7 @@ const offline = async () => {
 function build(dir) {
   return execFileSync(
     process.execPath,
-    [path.join(repo, 'bin/ewcms.mjs'), 'build', '--root', dir, '--no-images'],
+    [path.join(repo, 'src/cli/bin.mjs'), 'build', '--root', dir, '--no-images'],
     {
       env: { ...process.env, EWCMS_ENGINE: repo },
       cwd: dir,

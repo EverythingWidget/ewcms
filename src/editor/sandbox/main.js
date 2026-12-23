@@ -1,34 +1,10 @@
-/**
- * Editor UI sandbox (dev only: /sandbox/, never built; bun run mock:serve). Two kinds of
- * page:
- *
- *   (no ?mock)          the viewer: the mocks, newest first, to open or delete (Viewer.svelte),
- *                       in its own minimal style (viewer.css): no editor styles at all
- *   ?mock=name          one mock      ?mock=a,b,c   several, stacked with their names
- *   ?width=400          the panel's width (default: the editor's, --panel-w)
- *   ?bare=1             no panel around it (the editor's page background only)
- *   ?shot=1             no viewer bar (scripts/mock.mjs screenshots), and no scrollbars
- *   ?scrollbars=1       a shot keeps the scrollbars (a mock can ask too: its
- *                       <script module> export const scrollbars = true)
- *   ?variant=few        one of the mock's variants (its <script module> export const
- *                       variants = [{ name: 'few', props: {…} }, …]); without it, all of
- *                       them stacked with their names (bun run mock shoots one PNG each)
- *
- * Mocks come from sandbox/mocks/<name>.svelte (or .html), drawn on the editor's panel with the
- * editor's real styles, tokens, fonts and icons, loaded only on a mock page, so they can import
- * its real components and look exactly like the editor.
- *
- * When everything is drawn (fonts too) #sandbox gets data-ready="ok" (lib/page-ready.js);
- * scripts/mock.mjs waits for it and screenshots #sandbox. A mock that failed to load gets
- * data-ready="failed" (why in data-ready-error): mock.mjs loads it again.
- */
 import { mount } from 'svelte';
 import { settled } from './kit/ready.js';
-import { readyFlag } from '../src/editor/lib/page-ready.js';
+import { readyFlag } from '../lib/page-ready.js';
 import { pickVariants } from './kit/variants.js';
 import './viewer.css';
 
-// this machine's mocks (sandbox/mocks/: git-ignored), and the kit's demo (tracked) as "kit-demo"
+// this machine's mocks (src/editor/sandbox/mocks/: git-ignored), and the kit's demo (tracked) as "kit-demo"
 const svelteMocks = {
   ...import.meta.glob('./mocks/*.svelte'),
   './mocks/kit-demo.svelte': () => import('./kit/demo.svelte'),
@@ -39,8 +15,6 @@ const params = new URLSearchParams(location.search);
 const names = (params.get('mock') || '').split(',').filter(Boolean);
 const root = document.getElementById('sandbox');
 if (names.length) document.documentElement.classList.add('is-mock');
-
-/** A mock's module ({ default, scrollbars?, variants? }), or { html }, or null (no such mock). */
 async function load(name) {
   const svelte = svelteMocks[`./mocks/${name}.svelte`];
   const html = htmlMocks[`./mocks/${name}.html`];
@@ -48,15 +22,11 @@ async function load(name) {
   if (html) return { html: await html() };
   return null;
 }
-
-/** Draw a loaded mock into `into`, with the props of one of its variants (or none). */
 function render(name, mod, into, props = {}) {
   if (mod?.default) mount(mod.default, { target: into, props });
   else if (mod?.html) into.innerHTML = mod.html;
   else into.innerHTML = `<p>No mock "${name}".</p>`;
 }
-
-/** The viewer's bar over a mock page: back to the list, the mock's name (not in screenshots). */
 function bar() {
   const nav = document.createElement('nav');
   nav.className = 'vw-bar';
@@ -72,7 +42,7 @@ function bar() {
 async function mocks() {
   // the editor's styles, icons and the panel: only here, never on the viewer
   await Promise.all([
-    import('../src/editor/styles/editor.scss'),
+    import('../styles/editor.scss'),
     import('@fortawesome/fontawesome-free/css/fontawesome.css'),
     import('@fortawesome/fontawesome-free/css/solid.css'),
     import('./sandbox.scss'),

@@ -1,4 +1,4 @@
-// covers: bin/, vite.js, src/cli/, scripts/browser-path.mjs, test/helpers/browser-server.mjs, src/editor/, src/render/, src/widgets/, src/client/, test/fixtures/site-b/
+// covers: src/cli/, scripts/browser-path.mjs, test/helpers/browser-server.mjs, src/editor/, src/render/, src/widgets/, src/client/, test/fixtures/site-b/
 /* global getComputedStyle */
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';

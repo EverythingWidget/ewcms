@@ -60,7 +60,7 @@ const out = fs.openSync(log, 'w');
 const child = spawn(
   process.execPath,
   [
-    path.join(repoRoot, 'bin', 'ewcms.mjs'),
+    path.join(repoRoot, 'src', 'cli', 'bin.mjs'),
     'dev',
     '--root',
     siteDir,

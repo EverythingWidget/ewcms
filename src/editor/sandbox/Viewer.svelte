@@ -1,7 +1,7 @@
 <!--
-  The sandbox index: this machine's mocks (sandbox/mocks/, git-ignored), newest first, each
+  The sandbox index: this machine's mocks (src/editor/sandbox/mocks/, git-ignored), newest first, each
   opening live (?mock=name); delete one, or every mock older than N days (/__mocks,
-  scripts/mock-api.mjs). The kit's demo (sandbox/kit/demo.svelte, tracked) is listed first.
+  scripts/mock-api.mjs). The kit's demo (src/editor/sandbox/kit/demo.svelte, tracked) is listed first.
   It refreshes by itself when a mock is added, changed or removed. Its own plain look: no
   editor styles or components (those are for the mocks only).
 -->
@@ -55,14 +55,14 @@
             <button
               type="button"
               aria-label="Delete {m.name}"
-              onclick={() => remove({ name: m.file }, `Delete sandbox/mocks/${m.file}?`)}
+              onclick={() => remove({ name: m.file }, `Delete src/editor/sandbox/mocks/${m.file}?`)}
               >Delete</button
             >
           </td>
         </tr>
       {:else}
         <tr
-          ><td colspan="3" class="muted">No mocks yet: add sandbox/mocks/&lt;name&gt;.svelte</td
+          ><td colspan="3" class="muted">No mocks yet: add src/editor/sandbox/mocks/&lt;name&gt;.svelte</td
           ></tr
         >
       {/each}

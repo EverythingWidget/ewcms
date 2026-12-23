@@ -11,7 +11,7 @@ import { EDITOR_HTML, wantsEditor } from '../editor/lib/editor-url.js';
 import { checkSources } from '../render/content/schemas.js';
 import { FOLDERS, ROOT_FILES, setContentDir } from '../render/content/files.js';
 import { THEME_LAYERS, contentDirOf, loadSiteConfig } from './site-config.mjs';
-import { kitPhotosMiddleware } from '../../sandbox/kit/photos.js';
+import { kitPhotosMiddleware } from '../editor/sandbox/kit/photos.js';
 import { fontsOf } from '../render/layout/type.js';
 import {
   copySiteFonts,
@@ -30,7 +30,7 @@ const RENDER_MODULE = fsUrl(RENDER_FILE);
 const WIDGETS_MODULE = fsUrl(WIDGETS_FILE);
 
 export const shellFile = (root) =>
-  [path.join(root, 'index.html'), enginePath('index.html')].find((f) => fs.existsSync(f));
+  [path.join(root, 'index.html'), enginePath('src/render/shell/index.html')].find((f) => fs.existsSync(f));
 const readShell = (file) => withEngineUrls(fs.readFileSync(file, 'utf8'));
 
 const attr = (s) => String(s).replace(/[&"<>]/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -344,7 +344,7 @@ export default function staticSite() {
           return res.end();
         }
         if (url.pathname === '/sandbox/') {
-          const html = readShell(enginePath('sandbox/index.html'));
+          const html = readShell(enginePath('src/editor/sandbox/index.html'));
           res.setHeader('Content-Type', 'text/html; charset=utf-8');
           return res.end(await server.transformIndexHtml(req.url, html));
         }

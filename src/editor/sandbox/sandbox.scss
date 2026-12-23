@@ -1,6 +1,6 @@
 // A mock page (loaded only there, main.js): mocks on the editor's panel, each at the panel's
 // width. The viewer (the list, the bar) has its own plain viewer.css.
-@use '../src/editor/styles/mixins' as *;
+@use '../styles/mixins' as *;
 
 html,
 body {

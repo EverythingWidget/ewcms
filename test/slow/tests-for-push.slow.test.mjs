@@ -97,13 +97,17 @@ test('a folder entry covers the files in it, not a folder that only starts with 
   assert.deepEqual(runs(base), ['test/editor.browser.test.mjs']);
 });
 
-test('scripts/, sandbox/ and bin/ run the tool tests; a push of only older commits does not', () => {
+test('scripts/, src/editor/sandbox/ and src/cli/bin.mjs run the tool tests; a push of only older commits does not', () => {
   const { commit, runs, base } = withTests();
-  commit('sandbox/kit/ready.js');
+  commit('src/editor/sandbox/kit/ready.js');
   const second = commit('src/a.js');
-  assert.deepEqual(runs(base), ['test/tools/mock.test.mjs', 'test/tools/nested/shot.test.mjs']);
+  assert.deepEqual(runs(base), [
+    'test/editor.browser.test.mjs',
+    'test/tools/mock.test.mjs',
+    'test/tools/nested/shot.test.mjs',
+  ]);
   assert.deepEqual(runs(second), []);
-  const third = commit('bin/other.mjs');
+  const third = commit('src/cli/bin.mjs');
   assert.deepEqual(runs(second), ['test/tools/mock.test.mjs', 'test/tools/nested/shot.test.mjs']);
   assert.deepEqual(runs(third), []);
 });

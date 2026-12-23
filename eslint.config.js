@@ -8,7 +8,7 @@ import prettier from 'eslint-config-prettier';
 import globals from 'globals';
 
 export default [
-  { ignores: ['**/dist/', '**/.generated/', 'media/', 'node_modules/', 'sandbox/mocks/'] },
+  { ignores: ['**/dist/', '**/.generated/', 'media/', 'node_modules/', 'src/editor/sandbox/mocks/'] },
   js.configs.recommended,
   ...svelte.configs.recommended,
   prettier,
@@ -24,7 +24,6 @@ export default [
     files: [
       'src/**/*.{js,svelte}',
       'src/**/*.svelte.js',
-      'sandbox/**/*.{js,svelte}',
       '**/widgets/*/client.js',
     ],
     languageOptions: { globals: { ...globals.browser, __SITE_CONTENT_ROOT__: 'readonly' } },
@@ -32,7 +31,7 @@ export default [
   },
   // Cloudflare Pages Functions: a worker (fetch, Request, Response, console).
   {
-    files: ['src/functions/contact.js', 'default-site/functions/**/*.js', 'worker/**/*.js'],
+    files: ['src/functions/contact.js', 'default-site/functions/**/*.js', 'src/worker/**/*.js'],
     languageOptions: { globals: globals.serviceworker },
   },
   // The CLI, build scripts, the Vite plugin and preset, and the tests run in Node.
@@ -42,15 +41,13 @@ export default [
       '.cursor/skills/*/scripts/**/*.mjs',
       'src/editor/server/**/*.mjs',
       'src/functions/**/*.mjs',
-      'src/cli/**/*.mjs',
+      'src/cli/**/*.{js,mjs}',
       'test/**/*.{js,mjs}',
-      'bin/**/*.mjs',
       'default-site/**/*.mjs',
       '*.config.js',
       '*.config.mjs',
       'eslint.config.js',
-      'vite.js',
-      'index.js',
+      'src/index.js',
     ],
     languageOptions: { globals: globals.node },
   },

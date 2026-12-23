@@ -1,4 +1,4 @@
-// covers: bin/, vite.js, src/cli/, scripts/browser-path.mjs, test/helpers/browser-server.mjs, src/editor/overlay/overlay.js
+// covers: src/cli/, scripts/browser-path.mjs, test/helpers/browser-server.mjs, src/editor/overlay/overlay.js
 /* global document */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

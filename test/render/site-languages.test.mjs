@@ -60,7 +60,7 @@ const pageOf = (root, lang, id, opts) =>
 
 async function build(root) {
   fs.mkdirSync(path.join(root, 'dist'), { recursive: true });
-  fs.copyFileSync(new URL('../../index.html', import.meta.url), path.join(root, 'dist/index.html'));
+  fs.copyFileSync(new URL('../../src/render/shell/index.html', import.meta.url), path.join(root, 'dist/index.html'));
   const plugin = staticSite();
   plugin.config({ root });
   const logger = { info() {}, warn() {}, error() {} };

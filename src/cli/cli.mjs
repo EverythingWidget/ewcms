@@ -29,7 +29,7 @@ async function viteConfig(root, extra = {}) {
   const cache = cacheDir ? { cacheDir } : {};
   const own = VITE_CONFIGS.map((f) => path.join(root, f)).find((f) => fs.existsSync(f));
   if (own) return { configFile: own, root, ...cache, ...extra };
-  const { siteConfig } = await import('../../vite.js');
+  const { siteConfig } = await import('./vite.js');
   return { configFile: false, ...siteConfig({ root }), ...cache, ...extra };
 }
 
