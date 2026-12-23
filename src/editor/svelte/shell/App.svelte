@@ -250,7 +250,7 @@
 
   .app__stage {
     position: absolute;
-    inset: 0 calc(var(--panel-w) + 24px) 0 0;
+    inset: 0 calc(var(--panel-w) + var(--space-5)) 0 0;
     padding: var(--space-3) 0 var(--space-3) var(--space-3);
     display: grid;
     grid-template-rows: auto minmax(0, 1fr);
@@ -301,9 +301,9 @@
 
   .app__panel {
     position: absolute;
-    top: 12px;
-    right: 12px;
-    bottom: 12px;
+    top: var(--space-3);
+    right: var(--space-3);
+    bottom: var(--space-3);
     width: var(--panel-w);
     display: flex;
     flex-direction: column;
@@ -403,7 +403,7 @@
 
     &:is([data-kind='pending'], [data-kind='unsaved']) .app__pending-dot {
       background: var(--c-warning);
-      box-shadow: 0 0 0 4px var(--amber-300-a15);
+      box-shadow: 0 0 0 var(--space-1) var(--amber-300-a15);
     }
   }
 
@@ -413,9 +413,9 @@
       padding: var(--space-2);
     }
     .app__panel {
-      inset: auto 8px 8px;
+      inset: auto var(--space-2) var(--space-2);
       width: auto;
-      height: calc(50vh - 16px);
+      height: calc(50vh - var(--space-4));
     }
   }
 </style>

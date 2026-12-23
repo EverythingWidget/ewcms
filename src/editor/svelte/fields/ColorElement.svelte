@@ -506,8 +506,8 @@
     display: grid;
     place-items: center;
     flex: none;
-    width: var(--reset-size, 16px);
-    height: var(--reset-size, 16px);
+    width: var(--reset-size, var(--space-4));
+    height: var(--reset-size, var(--space-4));
 
     > :global(.reset-arrow) {
       margin-left: 0;
@@ -632,7 +632,7 @@
     display: grid;
     place-items: center;
     flex: none;
-    width: 16px;
+    width: var(--space-4);
     height: 20px;
 
     > :global(.reset-arrow) {
@@ -757,8 +757,8 @@
 
   .color-element__smart-dot {
     flex: none;
-    width: 16px;
-    height: 16px;
+    width: var(--space-4);
+    height: var(--space-4);
     border-radius: var(--radius-sm);
     background: var(--swatch);
     outline: 1px dashed var(--c-text-faint);

@@ -52,8 +52,8 @@
     display: grid;
     flex: none;
     place-items: center;
-    width: 12px;
-    height: 16px;
+    width: var(--space-3);
+    height: var(--space-4);
     font-size: var(--fs-2xs);
   }
 

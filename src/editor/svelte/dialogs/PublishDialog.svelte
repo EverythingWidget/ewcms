@@ -244,7 +244,7 @@
   }
 
   .publish-dialog__commits {
-    margin: -4px 0 var(--space-3);
+    margin: calc(-1 * var(--space-1)) 0 var(--space-3);
     gap: var(--space-1);
     @include muted;
 

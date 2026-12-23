@@ -56,8 +56,8 @@
 
   .role-badge__dot {
     flex: none;
-    width: 8px;
-    height: 8px;
+    width: var(--space-2);
+    height: var(--space-2);
     border-radius: var(--radius-round);
     background: var(--ac);
   }

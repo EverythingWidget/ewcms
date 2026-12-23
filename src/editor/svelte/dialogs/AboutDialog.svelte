@@ -142,7 +142,7 @@
   }
 
   .about-dialog__update-bar {
-    height: 4px;
+    height: var(--space-1);
     border-radius: var(--radius-pill);
     background: var(--field-bg);
     overflow: hidden;
