@@ -595,10 +595,7 @@
               class="option-list-item__hint">{o.hint}</span
             >
           {:else}
-            <span>{o.label}</span><span class="option-list-item__hint">{o.hint}</span><i
-              class="fa-solid fa-chevron-right"
-              aria-hidden="true"
-            ></i>
+            <span>{o.label}</span><span class="option-list-item__hint">{o.hint}</span>
           {/if}
         {/snippet}
       </Dropdown>

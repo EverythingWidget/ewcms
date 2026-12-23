@@ -10,6 +10,7 @@ import { knownName, parseTyped, typedText } from '../../src/render/layout/segmen
 import { typedProperty } from '../../src/render/text.js';
 import { SITE_A } from '../fixtures/index.mjs';
 import { cleanup, mountInspector, mountToolbar } from '../helpers/toolbar-mount.mjs';
+import { document, window } from '../helpers/dom.mjs';
 
 const content = loadContent(SITE_A);
 const { routes } = buildRoutes(content);
@@ -115,12 +116,13 @@ const hello404 = {
   },
 };
 const menu = async (opts) => {
+  window.HTMLElement.prototype.scrollIntoView ??= () => {};
   const t = await mountToolbar({ ...opts, rich: {} });
   t.click(t.q('.widget-toolbar__property'));
-  const pop = t.q('.widget-toolbar__pop');
-  const rows = (text) =>
-    [...pop.querySelectorAll('[role=menuitem]')].filter((r) => r.textContent.includes(text));
-  const back = (text) => [...pop.querySelectorAll('.widget-toolbar__back')].find((b) => b.textContent.trim() === text);
+  const pop = [...document.querySelectorAll('[role=listbox][aria-label="Insert a property"]')].at(-1);
+  const options = () => [...pop.querySelectorAll('[role=option]')];
+  const rows = (text) => options().filter((r) => r.textContent.includes(text));
+  const back = (text) => options().find((b) => b.textContent.trim() === text);
   const pieces = () => t.bodyOf().flatMap((line) => line.text).filter((run) => run.property).map((run) => run.property);
   return { ...t, pop, rows, back, pieces };
 };
