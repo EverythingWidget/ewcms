@@ -40,7 +40,7 @@ Settled decisions by Eeliya: don't re-propose one without a new reason. When a t
 - 2026-12-10: Page and template settings open in a dialog from a gear. The template editor looks like a page with one section. Why: settings shouldn't need Edit mode, and one way to reach settings. (#45)
 - 2026-12-10: Field spacing uses flex `gap` (`--gap-label`), not margins. Why: one spacing rule per field. (#46)
 - 2026-12-10: Delete gives an Undo toast by default. Confirm only when it can't be undone or affects other pages or URLs. A confirm shows Cancel, then Delete, with focus on Cancel. (#63)
-- 2026-12-10: One `Dialog` with three sizes (S 400, M 520, L 1040) and an × in every dialog head. Why: one place for backdrop, Esc and width. (#64)
+- 2026-12-10: One `Dialog` with three sizes (S 400, M 680, L 1040) and an × in every dialog head. Why: one place for backdrop, Esc and width. (#64)
 - 2026-12-11: The editor URL is `/<page path>/?edit&at=<place>&dialog=<dialog>`. The page is the URL path, `at` names the place, and `dialog` names a dialog that shows something. Action dialogs (Publish, Add page, confirms) have no URL. The URL wins over the session. Why: every screen can be opened and shared by URL, and closing a dialog returns to the place underneath. (#89)
 - 2026-12-11: With a widget selected, the toolbar button says "Widget settings of {name}"; the section row keeps "Section settings of {name}". Why: one label must not mean two things. (#19)
 - 2026-12-13: Forms unification (#169-#176) is parked until all client sites can be built from content JSON. #177 is independent. Why: agent site building comes first.

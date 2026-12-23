@@ -814,11 +814,6 @@
     font-size: var(--fs-xs);
   }
 
-  .widget-toolbar__info {
-    padding-inline: var(--space-1);
-    font-variant-numeric: tabular-nums;
-  }
-
   .widget-toolbar__link {
     @include stack(var(--space-2));
     min-width: 0;

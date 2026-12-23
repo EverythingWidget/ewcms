@@ -4,7 +4,6 @@
   let {
     options,
     value,
-    unset,
     onchange,
     onfocus,
     label,
@@ -24,7 +23,6 @@
     variant="thumbs"
     {options}
     {value}
-    {unset}
     {onchange}
     {onfocus}
     {label}

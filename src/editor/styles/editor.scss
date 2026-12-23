@@ -17,6 +17,11 @@ body {
   color: var(--c-text);
 }
 
+html.is-grabbing,
+html.is-grabbing * {
+  cursor: grabbing !important;
+}
+
 body {
   font-family: var(--f-mono);
   font-size: var(--fs-base);

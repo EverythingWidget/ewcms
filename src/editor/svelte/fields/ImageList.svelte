@@ -82,9 +82,4 @@
 
     @include item-actions(':global(.field__image > .button)');
   }
-
-  :global(html.is-grabbing),
-  :global(html.is-grabbing *) {
-    cursor: grabbing !important;
-  }
 </style>

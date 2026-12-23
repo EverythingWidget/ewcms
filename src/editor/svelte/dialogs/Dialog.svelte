@@ -91,7 +91,7 @@
   @use '../../styles/mixins' as *;
 
   .dialog__box {
-    --dialog-width: 520px;
+    --dialog-width: 680px;
     width: min(var(--dialog-width), calc(100vw - var(--size-control)));
     max-height: calc(100vh - 64px);
     overflow: hidden;

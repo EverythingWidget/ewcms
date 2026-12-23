@@ -528,25 +528,6 @@
     flex: none;
     display: inline-flex;
     align-items: center;
-
-    :global(.select__btn) {
-      height: 28px;
-      padding: 0 var(--space-2);
-      gap: var(--space-1);
-      border-radius: var(--radius-sm);
-      background: transparent;
-      box-shadow: none;
-    }
-
-    :global(.select__btn:hover) {
-      background: var(--c-fill-active);
-    }
-
-    :global(.select__val) {
-      display: inline-flex;
-      align-items: center;
-      gap: var(--space-1);
-    }
   }
 
   .rich-field__style-icon {
