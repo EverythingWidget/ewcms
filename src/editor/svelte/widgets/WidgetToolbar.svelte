@@ -2,7 +2,6 @@
   import { PROPERTY_FITS } from '../../../render/content/property-types.js';
   import Hint from '../controls/Hint.svelte';
   import Button from '../controls/Button.svelte';
-  import ListItem from '../controls/ListItem.svelte';
   import InfoHelp from '../controls/InfoHelp.svelte';
   import Dropdown from '../controls/Dropdown.svelte';
   import LinkField from '../fields/LinkField.svelte';
@@ -124,6 +123,8 @@
   const styleOptions = LINE_STYLES.map(([value, label, tag]) => ({ value, label, tag }));
 
   let anchor = $state(0);
+  let propertyBtn = $state();
+  let propertyActive = $state(0);
   let barEl = $state();
   let popEl = $state();
   let popUp = $state(false);
@@ -280,14 +281,6 @@
     bridge.holdRich(true);
     return () => bridge.holdRich(false);
   });
-  function menuKeys(e) {
-    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
-    const items = [...e.currentTarget.querySelectorAll('button:not(:disabled)')];
-    const i = items.indexOf(document.activeElement);
-    if (i < 0) return;
-    e.preventDefault();
-    items[i + (e.key === 'ArrowDown' ? 1 : -1)]?.focus();
-  }
   const tplExtras = $derived.by(() => {
     if (!itemTpl) return [];
     const extras = [
@@ -310,7 +303,68 @@
         hint: `the outer item’s ${k}`,
       })),
     ];
+  });  const insertOption = (name, hint) => ({ value: 'insert:' + name, label: name, hint, chip: true });
+  const goOption = (name, hint, to) => ({ value: 'go:' + to.join('/'), label: name, hint, to, go: true });
+  const backOption = (label, to) => ({ value: 'back', label, to, back: true });
+  const propertyGroups = $derived.by(() => {
+    if (trail.length === 0) {
+      const own =
+        itemTpl || pageItem
+          ? [
+              {
+                group: itemTpl ? 'This item' : 'This page’s item · ' + nameOf(from, pageItem),
+                options: [
+                  ...properties.map((f) => insertOption(f.key, f.label || f.type)),
+                  ...tplExtras.map((f) => insertOption(f.value, f.hint)),
+                ],
+              },
+            ]
+          : [];
+      return [
+        ...own,
+        {
+          group: 'Sources',
+          options: sources.map((id) => goOption(id, String(itemsOf(id).length), [id])),
+        },
+      ];
+    }
+    const [set, itemId] = trail;
+    if (trail.length === 1) {
+      return [
+        { options: [backOption(set, [])] },
+        {
+          group: 'How many',
+          options: [insertOption(set + '.@count', 'Count · ' + itemsOf(set).length)],
+        },
+        {
+          group: 'Items',
+          options: itemsOf(set).map((item) =>
+            goOption(nameOf(set, item), item.id, [set, item.id]),
+          ),
+        },
+      ];
+    }
+    const item = itemsOf(set).find((it) => it.id === itemId);
+    const itemName = item ? nameOf(set, item) : itemId;
+    return [
+      { options: [backOption(set + ' › ' + itemName, [set])] },
+      {
+        group: 'A property of ' + itemName,
+        options: fieldsOf(set).map((f) =>
+          insertOption(set + '.' + itemId + '.' + f.key, f.label || f.type),
+        ),
+      },
+    ];
   });
+  $effect(() => {
+    void trail;
+    propertyActive = 0;
+  });
+  function pickProperty(_, o) {
+    if (o.chip) insert({ property: o.label });
+    else trail = o.to;
+  }
+
   const sources = $derived(live.sources);
   function insert(run) {
     apply((body, sel) => {
@@ -372,14 +426,14 @@
 {/snippet}
 
 {#snippet marksProperty()}
-  <Button
+  <span class="widget-toolbar__anchor" bind:this={propertyBtn}><Button
     variant="ghost"
     icon="plus"
     class={['widget-toolbar__property', open === 'property' && 'is-open']}
     disabled={!editing}
     title={'A property of the item it shows, or how many a source has, at the caret: or type {name}'}
     onclick={(e) => toggle('property', e)}><span>Property</span></Button
-  >
+  ></span>
 {/snippet}
 
 <div
@@ -523,20 +577,40 @@
           >
         {/snippet}
       </Dropdown>
+    {:else if open === 'property' && propertyBtn}
+      <Dropdown
+        open
+        anchor={propertyBtn}
+        groups={propertyGroups}
+        bind:active={propertyActive}
+        label="Insert a property"
+        onpick={pickProperty}
+        onclose={() => (open = null)}
+      >
+        {#snippet option(o)}
+          {#if o.back}
+            <i class="fa-solid fa-chevron-left" aria-hidden="true"></i><span>{o.label}</span>
+          {:else if o.chip}
+            <span class="widget-toolbar__chip">{'{' + o.label + '}'}</span><span
+              class="option-list-item__hint">{o.hint}</span
+            >
+          {:else}
+            <span>{o.label}</span><span class="option-list-item__hint">{o.hint}</span><i
+              class="fa-solid fa-chevron-right"
+              aria-hidden="true"
+            ></i>
+          {/if}
+        {/snippet}
+      </Dropdown>
     {:else if open}
-      <!-- svelte-ignore a11y_no_static_element_interactions -->
       <div
         bind:this={popEl}
         class={[
           'widget-toolbar__pop',
-          open === 'property' && 'is-list',
           open === 'link' && 'is-link',
           popUp && 'is-up',
         ]}
-        onkeydown={open === 'property' ? menuKeys : undefined}
-        style="{open === 'property' && trail.length === 2
-          ? 'width: 360px; '
-          : ''}left: {anchor}px; max-height: {popMax ? `${popMax}px` : 'none'}"
+        style="left: {anchor}px; max-height: {popMax ? `${popMax}px` : 'none'}"
       >
         {#if open === 'link'}
           <div class="widget-toolbar__link">
@@ -556,67 +630,6 @@
               <Hint flush>{DRAFT_HREF}</Hint>
             {/if}
           </div>
-        {:else if open === 'property'}
-          {#snippet back(label, up)}
-            <Button
-              variant="ghost"
-              icon="chevron-left"
-              wide
-              class="widget-toolbar__back"
-              onclick={() => (trail = up)}>{label}</Button
-            >
-          {/snippet}
-          {#snippet listItem(name, hint)}
-            <Button variant="ghost" onclick={() => insert({ property: name })} wide role="menuitem"
-              ><span class="widget-toolbar__chip">{`{${name}}`}</span><span
-                class="widget-toolbar__hint">{hint}</span
-              ></Button
-            >
-          {/snippet}
-          {#snippet go(name, hint, to)}
-            <ListItem
-              tone="menu"
-              {name}
-              meta={hint}
-              go
-              role="menuitem"
-              onclick={() => (trail = to)}
-            />
-          {/snippet}
-          {#if trail.length === 0}
-            {#if itemTpl || pageItem}
-              <span class="widget-toolbar__grp"
-                >{itemTpl ? 'This item' : `This page’s item · ${nameOf(from, pageItem)}`}</span
-              >
-              {#each properties as f (f.key)}
-                {@render listItem(f.key, f.label || f.type)}
-              {/each}
-              {#each tplExtras as f (f.value)}
-                {@render listItem(f.value, f.hint)}
-              {/each}
-            {/if}
-            <span class="widget-toolbar__grp">Sources</span>
-            {#each sources as id (id)}
-              {@render go(id, String(itemsOf(id).length), [id])}
-            {/each}
-          {:else if trail.length === 1}
-            {@render back(trail[0], [])}
-            <span class="widget-toolbar__grp">How many</span>
-            {@render listItem(`${trail[0]}.@count`, `Count · ${itemsOf(trail[0]).length}`)}
-            <span class="widget-toolbar__grp">Items</span>
-            {#each itemsOf(trail[0]) as item (item.id)}
-              {@render go(nameOf(trail[0], item), item.id, [trail[0], item.id])}
-            {/each}
-          {:else}
-            {@const item = itemsOf(trail[0]).find((it) => it.id === trail[1])}
-            {@render back(`${trail[0]} › ${item ? nameOf(trail[0], item) : trail[1]}`, [trail[0]])}
-            <span class="widget-toolbar__grp"
-              >A property of {item ? nameOf(trail[0], item) : trail[1]}</span
-            >
-            {#each fieldsOf(trail[0]) as f (f.key)}
-              {@render listItem(`${trail[0]}.${trail[1]}.${f.key}`, f.label || f.type)}
-            {/each}
-          {/if}
         {/if}
       </div>
     {/if}
@@ -793,25 +806,12 @@
       @include surface(var(--c-card));
     }
 
-    &.is-list {
-      gap: 0;
-      padding: var(--space-1);
-    }
   }
 
   .widget-toolbar__grp {
     padding: var(--space-2) var(--space-2) var(--space-1);
     color: var(--c-text-soft);
     @include micro-caps;
-  }
-
-  .widget-toolbar__pop :global(.widget-toolbar__back) {
-    justify-content: flex-start;
-  }
-
-  .widget-toolbar__hint {
-    color: var(--c-text-quiet);
-    font-size: var(--fs-xs);
   }
 
   .widget-toolbar__link {

@@ -5,65 +5,68 @@ import { document, window } from '../helpers/dom.mjs';
 
 after(cleanup);
 
+window.HTMLElement.prototype.scrollIntoView ??= () => {};
+
+const textOf = (el) => el?.textContent.replace(/\s+/g, ' ').trim() ?? '';
+
 const open = async () => {
   const t = await mountToolbar({ path: '/photography/people/noor-vermeer/', id: 'wdg-uzz2', rich: {} });
   t.click(t.q('.widget-toolbar__property'));
-  const pop = t.q('.widget-toolbar__pop');
-  const menuItems = (text) => [...pop.querySelectorAll('[role=menuitem]')].filter((r) => r.textContent.includes(text));
-  const press = (el, key) => {
+  const menu = () => [...document.querySelectorAll('[role=listbox][aria-label="Insert a property"]')].at(-1) ?? null;
+  const options = () => [...(menu()?.querySelectorAll('[role=option]') ?? [])];
+  const option = (text) => options().filter((o) => textOf(o).includes(text));
+  const press = (key) => {
     const e = new window.Event('keydown', { bubbles: true, cancelable: true });
     e.key = key;
-    el.dispatchEvent(e);
-    if (key === 'Enter' && !e.defaultPrevented && el.tagName === 'BUTTON') el.dispatchEvent(new window.Event('click', { bubbles: true, cancelable: true }));
+    document.body.dispatchEvent(e);
     t.flushSync();
   };
-  const focused = () => document.activeElement?.textContent.replace(/\s+/g, ' ').trim() ?? '';
-  return { ...t, pop, menuItems, press, focused };
+  const active = () => textOf(document.getElementById(menu()?.getAttribute('aria-activedescendant')));
+  return { ...t, menu, options, option, press, active };
 };
 
-test('clicking a Data sets menu item opens that set; clicking an item menu item opens its fields; the drill-in menu items are menu items', async () => {
+test('clicking a source opens its items, clicking an item opens its fields, and Back returns', async () => {
   const m = await open();
-  assert.equal(m.menuItems('people').length, 1, 'the Data sets menu item is a menu item');
-  m.click(m.menuItems('people')[0]);
-  assert.equal(m.menuItems('{people.@count}').length, 1);
-  assert.equal(m.menuItems('noor-vermeer').length, 1, 'the item menu item is a menu item');
-  m.click(m.menuItems('noor-vermeer')[0]);
-  assert.equal(m.menuItems('{people.noor-vermeer.title}').length, 1);
+  assert.equal(m.option('people').length, 1);
+  m.click(m.option('people')[0]);
+  assert.equal(m.option('{people.@count}').length, 1);
+  m.click(m.option('Noor Vermeer')[0]);
+  assert.equal(m.option('{people.noor-vermeer.title}').length, 1);
+  m.click(m.options()[0]);
+  assert.equal(m.option('{people.@count}').length, 1);
 });
 
-test('Enter on a focused Data sets menu item opens that set; Enter on a focused item menu item opens its fields', async () => {
+test('ArrowDown and ArrowUp move the active option, and Enter drills into a source', async () => {
   const m = await open();
-  m.menuItems('people')[0].focus();
-  m.press(m.menuItems('people')[0], 'Enter');
-  assert.equal(m.menuItems('{people.@count}').length, 1);
-  m.menuItems('noor-vermeer')[0].focus();
-  m.press(m.menuItems('noor-vermeer')[0], 'Enter');
-  assert.equal(m.menuItems('{people.noor-vermeer.title}').length, 1);
+  const texts = m.options().map(textOf);
+  const peopleAt = texts.findIndex((s) => s.startsWith('people'));
+  assert.ok(peopleAt > 0, 'own fields come before the sources');
+  assert.equal(m.active(), texts[0]);
+  for (let i = 0; i < peopleAt; i++) m.press('ArrowDown');
+  assert.match(m.active(), /^people/);
+  m.press('ArrowDown');
+  assert.match(m.active(), /^places/);
+  m.press('ArrowUp');
+  assert.match(m.active(), /^people/);
+  m.press('Enter');
+  assert.equal(m.option('{people.@count}').length, 1);
 });
 
-test('arrow keys move between the field menu items and the drill-in menu items', async () => {
+test('Enter on a property inserts it into the text and closes the menu', async () => {
   const m = await open();
-  const items = [...m.pop.querySelectorAll('[role=menuitem]')];
-  const peopleAt = items.findIndex((r) => r.textContent.trim().startsWith('people'));
-  assert.ok(peopleAt > 0, 'field menu items come before the Data sets menu items');
-  const last = items[peopleAt - 1];
-  const lastText = last.textContent.replace(/\s+/g, ' ').trim();
-  last.focus();
-  m.press(last, 'ArrowDown');
-  assert.match(m.focused(), /^people/);
-  m.press(document.activeElement, 'ArrowDown');
-  assert.match(m.focused(), /^places/);
-  m.press(document.activeElement, 'ArrowUp');
-  assert.match(m.focused(), /^people/);
-  m.press(document.activeElement, 'ArrowUp');
-  assert.equal(m.focused(), lastText);
+  m.click(m.option('people')[0]);
+  m.press('ArrowDown');
+  assert.match(m.active(), /people\.@count/);
+  m.press('Enter');
+  assert.equal(m.edits.length, 1);
+  assert.match(JSON.stringify(m.bodyOf()), /people\.@count/);
+});
 
-  m.click(m.menuItems('people')[0]);
-  m.menuItems('{people.@count}')[0].focus();
-  m.press(document.activeElement, 'ArrowDown');
-  assert.match(m.focused(), /^Noor Vermeer/);
-  m.press(document.activeElement, 'ArrowUp');
-  assert.match(m.focused(), /^\{people\.@count\}/);
+test('Escape closes the property menu', async () => {
+  const m = await open();
+  assert.ok(m.menu());
+  m.press('Escape');
+  assert.equal(m.menu(), null);
 });
 
 test('#121: the Property button\'s tooltip ends with "or type {name}", and the toolbar mounts without a global name', async () => {
