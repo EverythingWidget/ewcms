@@ -27,10 +27,8 @@ test('a backdrop stores "effect"; the old "transition" key is not a backdrop set
   const out = renderBackdrop({ media: {}, images: {} }, { images: P, effect: 'fade' });
   const opts = JSON.parse(out.match(/data-backdrop="([^"]+)"/)[1].replaceAll('&quot;', '"'));
   assert.equal(opts.effect, 'fade');
-  assert.match(
-    read('src/editor/svelte/content/ScrollBackdrop.svelte'),
-    /choice\('effect', 'Effect', options\(EFFECTS\), effect\)/,
-  );
+  assert.match(read('src/editor/forms/scroll-backdrop.form.schema.json'), /"pointer": "\/backdrop\/effect"/);
+  assert.match(read('src/editor/svelte/content/ScrollBackdrop.svelte'), /scrollBackdropFormSchema/);
 });
 
 test('closeOnOutsideClick: a click on the dialog itself (its backdrop) closes it, inside does not', () => {

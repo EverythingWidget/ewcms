@@ -156,13 +156,9 @@ const RULES = [
   {
     name: 'motion, entrance and backdrop components use Field: no .f chrome, no type="range"',
     in: [
-      'animations/MotionField.svelte',
       'widgets/WidgetMotion.svelte',
       'animations/AnimEditor.svelte',
-      'animations/MotionGroups.svelte',
       'animations/EntranceCurtain.svelte',
-      'animations/EntranceFade.svelte',
-      'animations/EntrancePageCurtain.svelte',
       'animations/EntranceCard.svelte',
       'animations/EntranceCurtainTimeline.svelte',
       'content/ScrollBackdrop.svelte',

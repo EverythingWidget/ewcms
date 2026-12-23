@@ -1,0 +1,160 @@
+{
+  "id": "motion",
+  "title": "Motion",
+  "save": "animations.json",
+  "surface": "inline",
+  "fields": [
+    {
+      "pointer": "/duration",
+      "label": "Duration (s)",
+      "type": "number",
+      "min": 0,
+      "max": 4,
+      "step": 0.05,
+      "write": "motion"
+    },
+    {
+      "pointer": "/ease",
+      "label": "Ease",
+      "type": "ease",
+      "write": "motion"
+    },
+    {
+      "pointer": "/delay",
+      "label": "Delay (s)",
+      "type": "number",
+      "min": 0,
+      "max": 3,
+      "step": 0.05,
+      "write": "motion"
+    },
+    {
+      "pointer": "/stagger",
+      "label": "Stagger (s)",
+      "type": "number",
+      "min": 0,
+      "max": 0.4,
+      "step": 0.005,
+      "hint": "Delay between children / letters / lines",
+      "write": "motion"
+    },
+    {
+      "pointer": "/trigger",
+      "label": "Plays",
+      "type": "seg",
+      "write": "motion",
+      "options": [
+        ["load", "On load"],
+        ["scroll", "On scroll"]
+      ]
+    },
+    {
+      "pointer": "/start",
+      "label": "Scroll start",
+      "type": "text",
+      "write": "motion",
+      "suggestions": [
+        "top bottom",
+        "top 95%",
+        "top 90%",
+        "top 85%",
+        "top 75%",
+        "top center",
+        "center center"
+      ]
+    },
+    {
+      "pointer": "/scrub",
+      "label": "Scrub",
+      "type": "seg",
+      "write": "motion",
+      "options": [
+        [false, "Off"],
+        [true, "On"],
+        [1, "Smooth"]
+      ]
+    },
+    {
+      "pointer": "/end",
+      "label": "Scroll end",
+      "type": "text",
+      "write": "motion",
+      "suggestions": [
+        "bottom top",
+        "bottom center",
+        "bottom 60%",
+        "top 40%",
+        "center center",
+        "top top"
+      ]
+    },
+    {
+      "pointer": "/split",
+      "label": "Split into",
+      "type": "seg",
+      "write": "motion",
+      "options": [
+        ["chars", "Chars"],
+        ["words", "Words"],
+        ["lines", "Lines"]
+      ]
+    },
+    {
+      "pointer": "/mask",
+      "label": "Mask",
+      "type": "seg",
+      "write": "motion",
+      "options": [
+        [false, "None"],
+        ["chars", "Chars"],
+        ["words", "Words"],
+        ["lines", "Lines"]
+      ]
+    },
+    {
+      "pointer": "/children",
+      "label": "Moves (selector)",
+      "type": "text",
+      "write": "motion",
+      "suggestions": ["h1, h2, h3, p", "[data-anim-item]", "[data-prow]", "img", "figure"]
+    },
+    {
+      "pointer": "/fromOpacity",
+      "label": "Dim words opacity",
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "write": "motion"
+    },
+    {
+      "pointer": "/speedPct",
+      "label": "Speed",
+      "type": "number",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "%",
+      "write": "motion"
+    },
+    {
+      "pointer": "/xPct",
+      "label": "Position across the list",
+      "type": "number",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "write": "motion"
+    },
+    {
+      "pointer": "/glideSec",
+      "label": "Glide between rows (s)",
+      "type": "number",
+      "min": 0,
+      "max": 1.5,
+      "step": 0.01,
+      "write": "motion"
+    }
+  ]
+}

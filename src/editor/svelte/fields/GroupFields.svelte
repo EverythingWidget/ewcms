@@ -2,6 +2,8 @@
   import Field from './Field.svelte';
   import Hint from '../controls/Hint.svelte';
   import Collapsible from '../controls/Collapsible.svelte';
+  import Switch from '../controls/Switch.svelte';
+  import Button from '../controls/Button.svelte';
   import LinkField from './LinkField.svelte';
   import ListField from './ListField.svelte';
   import AspectField from './AspectField.svelte';
@@ -272,6 +274,8 @@
       gsap={context.gsap}
       hint={helpKey(f) ? f.hint || '' : f.help || f.hint}
       help={helpKey(f)}
+      helpButton={f.helpButton !== false}
+      view={f.view || 'edit'}
       reset={f.reset}
       {half}
       value={f.value !== undefined ? f.value : live.get(f.file, f.ptr)}
@@ -293,7 +297,28 @@
       names={bindings?.names ?? null}
       error={f.errorHint ? f.errorHint(live.get(f.file, f.ptr)) : ''}
       {...extra}
-    />
+    >
+      {#snippet actions()}
+        {#if f.inherit}
+          <span class={['field__inherit', f.inherit.custom && 'is-off']}>inherit</span>
+          <Switch
+            label="Custom {f.label}"
+            title={f.inherit.custom ? 'Own value (off: inherit)' : 'Inherited (on: own value)'}
+            checked={f.inherit.custom}
+            onchange={f.inherit.set}
+          />
+        {/if}
+        {#if f.drop}
+          <Button
+            variant="ghost"
+            icon="trash"
+            aria-label="Delete {f.label}"
+            title="Delete {f.label} from this animation"
+            onclick={f.drop}
+          />
+        {/if}
+      {/snippet}
+    </Field>
   {/if}
 {/snippet}
 

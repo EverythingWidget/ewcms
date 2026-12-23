@@ -1,0 +1,40 @@
+{
+  "id": "motion-defaults",
+  "title": "Motion",
+  "save": "animations.json",
+  "surface": "inline",
+  "fields": [
+    {
+      "pointer": "/defaults/duration",
+      "label": "Default duration (s)",
+      "type": "number",
+      "min": 0,
+      "step": 0.05,
+      "empty": true,
+      "placeholder": "0.5",
+      "help": "motion",
+      "helpButton": false,
+      "write": "motion-default"
+    },
+    {
+      "pointer": "/defaults/delay",
+      "label": "Default delay (s)",
+      "type": "number",
+      "min": 0,
+      "step": 0.05,
+      "empty": true,
+      "placeholder": "0",
+      "help": "motion",
+      "helpButton": false,
+      "write": "motion-default"
+    },
+    {
+      "pointer": "/defaults/ease",
+      "label": "Default ease",
+      "type": "ease",
+      "help": "motion",
+      "helpButton": false,
+      "write": "motion-default"
+    }
+  ]
+}

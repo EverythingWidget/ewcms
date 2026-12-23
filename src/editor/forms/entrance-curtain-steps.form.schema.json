@@ -1,0 +1,128 @@
+{
+  "id": "entrance-curtain-steps",
+  "title": "Step timings",
+  "save": "animations.json",
+  "surface": "inline",
+  "fields": [
+    {
+      "pointer": "/in/duration",
+      "label": "Curtain in (s)",
+      "type": "number",
+      "min": 0,
+      "max": 12,
+      "step": 0.05,
+      "help": "curtainSteps",
+      "helpButton": false,
+      "write": "curtain"
+    },
+    {
+      "pointer": "/in/ease",
+      "label": "Ease",
+      "type": "ease",
+      "help": "curtainSteps",
+      "helpButton": false,
+      "write": "curtain"
+    },
+    {
+      "pointer": "/textDelay",
+      "label": "Text in starts (s)",
+      "type": "number",
+      "min": 0,
+      "max": 12,
+      "step": 0.05,
+      "help": "curtainSteps",
+      "helpButton": false,
+      "write": "curtain"
+    },
+    {
+      "pointer": "/labelIn/duration",
+      "label": "Text in (s)",
+      "type": "number",
+      "min": 0,
+      "max": 12,
+      "step": 0.05,
+      "help": "curtainSteps",
+      "helpButton": false,
+      "write": "curtain"
+    },
+    {
+      "pointer": "/labelIn/ease",
+      "label": "Ease",
+      "type": "ease",
+      "help": "curtainSteps",
+      "helpButton": false,
+      "write": "curtain"
+    },
+    {
+      "pointer": "/stay",
+      "label": "Text stays (s)",
+      "type": "number",
+      "min": 0,
+      "max": 12,
+      "step": 0.05,
+      "help": "curtainSteps",
+      "helpButton": false,
+      "write": "curtain"
+    },
+    {
+      "pointer": "/textOutStart",
+      "label": "Text out starts (s)",
+      "type": "number",
+      "min": 0,
+      "max": 12,
+      "step": 0.05,
+      "help": "curtainSteps",
+      "helpButton": false,
+      "write": "curtain"
+    },
+    {
+      "pointer": "/labelOut/duration",
+      "label": "Text out (s)",
+      "type": "number",
+      "min": 0,
+      "max": 12,
+      "step": 0.05,
+      "help": "curtainSteps",
+      "helpButton": false,
+      "write": "curtain"
+    },
+    {
+      "pointer": "/labelOut/ease",
+      "label": "Ease",
+      "type": "ease",
+      "help": "curtainSteps",
+      "helpButton": false,
+      "write": "curtain"
+    },
+    {
+      "pointer": "/outStart",
+      "label": "Curtain out starts (s)",
+      "type": "number",
+      "min": 0,
+      "max": 12,
+      "step": 0.05,
+      "help": "curtainSteps",
+      "helpButton": false,
+      "write": "curtain"
+    },
+    {
+      "pointer": "/out/duration",
+      "label": "Curtain out (s)",
+      "type": "number",
+      "min": 0,
+      "max": 12,
+      "step": 0.05,
+      "help": "curtainSteps",
+      "helpButton": false,
+      "write": "curtain"
+    },
+    {
+      "pointer": "/out/ease",
+      "label": "Ease",
+      "type": "ease",
+      "help": "curtainSteps",
+      "helpButton": false,
+      "write": "curtain"
+    }
+  ]
+}

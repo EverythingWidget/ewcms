@@ -1,0 +1,34 @@
+{
+  "id": "entrance-page-curtain",
+  "title": "Curtain",
+  "surface": "inline",
+  "fields": [
+    {
+      "type": "heading",
+      "label": "Curtain"
+    },
+    {
+      "pointer": "/transition",
+      "label": "On this page",
+      "type": "seg",
+      "write": "page-curtain-mode",
+      "options": [
+        ["global", "Site default"],
+        ["off", "Off"]
+      ]
+    },
+    {
+      "type": "hint",
+      "text": "The site’s curtain; its timing is one setting for every page."
+    },
+    { "slot": "entranceSettings" },
+    {
+      "pointer": "/curtain",
+      "label": "Curtain text",
+      "type": "text",
+      "write": "page-curtain-text",
+      "omitEmpty": true
+    },
+    { "slot": "curtainTextActions" }
+  ]
+}

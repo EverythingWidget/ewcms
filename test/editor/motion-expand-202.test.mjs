@@ -5,17 +5,17 @@ import { cleanup, document, load, loadModule } from '../helpers/dom.mjs';
 let mount;
 let unmount;
 let flushSync;
-let MotionSettings;
+let AnimationsPanel;
 let ui;
 
 before(async () => {
   globalThis.matchMedia = () => ({ matches: true });
   ({
-    Component: MotionSettings,
+    Component: AnimationsPanel,
     mount,
     unmount,
     flushSync,
-  } = await load('animations/MotionSettings.svelte'));
+  } = await load('animations/AnimationsPanel.svelte'));
   ({ ui } = await loadModule('state/ui.svelte.js'));
 });
 after(cleanup);
@@ -31,7 +31,10 @@ const live = {
 function setup() {
   const target = document.createElement('div');
   document.body.append(target);
-  const app = mount(MotionSettings, { target, props: { live, bridge: { doc: null }, gsap: null } });
+  const app = mount(AnimationsPanel, {
+    target,
+    props: { live, bridge: { doc: null, api: null }, actions: {} },
+  });
   flushSync();
   const motion = () =>
     [...target.querySelectorAll('.card__head')].find((h) => /Motion/.test(h.textContent));

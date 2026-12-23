@@ -1,0 +1,42 @@
+{
+  "id": "entrance-fade",
+  "title": "Page fade",
+  "save": "animations.json",
+  "surface": "inline",
+  "fields": [
+    {
+      "pointer": "/transitions/page/leave/duration",
+      "label": "Fade out old page (s)",
+      "type": "number",
+      "min": 0,
+      "max": 5,
+      "step": 0.05,
+      "help": "pageFade",
+      "helpButton": false
+    },
+    {
+      "pointer": "/transitions/page/leave/ease",
+      "label": "Ease",
+      "type": "ease",
+      "help": "pageFade",
+      "helpButton": false
+    },
+    {
+      "pointer": "/transitions/page/enter/duration",
+      "label": "Fade in new page (s)",
+      "type": "number",
+      "min": 0,
+      "max": 5,
+      "step": 0.05,
+      "help": "pageFade",
+      "helpButton": false
+    },
+    {
+      "pointer": "/transitions/page/enter/ease",
+      "label": "Ease",
+      "type": "ease",
+      "help": "pageFade",
+      "helpButton": false
+    }
+  ]
+}

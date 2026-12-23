@@ -1,0 +1,88 @@
+{
+  "id": "scroll-backdrop",
+  "title": "Backdrop",
+  "surface": "inline",
+  "fields": [
+    {
+      "type": "hint",
+      "text": "Images behind the sections, one after another: the first at the top, the last until the end. Section backgrounds sit on top."
+    },
+    {
+      "pointer": "/backdrop/images",
+      "label": "Images",
+      "list": [
+        {
+          "pointer": "/",
+          "label": "Image",
+          "type": "image",
+          "write": "backdrop-image"
+        }
+      ],
+      "image": "",
+      "item": ""
+    },
+    {
+      "pointer": "/backdrop/effect",
+      "label": "Effect",
+      "type": "seg",
+      "write": "backdrop",
+      "unset": "scroll",
+      "options": [
+        ["scroll", "Scroll"],
+        ["fade", "Fade"]
+      ]
+    },
+    {
+      "pointer": "/backdrop/shade",
+      "label": "Shade",
+      "type": "slider",
+      "unit": "%",
+      "min": 0,
+      "max": 80,
+      "step": 5,
+      "write": "backdrop"
+    },
+    {
+      "pointer": "/backdrop/through",
+      "label": "Fade",
+      "type": "seg",
+      "write": "backdrop",
+      "unset": "black",
+      "options": [
+        ["none", "Direct"],
+        ["black", "Through black"]
+      ]
+    },
+    {
+      "pointer": "/backdrop/parallax",
+      "label": "Parallax",
+      "type": "boolean",
+      "write": "backdrop",
+      "unset": false,
+      "half": true
+    },
+    {
+      "pointer": "/backdrop/scrub",
+      "label": "Scrub",
+      "type": "boolean",
+      "write": "backdrop",
+      "unset": false,
+      "half": true
+    },
+    {
+      "pointer": "/backdrop/direction",
+      "label": "Direction",
+      "type": "seg",
+      "write": "backdrop",
+      "unset": "vertical",
+      "options": [
+        ["vertical", "Vertical"],
+        ["horizontal", "Horizontal"]
+      ]
+    },
+    {
+      "type": "hint",
+      "text": "The images scroll by with the page; the last is fully in view at its end."
+    }
+  ]
+}

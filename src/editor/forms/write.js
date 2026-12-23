@@ -29,6 +29,10 @@ import {
 } from '../overlay/layout-ops.js';
 import { sizePatch } from '../lib/widget-layout.js';
 import { DIVIDER_SHAPES } from '../../render/layout/divider.js';
+import { BACKDROP_DEFAULTS } from '../../render/backdrop.js';
+import { DEFAULT_TIMING } from '../../render/layout/motion.js';
+import { setCurtainMode } from '../svelte/animations/entrance-curtain.js';
+import { keepFor } from '../svelte/animations/motion.js';
 
 const omit = (value, unset) => (unset !== undefined && value === unset ? undefined : value);
 
@@ -71,6 +75,12 @@ export function writeFormField(live, f, value, ctx = {}) {
   if (f.write === 'menu-link') return writeMenuLink(live, f, value, ctx);
   if (f.write === 'menu-items') return writeMenuItems(live, f, value, ctx);
   if (f.write === 'theme-typography') return writeThemeTypography(live, f, value);
+  if (f.write === 'backdrop') return writeBackdrop(live, f, value);
+  if (f.write === 'backdrop-image') return writeBackdropImage(live, f, value);
+  if (f.write === 'motion') return writeMotion(live, f, value);
+  if (f.write === 'motion-default') return writeMotionDefault(live, f, value);
+  if (f.write === 'page-curtain-mode') return writePageCurtainMode(live, f, value);
+  if (f.write === 'page-curtain-text') return writePageCurtainText(live, f, value);
   const next = f.omitEmpty && (value === '' || value === false) ? undefined : omit(value, f.unset);
   live.store.set(file, ptr, next, {
     source: 'panel',
@@ -419,8 +429,65 @@ function writeAnimAnimation(live, f, value, ctx) {
 }
 
 function writeCurtain(live, f, value, ctx) {
-  if (f.pointer === '/ease' || f.type === 'ease') return ctx.edit?.setSharedEase?.(value);
+  if (f.pointer === '/ease') return ctx.edit?.setSharedEase?.(value);
+  if (f.type === 'ease') return ctx.edit?.setStepEase?.(f.pointer, value);
   ctx.edit?.setField?.(String(f.pointer || '').replace(/^\//, ''), value);
+}
+
+function writeBackdrop(live, f, value) {
+  const key = String(f.pointer || f.ptr || '')
+    .split('/')
+    .pop();
+  let next = value;
+  if (key === 'shade') next = Math.round(Number(value)) / 100;
+  if (next === BACKDROP_DEFAULTS[key]) live.store.remove(f.file, f.ptr, { source: 'panel' });
+  else live.store.set(f.file, f.ptr, next, { source: 'panel', key: `backdrop:${f.file}${f.ptr}` });
+}
+
+function writeBackdropImage(live, f, value) {
+  if (value) return live.store.set(f.file, f.ptr, value, { source: 'panel' });
+  const parts = String(f.ptr || '').split('/');
+  const i = Number(parts.at(-1));
+  const list = [...(live.get(f.file, '/backdrop/images') || [])];
+  if (!Number.isInteger(i) || i < 0) return;
+  list.splice(i, 1);
+  live.store.set(f.file, '/backdrop/images', list, { source: 'panel' });
+}
+
+function writeMotion(live, f, value) {
+  live.store.set(f.file, f.ptr, value, {
+    key: `anim:${f.ptr}`,
+    keep: f.keep ?? keepFor('animation'),
+    source: 'motion',
+  });
+}
+
+function writeMotionDefault(live, f, value) {
+  const key = String(f.pointer || '')
+    .split('/')
+    .pop();
+  let next = value;
+  if (next === '' || next === undefined || next === null) next = undefined;
+  else if (DEFAULT_TIMING[key] === 'seconds') {
+    next = Number(next);
+    if (!Number.isFinite(next) || next < 0) return;
+  } else next = String(next);
+  live.store.set(f.file, f.ptr, next, {
+    key: `text:${f.file}#${f.ptr}`,
+    source: 'panel',
+  });
+}
+
+function writePageCurtainMode(live, f, value) {
+  setCurtainMode(live.store, { file: f.file, ptr: f.ptr }, value);
+}
+
+function writePageCurtainText(live, f, value) {
+  const next = f.omitEmpty && value === '' ? undefined : value;
+  live.store.set(f.file, f.ptr, next, {
+    source: 'panel',
+    key: `curtain-text:${f.edit}`,
+  });
 }
 
 function writePageOwn(live, f, value) {

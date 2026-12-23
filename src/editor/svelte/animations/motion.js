@@ -167,7 +167,7 @@ export const PROPS = {
   },
 };
 
-export const TIMING = ['Timing', [F.timing, F.delay, F.stagger]];
+export const TIMING = ['Timing', [F.duration, F.ease, F.delay, F.stagger]];
 const TRIGGER = ['Trigger', [F.trigger, F.start, F.scrub, F.end]];
 const CHILDREN = {
   path: ['children'],
