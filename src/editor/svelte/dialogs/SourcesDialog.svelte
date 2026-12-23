@@ -64,17 +64,14 @@
   const isList = $derived(Array.isArray(list));
   const index = $derived(isList ? Math.max(0, Math.min(ui.sources.index, list.length - 1)) : 0);
   const item = $derived(isList ? list[index] : undefined);
-  const schema = $derived.by(() => {
-    // a copy: the store edits the schema in place, and a same object would not re-run what reads it
-    return file ? { ...live.schema(file) } : { properties: [] };
-  });
+  const schemaCopy = $derived.by(() => (file ? { ...live.schema(file) } : { properties: [] }));
   const sid = $derived(file ? sourceIdOf(file) : '');
   const TABS = [
     ['items', 'Items'],
     ['properties', 'Properties'],
   ];
-  const fields = $derived(item ? itemFields(file, item, index, schema) : []);
-  const itemForm = $derived(item ? sourceItemFormSchema(file, item, index, schema) : null);
+  const fields = $derived(item ? itemFields(file, item, index, schemaCopy) : []);
+  const itemForm = $derived(item ? sourceItemFormSchema(file, item, index, schemaCopy) : null);
   const linkNote = $derived(noLinkShownNote(live.content, sid, item));
 
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -97,7 +94,7 @@
   async function add() {
     const now = live.store.current[file].items;
     select(now.length);
-    live.store.set(file, '/items', [...now, newItem(now, schema)], { source: 'panel' });
+    live.store.set(file, '/items', [...now, newItem(now, schemaCopy)], { source: 'panel' });
     if (narrow) detailOpen = true;
     await tick();
     dialog.querySelector('.field__input:not([disabled])')?.focus();
@@ -141,7 +138,6 @@
   function onIdInput(e) {
     idError = itemIdProblem(idTyped(e), list, index);
   }
-  // Renaming an id: every link to the item follows it, in the same edit (one undo)
   function onIdChange(e) {
     const to = idTyped(e);
     const from = item.id;
@@ -242,7 +238,7 @@
   }
   const itemCrumbs = $derived([
     { label: editorName(file), onclick: closeDetail },
-    ...(item ? [{ label: itemName(item, schema) }] : []),
+    ...(item ? [{ label: itemName(item, schemaCopy) }] : []),
   ]);
   const ready = () => live.loaded;
 </script>
@@ -347,7 +343,7 @@
               >
               <span class="sources-dialog__list-add">
                 <Button icon="plus" onclick={add}>Add</Button>
-                {#if imagePropertyOf(schema)}
+                {#if imagePropertyOf(schemaCopy)}
                   <Button
                     icon="images"
                     onclick={() => openMedia({ multi: { list: `${file}#/items`, items: true } })}
@@ -365,8 +361,8 @@
                   grip
                   go={narrow}
                   lead={pad(i)}
-                  name={itemName(it, schema)}
-                  meta={itemMeta(it, schema)}
+                  name={itemName(it, schemaCopy)}
+                  meta={itemMeta(it, schemaCopy)}
                   selected={i === index}
                   unsaved={isChanged(it)}
                   index={i}
@@ -410,10 +406,10 @@
             <Hint>No items yet: add one with Add on the left.</Hint>
           {:else}
             <header class="sources-dialog__detail-head">
-              <h4 class="sources-dialog__item-title">{itemName(item, schema)}</h4>
+              <h4 class="sources-dialog__item-title">{itemName(item, schemaCopy)}</h4>
               {#if confirming}
                 <ConfirmRow
-                  message={`Delete ${itemName(item, schema)}?`}
+                  message={`Delete ${itemName(item, schemaCopy)}?`}
                   oncancel={() => (confirming = false)}
                   onconfirm={remove}
                 />

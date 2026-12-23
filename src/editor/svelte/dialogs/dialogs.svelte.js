@@ -150,11 +150,6 @@ const targetFile = (t) =>
       ? templateFile(t.id)
       : '';
 
-/**
- * A dialog that confirms or runs an action has no URL, so a reload never reopens it
- * half-done. One that needs the code that opened it is named but not reopened.
- * Old `dialog=` links still open.
- */
 export const URL_DIALOGS = [
   {
     dialog: 'sources',

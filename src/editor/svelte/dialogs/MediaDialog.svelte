@@ -81,7 +81,6 @@
   );
   const setUpR2 = $derived(!media.r2 && ui.media.filter === 'r2');
   const known = $derived(!!key && (isR2(key) || !!media.manifest[key] || !!media.busy[key]));
-  // the selected image's sizes are still being made: Delete would fail
   const imageBusy = $derived(!!key && media.busy[key] !== undefined);
   const uses = $derived.by(() => {
     return known ? imageUses(live.files, key) : [];
@@ -537,7 +536,6 @@
                 onclick={() => {
                   if (multi) return toggle(k);
                   select(k);
-                  // opened for one choice: picking the image is using it
                   if (pick) return use();
                   if (narrow) openDetail();
                 }}
@@ -657,7 +655,7 @@
 
   .media-dialog__list {
     overflow: auto;
-    scrollbar-gutter: stable; // the R2 set-up note, short, must not move Upload
+    scrollbar-gutter: stable;
     padding: var(--space-4) var(--space-4) var(--space-5);
   }
 

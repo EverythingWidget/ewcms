@@ -30,7 +30,6 @@ function readSession() {
   }
 }
 
-// the tab of the page and of the Header are place, not accordion state: the URL holds them
 const accordions = (sections = {}) =>
   Object.fromEntries(
     Object.entries(sections).filter(([k]) => k !== 'headertab' && !k.startsWith('pagetab:')),
@@ -52,11 +51,9 @@ export function restoreUi(preview, content) {
   try {
     ui.form = form || sessionStorage.getItem(FORM_TAB_KEY) || '';
   } catch {
-    // no session storage: only an explicit form path can open a form
     ui.form = form || '';
   }
   if (saved.media?.filter) ui.media = { ...ui.media, filter: saved.media.filter };
-  // Sources and Media are areas drawn as a dialog: it opens once the content is there, over the Areas list
   const area = dialogOfPlace(place) ? place : null;
   applyPlace(area ? parseAt('') : place);
   wanted = {
@@ -90,9 +87,6 @@ export async function restorePlace() {
   let { tab } = wanted;
   saved = wanted = null;
 
-  // a loaded form wins over `at`: an inline one moves `at` to the area that draws it; its ids
-  // are looked up in the language of the page path, never a lang param
-  // a stale path falls back to its nearest live step: field -> tab -> form -> at
   const found =
     form &&
     resolveFormFallback(form, {
@@ -110,9 +104,6 @@ export async function restorePlace() {
     ui.form = found ? found.form : '';
   }
   const host = hostOf(resolved);
-  // a Sources item or Media image form opens its area's dialog on it; the dialog's state holds it, not ui.form;
-  // so does a panel's (Theme, Header, Page style) its place, and Page settings its dialog; a widget's or
-  // a section's form opens its popup, and ui.form keeps its path and tab
   if (host && openArea(host, resolved, live)) ui.form = '';
   else if (host) {
     applyPlace(host);
@@ -129,7 +120,6 @@ export async function restorePlace() {
       toast(`The address names a dialog (${dialog}) that can't open here`, { kind: 'error' });
   }
 
-  // the same page, though its slug (so its path) changed since: the session holds its id
   const samePage = path === bridge.path() || (!!page && pid === page);
   if (!samePage) return;
   bridge.api.scrollTop(previewY);

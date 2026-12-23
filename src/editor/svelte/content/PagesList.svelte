@@ -79,7 +79,6 @@
   const isActive = (card) => entryShows(entryFor(ui.pages, card), ui.path);
   const onclick = (e, card) => (e.detail === 0 ? open(card) : pick(card));
 
-  // drag only reorders: routes.json's order, never a URL
   const ld = listDrag({
     lists: () => [itemsOf(list, '[data-page-card]', 0)],
     shape: () => cards.map((r) => r.id).join('|'),

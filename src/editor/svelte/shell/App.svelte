@@ -378,7 +378,7 @@
   }
 
   .app__pending {
-    min-width: 16ch; // "Unsaved changes": Saved must not shrink the row (G16)
+    min-width: 16ch;
     margin: 0;
     @include row(var(--space-2));
     @include muted;

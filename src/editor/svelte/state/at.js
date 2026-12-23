@@ -1,6 +1,3 @@
-// Address: `/<page path>/?edit&at=<place>&form=<form>&dialog=<dialog>`. The page is the path.
-// A loaded `form` wins over `at`. Old `dialog=` links still open. A picker stays out of the URL.
-// Clicks and the address write the same ui fields, so they can't disagree.
 import { AREAS, areaOf } from '../../areas.js';
 import { ui, selectWidgets, openPopup, openSectionPopup, openMenuItem } from './ui.svelte.js';
 import { URL_DIALOGS } from '../dialogs/dialogs.svelte.js';
@@ -65,7 +62,6 @@ export function applyPlace({ panel, edit, sub }, areas = AREAS) {
   ui.mode = edit ? 'edit' : 'browse';
   if (area?.part) ui.target = { kind: 'part', id: area.id, title: area.label };
   const at = withAt(areas).find((a) => a.id === panel)?.at;
-  // the Pages list has no tab (null), a page its own
   if (at?.field) write(at.field, edit || !at.edit ? sub || at.start || '' : null);
   if (ui.library.name) ui.sections['animations:motion'] = true;
 }
@@ -135,7 +131,6 @@ function openNow(live, stack, areas) {
     const entry = dialogOf(name);
     const params = entry?.read(live);
     if (!params) continue;
-    // a dialog told as a form (Site settings) opens over the place: it is no area's place
     const area = !entry.form && withAt(areas).find((a) => a.at.dialog === name);
     if (area) return { top, area: { id: area.id, entry, params } };
     top ??= { entry, params };

@@ -285,7 +285,6 @@
 
   .widget-motion__timing-link-caret {
     flex: none;
-    // the mock's 2px between the link and its caret (its 8px gap + 2px)
     // stylelint-disable-next-line local/grid-4px
     margin-left: 2px;
     font-size: var(--fs-xs);

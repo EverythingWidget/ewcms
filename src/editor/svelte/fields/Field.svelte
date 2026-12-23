@@ -90,8 +90,6 @@
 
   const uid = $props.id();
   const describedBy = $derived(help ? helpId(help, helpPart) : undefined);
-  // no control under the label: type none / boolean (the switch is in the label row) or a
-  // choice that is no property, and no children passed
   const hasCtrl = $derived(
     !!children || !(type === 'none' || type === 'boolean' || wholeChoice?.choice),
   );
@@ -164,9 +162,7 @@
   const whole = $derived(
     isWhole(value) ? (value[0].of === 'parent' ? 'parent:' : '') + value[0].property : null,
   );
-  // a property picked as a whole: the field's own input is its default (used when it is empty)
   let mixed = $state(false);
-  // a choice that is no property (the Button's "Item's link"): no default of its own
   const wholeChoice = $derived(whole ? (properties || []).find((o) => o.value === whole) : null);
   const asDefault = $derived(
     !!properties && !!whole && !(mixed && formats) && !wholeChoice?.choice,
@@ -261,7 +257,6 @@
     selected && 'is-selected',
     half && 'is-half',
     hideLabel && 'is-hide-label',
-    // (a slider quiets itself: no opacity)
     type !== 'slider' && disabled && 'is-disabled',
     view === 'inherit' && 'is-inherit',
     view === 'dim' && 'is-dim',
@@ -333,9 +328,6 @@
     <div class="field__ctrl" inert={view === 'inherit'}>
       {#if children}
         {@render children(describedBy)}
-      {:else if type === 'none' || wholeChoice?.choice}
-        <!-- no control: the label row says it all (a switch in `actions`); a choice that is no
-         property (the Button's "Item's link") has no value of its own either -->
       {:else if bound}
         <div
           class="field__bound"
@@ -475,8 +467,6 @@
             : options.map((o) => (Array.isArray(o) ? { value: o[0], label: o[1], ...o[2] } : o))}
           onchange={(v) => put(v)}
         />
-      {:else if type === 'boolean'}
-        <!-- the switch is in the label row -->
       {:else if type === 'multiline'}
         <Input
           as="textarea"

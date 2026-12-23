@@ -6,12 +6,11 @@ import {
   segmentLabel,
 } from '../../../render/layout/segments.js';
 
-// a dotted name ({people.@count}) is checked on Save (bindingProblems), not while typing
-const unknown = (names, name) => !!names && !name.includes('.') && !names.has(name);
+const unknownWhileTyping = (names, name) => !!names && !name.includes('.') && !names.has(name);
 
 export const chipHtml = (p, names) => {
   const parent = p.of === 'parent';
-  const bad = !parent && unknown(names, p.property);
+  const bad = !parent && unknownWhileTyping(names, p.property);
   return `<span class="pin__chip${bad ? ' is-unknown' : ''}" data-property="${esc(p.property)}"${p.format ? ` data-format="${esc(p.format)}"` : ''}${parent ? ' data-of="parent"' : ''} contenteditable="false"${bad ? ` title="No property or source “${esc(p.property)}”"` : ''}>${esc(segmentLabel(p))}</span>`;
 };
 

@@ -153,7 +153,6 @@
       sketch,
     })),
   );
-  // first the preview catches up with the last edits, so the new widget goes below their rendered height, not a stale one
   const addTo = (at, type) =>
     editComing(async () => {
       await hooks.settled();
@@ -168,7 +167,6 @@
       autoPopup();
       await hooks.settled();
       hooks.reveal(id);
-      // the picker's search must not keep the keys: Enter starts Edit text
       bridge?.doc?.defaultView?.focus();
     });
 

@@ -201,7 +201,6 @@
     return () => window.removeEventListener('keydown', onKey, true);
   });
 
-  // the toolbar keeps the preview's focus (the caret stays): its buttons don't take it
   const keepFocus = (e) => {
     if (!e.target.closest?.('input')) e.preventDefault();
   };
@@ -256,7 +255,6 @@
   }
 
   const itemTpl = $derived(where ? templateIdOf(where.file) : null);
-  // the item whose fields a bare {field} is: the page's (a Text has no source), in a template the sample
   const route = $derived(itemTpl ? null : live.routeOf(ui.path));
   const pageItem = $derived(route?.album ?? null);
   const from = $derived(
@@ -269,13 +267,10 @@
   const properties = $derived(from ? fieldsOf(from) : []);
   const itemsOf = (set) => live.content?.sources?.[set] || [];
   const nameOf = (set, item) => itemTitle(item, live.schema(sourceFile(set))) ?? item.id;
-  // where the Property menu is drilled to: [] | [set] | [set, item id]
   let trail = $state([]);
   $effect(() => {
     if (open !== 'property') trail = [];
   });
-  // the Property menu can take focus (Tab, arrows, Enter): hold the text edit meanwhile, so the
-  // caret leaving the preview doesn't end the edit and close the menu
   $effect(() => {
     if (open !== 'property') return;
     bridge.holdRich(true);
@@ -643,10 +638,8 @@
     flex-direction: column;
     align-items: flex-start;
     gap: var(--space-1);
-    // over another widget: only its controls take the pointer, the rest lets the click through
     pointer-events: none;
 
-    // the bar's own background lets clicks through; its controls take them
     .widget-toolbar__bar {
       pointer-events: none;
 
@@ -729,7 +722,6 @@
   .widget-toolbar__div {
     flex: none;
     width: 1px;
-    // the mock's 1×18 divider, 6px each side (the bar's 4px gap + 2px)
     // stylelint-disable-next-line local/grid-4px
     height: 18px;
     // stylelint-disable-next-line local/grid-4px

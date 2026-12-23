@@ -103,7 +103,7 @@
       const h = parseHex((await new window.EyeDropper().open()).sRGBHex);
       if (h) fromHex(h);
     } catch {
-      // cancelled (Esc)
+      return;
     }
   }
 </script>

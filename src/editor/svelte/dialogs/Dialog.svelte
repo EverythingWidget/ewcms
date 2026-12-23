@@ -35,7 +35,6 @@
   const FOCUSABLE =
     'input:not([disabled]), textarea:not([disabled]), select:not([disabled]), button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])';
 
-  // the first control in the window takes the focus, as it would in a window with no ×
   function opened(el) {
     onopen?.(el);
     if (!el.ownerDocument.activeElement?.closest?.('.dialog__head')) return;

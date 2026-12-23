@@ -65,7 +65,6 @@
   async function removeGroup() {
     const what = one ? `${oneLabel} deleted` : `${group?.ids.length} widgets deleted`;
     const ids = sections[group.at]?.widgets?.map((w) => w?.id) || [];
-    // both views' rows as shown, also the view not on screen
     const shown = await shownRowsBoth(bridge?.doc, ids);
     if (!run(removeWidgets, shown)) return;
     selectWidgets([]);
@@ -79,7 +78,6 @@
   async function duplicateGroup() {
     if (!group) return;
     const ids = sections[group.at]?.widgets?.map((w) => w?.id) || [];
-    // both views' rows as shown, also the view not on screen
     const shown = await shownRowsBoth(bridge?.doc, ids);
     const copies = run(duplicateWidgets, shown);
     if (copies?.length) selectWidgets(copies);

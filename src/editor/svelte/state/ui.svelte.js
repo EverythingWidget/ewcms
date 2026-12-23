@@ -12,7 +12,6 @@ export const ui = $state({
   pub: null,
   status: '',
   pages: [],
-  // the other languages' paths (/en/over-ons/), from the editor's load: redirects may go there
   otherPaths: [],
   lang: '',
   previewAt: {},
@@ -49,8 +48,6 @@ export const ui = $state({
   themeElement: '',
   colorFormat: 'hex',
   form: '',
-  // the open Menu item popup: its place in header.json's menu, '1' or '1.0' (a
-  // dropdown's link); null when closed. Its form (form=mn-…) is told in the URL from ui.form
   menuItem: null,
 });
 
@@ -261,7 +258,6 @@ export async function editsLanded() {
 }
 export const reveal = (id) => hooks.reveal(id);
 
-// Kept in the session so a reload can fall back to it when the address names no form.
 export const FORM_TAB_KEY = 'formTab';
 
 export function formPath(id, tabs = [], tab = undefined) {
@@ -276,7 +272,7 @@ export function setForm(path) {
   try {
     sessionStorage.setItem(FORM_TAB_KEY, ui.form);
   } catch {
-    // no session storage (private mode): the state alone holds it
+    return;
   }
 }
 

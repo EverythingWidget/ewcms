@@ -53,7 +53,6 @@
       'View',
       listProps[0]?.[0] || 'images',
     );
-  // desktop rows as shown, measured even while the preview is on Phone
   const shownRows = async () =>
     shownRowsIn(
       bridge?.doc,
