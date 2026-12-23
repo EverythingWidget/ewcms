@@ -148,6 +148,11 @@ and stylelint do not already hold:
   <Button variant="primary" label="Publish" onclick={publish} />
   <Button variant="ghost" icon="trash" aria-label="Remove" onclick={remove} />
   ```
+- **An inline delete confirm**: `ConfirmRow.svelte`. Message, optional `body` snippet (used by `PagesList` for redirect fields), Cancel + danger action `Button`, and automatic focus on Cancel when mounted. Use it for every inline delete/remove confirmation instead of hand-written confirm markup.
+  ```svelte
+  <script>import ConfirmRow from './controls/ConfirmRow.svelte';</script>
+  <ConfirmRow message="Delete About?" oncancel={cancel} onconfirm={remove} />
+  ```
 - **A reset arrow** (back to the default): `ResetArrow.svelte`. The quiet rotate-left at the end of a field's label, on a color fill's label, and on a theme card's bar. Its size is context, not a prop: 16px by default (the card bar); a field's label row (`.field__label`) sets `--reset-size` to `--size-label` (24px) and there it is a ghost hit area (no fill at rest, `--field-hover` on hover, 8px radius). `shown={false}` keeps it in place but hidden, so nothing shifts; a color fill's slot (`.color-element__role-end`) and the card bar's slot (`.color-element__colors-reset`) reserve that same size while empty. `<ResetArrow shown={reset.on} label="Use the default" onclick={reset.run} />` (`Field`)
   ```svelte
   <script>import ResetArrow from './controls/ResetArrow.svelte';</script>

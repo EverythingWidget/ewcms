@@ -256,17 +256,17 @@ test('Remove property: a property with data asks first (Cancel keeps it); an emp
     pick('Location');
     w.click(w.byText('button', 'Remove'));
     assert.match(
-      w.q('.confirm').textContent.replace(/\s+/g, ' '),
+      w.q('.confirm-row').textContent.replace(/\s+/g, ' '),
       /\d+ items have a Location\. Remove it and its values\?/,
     );
     await settle();
     assert.equal(document.activeElement.textContent.trim(), 'Cancel', 'focus starts on Cancel');
-    w.click(w.byText('.confirm button', 'Cancel'));
+    w.click(w.byText('.confirm-row button', 'Cancel'));
     assert.ok(schemaKeys().includes('location'));
-    assert.equal(w.q('.confirm'), null);
+    assert.equal(w.q('.confirm-row'), null);
     w.click(w.byText('button', 'Remove'));
     await settle();
-    w.click(w.byText('.confirm button', 'Remove'));
+    w.click(w.byText('.confirm-row button', 'Remove'));
     assert.ok(!schemaKeys().includes('location'));
     assert.ok(w.store.current['sources/people.json'].items.every((p) => !('location' in p)));
     w.click(w.byText('button', 'Add'));
@@ -274,7 +274,7 @@ test('Remove property: a property with data asks first (Cancel keeps it); an emp
     w.submit(w.q('form[aria-label="Add property"]'));
     w.click(w.byText('button', 'Remove'));
     await settle();
-    assert.equal(w.q('.confirm'), null);
+    assert.equal(w.q('.confirm-row'), null);
     assert.ok(!schemaKeys().includes('emptyOne'));
   } finally {
     await w.done();

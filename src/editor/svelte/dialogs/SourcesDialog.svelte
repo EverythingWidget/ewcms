@@ -3,6 +3,7 @@
   import { plural } from '../../lib/format.js';
   import { showValue } from '../../lib/show-value.js';
   import Button from '../controls/Button.svelte';
+  import ConfirmRow from '../controls/ConfirmRow.svelte';
   import { tick } from 'svelte';
   import Field from '../fields/Field.svelte';
   import Form from '../fields/Form.svelte';
@@ -134,10 +135,8 @@
     ui.sources.index = sel;
   }
 
-  async function askDelete() {
+  function askDelete() {
     confirming = true;
-    await tick();
-    dialog.querySelector('.confirm button')?.focus();
   }
 
   const idTyped = (e) => slugify(e.currentTarget.value);
@@ -354,7 +353,6 @@
               pane="list"
               {live}
               {file}
-              {dialog}
               {narrow}
               openDetail={() => (detailOpen = true)}
               bind:propAt
@@ -424,7 +422,6 @@
               pane="detail"
               {live}
               {file}
-              {dialog}
               {narrow}
               openDetail={() => (detailOpen = true)}
               bind:propAt
@@ -441,11 +438,11 @@
             <header class="sources-dialog__detail-head">
               <h4 class="sources-dialog__item-title">{itemName(item, schema)}</h4>
               {#if confirming}
-                <span class="confirm">
-                  Delete {itemName(item, schema)}?
-                  <Button onclick={() => (confirming = false)}>Cancel</Button>
-                  <Button variant="danger" icon="trash" onclick={remove}>Delete</Button>
-                </span>
+                <ConfirmRow
+                  message={`Delete ${itemName(item, schema)}?`}
+                  oncancel={() => (confirming = false)}
+                  onconfirm={remove}
+                />
               {:else}
                 <Button variant="danger" icon="trash" onclick={askDelete}>Delete</Button>
               {/if}
@@ -506,7 +503,6 @@
     @include heading-caps;
   }
 
-  // the count and its (i): the row spaces them (8px), not a margin on the (i)
   .sources-dialog__count {
     display: inline-flex;
     align-items: center;
@@ -577,9 +573,6 @@
     }
   }
 
-  // the item's inline form: its fields keep the detail's two columns, so a
-  // pair of half-width properties sits side by side
-  // the Properties tab's inline form keeps the detail's stack
   .sources-dialog__detail > :global(.form) {
     display: contents;
   }

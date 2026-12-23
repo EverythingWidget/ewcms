@@ -1,6 +1,7 @@
 <script>
   import { plural } from '../../lib/format.js';
   import Button from '../controls/Button.svelte';
+  import ConfirmRow from '../controls/ConfirmRow.svelte';
   import BusyIndicator from '../shell/BusyIndicator.svelte';
   import Field from '../fields/Field.svelte';
   import Form from '../fields/Form.svelte';
@@ -378,10 +379,8 @@
     }
   }
 
-  async function askDelete() {
+  function askDelete() {
     confirming = true;
-    await tick();
-    dialog.querySelector('.confirm button')?.focus();
   }
 
   function use() {
@@ -611,13 +610,13 @@
 
           {#if !uses.length}
             {#if confirming}
-              <div class="confirm media-dialog__confirm">
-                Delete {imageLabel(key)}{info.storage === 'R2' ? ' and all its sizes from R2' : ''}?
-                <Button onclick={() => (confirming = false)}>Cancel</Button>
-                <Button variant="danger" icon="trash" disabled={busy || imageBusy} onclick={remove}>
-                  Delete
-                </Button>
-              </div>
+              <ConfirmRow
+                class="media-dialog__confirm"
+                message={`Delete ${imageLabel(key)}${info.storage === 'R2' ? ' and all its sizes from R2' : ''}?`}
+                disabled={busy || imageBusy}
+                oncancel={() => (confirming = false)}
+                onconfirm={remove}
+              />
             {:else}
               <div class="row">
                 <Button
@@ -856,7 +855,7 @@
     background: var(--c-surface);
   }
 
-  .media-dialog__confirm {
+  .media-dialog__detail :global(.media-dialog__confirm) {
     flex-wrap: wrap;
   }
 </style>

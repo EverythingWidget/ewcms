@@ -2,7 +2,7 @@
   import Input from '../controls/Input.svelte';
   import { plural } from '../../lib/format.js';
   import Button from '../controls/Button.svelte';
-  import { tick } from 'svelte';
+  import ConfirmRow from '../controls/ConfirmRow.svelte';
   import Field from '../fields/Field.svelte';
   import InfoHelp from '../controls/InfoHelp.svelte';
   import ListItem from '../controls/ListItem.svelte';
@@ -27,7 +27,6 @@
     pane,
     live,
     file,
-    dialog,
     narrow,
     openDetail,
     propAt = $bindable(),
@@ -82,11 +81,9 @@
     propAt = Math.max(0, Math.min(at, props.length - 2));
     confirmingProp = false;
   }
-  async function askRemove() {
+  function askRemove() {
     if (!propUses) return removeProperty();
     confirmingProp = true;
-    await tick();
-    dialog.querySelector('.confirm button')?.focus();
   }
   const setProp = (key, value) =>
     live.store.set(schemaFile(sid), `/properties/${propIndex}/${key}`, value, {
@@ -194,12 +191,12 @@
       <header class="source-properties__detail-head">
         <h4 class="source-properties__item-title">{prop.label || prop.key}</h4>
         {#if confirmingProp}
-          <span class="confirm">
-            {plural(propUses, 'item')}
-            {propUses === 1 ? 'has' : 'have'} a {prop.label || prop.key}. Remove it and its values?
-            <Button onclick={() => (confirmingProp = false)}>Cancel</Button>
-            <Button variant="danger" icon="trash" onclick={removeProperty}>Remove</Button>
-          </span>
+          <ConfirmRow
+            message={`${plural(propUses, 'item')} ${propUses === 1 ? 'has' : 'have'} a ${prop.label || prop.key}. Remove it and its values?`}
+            confirmLabel="Remove"
+            oncancel={() => (confirmingProp = false)}
+            onconfirm={removeProperty}
+          />
         {:else}
           <Button
             variant="danger"

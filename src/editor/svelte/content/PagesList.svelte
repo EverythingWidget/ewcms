@@ -1,6 +1,6 @@
 <script>
-  import { tick } from 'svelte';
   import Button from '../controls/Button.svelte';
+  import ConfirmRow from '../controls/ConfirmRow.svelte';
   import PageCard from './PageCard.svelte';
   import AreaHead from '../shell/AreaHead.svelte';
   import Field from '../fields/Field.svelte';
@@ -122,11 +122,9 @@
     (card.template || linksTo(files, card.id, pageFileOf(card.id)) > 0);
   const others = (card) =>
     linksTo(files, card.id, pageFileOf(card.id)) - linksTo({ [HEADER]: files[HEADER] }, card.id);
-  async function ask(card) {
+  function ask(card) {
     asking = card.id;
     redirectTo = GONE;
-    await tick();
-    root?.querySelector('.pages-list__ask .pages-list__ask-btns > :first-child')?.focus();
   }
   const redirectOptions = (card) => [
     ...ui.pages
@@ -326,64 +324,46 @@
     {#if asking === r.id}
       {@const heavy = heavyOf(r)}
       {@const links = heavy ? others(r) : 0}
-      {#if heavy}
-        <div
-          class="pages-list__ask pages-list__ask--page"
-          role="alertdialog"
-          tabindex="-1"
-          aria-label="Delete {r.title}?"
-          onkeydown={askKey}
-        >
-          <div class="pages-list__q">
-            <p>Delete {r.title}?</p>
-            <span
-              >{[
-                r.template && 'Its item pages',
-                r.linked && 'In the menu',
-                links && `${plural(links, 'link')} to it`,
-              ]
-                .filter(Boolean)
-                .join(' · ')}</span
-            >
-          </div>
-          <Field
-            label="Visitors and links to it go to"
-            type="select"
-            options={redirectOptions(r)}
-            value={redirectTo}
-            onvalue={(v) => (redirectTo = v)}
-          />
-          <Hint flush>
-            {redirectTo === GONE
-              ? r.template
-                ? 'No redirect: its URLs show the 404 page; links to them stay.'
-                : 'No redirect: its URL shows the 404 page; its menu item goes, links to it stay.'
-              : `A redirect (Site settings › Redirects) sends ${r.path} there; links to it are updated.`}
-          </Hint>
-          <span class="pages-list__ask-btns">
-            <Button onclick={() => (asking = '')}>Cancel</Button>
-            <Button variant="danger" icon="trash" disabled={busy} onclick={() => remove(r, true)}>
-              Delete
-            </Button>
-          </span>
+      {#snippet heavyBody()}
+        <div class="pages-list__q">
+          <p>Delete {r.title}?</p>
+          <span
+            >{[
+              r.template && 'Its item pages',
+              r.linked && 'In the menu',
+              links && `${plural(links, 'link')} to it`,
+            ]
+              .filter(Boolean)
+              .join(' · ')}</span
+          >
         </div>
-      {:else}
-        <div
-          class="pages-list__ask"
-          role="alertdialog"
-          tabindex="-1"
-          aria-label="Delete {r.title}?"
-          onkeydown={askKey}
-        >
-          <span class="pages-list__ask-q">Delete {r.title}?</span>
-          <span class="pages-list__ask-btns">
-            <Button onclick={() => (asking = '')}>Cancel</Button>
-            <Button variant="danger" icon="trash" disabled={busy} onclick={() => remove(r, false)}>
-              Delete
-            </Button>
-          </span>
-        </div>
-      {/if}
+        <Field
+          label="Visitors and links to it go to"
+          type="select"
+          options={redirectOptions(r)}
+          value={redirectTo}
+          onvalue={(v) => (redirectTo = v)}
+        />
+        <Hint flush>
+          {redirectTo === GONE
+            ? r.template
+              ? 'No redirect: its URLs show the 404 page; links to them stay.'
+              : 'No redirect: its URL shows the 404 page; its menu item goes, links to it stay.'
+            : `A redirect (Site settings › Redirects) sends ${r.path} there; links to it are updated.`}
+        </Hint>
+      {/snippet}
+      <ConfirmRow
+        class={['pages-list__ask', heavy && 'pages-list__ask--page']}
+        role="alertdialog"
+        tabindex="-1"
+        aria-label="Delete {r.title}?"
+        onkeydown={askKey}
+        message={heavy ? '' : `Delete ${r.title}?`}
+        body={heavy ? heavyBody : undefined}
+        disabled={busy}
+        oncancel={() => (asking = '')}
+        onconfirm={() => remove(r, heavy)}
+      />
     {/if}
   </PageCard>
   </li>
@@ -509,12 +489,7 @@
     text-align: center;
   }
 
-  .pages-list__ask-btns {
-    @include row(var(--space-2));
-    flex: none;
-  }
-
-  .pages-list__ask {
+  .pages-list :global(.pages-list__ask) {
     @include row(var(--space-3));
     position: absolute;
     inset: 0;
@@ -523,15 +498,15 @@
     border-radius: inherit;
     background: var(--c-page-card);
     box-shadow: inset 0 0 0 1px var(--c-danger);
+
+    :global(.confirm-row__message) {
+      @include ellipsis;
+      flex: 1;
+      min-width: 0;
+    }
   }
 
-  .pages-list__ask-q {
-    @include ellipsis;
-    flex: 1;
-    min-width: 0;
-  }
-
-  .pages-list__ask--page {
+  .pages-list :global(.pages-list__ask--page) {
     @include stack(var(--space-3));
     bottom: auto;
     padding: var(--space-2);
@@ -541,7 +516,7 @@
       inset 0 0 0 1px var(--c-danger),
       0 16px 40px -12px var(--c-scrim);
 
-    .pages-list__ask-btns {
+    :global(.confirm-row__actions) {
       justify-self: start;
     }
   }

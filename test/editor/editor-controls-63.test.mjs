@@ -81,7 +81,7 @@ for (const [title, sel] of [
     flushSync();
     const ask = list.target.querySelector(sel);
     assert.ok(ask, 'the confirm is open');
-    const btns = labels(ask.querySelector('.pages-list__ask-btns'));
+    const btns = labels(ask.querySelector('.confirm-row__actions'));
     assert.deepEqual(btns, ['Cancel', 'Delete']);
     assert.equal(focused(), 'Cancel');
     list.done();
