@@ -1,3 +1,4 @@
+import { tick } from 'svelte';
 import { SLACK, dropTarget } from '../../overlay/drag-target.js';
 
 const EDGE = 32;
@@ -111,6 +112,17 @@ export function listDrag(opts) {
     opts.ondrop(d);
   }
 
+  async function nudge(e, j) {
+    if (!e.altKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const to = j + (e.key === 'ArrowUp' ? -1 : 1);
+    if (to < 0 || to >= opts.count()) return;
+    opts.onmove(j, to);
+    await tick();
+    opts.focus?.(to);
+  }
+
   $effect(() => () => drag && stop());
 
   return {
@@ -118,6 +130,7 @@ export function listDrag(opts) {
       return drag;
     },
     grab,
+    nudge,
     dropAt: (j, at = 0) =>
       drag?.moving && drag.over?.at === at && drag.over.line.j === j
         ? `is-drop-${drag.over.line.side}`

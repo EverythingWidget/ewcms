@@ -1,5 +1,4 @@
 <script>
-  import { tick } from 'svelte';
   import Button from '../controls/Button.svelte';
   import Field from './Field.svelte';
   import { listDrag, itemsOf } from '../controls/list-drag.svelte.js';
@@ -23,6 +22,9 @@
     lists: () => [itemsOf(list, '[data-list-field-item]')],
     shape: () => String(items.length),
     ondrop: (d) => onmove(d.j, d.over.to),
+    count: () => items.length,
+    onmove: (from, to) => onmove(from, to),
+    focus: (to) => list.querySelector(`:scope > [data-list-field-item="${to}"] .list-field__grip`)?.focus(),
     scroller: () => list,
     grabbing: true,
   });
@@ -30,22 +32,13 @@
   const grab = (e, j) => ld.grab(e, { j });
   const dropAt = (j) => ld.dropAt(j);
 
-  async function nudge(e, j) {
-    if (!e.altKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
-    e.preventDefault();
-    e.stopPropagation();
-    const to = j + (e.key === 'ArrowUp' ? -1 : 1);
-    if (to < 0 || to >= items.length) return;
-    onmove(j, to);
-    await tick();
-    list.querySelector(`:scope > [data-list-field-item="${to}"] .list-field__grip`)?.focus();
-  }
+  const nudge = (e, j) => ld.nudge(e, j);
 </script>
 
 <div class={['list-field', cards && 'list-field--cards']} role="group" aria-label={ariaLabel || label || undefined}>
   <Field {label} bare={!label}>
     <div class="list-field__list" bind:this={list}>
-      {#each items as it, i (i)}
+      {#each items as it, i (it?.id ?? i)}
         <!-- svelte-ignore a11y_no_static_element_interactions -->
         <div
           class={['list-field__item', drag?.j === i && drag.moving && 'is-lifted', dropAt(i)]}

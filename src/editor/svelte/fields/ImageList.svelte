@@ -1,5 +1,4 @@
 <script>
-  import { tick } from 'svelte';
   import Button from '../controls/Button.svelte';
   import Field from './Field.svelte';
   import { listDrag, itemsOf } from '../controls/list-drag.svelte.js';
@@ -12,6 +11,9 @@
     lists: () => [itemsOf(list, '[data-image-card]')],
     shape: () => String(items.length),
     ondrop: (d) => onmove(d.j, d.over.to),
+    count: () => items.length,
+    onmove: (from, to) => onmove(from, to),
+    focus: (to) => list.querySelector(`[data-image-card="${to}"] .field__image-thumb`)?.focus(),
     scroller: () => list,
     grabbing: true,
     swallowClick: true,
@@ -20,21 +22,13 @@
   const grab = (e, j) => ld.grab(e, { j });
   const dropAt = (j) => ld.dropAt(j);
 
-  async function nudge(e, j) {
-    if (!e.altKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
-    e.preventDefault();
-    const to = j + (e.key === 'ArrowUp' ? -1 : 1);
-    if (to < 0 || to >= items.length) return;
-    onmove(j, to);
-    await tick();
-    list.querySelector(`[data-image-card="${to}"] .field__image-thumb`)?.focus();
-  }
+  const nudge = (e, j) => ld.nudge(e, j);
 </script>
 
 <div class="image-list" role="group" aria-labelledby="{uid}-label">
   <Field {label} labelId="{uid}-label">
     <div class="image-list__list" bind:this={list}>
-      {#each items as fields, i (i)}
+      {#each items as fields, i (fields?.id ?? i)}
         <!-- svelte-ignore a11y_no_static_element_interactions -->
         <div
           class={['image-list__card', drag?.j === i && drag.moving && 'is-lifted', dropAt(i)]}

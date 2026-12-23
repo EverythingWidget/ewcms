@@ -345,7 +345,7 @@
 {#snippet socialList()}
   {#if socialLinks.length}
     <ul class="header-part__social">
-      {#each socialLinks as s, i (i)}
+      {#each socialLinks as s, i (s?.id ?? i)}
         <li>{s?.label ?? s?.url}</li>
       {/each}
     </ul>
@@ -370,7 +370,7 @@
   >
   <div class="header-part__tree">
     <ul class="header-part__list">
-      {#each listOf() as it, i (i)}
+      {#each listOf() as it, i (it.id ?? i)}
         <li
           class={['header-part__node', lifted([i]) && 'is-lifted', dropOf([i])]}
           style:translate={lifted([i]) ? `0 ${drag.dy}px` : null}
@@ -378,7 +378,7 @@
           {@render card(it, [i])}
           {#if it.children?.length}
             <ul class="header-part__list header-part__kids">
-              {#each it.children as c, j (j)}
+              {#each it.children as c, j (c.id ?? j)}
                 <li
                   class={['header-part__node', j === it.children.length - 1 && 'is-last']}
                   style:translate={lifted([i, j]) ? `0 ${drag.dy}px` : null}
