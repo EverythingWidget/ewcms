@@ -1,7 +1,7 @@
 import { parseVideo } from '../embed/parse.js';
 import { embedPreset } from '../embed/preset.js';
 
-export const video = embedPreset({
+const video = embedPreset({
   type: 'video',
   label: 'Video',
   icon: 'play',

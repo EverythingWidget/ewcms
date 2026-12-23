@@ -1,8 +1,8 @@
-export const IMMUTABLE_ASSET_PATHS = ['/assets/*', '/fonts/*', '/media/*'];
+const IMMUTABLE_ASSET_PATHS = ['/assets/*', '/fonts/*', '/media/*'];
 
-export const IMMUTABLE_CACHE = 'public, max-age=31536000, immutable';
+const IMMUTABLE_CACHE = 'public, max-age=31536000, immutable';
 
-export const SECURITY_HEADERS = {
+const SECURITY_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
   'X-Frame-Options': 'SAMEORIGIN',

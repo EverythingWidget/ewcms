@@ -1,6 +1,6 @@
 export const MAX_HEADER_ROWS = 30;
-export const DEFAULT_HEADER_ROWS = 8;
-export const DEFAULT_HEADER_ROWS_PHONE = 11;
+const DEFAULT_HEADER_ROWS = 8;
+const DEFAULT_HEADER_ROWS_PHONE = 11;
 export const HEADER_ROW_KEYS = ['rows', 'rowsPhone'];
 const PHONE = '(width <= 760px)';
 

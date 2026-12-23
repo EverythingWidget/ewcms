@@ -12,8 +12,8 @@ export function containedOf(theme) {
   return Number.isInteger(n) && n >= CONTAINED_MIN && n <= COLS ? n : CONTAINED;
 }
 
-export const MAX_WIDTH_MIN = 600;
-export const MAX_WIDTH_MAX = 4000;
+const MAX_WIDTH_MIN = 600;
+const MAX_WIDTH_MAX = 4000;
 export const isMaxWidth = (v) => Number.isInteger(v) && v >= MAX_WIDTH_MIN && v <= MAX_WIDTH_MAX;
 
 export const containedWidth = (vw, n = CONTAINED, maxWidth) =>
@@ -23,8 +23,8 @@ export const gridRowPx = (vw, n = CONTAINED, phone = false) =>
   phone ? (vw - 2 * padAt(vw)) / MCOLS : containedWidth(vw, n) / COLS;
 
 export const BUTTON_SURFACES = ['glass', 'flat'];
-export const GLASS_BACKDROP = 'blur(22px) saturate(180%)';
-export const BUTTON_SHAPE_KEYS = [
+const GLASS_BACKDROP = 'blur(22px) saturate(180%)';
+const BUTTON_SHAPE_KEYS = [
   ['radius', '--btn-radius'],
   ['paddingX', '--btn-pad-x'],
   ['paddingY', '--btn-pad-y'],
@@ -33,16 +33,16 @@ export const BUTTON_SHAPE_KEYS = [
 const isPx = (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0;
 
 export const NAV_ACTIVE_STYLES = ['fill', 'underline'];
-export const NAV_SHAPE_KEYS = [
+const NAV_SHAPE_KEYS = [
   ['radius', '--nav-radius'],
   ['activeRadius', '--nav-active-radius'],
 ];
-export const LIST_DEFAULT_KEYS = [
+const LIST_DEFAULT_KEYS = [
   ['radius', '--item-radius'],
   ['padding', '--item-pad'],
   ['imageRatio', '--item-image-ratio'],
 ];
-export const NAV_UNDERLINE_VARS = [
+const NAV_UNDERLINE_VARS = [
   ['--nav-active-bg', 'transparent'],
   ['--nav-active-color', 'var(--color-text)'],
   ['--nav-active-line', 'underline'],

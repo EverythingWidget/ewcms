@@ -56,7 +56,7 @@ export const CORE_STRINGS = Object.freeze({
   },
 });
 
-export const CORE_STRINGS_BY_LANG = Object.freeze({
+const CORE_STRINGS_BY_LANG = Object.freeze({
   nl: {
     consent: {
       accept: 'Accepteren',
@@ -73,7 +73,7 @@ export const CORE_STRINGS_BY_LANG = Object.freeze({
   },
 });
 
-export function langOf(lang) {
+function langOf(lang) {
   return String(lang || 'en')
     .toLowerCase()
     .split(/[-_]/)[0];

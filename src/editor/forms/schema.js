@@ -14,8 +14,7 @@ import { sizeOf } from '../../render/layout/index.js';
 import widgetLayoutSchema from './widget-layout.form.schema.json';
 
 export const FORM_SCHEMA_SUFFIX = '.form.schema.json';
-export const FORM_SURFACES = Object.freeze(['inline', 'popup', 'dialog']);
-export const FORM_PRIMITIVES = Object.freeze(['heading', 'hint', 'collapsible']);
+const FORM_SURFACES = Object.freeze(['inline', 'popup', 'dialog']);
 
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 

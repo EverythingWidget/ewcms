@@ -163,8 +163,6 @@ export function imageOf(ctx, src) {
   };
 }
 
-export const firstImages = (i) => ({ priority: i === 0, loading: i < 3 ? 'eager' : 'lazy' });
-
 export function altOf(ctx, src) {
   const entry = ctx.images?.[src];
   if (entry?.decorative === true) return '';

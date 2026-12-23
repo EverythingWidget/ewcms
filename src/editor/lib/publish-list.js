@@ -1,4 +1,4 @@
-export const GROUP_LABELS = {
+const GROUP_LABELS = {
   content: 'Content',
   sources: 'Sources',
   templates: 'Templates',

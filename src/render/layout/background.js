@@ -2,7 +2,7 @@ import { esc, html, img, imageOf, mediaUrl, cssString } from '../helpers.js';
 import { isObject, unsafeImageValue } from '../is.js';
 import { PLACES } from './place.js';
 
-export const BG_SIZES = ['cover', 'contain', 'repeat'];
+const BG_SIZES = ['cover', 'contain', 'repeat'];
 export const BACKGROUND_DEFAULTS = { size: 'cover', shade: 50, place: 'center', tile: 25 };
 export const TILE_MIN = 5;
 export const TILE_MAX = 100;
@@ -24,7 +24,7 @@ export function backgroundOf(s) {
   };
 }
 
-export const SECTION_RENDER_ON_CHANGE = Object.freeze(['background.image', 'background.size']);
+const SECTION_RENDER_ON_CHANGE = Object.freeze(['background.image', 'background.size']);
 
 export const sectionRenderKey = (s) => {
   const bg = backgroundOf(s);

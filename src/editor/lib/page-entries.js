@@ -73,7 +73,7 @@ export function templateEntries(files) {
     }));
 }
 
-export function syncedEntries(files) {
+function syncedEntries(files) {
   return Object.keys(files)
     .map((f) => syncedIdOf(f))
     .filter(Boolean)

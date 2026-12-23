@@ -114,7 +114,7 @@ export const ALWAYS_RENDER_ON_CHANGE = Object.freeze(['type', 'source', 'config.
 const valueAt = (widget, key) =>
   key.startsWith('config.') ? widget?.config?.[key.slice(7)] : widget?.[key];
 
-export const renderKeysOf = (widget) => [
+const renderKeysOf = (widget) => [
   ...ALWAYS_RENDER_ON_CHANGE,
   ...(widgetType(widget?.type)?.renderOnChange ?? []),
 ];

@@ -2,15 +2,14 @@ import { WIDGET_TYPES } from '../../widgets/index.js';
 import { placementOf } from '../../render/layout/place.js';
 import { baseOf, COLS, MCOLS } from '../../render/layout/index.js';
 import { shownRows as shownRowsIn } from '../overlay/shown-rows.js';
-import { WIDGET_TABS, GAP_TAB, widgetTabOf } from '../forms/widget-tabs.js';
+import { WIDGET_TABS, widgetTabOf } from '../forms/widget-tabs.js';
 
-export { WIDGET_TABS, GAP_TAB, widgetTabOf };
+export { WIDGET_TABS, widgetTabOf };
 
 export function layoutOptions(type) {
   const def = typeof type === 'string' ? WIDGET_TYPES[type] : type;
   return (def?.config || []).filter((c) => c.tab === 'layout');
 }
-
 
 export function layoutParts(type) {
   const def = typeof type === 'string' ? WIDGET_TYPES[type] : type;

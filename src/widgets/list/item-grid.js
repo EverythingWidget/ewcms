@@ -12,7 +12,7 @@ export const itemWidgets = (tpl) => {
 
 export const ITEM_WIDGETS = '/sections/0/widgets';
 
-export const GRID_STYLE_KEYS = [
+const GRID_STYLE_KEYS = [
   'padding',
   'spacing',
   'imagePlacement',

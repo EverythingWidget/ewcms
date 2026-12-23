@@ -10,7 +10,7 @@ import {
 } from '../index.js';
 import { processAttachments } from '../images.js';
 
-export const MIN_SECONDS = 3;
+const MIN_SECONDS = 3;
 const MAX_FIELDS = 30;
 const MAX_LENGTH = 5000;
 const META_FIELDS = new Set([

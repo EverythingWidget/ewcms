@@ -168,4 +168,3 @@ export function menuItemFormSchema(live, { path, entry, sources }) {
   };
 }
 
-export { HEADER_FORM };

@@ -11,17 +11,17 @@ export const PLACES = [
   ['center bottom', 'Bottom'],
   ['right bottom', 'Bottom right'],
 ];
-export const V_PLACES = [
+const V_PLACES = [
   ['top', 'Top'],
   ['center', 'Middle'],
   ['bottom', 'Bottom'],
 ];
-export const H_PLACES = [
+const H_PLACES = [
   ['left', 'Left'],
   ['center', 'Center'],
   ['right', 'Right'],
 ];
-export const BOXES = ['fit', 'fill'];
+const BOXES = ['fit', 'fill'];
 
 export function placementOf(type) {
   const p = (typeof type === 'string' ? WIDGET_TYPES[type] : type)?.placement;

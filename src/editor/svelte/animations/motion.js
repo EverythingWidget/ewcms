@@ -27,7 +27,7 @@ const START = [
 ];
 const END = ['bottom top', 'bottom center', 'bottom 60%', 'top 40%', 'center center', 'top top'];
 
-export const F = {
+const F = {
   duration: {
     path: ['duration'],
     label: 'Duration (s)',
@@ -234,7 +234,7 @@ export const GROUPS = {
   ],
 };
 
-export const TIMING_KEYS = new Set(TIMING_LIST);
+const TIMING_KEYS = new Set(TIMING_LIST);
 const isTimingPath = (path) => TIMING_KEYS.has(path.at(-1));
 export const isTiming = (def) => isTimingPath(def.paths ? def.paths[0] : def.path);
 

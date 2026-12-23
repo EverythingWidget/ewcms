@@ -1,7 +1,37 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { formFields, formSchemaProblems } from '../../src/editor/forms/schema.js';
-import * as panels from '../../src/editor/forms/panels.js';
+import {
+  addMotionProp,
+  animEditorFormSchema,
+  colorFormSchema,
+  curtainFormSchema,
+  curtainStepsFormSchema,
+  customCodeFormSchema,
+  entranceFadeFormSchema,
+  entrancePageCurtainFormSchema,
+  headerFormSchema,
+  layoutFormSchema,
+  listLeadFormSchema,
+  menuItemFormSchema,
+  motionAddOptions,
+  motionDefaultsFormSchema,
+  motionGroupsFormSchema,
+  newSourceFormSchema,
+  pageSettingsFormSchema,
+  pageSlugFormSchema,
+  pageStyleFormSchema,
+  redirectsFormSchema,
+  scrollBackdropFormSchema,
+  sectionFormSchema,
+  siteSettingsFormSchema,
+  sourcePropertiesFormSchema,
+  templateColsFormSchema,
+  templateWidgetFormSchema,
+  typographyFormSchema,
+  widgetMotionFormSchema,
+  widgetSourceFormSchema,
+} from '../../src/editor/forms/panels.js';
 import { createStore } from '../../src/editor/store.js';
 import { createLive } from '../../src/editor/svelte/state/live.svelte.js';
 import {
@@ -35,44 +65,38 @@ function pointersOf(schema) {
 }
 
 test('#371: panels barrel still exports every form builder', () => {
-  for (const name of [
-    'headerFormSchema',
-    'menuItemFormSchema',
-    'sectionFormSchema',
-    'pageSettingsFormSchema',
-    'pageSlugFormSchema',
-    'pageStyleFormSchema',
-    'scrollBackdropFormSchema',
-    'layoutFormSchema',
-    'typographyFormSchema',
-    'colorFormSchema',
-    'siteSettingsFormSchema',
-    'redirectsFormSchema',
-    'customCodeFormSchema',
-    'templateColsFormSchema',
-    'templateWidgetFormSchema',
-    'widgetSourceFormSchema',
-    'listLeadFormSchema',
-    'sourcePropertiesFormSchema',
-    'newSourceFormSchema',
-    'widgetMotionFormSchema',
-    'animEditorFormSchema',
-    'curtainFormSchema',
-    'curtainStepsFormSchema',
-    'entranceFadeFormSchema',
-    'motionDefaultsFormSchema',
-    'entrancePageCurtainFormSchema',
-    'motionGroupsFormSchema',
-    'addMotionProp',
-    'motionAddOptions',
-    'HEADER_FORM',
-    'SECTION_FORM',
+  for (const builder of [
+    headerFormSchema,
+    menuItemFormSchema,
+    sectionFormSchema,
+    pageSettingsFormSchema,
+    pageSlugFormSchema,
+    pageStyleFormSchema,
+    scrollBackdropFormSchema,
+    layoutFormSchema,
+    typographyFormSchema,
+    colorFormSchema,
+    siteSettingsFormSchema,
+    redirectsFormSchema,
+    customCodeFormSchema,
+    templateColsFormSchema,
+    templateWidgetFormSchema,
+    widgetSourceFormSchema,
+    listLeadFormSchema,
+    sourcePropertiesFormSchema,
+    newSourceFormSchema,
+    widgetMotionFormSchema,
+    animEditorFormSchema,
+    curtainFormSchema,
+    curtainStepsFormSchema,
+    entranceFadeFormSchema,
+    motionDefaultsFormSchema,
+    entrancePageCurtainFormSchema,
+    motionGroupsFormSchema,
+    addMotionProp,
+    motionAddOptions,
   ])
-    assert.equal(
-      typeof panels[name] === 'function' || typeof panels[name] === 'object',
-      true,
-      name,
-    );
+    assert.equal(typeof builder, 'function');
 });
 
 test('#371: remaining static list and match fields live in JSON schemas', () => {
@@ -116,7 +140,7 @@ test('#371: header, section, and page forms keep tabs, visibility, and field bin
     [HEADER]: { rows: 3, phoneToggle: { mode: 'icon' } },
     [LANG_SITE]: { name: 'North Studio' },
   });
-  const headerStyle = panels.headerFormSchema(live, { tab: 'style' });
+  const headerStyle = headerFormSchema(live, { tab: 'style' });
   assert.equal(
     headerStyle.fields.some((f) => f.pointer === '/borderColor'),
     false,
@@ -126,12 +150,10 @@ test('#371: header, section, and page forms keep tabs, visibility, and field bin
   assert.equal(rows.ptr, '/header/rows');
   live.store.set(THEME, '/header/border', 'thin', { source: 'panel' });
   assert.equal(
-    panels
-      .headerFormSchema(live, { tab: 'style' })
-      .fields.some((f) => f.pointer === '/borderColor'),
+    headerFormSchema(live, { tab: 'style' }).fields.some((f) => f.pointer === '/borderColor'),
     true,
   );
-  const elements = panels.headerFormSchema(live, { tab: 'elements' });
+  const elements = headerFormSchema(live, { tab: 'elements' });
   assert.equal(
     formFields(elements).some((f) => f.pointer === '/phoneToggle/icon'),
     true,
@@ -140,7 +162,7 @@ test('#371: header, section, and page forms keep tabs, visibility, and field bin
   assert.equal(name.file, LANG_SITE);
   assert.equal(name.ptr, '/name');
 
-  const section = panels.sectionFormSchema(live, {
+  const section = sectionFormSchema(live, {
     file: PAGE,
     at: 0,
     id: 'sec-form',
@@ -160,18 +182,21 @@ test('#371: header, section, and page forms keep tabs, visibility, and field bin
   assert.equal(layoutName.ptr, '/sections/0/name');
   live.store.set(PAGE, '/sections/0/height', 'auto', { source: 'panel' });
   assert.equal(
-    panels
-      .sectionFormSchema(live, { file: PAGE, at: 0, id: 'sec-form', title: 'Section 1' })
-      .tabs[0].fields.some((f) => f.pointer === '/rows/min'),
+    sectionFormSchema(live, {
+      file: PAGE,
+      at: 0,
+      id: 'sec-form',
+      title: 'Section 1',
+    }).tabs[0].fields.some((f) => f.pointer === '/rows/min'),
     false,
   );
 
-  const settings = panels.pageSettingsFormSchema(PAGE, live);
+  const settings = pageSettingsFormSchema(PAGE, live);
   assert.equal(settings.save, PAGE);
   assert.ok(settings.fields.some((f) => f.pointer === '/meta/title'));
   assert.deepEqual(formSchemaProblems(settings), []);
-  assert.equal(panels.pageStyleFormSchema(PAGE).save, PAGE);
-  const slug = panels.pageSlugFormSchema(PAGE, { ownPage: true, hint: 'Own page' });
+  assert.equal(pageStyleFormSchema(PAGE).save, PAGE);
+  const slug = pageSlugFormSchema(PAGE, { ownPage: true, hint: 'Own page' });
   assert.equal(slug.fields[0].ptr, '/ownPage');
   assert.equal(slug.fields[0].value, true);
 });
@@ -189,7 +214,7 @@ test('#371: site, menu, source, and theme forms keep visibility, options, and bi
       properties: [{ key: 'title', label: 'Title', type: 'text' }],
     },
   });
-  const site = panels.siteSettingsFormSchema(live);
+  const site = siteSettingsFormSchema(live);
   const cookies = site.tabs.find((t) => t.fields.some((f) => f.pointer === '/cookieBanner'));
   const bannerText = cookies.fields.find((f) => f.pointer === '/cookieBannerText');
   assert.equal(bannerText.disabled, true);
@@ -200,9 +225,9 @@ test('#371: site, menu, source, and theme forms keep visibility, options, and bi
   );
   live.store.set(SITE, '/cookieBanner', true, { source: 'panel' });
   live.store.set(SITE, '/cookieBannerStyle', 'pill', { source: 'panel' });
-  const cookiesOn = panels
-    .siteSettingsFormSchema(live)
-    .tabs.find((t) => t.fields.some((f) => f.pointer === '/cookieBanner'));
+  const cookiesOn = siteSettingsFormSchema(live).tabs.find((t) =>
+    t.fields.some((f) => f.pointer === '/cookieBanner'),
+  );
   assert.equal(cookiesOn.fields.find((f) => f.pointer === '/cookieBannerText').disabled, false);
   assert.equal(
     cookiesOn.fields.some((f) => f.pointer === '/cookieBannerSide'),
@@ -210,14 +235,14 @@ test('#371: site, menu, source, and theme forms keep visibility, options, and bi
   );
 
   const entry = live.get(HEADER, '/menu/0');
-  const menu = panels.menuItemFormSchema(live, { path: [0], entry, sources: ['people'] });
+  const menu = menuItemFormSchema(live, { path: [0], entry, sources: ['people'] });
   assert.equal(
     menu.fields.some((f) => f.pointer === '/all'),
     true,
   );
   assert.equal(menu.fields.find((f) => f.pointer === '/label').ptr, '/labels/mn-abou');
   assert.equal(menu.fields.find((f) => f.pointer === '/items').file, HEADER);
-  const leaf = panels.menuItemFormSchema(live, {
+  const leaf = menuItemFormSchema(live, {
     path: [0],
     entry: { id: 'mn-leaf', href: '/x/' },
     sources: ['people'],
@@ -227,7 +252,7 @@ test('#371: site, menu, source, and theme forms keep visibility, options, and bi
     false,
   );
 
-  const redirects = panels.redirectsFormSchema(live, {
+  const redirects = redirectsFormSchema(live, {
     toOf: (r) => r.to,
     toOptions: () => [['https://ex.com', 'External URL']],
   });
@@ -244,7 +269,7 @@ test('#371: site, menu, source, and theme forms keep visibility, options, and bi
   );
   assert.equal(item.find((f) => f.pointer === '/redirects/0/status').value, 302);
 
-  const source = panels.widgetSourceFormSchema({
+  const source = widgetSourceFormSchema({
     file: PAGE,
     base: '/sections/0/widgets/0',
     mode: 'url',
@@ -261,7 +286,7 @@ test('#371: site, menu, source, and theme forms keep visibility, options, and bi
     source.fields.some((f) => f.type === 'hint' && f.text === 'A page per item'),
     true,
   );
-  const hiddenMain = panels.widgetSourceFormSchema({
+  const hiddenMain = widgetSourceFormSchema({
     file: PAGE,
     base: '/sections/0/widgets/0',
     mode: 'none',
@@ -274,7 +299,7 @@ test('#371: site, menu, source, and theme forms keep visibility, options, and bi
     false,
   );
 
-  const lead = panels.listLeadFormSchema(
+  const lead = listLeadFormSchema(
     PAGE,
     '/sections/0/widgets/0',
     'cards',
@@ -286,16 +311,16 @@ test('#371: site, menu, source, and theme forms keep visibility, options, and bi
   assert.equal(showOnly.right.disabled, true);
   assert.equal(showOnly.left.write, 'list-show-only-property');
 
-  const props = panels.sourcePropertiesFormSchema('people', 0, {
+  const props = sourcePropertiesFormSchema('people', 0, {
     key: 'title',
     label: 'Title',
     type: 'text',
   });
   assert.equal(props.fields.find((f) => f.pointer === '/type').value, 'text');
   assert.match(props.fields.find((f) => f.type === 'hint').text, /Key title/);
-  assert.equal(panels.newSourceFormSchema().save, 'new-source.json');
+  assert.equal(newSourceFormSchema().save, 'new-source.json');
 
-  const layout = panels.layoutFormSchema(live);
+  const layout = layoutFormSchema(live);
   assert.equal(layout.fields.find((f) => f.pointer === '/layout/containedCols').value, 80);
   const look = {
     fontOptions: [['Inter', 'Inter']],
@@ -306,16 +331,14 @@ test('#371: site, menu, source, and theme forms keep visibility, options, and bi
     typeReset: () => ({ on: false, label: 'Use the theme’s', title: 'Use the theme’s', run() {} }),
     clear() {},
   };
-  const type = panels.typographyFormSchema(live, look);
+  const type = typographyFormSchema(live, look);
   const display = type.fields.find((f) => f.pointer === '/typography/fonts/display');
   assert.equal(display.file, THEME);
   assert.equal(display.ptr, '/typography/fonts/display');
   assert.deepEqual(display.options, [['Inter', 'Inter']]);
-  assert.deepEqual(panels.colorFormSchema().fields, [{ slot: 'colorElement' }]);
+  assert.deepEqual(colorFormSchema().fields, [{ slot: 'colorElement' }]);
   assert.deepEqual(
-    formSchemaProblems(
-      panels.customCodeFormSchema('headEnd', { html: '', needsConsent: false }, 'Head'),
-    ),
+    formSchemaProblems(customCodeFormSchema('headEnd', { html: '', needsConsent: false }, 'Head')),
     [],
   );
 });
@@ -349,7 +372,7 @@ test('#371: backdrop, template, and motion forms keep visibility and bindings', 
       transitions: { page: { curtain: { total: 1.1, ease: 'expo.inOut' } } },
     },
   });
-  const fade = panels.scrollBackdropFormSchema(live, PAGE);
+  const fade = scrollBackdropFormSchema(live, PAGE);
   assert.equal(
     fade.fields.some((f) => f.pointer === '/backdrop/through'),
     true,
@@ -363,7 +386,7 @@ test('#371: backdrop, template, and motion forms keep visibility and bindings', 
   assert.equal(image.items[0][0].ptr, '/backdrop/images/0');
   assert.equal(image.items[0][0].type, 'image');
   live.store.set(PAGE, '/backdrop/images', [], { source: 'panel' });
-  const empty = panels.scrollBackdropFormSchema(live, PAGE);
+  const empty = scrollBackdropFormSchema(live, PAGE);
   assert.equal(
     empty.fields.some((f) => f.pointer === '/backdrop/effect'),
     false,
@@ -373,9 +396,9 @@ test('#371: backdrop, template, and motion forms keep visibility and bindings', 
     true,
   );
 
-  const cols = panels.templateColsFormSchema('templates/card.json', 3);
+  const cols = templateColsFormSchema('templates/card.json', 3);
   assert.equal(cols.fields[0].value, '3');
-  const role = panels.templateWidgetFormSchema('templates/card.json', '/sections/0/widgets/0', {
+  const role = templateWidgetFormSchema('templates/card.json', '/sections/0/widgets/0', {
     role: 'title',
   });
   assert.equal(
@@ -383,7 +406,7 @@ test('#371: backdrop, template, and motion forms keep visibility and bindings', 
     false,
   );
   assert.equal(role.fields.find((f) => f.pointer === '/role').value, 'title');
-  const joined = panels.templateWidgetFormSchema(
+  const joined = templateWidgetFormSchema(
     'templates/card.json',
     '/sections/0/widgets/0',
     { role: '' },
@@ -394,17 +417,15 @@ test('#371: backdrop, template, and motion forms keep visibility and bindings', 
     true,
   );
 
-  const motion = panels.widgetMotionFormSchema(PAGE, '/sections/0/widgets/0/motion', 'fade-up', [
+  const motion = widgetMotionFormSchema(PAGE, '/sections/0/widgets/0/motion', 'fade-up', [
     ['fade-up', 'fade-up'],
   ]);
   assert.equal(motion.fields[0].ptr, '/sections/0/widgets/0/motion');
   assert.equal(motion.fields[0].value, 'fade-up');
-  const anim = panels.animEditorFormSchema(ANIMATIONS, '/targets/wdg', 'fade-up', [
-    ['fade-up', 'Fade'],
-  ]);
+  const anim = animEditorFormSchema(ANIMATIONS, '/targets/wdg', 'fade-up', [['fade-up', 'Fade']]);
   assert.equal(anim.fields[0].ptr, '/targets/wdg/animation');
 
-  const curtain = panels.curtainFormSchema(ANIMATIONS, CURTAIN, { total: 1.1, ease: 'expo.inOut' });
+  const curtain = curtainFormSchema(ANIMATIONS, CURTAIN, { total: 1.1, ease: 'expo.inOut' });
   assert.deepEqual(
     curtain.fields.map((f) => f.slot || f.pointer),
     ['/total', 'timeline', '/ease'],
@@ -412,22 +433,21 @@ test('#371: backdrop, template, and motion forms keep visibility and bindings', 
   assert.equal(curtain.fields[0].value, 1.1);
   assert.equal(curtain.fields[2].ptr, CURTAIN + '/ease');
   const edit = curtainEdits(live.store, ANIMATIONS, CURTAIN);
-  const steps = panels.curtainStepsFormSchema(ANIMATIONS, CURTAIN, edit, {
+  const steps = curtainStepsFormSchema(ANIMATIONS, CURTAIN, edit, {
     individual: false,
     shared: 'expo.inOut',
   });
   assert.ok(steps.fields.some((f) => f.pointer === '/in/ease' && f.hint));
 
-  assert.equal(panels.entranceFadeFormSchema().id, 'entrance-fade');
-  const defaults = panels.motionDefaultsFormSchema();
+  assert.equal(entranceFadeFormSchema().id, 'entrance-fade');
+  const defaults = motionDefaultsFormSchema();
   assert.equal(defaults.fields.find((f) => f.pointer === '/defaults/ease').type, 'text');
   assert.equal(
-    panels.motionDefaultsFormSchema({ gsap: {} }).fields.find((f) => f.pointer === '/defaults/ease')
-      .type,
+    motionDefaultsFormSchema({ gsap: {} }).fields.find((f) => f.pointer === '/defaults/ease').type,
     'ease',
   );
 
-  const pageCurtain = panels.entrancePageCurtainFormSchema(
+  const pageCurtain = entrancePageCurtainFormSchema(
     live,
     { title: 'Hello', curtainEdit: PAGE + '#/curtain' },
     { file: PAGE, ptr: '/transition' },
@@ -439,14 +459,12 @@ test('#371: backdrop, template, and motion forms keep visibility and bindings', 
   );
   live.store.set(PAGE, '/curtain', '', { source: 'panel' });
   assert.equal(
-    panels
-      .entrancePageCurtainFormSchema(
-        live,
-        { title: 'Hello', curtainEdit: PAGE + '#/curtain' },
-        { file: PAGE, ptr: '/transition' },
-        { file: PAGE, ptr: '/curtain' },
-      )
-      .fields.some((f) => f.pointer === '/curtain'),
+    entrancePageCurtainFormSchema(
+      live,
+      { title: 'Hello', curtainEdit: PAGE + '#/curtain' },
+      { file: PAGE, ptr: '/transition' },
+      { file: PAGE, ptr: '/curtain' },
+    ).fields.some((f) => f.pointer === '/curtain'),
     false,
   );
 
@@ -455,7 +473,7 @@ test('#371: backdrop, template, and motion forms keep visibility and bindings', 
     targets: {},
   };
   const m = animationModel(cfg, 'fade-up');
-  const groups = panels.motionGroupsFormSchema(live, {
+  const groups = motionGroupsFormSchema(live, {
     file: ANIMATIONS,
     ptr: '/animations/fade-up',
     m,
@@ -467,5 +485,5 @@ test('#371: backdrop, template, and motion forms keep visibility and bindings', 
     pointersOf(groups).includes('/duration') ||
       formFields(groups).some((f) => f.label === 'Duration (s)'),
   );
-  assert.ok(Array.isArray(panels.motionAddOptions(m, 'from')));
+  assert.ok(Array.isArray(motionAddOptions(m, 'from')));
 });

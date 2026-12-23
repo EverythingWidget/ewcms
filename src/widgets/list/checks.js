@@ -73,7 +73,7 @@ export function listChecks(content, widget, problem, deep = null, from = null) {
   enlargeChecks(content, widget, problem);
 }
 
-export const ENLARGE_BACKGROUNDS = ['dark', 'light'];
+const ENLARGE_BACKGROUNDS = ['dark', 'light'];
 
 export function enlargeProblem(config, at = 'config') {
   const v = isObject(config) ? config.enlarge : undefined;
@@ -96,7 +96,7 @@ export function enlargeBackgroundProblem(config, at = 'config') {
   return '';
 }
 
-export function enlargeChecks(content, widget, problem) {
+function enlargeChecks(content, widget, problem) {
   const c = widget.config;
   if (c?.enlarge !== true || c.arrangement === 'carousel') return;
   const tpl = isTemplateId(c.template) ? content?.templates?.[c.template] : null;
@@ -118,7 +118,7 @@ export function enlargeChecks(content, widget, problem) {
     );
 }
 
-export function carouselChecks(content, widget, problem, deep = null) {
+function carouselChecks(content, widget, problem, deep = null) {
   const c = widget.config;
   if (c?.arrangement !== 'carousel') return;
   if (deep && c.deepLink === true && ++deep.n === 2)

@@ -7,11 +7,11 @@ export const BOOT = `${process.pid}-${Date.now()}`;
 const CHECK_TTL = 10 * 60 * 1000;
 const TAG = /^v(\d+)\.(\d+)\.(\d+)$/;
 
-export const parseVersion = (v) => {
+const parseVersion = (v) => {
   const m = TAG.exec(`v${String(v ?? '').replace(/^v/, '')}`);
   return m ? m.slice(1).map(Number) : null;
 };
-export const newer = (a, b) => {
+const newer = (a, b) => {
   for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] > b[i];
   return false;
 };
@@ -51,7 +51,7 @@ async function gh(url) {
   return res.json();
 }
 
-export function readPkg(root) {
+function readPkg(root) {
   try {
     return JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
   } catch {

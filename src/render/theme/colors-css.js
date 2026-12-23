@@ -54,7 +54,7 @@ export const styleTextFollows = (theme, name, set, fill, text) =>
   own(theme, name)[text] === undefined &&
   buttonModeOf(set[fill] ?? rolesOf(theme, name)[fill]) !== 'color';
 
-export const BUTTON_BLUR = 'var(--btn-backdrop, blur(22px) saturate(180%))';
+const BUTTON_BLUR = 'var(--btn-backdrop, blur(22px) saturate(180%))';
 const buttonRules = (scopes, v) => {
   const at = (el) => scopes.map((sc) => `${sc} ${el}`).join(', ');
   const glass = buttonModeOf(v) === 'glass';
@@ -107,7 +107,7 @@ const styleButtonRules = (scopes, roles) =>
     ];
   });
 
-export const CHROME_ROLES = Object.freeze([
+const CHROME_ROLES = Object.freeze([
   [
     '.header, .mmenu',
     [

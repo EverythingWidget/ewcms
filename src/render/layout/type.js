@@ -23,22 +23,22 @@ export const TYPE_KEYS = [
 const TYPE_RANGE = { min: [4, 500], max: [4, 500], line: [0.5, 4] };
 
 export const TYPE_WEIGHTS = [300, 400, 500, 600, 700];
-export const TYPE_CASES = ['none', 'uppercase', 'lowercase', 'capitalize'];
-export const BODY_KEYS = [
+const TYPE_CASES = ['none', 'uppercase', 'lowercase', 'capitalize'];
+const BODY_KEYS = [
   ['size', 'size', 'px'],
   ['line', 'lh', ''],
   ['weight', 'weight', ''],
   ['letterSpacing', 'letter-spacing', 'em'],
 ];
 
-export const NAV_TEXT_KEYS = [
+const NAV_TEXT_KEYS = [
   ['size', 'size', 'px'],
   ['weight', 'weight', ''],
   ['letterSpacing', 'letter-spacing', 'em'],
   ['case', 'case', ''],
 ];
 
-export const BUTTON_TEXT_KEYS = [
+const BUTTON_TEXT_KEYS = [
   ['size', 'size', 'px'],
   ['weight', 'weight', ''],
   ['letterSpacing', 'letter-spacing', 'em'],
@@ -84,7 +84,7 @@ export function fontsOf(list) {
   return out;
 }
 
-export const knownFonts = (fonts, typography) =>
+const knownFonts = (fonts, typography) =>
   fontsOf([
     ...(Array.isArray(fonts) ? fonts : []),
     ...(isObject(typography) && Array.isArray(typography.families) ? typography.families : []),

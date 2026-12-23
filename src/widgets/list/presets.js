@@ -70,7 +70,7 @@ export function templatePickerGroups(site = []) {
   return groups;
 }
 
-export const PROPERTY_ITEM_NAMES = Object.freeze({
+const PROPERTY_ITEM_NAMES = Object.freeze({
   title: 'title',
   image: 'image',
   facts: [],
@@ -78,8 +78,8 @@ export const PROPERTY_ITEM_NAMES = Object.freeze({
   body: null,
 });
 
-export const COUNT_TEXT = 'count';
-export const COUNT_PROPERTY = 'images';
+const COUNT_TEXT = 'count';
+const COUNT_PROPERTY = 'images';
 
 const ROLE_TYPES = Object.freeze({
   title: ['text', 'words', 'multiline', 'number'],

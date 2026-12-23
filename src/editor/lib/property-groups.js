@@ -1,5 +1,5 @@
 export const THIS_LIST = 'Count of this List';
-export const SOURCE_COUNTS = 'Count of a source';
+const SOURCE_COUNTS = 'Count of a source';
 
 export function countGroups({ lists = [], listItems = null, prefix = '' } = {}) {
   return [

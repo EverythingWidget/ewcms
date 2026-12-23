@@ -1,5 +1,5 @@
-export { HEADER_FORM, headerFormSchema, menuItemFormSchema } from './header.js';
-export { SECTION_FORM, sectionFormSchema } from './section.js';
+export { headerFormSchema, menuItemFormSchema } from './header.js';
+export { sectionFormSchema } from './section.js';
 export {
   pageSettingsFormSchema,
   pageSlugFormSchema,

@@ -110,7 +110,7 @@ export function tracksOf(cs, r) {
   };
 }
 
-export function edgesOf(start, sizes, gap) {
+function edgesOf(start, sizes, gap) {
   const starts = [];
   const ends = [];
   let at = start;

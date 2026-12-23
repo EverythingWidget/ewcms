@@ -103,7 +103,6 @@ export {
   ROLE_COLORS_NAMES,
   DEFAULT_ROLE_COLORS,
   ROLES,
-  ROLE_KEYS,
   TEMPLATE_ROLES,
   TEXT_STYLE_PARENT,
   TEXT_STYLE_NAMES,
@@ -112,7 +111,6 @@ export {
   BUTTON_MODES,
   buttonModeOf,
   SMART,
-  isPaletteColor,
   isRoleValue,
   OPACITY_ROLES,
   TEMPLATE_OPACITY_ROLES,
@@ -136,11 +134,8 @@ export {
   textStyleRolesOf,
   templateRolesOf,
   templateRoleCopies,
-  valueCss,
 } from './colors-model.js';
 export {
-  BUTTON_BLUR,
-  CHROME_ROLES,
   colorCssBuilds,
   roleColorsStyle,
   roleColorsCss,
@@ -148,7 +143,6 @@ export {
 export {
   contrastOf,
   blendOver,
-  LINE_CONTRAST,
   contrastResults,
   contrastWarnings,
   usedRoleColors,

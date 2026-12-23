@@ -20,7 +20,7 @@ import { HEADER_ROW_KEYS } from '../../render/shell/header-rows.js';
 import { HEADER_AREA_KEYS } from '../../render/shell/header-menu.js';
 import { headerSubmenuStyleOf } from '../../render/theme/header-look.js';
 
-export const HEADER_LIVE_KEYS = [
+const HEADER_LIVE_KEYS = [
   ...HEADER_ROW_KEYS,
   ...HEADER_AREA_KEYS,
   'roleColorsName',

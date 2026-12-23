@@ -110,7 +110,7 @@ export const asText = (v) =>
           ? ''
           : String(v);
 
-export const scopeFor = (segment, scope = {}) =>
+const scopeFor = (segment, scope = {}) =>
   segment?.of === 'parent' ? { item: scope.parent ?? null, sources: scope.sources } : scope;
 
 export const segmentLabel = (p) =>

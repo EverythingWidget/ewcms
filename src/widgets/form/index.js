@@ -3,7 +3,7 @@ import { t } from '../../render/content/strings.js';
 import { unknownKeyProblems } from '../../render/check/unknown-keys.js';
 import { hrefOf, linkKind, linkProblem } from '../../render/hrefs.js';
 
-export const FIELD_TYPES = [
+const FIELD_TYPES = [
   ['text', 'Text'],
   ['email', 'Email'],
   ['tel', 'Phone'],
@@ -19,7 +19,7 @@ export const FIELD_TYPES = [
 const HAS_OPTIONS = ['select', 'radio', 'checkbox-group'];
 const HAS_PLACEHOLDER = ['text', 'email', 'tel', 'textarea', 'number'];
 
-export const TARGETS = [
+const TARGETS = [
   ['function', 'Cloudflare function (/api/contact)'],
   ['endpoint', 'External endpoint (a URL)'],
   ['email', 'Email link (mailto)'],

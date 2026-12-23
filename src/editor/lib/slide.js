@@ -2,10 +2,10 @@ import { gsap } from 'gsap';
 import { T } from '../ui-tokens.js';
 import { OPEN } from './grow.js';
 
-export const SLIDE = { duration: parseFloat(T.durBase), ease: OPEN.ease };
-export const FADE = parseFloat(T.durFast);
+const SLIDE = { duration: parseFloat(T.durBase), ease: OPEN.ease };
+const FADE = parseFloat(T.durFast);
 
-export const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const running = new WeakMap();
 

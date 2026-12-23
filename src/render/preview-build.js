@@ -6,7 +6,7 @@ const TRACKER =
 const ELEMENT =
   /<script\b[\s\S]*?<\/script\s*>|<noscript\b[\s\S]*?<\/noscript\s*>|<iframe\b[\s\S]*?<\/iframe\s*>|<link\b[^>]*>/gi;
 
-export const isTracker = (element) => TRACKER.test(element);
+const isTracker = (element) => TRACKER.test(element);
 
 export const withoutTrackers = (html) =>
   String(html ?? '').replace(ELEMENT, (element) => (isTracker(element) ? '' : element));

@@ -160,4 +160,3 @@ export function sectionFormSchema(live, { file, at, id, title, phone = false, se
   };
 }
 
-export { SECTION as SECTION_FORM };

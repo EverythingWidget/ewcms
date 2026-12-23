@@ -42,22 +42,22 @@ import { omitDefaults } from '../../render/theme/defaults.js';
 import { bindingProblems } from '../../render/layout/bindings.js';
 import { motionProblems } from '../../render/layout/motion.js';
 import { WIDGET_TYPES } from '../../widgets/index.js';
-import { status, publish, GROUPS, MAX_FILE_BYTES, blockedReason } from './site-git.mjs';
+import { status, publish, MAX_FILE_BYTES } from './site-git.mjs';
 import { menuIds } from '../lib/pages.js';
 
-export { status, publish, GROUPS, MAX_FILE_BYTES, blockedReason };
+export { status, publish, MAX_FILE_BYTES };
 
 export const contentDirOf = (root, lang) => {
   const site = loadSiteConfig(root);
   return !lang || lang === site.languages[0] ? site.contentDir : path.join(site.contentRootDir, lang);
 };
-export const contentRel = (root, lang) =>
+const contentRel = (root, lang) =>
   path.relative(root, contentDirOf(root, lang)).split(path.sep).join('/');
 
 export const diskRel = (root, file, lang) =>
   path.relative(root, contentFilePath(root, file, lang)).split(path.sep).join('/');
 
-export const CREATABLE = [THEME, LANG_SITE, LANG_HEADER];
+const CREATABLE = [THEME, LANG_SITE, LANG_HEADER];
 
 export function editableFiles(root, lang) {
   assertNoSettingsFolder(root);

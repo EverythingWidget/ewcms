@@ -77,7 +77,7 @@ export function dividerPath(shape, repeats) {
   return { d: `${edge} L${width} 0 L0 0 Z`, width };
 }
 
-export function dividerMask(shape, repeats) {
+function dividerMask(shape, repeats) {
   const { d, width } = dividerPath(shape, repeats);
   const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${width} 100' preserveAspectRatio='none'><path d='${d}' fill='%23000'/></svg>`;
   return `url(data:image/svg+xml,${svg

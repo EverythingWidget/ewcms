@@ -29,7 +29,7 @@ function svgAttr(attrs, name) {
   return match ? (match[1] ?? match[2] ?? '') : '';
 }
 
-export function svgDimensions(source) {
+function svgDimensions(source) {
   const stripped = String(source || '').replace(/<!--[\s\S]*?-->/g, '');
   const open = /<svg\b([^>]*)>/i.exec(stripped);
   if (!open) return { width: 0, height: 0 };

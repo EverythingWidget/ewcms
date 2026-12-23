@@ -10,7 +10,7 @@ const readJson = (file) => {
 };
 const isEngine = (dir) => readJson(path.join(dir, 'package.json'))?.name === 'ewcms';
 
-export function workspaceDirs(root) {
+function workspaceDirs(root) {
   const pkg = readJson(path.join(root, 'package.json'));
   const list = Array.isArray(pkg?.workspaces) ? pkg.workspaces : pkg?.workspaces?.packages;
   if (!Array.isArray(list)) return null;

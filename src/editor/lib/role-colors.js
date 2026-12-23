@@ -37,7 +37,7 @@ export const longHex = (v) => {
 const label = (name) => ROLE_COLORS.find(([n]) => n === name)?.[1] || name;
 export const roleColorsLabel = label;
 const roleOf = (key) => ROLES.find((r) => r.key === key);
-export const textStyleLabel = (textStyle) => TEXT_STYLES[textStyle]?.label || textStyle;
+const textStyleLabel = (textStyle) => TEXT_STYLES[textStyle]?.label || textStyle;
 
 export const defaultPaletteOf = (theme) => paletteOf({ ...(theme || {}), palette: undefined });
 

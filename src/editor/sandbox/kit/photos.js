@@ -3,12 +3,12 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ASSETS = fileURLToPath(new URL('./assets/', import.meta.url));
-export const KIT_PHOTOS = {
+const KIT_PHOTOS = {
   portrait: { file: path.join(ASSETS, 'portrait.webp'), ratio: 240 / 300 },
   landscape: { file: path.join(ASSETS, 'landscape.webp'), ratio: 320 / 213 },
   square: { file: path.join(ASSETS, 'square.webp'), ratio: 1 },
 };
-export function kitPhotoFor(width, height) {
+function kitPhotoFor(width, height) {
   const ratio = width > 0 && height > 0 ? width / height : 1;
   let best = 'square';
   for (const [name, photo] of Object.entries(KIT_PHOTOS))

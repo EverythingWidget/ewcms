@@ -66,7 +66,7 @@ export function unbalancedProblems(html) {
   return out;
 }
 
-export const isGoogleTag = (element) => GOOGLE_TAG.test(element);
+const isGoogleTag = (element) => GOOGLE_TAG.test(element);
 
 export function splitGoogle(html) {
   const google = [];

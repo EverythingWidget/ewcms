@@ -18,8 +18,6 @@ export function headerItemElOf(doc, id) {
   return el?.getClientRects().length ? el : null;
 }
 
-export const menuElOf = (doc) => headerItemElOf(doc, MENU_ID);
-
 export const headerItemOf = (el) => {
   const item = el?.closest?.('[data-header-item]');
   if (item) return item;

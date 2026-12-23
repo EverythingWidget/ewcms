@@ -16,7 +16,7 @@ export const hasLinkProperty = (ctx, source) =>
   !hasItemPages(ctx, source) &&
   (schemaOf(ctx, source)?.properties || []).some((p) => p.key === 'link' && p.type === 'link');
 
-export function itemLinkOf(ctx, source, item) {
+function itemLinkOf(ctx, source, item) {
   if (hasLinkProperty(ctx, source)) return isObject(item) ? item.link : undefined;
   return item?.id ? { item: { source, id: item.id } } : undefined;
 }

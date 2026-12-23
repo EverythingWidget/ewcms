@@ -44,7 +44,7 @@ export function propertyKeyOf(label, keys = []) {
   return key;
 }
 
-export const holdsData = (value, type) =>
+const holdsData = (value, type) =>
   value !== undefined &&
   value !== null &&
   value !== '' &&

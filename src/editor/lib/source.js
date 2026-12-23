@@ -4,7 +4,7 @@ import { ui } from '../svelte/state/ui.svelte.js';
 
 const withLang = (body) => (body?.lang || !ui.lang ? body : { ...body, lang: ui.lang });
 
-export const session = crypto.randomUUID();
+const session = crypto.randomUUID();
 
 export function withDraft(path) {
   const url = new URL(path, location.origin);

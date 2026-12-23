@@ -1,4 +1,4 @@
-export const DETACH_CLEAR = 16;
+const DETACH_CLEAR = 16;
 const DETACH_END = 16;
 
 export function detachPlace(bar, chip = 60) {

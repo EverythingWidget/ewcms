@@ -151,5 +151,4 @@ export function mount(root, { extraRoots = [] } = {}) {
 }
 
 export const transitions = config.transitions;
-export const interactions = config.interactions || {};
 export { config };

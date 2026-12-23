@@ -6,7 +6,7 @@ export function languageOfPath(pathname = '/', languages = []) {
   return first && others.includes(first) ? first : languages[0] || '';
 }
 
-export function prefixOfLang(lang, languages = []) {
+function prefixOfLang(lang, languages = []) {
   const [fallback] = languages;
   return !lang || lang === fallback ? '' : `/${lang}`;
 }

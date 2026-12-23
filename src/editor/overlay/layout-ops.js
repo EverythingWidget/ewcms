@@ -142,7 +142,7 @@ function copyOf(item, kind, taken) {
 }
 
 export const NEW_ROWS = 6;
-export const NEW_SPAN = 40;
+const NEW_SPAN = 40;
 function addedWidget(type, taken, pos = {}) {
   const widget = newWidget(type, taken, pos);
   const own = WIDGET_TYPES[type]?.added || {};

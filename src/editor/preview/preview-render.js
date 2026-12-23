@@ -13,7 +13,7 @@ export const previewHtml = (store, media, { path, file, ids }) =>
     ids,
   });
 
-export function busyIn(doc, ids, busy = {}) {
+function busyIn(doc, ids, busy = {}) {
   const keys = Object.keys(busy);
   if (!keys.length) return [];
   const used = JSON.stringify((doc?.sections || []).filter((s) => ids.includes(s?.id)));

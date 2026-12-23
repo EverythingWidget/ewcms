@@ -347,7 +347,7 @@ function oldDialog(raw, files, path, languages) {
   return '';
 }
 
-export function pageOfPath(files, pathname = '/', languages = []) {
+function pageOfPath(files, pathname = '/', languages = []) {
   const lang = languageOfPath(pathname, languages);
   let p = String(pathname || '/');
   if (lang && lang !== languages[0] && p.startsWith('/' + lang))
