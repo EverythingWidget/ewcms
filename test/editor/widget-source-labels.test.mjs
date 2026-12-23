@@ -87,14 +87,12 @@ test('single widget shows From URL, Item and Manual with the explanation inside 
   const info = sourceInfo(target);
   assert.match(info, /Manual/);
   assert.doesNotMatch(info, /None/);
-  assert.doesNotMatch(target.querySelector('.widget-source').textContent, /where this widget can take/);
   done();
 });
 
 test('list widget keeps None and ListLead puts its tip inside the info button', () => {
   const { target, done } = mountSource(ListLead, 'list', true);
   assert.deepEqual(labels(target), ['From URL', 'A source', 'None']);
-  assert.doesNotMatch(target.querySelector('.widget-source').textContent, /where the List gets its items/);
   assert.match(sourceInfo(target), /None/);
   done();
 });

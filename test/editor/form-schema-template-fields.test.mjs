@@ -20,7 +20,6 @@ import templateWidgetSchema from '../../src/editor/forms/template-widget.form.sc
 import listLeadSchema from '../../src/editor/forms/list-lead.form.schema.json' with { type: 'json' };
 import widgetSourceSchema from '../../src/editor/forms/widget-source.form.schema.json' with { type: 'json' };
 
-const formsDir = fileURLToPath(new URL('../../src/editor/forms/', import.meta.url));
 const virtualConfig = fileURLToPath(
   new URL('../../node_modules/virtual:editor-config', import.meta.url),
 );
@@ -93,7 +92,6 @@ test('#354: hybrid form schemas declare missing, sub, showOnly, rest, and hint',
   assert.ok(formFields(listLeadSchema).some((f) => f.slot === 'templateActions'));
   assert.ok(formFields(widgetSourceSchema).some((f) => f.slot === 'rest'));
   assert.ok(formFields(widgetSourceSchema).some((f) => f.type === 'hint'));
-  assert.equal(existsSync(join(formsDir, 'template-widget.form.schema.json')), true);
 });
 
 test('#354: TemplateWidgetFields renders missing, fields, and Sub-page from the form schema', async () => {

@@ -270,7 +270,7 @@ and stylelint do not already hold:
   `src/editor/styles/_mixins.scss`. `heading-caps` for a group or bar heading (`--fs-sm`, 0.1em,
   500), `label-caps` for a small label next to a value (`--fs-xs`, 0.08em), `micro-caps` for a
   heading in a popover or dense toolbar (`--fs-2xs`, 0.08em). Tabs, segments and buttons keep
-  0.06em. Guard: `test/editor/editor-controls-63.test.mjs`.
+  0.06em. Guard: `test/editor/pages-delete-confirm.test.mjs`.
 
   ```scss
   @use '../styles/mixins' as *;
@@ -279,7 +279,7 @@ and stylelint do not already hold:
 
 - **A panel's back arrow (#63)**: `BackHead.svelte`'s default icon-only `arrow-left` Button, the
   label only as `aria-label` / `title`. Dialog heads (`ExplorerHead`) and popovers keep the ghost
-  arrow. Guard: `test/editor/editor-controls-63.test.mjs`.
+  arrow. Guard: `test/editor/pages-delete-confirm.test.mjs`.
 
   ```svelte
   <script>import Button from './controls/Button.svelte';</script>

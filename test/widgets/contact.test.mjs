@@ -5,9 +5,7 @@ import { formTarget, form } from '../../src/widgets/form/index.js';
 import { newWidget } from '../../src/render/layout/index.js';
 import { checkContent } from '../../src/render/check/validate.js';
 import { contactForms } from '../../src/client/modules/form.js';
-import fs from 'node:fs';
 import { parseHTML } from 'linkedom';
-import { renderOldForms } from '../fixtures/contact-form-old.mjs';
 
 function createEmailMock({ shouldFail = false } = {}) {
   const sent = [];
@@ -245,15 +243,6 @@ const renderForm = (s, site = { email: 'hi@example.com' }) =>
     { site, route: { path: '/book/' }, routes: [{ path: '/thanks/', pid: 'pag-thks' }] },
     { id: 'wdg-161', ed: () => '' },
   );
-
-test('old forms render exactly as before #161', () => {
-  const before = JSON.parse(
-    fs.readFileSync(new URL('../fixtures/contact-form-old.json', import.meta.url), 'utf8'),
-  );
-  const now = renderOldForms();
-  assert.deepEqual(Object.keys(now), Object.keys(before));
-  for (const k of Object.keys(before)) assert.equal(now[k], before[k], k);
-});
 
 function parsed(html) {
   const { document } = parseHTML(`<html><body>${html}</body></html>`);

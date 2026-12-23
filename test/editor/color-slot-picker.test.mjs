@@ -72,6 +72,20 @@ test('colour slot: reset still resets', () => {
   done();
 });
 
+test('colour slot offers no reset when there is nothing to reset', () => {
+  let resets = 0;
+  const { target, done } = render(ColorSlot, {
+    name: 'Accent',
+    hex: '#ff0000',
+    onpick: () => {},
+    reset: { on: false, label: 'Reset Accent', run: () => resets++ },
+  });
+  target.querySelector('[aria-label="Reset Accent"]')?.click();
+  flushSync();
+  assert.equal(resets, 0);
+  done();
+});
+
 test('colour element: the custom swatch opens the picker, a pick writes the role colour, closing keeps it', () => {
   const { store, live } = themeLive({ version: 1 });
   const { target, done } = render(ColorElement, { live, bridge: {} });

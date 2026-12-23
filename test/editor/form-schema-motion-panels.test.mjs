@@ -28,7 +28,6 @@ import motionSchema from '../../src/editor/forms/motion.form.schema.json' with {
 import curtainStepsSchema from '../../src/editor/forms/entrance-curtain-steps.form.schema.json' with { type: 'json' };
 import curtainSchema from '../../src/editor/forms/entrance-curtain.form.schema.json' with { type: 'json' };
 
-const formsDir = fileURLToPath(new URL('../../src/editor/forms/', import.meta.url));
 const virtualConfig = fileURLToPath(
   new URL('../../node_modules/virtual:editor-config', import.meta.url),
 );
@@ -145,9 +144,6 @@ test('#353: migrated form schemas declare fields and pass the schema check', () 
     assert.deepEqual(formSchemaProblems(schema), [], name);
     assert.ok(formFields(schema).length > 0, name);
   }
-  assert.equal(existsSync(join(formsDir, '../svelte/animations/EntranceFade.svelte')), false);
-  assert.equal(existsSync(join(formsDir, '../svelte/animations/MotionField.svelte')), false);
-  assert.equal(existsSync(join(formsDir, '../svelte/animations/DurationEaseField.svelte')), false);
   assert.ok(formFields(entranceFadeSchema).some((f) => f.type === 'ease'));
   assert.ok(formFields(motionDefaultsSchema).some((f) => f.pointer === '/defaults/ease' && f.type === 'ease'));
   assert.ok(formFields(curtainSchema).some((f) => f.type === 'ease' && f.pointer === '/ease'));

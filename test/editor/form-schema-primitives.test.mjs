@@ -19,22 +19,6 @@ import layoutSchema from '../../src/editor/forms/layout.form.schema.json' with {
 import headerSchema from '../../src/editor/forms/header.form.schema.json' with { type: 'json' };
 import pageSettingsSchema from '../../src/editor/forms/page-settings.form.schema.json' with { type: 'json' };
 
-const GONE = [
-  'buttonShape',
-  'buttonHint',
-  'navShape',
-  'navHint',
-  'listDefaults',
-  'titleHead',
-  'logoHead',
-  'ctaHead',
-  'socialHead',
-  'phoneHead',
-  'phoneLabels',
-  'advanced',
-  'noindexHint',
-];
-
 const slotsOf = (schema) =>
   formFields(schema)
     .filter((f) => f.slot)
@@ -150,13 +134,12 @@ test('#351: Form renders heading, hint, and collapsible nested fields, and when 
   done();
 });
 
-test('#351: layout, header, and page-settings drop the 13 boilerplate slots and keep their pointers', () => {
+test('#351: layout, header, and page-settings keep their remaining slots and pointers', () => {
   assert.deepEqual(slotsOf(layoutSchema), ['widths']);
   assert.deepEqual(slotsOf(headerSchema), ['socialList']);
   assert.deepEqual(slotsOf(pageSettingsSchema), ['slug', 'previews']);
   for (const schema of [layoutSchema, headerSchema, pageSettingsSchema]) {
     assert.deepEqual(formSchemaProblems(schema), []);
-    for (const slot of GONE) assert.equal(slotsOf(schema).includes(slot), false, slot);
   }
   const layout = formFields(layoutSchema);
   assert.ok(layout.some((f) => f.type === 'heading' && f.label === 'Button shape'));

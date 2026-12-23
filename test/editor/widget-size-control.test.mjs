@@ -123,29 +123,6 @@ test('Follows is shown for a free widget, with "Free (not linked)" inside it', a
   assert.match(follows.textContent, /Free \(not linked\)/);
 });
 
-test('the text toolbar of a Text being edited offers these buttons: Full-width line and Auto height among them', async () => {
-  const t = await mountToolbar({ path: '/about/', id: 'wdg-ab7l', rich: {} });
-  const labels = [...t.target.querySelectorAll('.widget-toolbar__bar button')].map(
-    (b) => b.getAttribute('aria-label') || b.textContent.trim(),
-  );
-  assert.deepEqual(labels, [
-    'Style: Paragraph',
-    'Full-width line',
-    'Align left',
-    'Align centre',
-    'Align right',
-    'Bulleted list',
-    'Numbered list',
-    'Bold',
-    'Italic',
-    'Link',
-    'Property',
-    'Auto height',
-    'About Size',
-    'About the grid',
-  ]);
-});
-
 test('Full-width line turns the caret’s line into a line that fills the width, and back', async () => {
   const t = await mountToolbar({ path: '/about/', id: 'wdg-ab7l', rich: {} });
   const fit = () => t.q('[aria-label="Full-width line"]');

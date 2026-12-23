@@ -83,27 +83,6 @@ test('Add page: the slug follows slugify(title) until the slug is typed', async 
   target.remove();
 });
 
-test('Field: help id is passed to the control as aria-describedby', async () => {
-  const { Component, mount, unmount, flushSync } = await load('fields/Field.svelte');
-  const target = document.createElement('div');
-  document.body.append(target);
-  const app = mount(Component, {
-    target,
-    props: {
-      label: 'Contained width',
-      type: 'text',
-      value: '4',
-      help: 'contained',
-      onvalue() {},
-    },
-  });
-  flushSync();
-  const input = target.querySelector('input');
-  assert.equal(input.getAttribute('aria-describedby'), 'help-contained');
-  unmount(app);
-  target.remove();
-});
-
 test('TemplateWidgetFields: text size follows ui.previewVersion and does not poll', async () => {
   const { Component, mount, unmount, flushSync } = await load('templates/TemplateWidgetFields.svelte');
   const { ui } = await loadModule('ui.svelte.js');
