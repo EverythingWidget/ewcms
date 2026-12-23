@@ -7,7 +7,7 @@ import { curtainOverrides, getRoutes } from './content/routes.js';
 import { checkContent } from './check/validate.js';
 import { syncedOfPath, syncedPreview } from './synced-preview.js';
 import { isTypeSpecimen, typeSpecimen } from './layout/type-specimen.js';
-import { templateOfPath, templatePreview } from '../widgets/list/template-preview.js';
+import { templateOfPath, templatePreview } from '../widgets/index.js';
 
 export function contextOf(route, content, unbuilt = false) {
   const routes = getRoutes(content, { unbuilt });

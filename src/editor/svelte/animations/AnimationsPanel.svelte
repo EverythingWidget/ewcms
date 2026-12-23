@@ -8,7 +8,7 @@
   import Form from '../fields/Form.svelte';
   import SegmentedControl from '../controls/SegmentedControl.svelte';
   import { ANIMATIONS } from '../../../render/content/files.js';
-  import { PAGE_MODES, pageMode } from '../../../client/anim/curtain.js';
+  import { PAGE_MODES, pageMode } from '../../../render/content/transitions.js';
   import { ui } from '../state/ui.svelte.js';
   import { motionSections } from '../content/page-motion.js';
   import { targetFile } from '../../overlay/layout-sync.js';

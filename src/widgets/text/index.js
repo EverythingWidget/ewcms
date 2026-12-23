@@ -14,7 +14,7 @@ import {
   segmentText,
   segmentValue,
 } from '../../render/layout/segments.js';
-import { keysOf } from '../../render/layout/bindings.js';
+import { keysOf } from '../../render/layout/resolve.js';
 import { schemaOf } from '../../render/content/schemas.js';
 import { hrefOf } from '../../render/hrefs.js';
 import { ROLES, roleOf } from '../../render/theme/colors-model.js';

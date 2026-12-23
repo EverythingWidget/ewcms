@@ -1,4 +1,4 @@
-import { PAGE_MODES } from '../../client/anim/curtain.js';
+import { PAGE_MODES } from '../content/transitions.js';
 import { isObject } from '../is.js';
 import { checkProblems, unknownKeyProblems, warnings } from './check-helpers.js';
 import {

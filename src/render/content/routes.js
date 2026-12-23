@@ -17,7 +17,7 @@ import { coverOf, editRef, esc } from '../helpers.js';
 import { itemTitle, schemaOf } from './schemas.js';
 import { fillTitle, siteBase } from '../seo.js';
 import { plainText } from '../text.js';
-import { curtainMode } from '../../client/anim/curtain.js';
+import { curtainMode } from './transitions.js';
 import { onWidgetsOf } from '../layout/ids.js';
 import { widgetType } from '../../widgets/index.js';
 import { mainOf, mainProblem, pageSourceOf, refsOf, sourceOf } from '../layout/source.js';
