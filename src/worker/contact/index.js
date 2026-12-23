@@ -1,6 +1,4 @@
 import { handleGenericContact } from './routes/generic.js';
-import { handleTapijtkunstContact } from './routes/tapijtkunst.js';
-import { handleMantleContact } from './routes/mantle.js';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -28,20 +26,13 @@ export function buildCorsHeaders(request, allowOriginSetting) {
     'Access-Control-Allow-Headers': 'Content-Type, Accept',
   };
 
-  if (!allowOriginSetting || allowOriginSetting === '*') {
-    headers['Access-Control-Allow-Origin'] = '*';
-    return headers;
-  }
-
-  const allowed = String(allowOriginSetting)
+  const allowed = String(allowOriginSetting || '')
     .split(',')
     .map((origin) => origin.trim())
-    .filter(Boolean);
+    .filter((origin) => origin && origin !== '*');
   const requestOrigin = request.headers.get('Origin') || '';
 
-  if (allowed.includes('*')) {
-    headers['Access-Control-Allow-Origin'] = '*';
-  } else if (requestOrigin && allowed.includes(requestOrigin)) {
+  if (requestOrigin && allowed.includes(requestOrigin)) {
     headers['Access-Control-Allow-Origin'] = requestOrigin;
     headers.Vary = 'Origin';
   }
@@ -182,28 +173,10 @@ function getClientIp(request) {
 
 function matchRoute(pathname, env) {
   const genericPath = env?.GENERIC_PATH || '/api/contact';
-  const tapijtkunstPath = env?.TAPIJTKUNST_PATH || '/tapijtkunst/contact.php';
-  const mantlePath = env?.MANTLE_PATH || '/mantle/contact.php';
-
   if (pathname === genericPath) {
     return {
       name: 'generic',
-      legacy: false,
       handler: handleGenericContact,
-    };
-  }
-  if (pathname === tapijtkunstPath) {
-    return {
-      name: 'tapijtkunst',
-      legacy: true,
-      handler: handleTapijtkunstContact,
-    };
-  }
-  if (pathname === mantlePath) {
-    return {
-      name: 'mantle',
-      legacy: true,
-      handler: handleMantleContact,
     };
   }
   return null;
@@ -218,7 +191,7 @@ export default {
       return jsonResponse({ success: false, message: 'Not found.' }, 404);
     }
 
-    const cors = buildCorsHeaders(request, route.legacy ? '*' : env.ALLOWED_ORIGINS || '*');
+    const cors = buildCorsHeaders(request, env.ALLOWED_ORIGINS);
 
     if (request.method === 'OPTIONS') {
       return new Response(null, { status: 204, headers: cors });
@@ -232,11 +205,11 @@ export default {
       const ip = getClientIp(request);
       const outcome = await env.RATE_LIMITER.limit({ key: `${route.name}:${ip}` });
       if (!outcome?.success) {
-        const message = 'Too many requests. Please try again later.';
-        if (route.name === 'mantle') {
-          return jsonResponse({ statusCode: 429, body: { success: false, message } }, 429, cors);
-        }
-        return jsonResponse({ success: false, message }, 429, cors);
+        return jsonResponse(
+          { success: false, message: 'Too many requests. Please try again later.' },
+          429,
+          cors,
+        );
       }
     }
 

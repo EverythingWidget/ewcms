@@ -5,5 +5,4 @@ This site's folders:
 - `media/` — source images; empty until you add some.
 - `widgets/` — this site's own widgets; empty until you add some.
 - `public/` — files served as-is, such as the favicon and fonts.
-- `functions/` — server endpoints, such as the contact form.
 - `ewcms.config.mjs` — this site's config.

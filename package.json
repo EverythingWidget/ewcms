@@ -13,7 +13,6 @@
     ".": "./src/index.js",
     "./vite": "./src/cli/vite.js",
     "./widget-api": "./src/widgets/widget-api.js",
-    "./functions/contact": "./src/functions/contact.js",
     "./stylelint-config": "./stylelint.config.mjs",
     "./package.json": "./package.json"
   },

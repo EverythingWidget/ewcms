@@ -22,15 +22,8 @@
   ],
   "vars": {
     "FROM_EMAIL": "noreply@ewcms.org",
-    "ALLOWED_ORIGINS": "*",
+    "ALLOWED_ORIGINS": "https://example.com",
     "FORM_RECIPIENTS": "{}",
-    "GENERIC_PATH": "/api/contact",
-    "TAPIJTKUNST_PATH": "/tapijtkunst/contact.php",
-    "MANTLE_PATH": "/mantle/contact.php",
-    "MANTLE_RECIPIENT": "info@mantleofpraise.nl",
-    "TAPIJTKUNST_DEBUG_RECIPIENT": "info@positron-sci-tech.com",
-    "TAPIJTKUNST_THANK_YOU_URL": "https://www.tapijtkunst.nl/bedankt",
-    "TAPIJTKUNST_DEBUG_THANK_YOU_URL": "https://www.ewcms.org/tapijtkunst/test-offerte.html?form_ok=1",
-    "TAPIJTKUNST_FALLBACK_URL": "https://www.tapijtkunst.nl"
+    "GENERIC_PATH": "/api/contact"
   }
 }

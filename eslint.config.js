@@ -29,9 +29,9 @@ export default [
     languageOptions: { globals: { ...globals.browser, __SITE_CONTENT_ROOT__: 'readonly' } },
     rules: { 'no-console': ['warn', { allow: ['warn', 'error'] }] },
   },
-  // Cloudflare Pages Functions: a worker (fetch, Request, Response, console).
+  // Contact worker: fetch, Request, Response, console.
   {
-    files: ['src/functions/contact.js', 'default-site/functions/**/*.js', 'src/worker/**/*.js'],
+    files: ['src/worker/**/*.js'],
     languageOptions: { globals: globals.serviceworker },
   },
   // The CLI, build scripts, the Vite plugin and preset, and the tests run in Node.

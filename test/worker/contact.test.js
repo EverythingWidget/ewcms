@@ -82,15 +82,16 @@ function makeFile(name, size, type) {
   return new File([new Uint8Array(size).fill(0x42)], name, { type });
 }
 
-test('CORS preflight returns 204 for all routes and respects configured origins on generic route', async () => {
-  const legacyReq = new Request('https://forms.example.com/mantle/contact.php', {
-    method: 'OPTIONS',
-    headers: { Origin: 'https://www.mantleofpraise.nl' },
-  });
-  const legacyRes = await worker.fetch(legacyReq, {});
-  assert.equal(legacyRes.status, 204);
-  assert.equal(legacyRes.headers.get('Access-Control-Allow-Origin'), '*');
+function genericEnv(email, extra = {}) {
+  return {
+    EMAIL: email.binding,
+    CONTACT_TO: 'info@example.com',
+    FROM_EMAIL: 'noreply@example.com',
+    ...extra,
+  };
+}
 
+test('CORS preflight returns 204 and respects configured origins on the generic route', async () => {
   const genericReq = new Request('https://forms.example.com/api/contact', {
     method: 'OPTIONS',
     headers: { Origin: 'https://site.example.com' },
@@ -101,6 +102,58 @@ test('CORS preflight returns 204 for all routes and respects configured origins 
   assert.equal(genericRes.status, 204);
   assert.equal(genericRes.headers.get('Access-Control-Allow-Origin'), 'https://site.example.com');
   assert.equal(genericRes.headers.get('Vary'), 'Origin');
+});
+
+test('generic worker rejects wildcard and disallowed origins by default', async () => {
+  const evil = new Request('https://forms.example.com/api/contact', {
+    method: 'OPTIONS',
+    headers: { Origin: 'https://evil.example' },
+  });
+  const missing = await worker.fetch(evil, {});
+  assert.equal(missing.status, 204);
+  assert.equal(missing.headers.get('Access-Control-Allow-Origin'), null);
+
+  const wildcard = await worker.fetch(
+    new Request('https://forms.example.com/api/contact', {
+      method: 'OPTIONS',
+      headers: { Origin: 'https://evil.example' },
+    }),
+    { ALLOWED_ORIGINS: '*' },
+  );
+  assert.equal(wildcard.status, 204);
+  assert.equal(wildcard.headers.get('Access-Control-Allow-Origin'), null);
+
+  const disallowed = await worker.fetch(
+    new Request('https://forms.example.com/api/contact', {
+      method: 'POST',
+      headers: {
+        Origin: 'https://evil.example',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ email: 'a@example.com', message: 'Hi' }),
+    }),
+    {
+      ALLOWED_ORIGINS: 'https://site.example.com',
+      EMAIL: createEmailMock().binding,
+      CONTACT_TO: 'owner@example.com',
+    },
+  );
+  assert.equal(disallowed.headers.get('Access-Control-Allow-Origin'), null);
+});
+
+test('legacy /mantle/contact.php and /tapijtkunst/contact.php return 404', async () => {
+  for (const path of ['/mantle/contact.php', '/tapijtkunst/contact.php']) {
+    const res = await worker.fetch(
+      new Request(`https://forms.example.com${path}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: 'a@example.com', message: 'Hi' }),
+      }),
+      {},
+    );
+    assert.equal(res.status, 404, path);
+    assert.equal((await res.json()).success, false);
+  }
 });
 
 test('rate limiter returns 429 JSON when limit is exceeded without sending email', async () => {
@@ -125,71 +178,20 @@ test('rate limiter returns 429 JSON when limit is exceeded without sending email
   assert.equal(genericBody.success, false);
   assert.equal(email.sent.length, 0);
   assert.equal(limiter.calls[0].key, 'generic:203.0.113.9');
-
-  const mantleReq = new Request('https://forms.example.com/mantle/contact.php', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'CF-Connecting-IP': '203.0.113.9',
-    },
-    body: JSON.stringify({}),
-  });
-  const mantleRes = await worker.fetch(mantleReq, {
-    EMAIL: email.binding,
-    RATE_LIMITER: limiter.binding,
-  });
-  assert.equal(mantleRes.status, 429);
-  const mantleBody = await mantleRes.json();
-  assert.equal(mantleBody.statusCode, 429);
-  assert.equal(mantleBody.body.success, false);
 });
 
-test('honeypot website field silently drops submissions across all routes without calling EMAIL.send', async () => {
+test('honeypot website field silently drops submissions without calling EMAIL.send', async () => {
   const email = createEmailMock();
-  const env = {
-    EMAIL: email.binding,
-    FORM_RECIPIENTS: JSON.stringify({ default: 'owner@example.com' }),
-  };
-
   const genericRes = await worker.fetch(
     new Request('https://forms.example.com/api/contact', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email: 'bot@example.com', message: 'spam', website: 'https://spam.example' }),
     }),
-    env,
+    genericEnv(email, { FORM_RECIPIENTS: JSON.stringify({ default: 'owner@example.com' }) }),
   );
   assert.equal(genericRes.status, 200);
   assert.equal((await genericRes.json()).success, true);
-
-  const tapijtForm = new FormData();
-  tapijtForm.set('name', 'Bot');
-  tapijtForm.set('email', 'bot@example.com');
-  tapijtForm.set('message', 'spam');
-  tapijtForm.set('website', 'filled');
-  const tapijtRes = await worker.fetch(
-    new Request('https://forms.example.com/tapijtkunst/contact.php', {
-      method: 'POST',
-      body: tapijtForm,
-    }),
-    env,
-  );
-  assert.equal(tapijtRes.status, 302);
-  assert.equal(tapijtRes.headers.get('Location'), 'https://www.tapijtkunst.nl/bedankt');
-
-  const mantleRes = await worker.fetch(
-    new Request('https://forms.example.com/mantle/contact.php', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ website: 'http://spam.invalid' }),
-    }),
-    env,
-  );
-  assert.equal(mantleRes.status, 200);
-  const mantleBody = await mantleRes.json();
-  assert.equal(mantleBody.statusCode, 200);
-  assert.equal(mantleBody.body.success, true);
-
   assert.equal(email.sent.length, 0);
 });
 
@@ -277,105 +279,146 @@ test('/api/contact handles JSON, multipart with attachments, unknown recipient r
   assert.equal((await failRes.json()).success, false);
 });
 
-test('/tapijtkunst/contact.php validates fields, checks allowlist, supports debug override, and renders exact HTML', async () => {
+test('generic worker rejects more than 30 fields, values over 5,000 characters, and submissions faster than 3s', async () => {
   const email = createEmailMock();
-  const env = {
-    EMAIL: email.binding,
-    FROM_EMAIL: 'noreply@ewcms.org',
-  };
+  const env = genericEnv(email);
 
-  const invalidForm = new FormData();
-  invalidForm.set('name', 'Jan');
-  invalidForm.set('email', 'not-an-email');
-  invalidForm.set('message', 'Hallo');
-  const invalidRes = await worker.fetch(
-    new Request('https://forms.example.com/tapijtkunst/contact.php', {
+  const tooMany = { email: 'ann@example.com', message: 'Hello' };
+  for (let i = 0; i < 30; i++) tooMany[`extra${i}`] = `v${i}`;
+  const manyRes = await worker.fetch(
+    new Request('https://forms.example.com/api/contact', {
       method: 'POST',
-      headers: { Referer: 'https://www.tapijtkunst.nl/offerte' },
-      body: invalidForm,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(tooMany),
     }),
     env,
   );
-  assert.equal(invalidRes.status, 302);
-  const invalidLocation = new URL(invalidRes.headers.get('Location'));
-  assert.equal(invalidLocation.origin + invalidLocation.pathname, 'https://www.tapijtkunst.nl/offerte');
-  assert.ok(invalidLocation.searchParams.get('form_error'));
-
-  const badDestForm = new FormData();
-  badDestForm.set('name', 'Jan');
-  badDestForm.set('email', 'jan@example.com');
-  badDestForm.set('message', 'Hallo');
-  badDestForm.set('FORM_DESTINATION', 'evil@attacker.example');
-  const badDestRes = await worker.fetch(
-    new Request('https://forms.example.com/tapijtkunst/contact.php', {
-      method: 'POST',
-      body: badDestForm,
-    }),
-    env,
-  );
-  assert.equal(badDestRes.status, 302);
-  const badDestLocation = new URL(badDestRes.headers.get('Location'));
-  assert.equal(badDestLocation.origin, 'https://www.tapijtkunst.nl');
-  assert.ok(badDestLocation.searchParams.get('form_error'));
+  assert.equal(manyRes.status, 400);
   assert.equal(email.sent.length, 0);
 
-  const validForm = new FormData();
-  validForm.set('name', 'Jan de Vries');
-  validForm.set('email', 'jan@example.com');
-  validForm.set('phone', '06-12345678');
-  validForm.set('message', 'Graag een offerte\nvoor twee tapijten.');
-  validForm.set('carpets[0][width]', '200');
-  validForm.set('carpets[0][length]', '300');
-  validForm.set('carpets[1][width]', '150');
-  validForm.set('carpets[1][length]', '250');
-  validForm.set('FORM_DESTINATION', 'eeliya.rasta@gmail.com');
-
-  const validRes = await worker.fetch(
-    new Request('https://forms.example.com/tapijtkunst/contact.php', {
+  const longRes = await worker.fetch(
+    new Request('https://forms.example.com/api/contact', {
       method: 'POST',
-      body: validForm,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: 'ann@example.com', message: 'x'.repeat(5001) }),
     }),
     env,
   );
-  assert.equal(validRes.status, 302);
-  assert.equal(validRes.headers.get('Location'), 'https://www.tapijtkunst.nl/bedankt');
+  assert.equal(longRes.status, 400);
+  assert.equal(email.sent.length, 0);
+
+  const fastRes = await worker.fetch(
+    new Request('https://forms.example.com/api/contact', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: 'ann@example.com',
+        message: 'Hello',
+        _t: String(Date.now() - 1000),
+      }),
+    }),
+    env,
+  );
+  assert.equal(fastRes.status, 200);
+  assert.equal((await fastRes.json()).success, true);
+  assert.equal(email.sent.length, 0);
+
+  const slowRes = await worker.fetch(
+    new Request('https://forms.example.com/api/contact', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: 'ann@example.com',
+        message: 'Hello',
+        _t: String(Date.now() - 10_000),
+      }),
+    }),
+    env,
+  );
+  assert.equal(slowRes.status, 200);
   assert.equal(email.sent.length, 1);
-  assert.equal(email.sent[0].to, 'eeliya.rasta@gmail.com');
-  assert.equal(email.sent[0].from, 'noreply@ewcms.org');
-  assert.equal(email.sent[0].replyTo, 'jan@example.com');
-  assert.equal(email.sent[0].subject, 'Offerte Aanvraag - Jan de Vries');
-  assert.ok(email.sent[0].html.includes('<h1>Offerte Aanvraag</h1>'));
-  assert.ok(email.sent[0].html.includes('<strong>Naam:</strong> Jan de Vries'));
-  assert.ok(email.sent[0].html.includes('<strong>E-mail:</strong> jan@example.com'));
-  assert.ok(email.sent[0].html.includes('<strong>Telefoonnummer:</strong> 06-12345678'));
-  assert.ok(email.sent[0].html.includes('<h2>Tapijten</h2>'));
-  assert.ok(email.sent[0].html.includes('Breedte: 200 × Lengte: 300'));
-  assert.ok(email.sent[0].html.includes('Breedte: 150 × Lengte: 250'));
-
-  const debugForm = new FormData();
-  debugForm.set('name', 'Test User');
-  debugForm.set('email', 'test@example.com');
-  debugForm.set('message', 'Debug run');
-  debugForm.set('debug', '1');
-  debugForm.set('FORM_DESTINATION', 'info@tapijtkunst.nl');
-  const debugRes = await worker.fetch(
-    new Request('https://forms.example.com/tapijtkunst/contact.php', {
-      method: 'POST',
-      body: debugForm,
-    }),
-    env,
-  );
-  assert.equal(debugRes.status, 302);
-  assert.equal(
-    debugRes.headers.get('Location'),
-    'https://www.ewcms.org/tapijtkunst/test-offerte.html?form_ok=1',
-  );
-  assert.equal(email.sent.length, 2);
-  assert.equal(email.sent[1].to, 'info@positron-sci-tech.com');
-  assert.equal(email.sent[1].subject, '[DEBUG] Offerte Aanvraag - Test User');
 });
 
-test('/tapijtkunst/contact.php image pipeline skips small images, retries oversized outputs, keeps non-smaller unresized originals, and enforces 12 MB budget', async () => {
+test('generic worker rejects invalid Turnstile tokens when the secret is configured', async () => {
+  const email = createEmailMock();
+  const saved = globalThis.fetch;
+  globalThis.fetch = async (url, init) => {
+    if (String(url).includes('turnstile'))
+      return Response.json({ success: init.body.get('response') === 'good' });
+    return saved(url, init);
+  };
+  try {
+    const env = genericEnv(email, { TURNSTILE_SECRET_KEY: 'secret' });
+    const bad = await worker.fetch(
+      new Request('https://forms.example.com/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: 'ann@example.com',
+          message: 'Hello',
+          'cf-turnstile-response': 'bad',
+        }),
+      }),
+      env,
+    );
+    assert.equal(bad.status, 400);
+    assert.equal(email.sent.length, 0);
+
+    const good = await worker.fetch(
+      new Request('https://forms.example.com/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: 'ann@example.com',
+          message: 'Hello',
+          'cf-turnstile-response': 'good',
+        }),
+      }),
+      env,
+    );
+    assert.equal(good.status, 200);
+    assert.equal(email.sent.length, 1);
+  } finally {
+    globalThis.fetch = saved;
+  }
+});
+
+test('generic worker rejects open redirects and allows only safe same-origin paths', async () => {
+  const email = createEmailMock();
+  const env = genericEnv(email);
+  const post = (redirect) => {
+    const form = new FormData();
+    form.set('email', 'ann@example.com');
+    form.set('message', 'Hello');
+    form.set('redirect', redirect);
+    return worker.fetch(
+      new Request('https://forms.example.com/api/contact', {
+        method: 'POST',
+        body: form,
+      }),
+      env,
+    );
+  };
+
+  for (const bad of [
+    'https://evil.example/',
+    '//evil.example/',
+    '/\\evil.example',
+    '/\t/evil.example',
+    '/x\n/y',
+    '/x\u0000',
+  ]) {
+    const res = await post(bad);
+    assert.equal(res.status, 200, JSON.stringify(bad));
+    assert.equal(res.headers.get('Location'), null, JSON.stringify(bad));
+  }
+
+  const ok = await post('/thanks');
+  assert.equal(ok.status, 302);
+  assert.equal(ok.headers.get('Location'), '/thanks');
+});
+
+test('generic /api/contact image pipeline skips small images, retries oversized outputs, keeps non-smaller unresized originals, and enforces 12 MB budget', async () => {
   const email = createEmailMock();
   const smallSize = 500_000;
   const largeSize = 3_000_000;
@@ -396,21 +439,21 @@ test('/tapijtkunst/contact.php image pipeline skips small images, retries oversi
   });
 
   const form = new FormData();
-  form.set('name', 'Piet');
   form.set('email', 'piet@example.com');
   form.set('message', 'Fotos bijgevoegd');
-  form.append('attachments[]', makeFile('small photo.png', smallSize, 'image/png'));
-  form.append('attachments[]', makeFile('huge carpet.png', largeSize, 'image/png'));
-  form.append('attachments[]', makeFile('brochure.pdf', pdfSize, 'application/pdf'));
+  form.append('attachments', makeFile('small photo.png', smallSize, 'image/png'));
+  form.append('attachments', makeFile('huge carpet.png', largeSize, 'image/png'));
+  form.append('attachments', makeFile('brochure.pdf', pdfSize, 'application/pdf'));
 
   const res = await worker.fetch(
-    new Request('https://forms.example.com/tapijtkunst/contact.php', {
+    new Request('https://forms.example.com/api/contact', {
       method: 'POST',
+      headers: { Accept: 'application/json' },
       body: form,
     }),
-    { EMAIL: email.binding, IMAGES: images.binding },
+    genericEnv(email, { IMAGES: images.binding }),
   );
-  assert.equal(res.status, 302);
+  assert.equal(res.status, 200);
   assert.equal(email.sent.length, 1);
   assert.equal(email.sent[0].attachments.length, 3);
 
@@ -438,7 +481,6 @@ test('/tapijtkunst/contact.php image pipeline skips small images, retries oversi
     outputSizeForAttempt: () => 500_000,
   });
   const budgetForm = new FormData();
-  budgetForm.set('name', 'Budget');
   budgetForm.set('email', 'budget@example.com');
   budgetForm.set('message', 'Large batch');
   const sevenMb = 7 * 1024 * 1024;
@@ -446,108 +488,23 @@ test('/tapijtkunst/contact.php image pipeline skips small images, retries oversi
   const oneMb = 1 * 1024 * 1024;
   assert.ok(sevenMb + sixMb > MAX_TOTAL_ATTACHMENT_BYTES);
   assert.ok(sevenMb + oneMb <= MAX_TOTAL_ATTACHMENT_BYTES);
-  budgetForm.append('attachments[]', makeFile('first.pdf', sevenMb, 'application/pdf'));
-  budgetForm.append('attachments[]', makeFile('skipped.pdf', sixMb, 'application/pdf'));
-  budgetForm.append('attachments[]', makeFile('fits.pdf', oneMb, 'application/pdf'));
+  budgetForm.append('attachments', makeFile('first.pdf', sevenMb, 'application/pdf'));
+  budgetForm.append('attachments', makeFile('skipped.pdf', sixMb, 'application/pdf'));
+  budgetForm.append('attachments', makeFile('fits.pdf', oneMb, 'application/pdf'));
 
   const budgetRes = await worker.fetch(
-    new Request('https://forms.example.com/tapijtkunst/contact.php', {
+    new Request('https://forms.example.com/api/contact', {
       method: 'POST',
+      headers: { Accept: 'application/json' },
       body: budgetForm,
     }),
-    { EMAIL: budgetEmail.binding, IMAGES: budgetImages.binding },
+    genericEnv(budgetEmail, { IMAGES: budgetImages.binding }),
   );
-  assert.equal(budgetRes.status, 302);
+  assert.equal(budgetRes.status, 200);
   assert.deepEqual(
     budgetEmail.sent[0].attachments.map((a) => a.filename),
     ['first.pdf', 'fits.pdf'],
   );
-});
-
-test('/mantle/contact.php validates JSON fields, renders exact HTML, and returns { statusCode, body } envelope', async () => {
-  const email = createEmailMock();
-  const env = { EMAIL: email.binding, FROM_EMAIL: 'noreply@ewcms.org' };
-
-  const validPayload = {
-    firstName: 'Sarah',
-    lastName: 'Jansen',
-    email: 'sarah@example.com',
-    phone: '+31 6 1234-5678',
-    city: 'Amsterdam',
-    church: 'Grace Church',
-    pastor: 'Pastor Mark',
-    gifts: 'Worship, Hospitality',
-    agreeTerms: true,
-    agreePrivacy: true,
-  };
-
-  const okRes = await worker.fetch(
-    new Request('https://forms.example.com/mantle/contact.php', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(validPayload),
-    }),
-    env,
-  );
-  assert.equal(okRes.status, 200);
-  const okBody = await okRes.json();
-  assert.equal(okBody.statusCode, 200);
-  assert.equal(okBody.body.success, true);
-  assert.equal(email.sent.length, 1);
-  assert.equal(email.sent[0].to, 'info@mantleofpraise.nl');
-  assert.equal(email.sent[0].from, 'noreply@ewcms.org');
-  assert.equal(email.sent[0].replyTo, 'sarah@example.com');
-  assert.equal(email.sent[0].subject, 'Join Us - Sarah Jansen');
-  assert.ok(email.sent[0].html.includes('<h1>Join Us Form Submission</h1>'));
-  assert.ok(email.sent[0].html.includes('<strong>Naam:</strong> Sarah Jansen'));
-  assert.ok(email.sent[0].html.includes('<strong>E-Mail:</strong> sarah@example.com'));
-  assert.ok(email.sent[0].html.includes('<strong>Telefoonnummer:</strong> +31 6 1234-5678'));
-  assert.ok(email.sent[0].html.includes('<strong>Stad:</strong> Amsterdam'));
-  assert.ok(email.sent[0].html.includes('<strong>Kerk:</strong> Grace Church'));
-  assert.ok(email.sent[0].html.includes('<strong>Pastor:</strong> Pastor Mark'));
-  assert.ok(email.sent[0].html.includes('<strong>Gaven:</strong> Worship, Hospitality'));
-  assert.ok(email.sent[0].html.includes('<strong>Algemene Voorwaarden:</strong> Ja'));
-  assert.ok(email.sent[0].html.includes('<strong>Privacybeleid:</strong> Ja'));
-
-  const badPhoneRes = await worker.fetch(
-    new Request('https://forms.example.com/mantle/contact.php', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...validPayload, phone: 'abc' }),
-    }),
-    env,
-  );
-  assert.equal(badPhoneRes.status, 400);
-  const badPhoneBody = await badPhoneRes.json();
-  assert.equal(badPhoneBody.statusCode, 400);
-  assert.equal(badPhoneBody.body.success, false);
-
-  const badBoolRes = await worker.fetch(
-    new Request('https://forms.example.com/mantle/contact.php', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...validPayload, agreeTerms: 'true' }),
-    }),
-    env,
-  );
-  assert.equal(badBoolRes.status, 400);
-  const badBoolBody = await badBoolRes.json();
-  assert.equal(badBoolBody.statusCode, 400);
-  assert.equal(badBoolBody.body.success, false);
-
-  const failEmail = createEmailMock({ returnError: true });
-  const failRes = await worker.fetch(
-    new Request('https://forms.example.com/mantle/contact.php', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(validPayload),
-    }),
-    { ...env, EMAIL: failEmail.binding },
-  );
-  assert.equal(failRes.status, 500);
-  const failBody = await failRes.json();
-  assert.equal(failBody.statusCode, 500);
-  assert.equal(failBody.body.success, false);
 });
 
 test('image pipeline keeps unresized original when output is not smaller and falls back to 1792px when 2176px stays over 2.5 MB', async () => {
@@ -568,20 +525,20 @@ test('image pipeline keeps unresized original when output is not smaller and fal
   });
 
   const form = new FormData();
-  form.set('name', 'Kees');
   form.set('email', 'kees@example.com');
   form.set('message', 'Test');
-  form.append('attachments[]', makeFile('already-tight.png', unresizedSize, 'image/png'));
-  form.append('attachments[]', makeFile('ultra-huge.png', hugeSize, 'image/png'));
+  form.append('attachments', makeFile('already-tight.png', unresizedSize, 'image/png'));
+  form.append('attachments', makeFile('ultra-huge.png', hugeSize, 'image/png'));
 
   const res = await worker.fetch(
-    new Request('https://forms.example.com/tapijtkunst/contact.php', {
+    new Request('https://forms.example.com/api/contact', {
       method: 'POST',
+      headers: { Accept: 'application/json' },
       body: form,
     }),
-    { EMAIL: email.binding, IMAGES: images.binding },
+    genericEnv(email, { IMAGES: images.binding }),
   );
-  assert.equal(res.status, 302);
+  assert.equal(res.status, 200);
   assert.equal(email.sent.length, 1);
   assert.equal(email.sent[0].attachments[0].filename, 'already-tight.png');
   assert.equal(email.sent[0].attachments[0].type, 'image/png');
@@ -613,11 +570,7 @@ test('generic /api/contact keeps every checked value of a checkbox-group, each o
       headers: { Accept: 'application/json' },
       body: form,
     }),
-    {
-      EMAIL: email.binding,
-      CONTACT_TO: 'info@example.com',
-      FROM_EMAIL: 'noreply@example.com',
-    },
+    genericEnv(email),
   );
   assert.equal(res.status, 200);
   assert.equal(email.sent.length, 1);
@@ -644,11 +597,7 @@ test('generic /api/contact keeps every checked value of a checkbox-group, each o
       },
       body: params.toString(),
     }),
-    {
-      EMAIL: email.binding,
-      CONTACT_TO: 'info@example.com',
-      FROM_EMAIL: 'noreply@example.com',
-    },
+    genericEnv(email),
   );
   assert.equal(urlencodedRes.status, 200);
   assert.equal(email.sent.length, 2);
@@ -671,11 +620,7 @@ test('generic /api/contact attaches xray.pdf from a multipart submission', async
       headers: { Accept: 'application/json' },
       body: form,
     }),
-    {
-      EMAIL: email.binding,
-      CONTACT_TO: 'info@example.com',
-      FROM_EMAIL: 'noreply@example.com',
-    },
+    genericEnv(email),
   );
   assert.equal(res.status, 200);
   assert.equal(email.sent.length, 1);
@@ -704,12 +649,7 @@ test('generic /api/contact resizes a 15 MB image to 2 MB before checking the 12 
       headers: { Accept: 'application/json' },
       body: form,
     }),
-    {
-      EMAIL: email.binding,
-      IMAGES: images.binding,
-      CONTACT_TO: 'info@example.com',
-      FROM_EMAIL: 'noreply@example.com',
-    },
+    genericEnv(email, { IMAGES: images.binding }),
   );
   assert.equal(res.status, 200);
   assert.equal(email.sent.length, 1);

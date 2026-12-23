@@ -10,7 +10,31 @@ import {
 } from '../index.js';
 import { processAttachments } from '../images.js';
 
-const META_FIELDS = new Set(['website', 'form', 'site', 'redirect', '_redirect', '_page', '_t']);
+export const MIN_SECONDS = 3;
+const MAX_FIELDS = 30;
+const MAX_LENGTH = 5000;
+const META_FIELDS = new Set([
+  'website',
+  'form',
+  'site',
+  'redirect',
+  '_redirect',
+  '_page',
+  '_t',
+  '_thankYouPage',
+  '_success',
+  '_error',
+  '_checkboxes',
+  'cf-turnstile-response',
+]);
+
+function isMetaField(key) {
+  return key.startsWith('_') || META_FIELDS.has(key);
+}
+
+function stringifyField(value) {
+  return Array.isArray(value) ? value.map((item) => String(item ?? '')).join('\n') : String(value ?? '');
+}
 
 function parseRecipientMap(raw) {
   if (!raw) return {};
@@ -38,40 +62,19 @@ function resolveRecipient(fields, env) {
   return null;
 }
 
-function validateRedirectUrl(candidate, request, env) {
-  if (typeof candidate !== 'string') return null;
-  const trimmed = candidate.trim();
-  if (!trimmed) return null;
-
-  if (/^\/(?![\\/])/.test(trimmed)) {
-    try {
-      const resolved = new URL(trimmed, request.url);
-      if (resolved.origin === new URL(request.url).origin) return trimmed;
-    } catch {
-      return null;
-    }
-    return null;
-  }
-
-  let parsed;
+function isSitePath(path, request) {
+  // eslint-disable-next-line no-control-regex -- the characters browsers skip or headers refuse
+  if (typeof path !== 'string' || !/^\/(?![\\/])[^\s\\\u0000-\u001f\u007f-\u009f]*$/.test(path))
+    return false;
   try {
-    parsed = new URL(trimmed);
+    return new URL(path, request.url).origin === new URL(request.url).origin;
   } catch {
-    return null;
+    return false;
   }
-  if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null;
+}
 
-  const allowedOrigins = new Set([new URL(request.url).origin]);
-  const requestOrigin = request.headers.get('Origin');
-  if (requestOrigin) allowedOrigins.add(requestOrigin);
-
-  const configured = String(env.ALLOWED_REDIRECT_ORIGINS || env.ALLOWED_ORIGINS || '')
-    .split(',')
-    .map((origin) => origin.trim())
-    .filter((origin) => origin && origin !== '*');
-  for (const origin of configured) allowedOrigins.add(origin);
-
-  return allowedOrigins.has(parsed.origin) ? parsed.toString() : null;
+function validateRedirectUrl(candidate, request) {
+  return isSitePath(candidate, request) ? candidate : null;
 }
 
 function wantsJson(request, parsedKind) {
@@ -105,6 +108,32 @@ function buildGenericEmailBody(entries) {
   };
 }
 
+function sentTooFast(fields, now) {
+  const t = Number(fields._t);
+  return t > 0 && now - t < MIN_SECONDS * 1000;
+}
+
+async function turnstileOk(request, env, fields) {
+  if (!env.TURNSTILE_SECRET_KEY) return true;
+  const check = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+    method: 'POST',
+    body: new URLSearchParams({
+      secret: env.TURNSTILE_SECRET_KEY,
+      response: stringifyField(fields['cf-turnstile-response'] || ''),
+      remoteip:
+        request.headers.get('cf-connecting-ip') || request.headers.get('CF-Connecting-IP') || '',
+    }),
+  })
+    .then((r) => r.json())
+    .catch(() => ({ success: false }));
+  return Boolean(check.success);
+}
+
+function silentSuccess(redirectUrl, cors) {
+  if (redirectUrl) return redirectResponse(redirectUrl, 302, cors);
+  return jsonResponse({ success: true, message: 'Message sent.' }, 200, cors);
+}
+
 export async function handleGenericContact(request, env, cors) {
   const parsed = await parseRequestBody(request);
   if (!parsed.ok) {
@@ -115,11 +144,20 @@ export async function handleGenericContact(request, env, cors) {
   const preferJson = wantsJson(request, kind);
   const redirectUrl = preferJson
     ? null
-    : validateRedirectUrl(fields.redirect || fields._redirect, request, env);
+    : validateRedirectUrl(fields.redirect || fields._redirect || fields._thankYouPage, request);
 
-  if (isHoneypotTriggered(fields)) {
-    if (redirectUrl) return redirectResponse(redirectUrl, 302, cors);
-    return jsonResponse({ success: true, message: 'Message sent.' }, 200, cors);
+  if (isHoneypotTriggered(fields) || sentTooFast(fields, Date.now())) {
+    return silentSuccess(redirectUrl, cors);
+  }
+
+  const rawFields = Object.entries(fields).filter(([key]) => !isMetaField(key));
+  if (rawFields.length > MAX_FIELDS) {
+    return jsonResponse({ success: false, message: 'Too many fields.' }, 400, cors);
+  }
+  for (const [, value] of rawFields) {
+    if (stringifyField(value).length > MAX_LENGTH) {
+      return jsonResponse({ success: false, message: 'A field is too long.' }, 400, cors);
+    }
   }
 
   const recipient = resolveRecipient(fields, env);
@@ -132,13 +170,23 @@ export async function handleGenericContact(request, env, cors) {
     return jsonResponse({ success: false, message: 'Invalid email address.' }, 400, cors);
   }
 
-  const contentEntries = Object.entries(fields)
-    .filter(([key]) => !META_FIELDS.has(key))
+  const contentEntries = rawFields
     .map(([key, value]) => [key, normalizeFieldValue(value)])
     .filter(([, value]) => value !== null);
+  const checkboxes = String(fields._checkboxes || '')
+    .split(',')
+    .map((name) => name.trim())
+    .filter(Boolean);
 
-  if (contentEntries.length === 0) {
+  if (
+    !contentEntries.some(([key]) => key !== 'email' && !checkboxes.includes(key)) &&
+    files.length === 0
+  ) {
     return jsonResponse({ success: false, message: 'Form submission is empty.' }, 400, cors);
+  }
+
+  if (!(await turnstileOk(request, env, fields))) {
+    return jsonResponse({ success: false, message: 'Challenge failed.' }, 400, cors);
   }
 
   const uploadedFiles = files.map((entry) => entry.file);

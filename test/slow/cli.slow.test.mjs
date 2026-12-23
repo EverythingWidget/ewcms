@@ -59,7 +59,6 @@ test("scaffold (dev's first run): the default site in a folder with no site, a s
     'package.json',
     '.gitignore',
     'README.md',
-    'functions/api/contact.js',
     'theme/meta.json',
     'content/site.json',
     'public/favicon.svg',

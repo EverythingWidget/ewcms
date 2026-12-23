@@ -506,7 +506,7 @@ A map of an address:
 
 #### Form
 
-Server-side form delivery for `/api/contact` (plus legacy `/tapijtkunst/contact.php` and `/mantle/contact.php` routes) lives in the unified Cloudflare Worker under `src/worker/contact/` (configured via `src/worker/contact/wrangler.jsonc`).
+Server-side form delivery for `/api/contact` lives in the Cloudflare Worker under `src/worker/contact/` (configured via `src/worker/contact/wrangler.jsonc`).
 
 A form with one required email field:
 
@@ -1043,23 +1043,21 @@ A widget picks an animation from `content/animations.json` with
 `ease`, `delay`, `stagger`, `trigger`, `start`, `end`, `scrub`). An unknown animation id is a
 check error. Each animation in the library carries every value it uses.
 
-## Contact form on Cloudflare Pages
+## Contact form on the Cloudflare Worker
 
 A form needs a field named `email` of type `email`. Where it sends is `site.json` `forms`
-(`target`: `function` default, `endpoint`, or `email`). The Cloudflare Pages Function
-`functions/api/contact.js` emails through Resend. Set these in the Pages project
-(**Settings › Variables and Secrets**), Production and Preview if wanted:
+(`target`: `function` default, `endpoint`, or `email`). The Worker in `src/worker/contact/`
+emails through the `EMAIL` binding. Set these in `src/worker/contact/wrangler.jsonc` (or as
+Worker vars):
 
-- `RESEND_API_KEY` (Secret)
-- `CONTACT_TO` (the address that receives messages; comma-separated for several)
-- `CONTACT_FROM` (for example `Website <contact@example.com>`, on the verified Resend domain)
+- `ALLOWED_ORIGINS` (comma-separated site origins; replace the `https://example.com` placeholder, no wildcard)
+- `FORM_RECIPIENTS` (JSON map of form keys to addresses) or `CONTACT_TO`
+- `FROM_EMAIL`
 
 Optional: `TURNSTILE_SECRET_KEY`. The public Turnstile site key goes in Site settings › Forms.
-Without the required keys the function answers 500 and logs which ones are missing. In
-`ewcms dev` the same function only logs the message.
-
-Setup, once: verify the domain in Resend, create a Sending-access API key, set the three
-variables, redeploy. Pages finds `functions/` by itself; the build output stays `dist`.
+The Worker rejects more than 30 fields, field values longer than 5,000 characters, and
+submissions faster than 3 seconds. Redirects must be same-origin paths. In `ewcms dev` the
+same Worker handler only logs the message.
 
 ## Images on Cloudflare R2
 

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { handleContact } from '../../src/functions/contact.js';
+import worker from '../../src/worker/contact/index.js';
 import { formTarget, form } from '../../src/widgets/form/index.js';
 import { newWidget } from '../../src/render/layout/index.js';
 import { checkContent } from '../../src/render/check/validate.js';
@@ -9,162 +9,136 @@ import fs from 'node:fs';
 import { parseHTML } from 'linkedom';
 import { renderOldForms } from '../fixtures/contact-form-old.mjs';
 
+function createEmailMock({ shouldFail = false } = {}) {
+  const sent = [];
+  return {
+    sent,
+    binding: {
+      async send(payload) {
+        sent.push(payload);
+        if (shouldFail) throw new Error('SMTP transport unavailable');
+        return { messageId: 'msg-test-1' };
+      },
+    },
+  };
+}
+
 const ENV = {
-  RESEND_API_KEY: 're_test',
   CONTACT_TO: 'me@example.com',
-  CONTACT_FROM: 'Site <site@example.com>',
+  FROM_EMAIL: 'Site <site@example.com>',
 };
-const NOW = 1_000_000;
 
 function post(fields, { json = true } = {}) {
+  const body =
+    fields instanceof URLSearchParams || fields instanceof FormData
+      ? fields
+      : new URLSearchParams({
+          _page: '/about/',
+          _t: String(Date.now() - 10_000),
+          website: '',
+          ...fields,
+        });
   return new Request('https://example.com/api/contact', {
     method: 'POST',
     headers: json ? { accept: 'application/json' } : { accept: 'text/html' },
-    body: new URLSearchParams({
-      _page: '/about/',
-      _t: String(NOW - 10_000),
-      website: '',
-      ...fields,
-    }),
+    body,
   });
 }
 const valid = { name: 'Ann', email: 'ann@example.com', message: 'Hello there' };
 
-function mockFetch(status = 200) {
-  const calls = [];
-  const fetch = async (url, init) => {
-    calls.push({ url, init });
-    return status === 200 ? Response.json({ id: 'x' }) : new Response('nope', { status });
-  };
-  return { calls, fetch };
-}
-function mockLog() {
-  const lines = { warn: [], error: [] };
-  return { lines, log: { warn: (m) => lines.warn.push(m), error: (m) => lines.error.push(m) } };
+async function submit(fields, { json = true, env = {}, email } = {}) {
+  const mail = email || createEmailMock();
+  const res = await worker.fetch(post(fields, { json }), {
+    EMAIL: mail.binding,
+    ...ENV,
+    ...env,
+  });
+  return { res, sent: mail.sent };
 }
 
-test('a valid message is emailed through Resend, replies go to the sender', async () => {
-  const { calls, fetch } = mockFetch();
-  const res = await handleContact(post({ ...valid, subject: 'Shoot\r\nBcc: x' }), ENV, {
-    fetch,
-    now: NOW,
-  });
+test('a valid message is emailed through the worker, replies go to the sender', async () => {
+  const { res, sent } = await submit({ ...valid, subject: 'Shoot\r\nBcc: x' });
   assert.equal(res.status, 200);
-  assert.deepEqual(await res.json(), { ok: true });
-  assert.equal(calls.length, 1);
-  assert.equal(calls[0].url, 'https://api.resend.com/emails');
-  assert.equal(calls[0].init.headers.authorization, 'Bearer re_test');
-  const mail = JSON.parse(calls[0].init.body);
-  assert.equal(mail.from, 'Site <site@example.com>');
-  assert.deepEqual(mail.to, ['me@example.com']);
-  assert.equal(mail.reply_to, 'ann@example.com');
-  assert.equal(mail.subject, 'Contact form: Shoot Bcc: x');
-  assert.match(mail.text, /name:\nAnn\n/);
-  assert.match(mail.text, /message:\nHello there\n/);
-  assert.match(mail.text, /Sent from \/about\//);
-  assert.doesNotMatch(mail.text, /_t|website|_page:/);
+  assert.deepEqual(await res.json(), { success: true, message: 'Message sent.' });
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].from, 'Site <site@example.com>');
+  assert.equal(sent[0].to, 'me@example.com');
+  assert.equal(sent[0].replyTo, 'ann@example.com');
+  assert.equal(sent[0].subject, 'Shoot Bcc: x');
+  assert.match(sent[0].text, /name: Ann/);
+  assert.match(sent[0].text, /message: Hello there/);
+  assert.doesNotMatch(sent[0].text, /_t|website|_page:/);
 });
 
-test('an invalid email or an empty message: 400 with the field, nothing sent', async () => {
-  const { calls, fetch } = mockFetch();
-  let res = await handleContact(post({ ...valid, email: 'ann@' }), ENV, { fetch, now: NOW });
+test('an invalid email or an empty message: 400, nothing sent', async () => {
+  let { res } = await submit({ ...valid, email: 'ann@' });
   assert.equal(res.status, 400);
-  assert.deepEqual(await res.json(), { ok: false, error: 'invalid', fields: { email: 'invalid' } });
-  res = await handleContact(post({ email: 'ann@example.com', message: '  ' }), ENV, {
-    fetch,
-    now: NOW,
-  });
+  assert.equal((await res.json()).success, false);
+  ({ res } = await submit({ email: 'ann@example.com', message: '  ' }));
   assert.equal(res.status, 400);
-  res = await handleContact(post({ ...valid, message: 'x'.repeat(5001) }), ENV, {
-    fetch,
-    now: NOW,
-  });
-  assert.deepEqual((await res.json()).fields, { message: 'too long' });
-  assert.equal(calls.length, 0);
+  const last = await submit({ ...valid, message: 'x'.repeat(5001) });
+  assert.equal(last.res.status, 400);
+  assert.equal(last.sent.length, 0);
 });
 
 test('spam: the trap field, or sent too fast: "sent", nothing sent', async () => {
-  const { calls, fetch } = mockFetch();
-  const { lines, log } = mockLog();
-  let res = await handleContact(post({ ...valid, website: 'http://spam' }), ENV, {
-    fetch,
-    now: NOW,
-    log,
-  });
-  assert.deepEqual(await res.json(), { ok: true });
-  res = await handleContact(post({ ...valid, _t: String(NOW - 1000) }), ENV, {
-    fetch,
-    now: NOW,
-    log,
-  });
-  assert.deepEqual(await res.json(), { ok: true });
-  assert.equal(calls.length, 0);
-  assert.equal(lines.warn.length, 2);
-  res = await handleContact(post({ ...valid, _t: '' }), ENV, { fetch, now: NOW, log });
-  assert.deepEqual(await res.json(), { ok: true });
-  assert.equal(calls.length, 1);
+  let { res } = await submit({ ...valid, website: 'http://spam' });
+  assert.equal((await res.json()).success, true);
+  let next = await submit({ ...valid, _t: String(Date.now() - 1000) });
+  assert.equal((await next.res.json()).success, true);
+  assert.equal(next.sent.length, 0);
+  next = await submit({ ...valid, _t: '' });
+  assert.equal((await next.res.json()).success, true);
+  assert.equal(next.sent.length, 1);
 });
 
-test('missing settings: 500 and a log line that says what to set', async () => {
-  const { calls, fetch } = mockFetch();
-  const { lines, log } = mockLog();
-  const res = await handleContact(post(valid), { RESEND_API_KEY: 'x' }, { fetch, now: NOW, log });
-  assert.equal(res.status, 500);
-  assert.deepEqual(await res.json(), { ok: false, error: 'not configured' });
-  assert.equal(calls.length, 0);
-  assert.match(lines.error[0], /CONTACT_TO, CONTACT_FROM not set/);
-  assert.match(lines.error[0], /Cloudflare Pages project/);
-});
-
-test('Resend fails: 502, logged', async () => {
-  const { fetch } = mockFetch(403);
-  const { lines, log } = mockLog();
-  const res = await handleContact(post(valid), ENV, { fetch, now: NOW, log });
-  assert.equal(res.status, 502);
-  assert.match(lines.error[0], /Resend answered 403: nope/);
-});
-
-test('without JavaScript: a small page with the message and a link back', async () => {
-  const { fetch } = mockFetch();
-  let res = await handleContact(
-    post({ ...valid, _success: 'Thanks <3', _page: '//evil.example' }, { json: false }),
-    ENV,
-    { fetch, now: NOW },
-  );
-  assert.equal(res.headers.get('content-type'), 'text/html; charset=utf-8');
-  let page = await res.text();
-  assert.match(page, /Thanks &#60;3/);
-  assert.match(page, /href="\/"/);
-  res = await handleContact(post({ ...valid, email: 'x', _error: 'Oops' }, { json: false }), ENV, {
-    fetch,
-    now: NOW,
-  });
+test('missing recipient: 400, nothing sent', async () => {
+  const email = createEmailMock();
+  const res = await worker.fetch(post(valid), { EMAIL: email.binding });
   assert.equal(res.status, 400);
-  page = await res.text();
-  assert.match(page, /Oops/);
-  assert.match(page, /href="\/about\/"/);
+  assert.equal((await res.json()).success, false);
+  assert.equal(email.sent.length, 0);
+});
+
+test('email send fails: 500', async () => {
+  const email = createEmailMock({ shouldFail: true });
+  const { res } = await submit(valid, { email });
+  assert.equal(res.status, 500);
+  assert.equal((await res.json()).success, false);
+});
+
+test('without JavaScript: a safe thank-you path redirects; an unsafe one does not', async () => {
+  let { res } = await submit(
+    { ...valid, _thankYouPage: '/thanks/', _page: '//evil.example' },
+    { json: false },
+  );
+  assert.equal(res.status, 302);
+  assert.equal(res.headers.get('location'), '/thanks/');
+  ({ res } = await submit({ ...valid, email: 'x' }, { json: false }));
+  assert.equal(res.status, 400);
+  ({ res } = await submit({ ...valid, _thankYouPage: '//evil.example/' }, { json: false }));
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get('location'), null);
 });
 
 test('Turnstile: checked when its secret is set', async () => {
-  const calls = [];
-  const fetch = async (url, init) => {
-    calls.push(url);
-    if (url.includes('turnstile'))
+  const saved = globalThis.fetch;
+  globalThis.fetch = async (url, init) => {
+    if (String(url).includes('turnstile'))
       return Response.json({ success: init.body.get('response') === 'good' });
-    return Response.json({ id: 'x' });
+    return saved(url, init);
   };
-  const env = { ...ENV, TURNSTILE_SECRET_KEY: 'secret' };
-  let res = await handleContact(post({ ...valid, 'cf-turnstile-response': 'bad' }), env, {
-    fetch,
-    now: NOW,
-  });
-  assert.deepEqual(await res.json(), { ok: false, error: 'challenge' });
-  res = await handleContact(post({ ...valid, 'cf-turnstile-response': 'good' }), env, {
-    fetch,
-    now: NOW,
-  });
-  assert.deepEqual(await res.json(), { ok: true });
-  assert.equal(calls.filter((u) => u.includes('resend')).length, 1);
+  try {
+    const env = { TURNSTILE_SECRET_KEY: 'secret' };
+    let { res, sent } = await submit({ ...valid, 'cf-turnstile-response': 'bad' }, { env });
+    assert.equal(res.status, 400);
+    assert.equal((await res.json()).success, false);
+    ({ res, sent } = await submit({ ...valid, 'cf-turnstile-response': 'good' }, { env }));
+    assert.equal((await res.json()).success, true);
+    assert.equal(sent.length, 1);
+  } finally {
+    globalThis.fetch = saved;
+  }
 });
 
 test('the widget: where it sends, its form, its validation', () => {
@@ -387,77 +361,41 @@ test('the check refuses a thank-you page that is not a page, and config.redirect
 });
 
 test('a checkbox and a radio reach the email as "yes" and the chosen option', async () => {
-  const { calls, fetch } = mockFetch();
-  await handleContact(post({ ...valid, consent: 'yes', size: 'Large', guests: '3' }), ENV, {
-    fetch,
-    now: NOW,
-  });
-  const { text } = JSON.parse(calls[0].init.body);
-  assert.match(text, /consent:\nyes\n/);
-  assert.match(text, /size:\nLarge\n/);
-  assert.match(text, /guests:\n3\n/);
+  const { sent } = await submit({ ...valid, consent: 'yes', size: 'Large', guests: '3' });
+  assert.match(sent[0].text, /consent: yes/);
+  assert.match(sent[0].text, /size: Large/);
+  assert.match(sent[0].text, /guests: 3/);
 });
 
 test('without JavaScript, a good send goes to the thank-you page; a failed one does not', async () => {
-  const { fetch } = mockFetch();
-  let res = await handleContact(post({ ...valid, _thankYouPage: '/thanks/' }, { json: false }), ENV, {
-    fetch,
-    now: NOW,
-  });
-  assert.equal(res.status, 303);
+  let { res } = await submit({ ...valid, _thankYouPage: '/thanks/' }, { json: false });
+  assert.equal(res.status, 302);
   assert.equal(res.headers.get('location'), '/thanks/');
-  res = await handleContact(post({ ...valid, _thankYouPage: '//evil.example/' }, { json: false }), ENV, {
-    fetch,
-    now: NOW,
-  });
+  ({ res } = await submit({ ...valid, _thankYouPage: '//evil.example/' }, { json: false }));
   assert.equal(res.status, 200);
-  assert.match(await res.text(), /Thank you, your message was sent/);
-  res = await handleContact(
-    post({ ...valid, email: 'x', _thankYouPage: '/thanks/' }, { json: false }),
-    ENV,
-    { fetch, now: NOW },
-  );
+  assert.equal(res.headers.get('location'), null);
+  ({ res } = await submit({ ...valid, email: 'x', _thankYouPage: '/thanks/' }, { json: false }));
   assert.equal(res.status, 400);
-  res = await handleContact(post({ ...valid, _thankYouPage: '/thanks/' }), ENV, { fetch, now: NOW });
-  assert.deepEqual(await res.json(), { ok: true });
+  ({ res } = await submit({ ...valid, _thankYouPage: '/thanks/' }));
+  assert.equal((await res.json()).success, true);
 });
 
-test('without JavaScript, a thank-you page or back link that leaves the site is refused', async () => {
-  const { fetch } = mockFetch();
+test('without JavaScript, a thank-you page that leaves the site is refused', async () => {
   for (const path of ['/\t/evil.example', '/\t\t/evil.example', '/\t\\evil.example', '/\\evil.example', '/x\n/y', '/x\r/y', '/x\u0000', '/x\u2028']) {
     const label = JSON.stringify(path);
-    let res = await handleContact(post({ ...valid, _thankYouPage: path }, { json: false }), ENV, {
-      fetch,
-      now: NOW,
-    });
+    const { res } = await submit({ ...valid, _thankYouPage: path }, { json: false });
     assert.equal(res.status, 200, label);
     assert.equal(res.headers.get('location'), null, label);
-    assert.match(await res.text(), /href="\/about\/"/, label);
-    res = await handleContact(post({ ...valid, email: 'x', _page: path }, { json: false }), ENV, {
-      fetch,
-      now: NOW,
-    });
-    assert.match(await res.text(), /href="\/"/, label);
   }
 });
 
 test('a ticked checkbox alone is no message: email plus a ticked consent line is refused', async () => {
-  const { calls, fetch } = mockFetch();
-  let res = await handleContact(
-    post({ email: 'ann@example.com', consent: 'yes', _checkboxes: 'consent' }),
-    ENV,
-    { fetch, now: NOW },
-  );
+  let { res, sent } = await submit({ email: 'ann@example.com', consent: 'yes', _checkboxes: 'consent' });
   assert.equal(res.status, 400);
-  assert.deepEqual((await res.json()).fields, { _form: 'empty' });
-  assert.equal(calls.length, 0);
-  res = await handleContact(
-    post({ ...valid, consent: 'yes', _checkboxes: 'consent' }),
-    ENV,
-    { fetch, now: NOW },
-  );
-  assert.deepEqual(await res.json(), { ok: true });
-  assert.match(JSON.parse(calls[0].init.body).text, /consent:\nyes\n/);
+  assert.equal(sent.length, 0);
+  ({ res, sent } = await submit({ ...valid, consent: 'yes', _checkboxes: 'consent' }));
+  assert.equal((await res.json()).success, true);
+  assert.match(sent[0].text, /consent: yes/);
 });
 
 /** What a browser has and linkedom lacks: required, a form's action and reset(). */
@@ -680,25 +618,18 @@ test('email mode: a checkbox-group includes every checked value in the mailto bo
   }
 });
 
-test('submitting repeated checkbox-group values to contact function emails every checked value', async () => {
-  const { calls, fetch } = mockFetch();
+test('submitting repeated checkbox-group values to the generic worker emails every checked value', async () => {
   const body = new URLSearchParams();
   body.append('_page', '/verwijzen/');
-  body.append('_t', String(NOW - 10_000));
+  body.append('_t', String(Date.now() - 10_000));
   body.append('website', '');
   body.append('email', 'ann@example.com');
   body.append('paradontologie', 'Parodontale behandeling');
   body.append('paradontologie', 'Recessiebedekking');
-  const req = new Request('https://example.com/api/contact', {
-    method: 'POST',
-    headers: { accept: 'application/json' },
-    body,
-  });
-  const res = await handleContact(req, ENV, { fetch, now: NOW });
+  const { res, sent } = await submit(body);
   assert.equal(res.status, 200);
-  assert.deepEqual(await res.json(), { ok: true });
-  const { text } = JSON.parse(calls[0].init.body);
-  assert.match(text, /paradontologie:\nParodontale behandeling\nRecessiebedekking\n/);
+  assert.equal((await res.json()).success, true);
+  assert.match(sent[0].text, /paradontologie:\nParodontale behandeling\nRecessiebedekking/);
 });
 
 test('a file field renders <input type="file" name="attachments" multiple> and sets enctype="multipart/form-data"', () => {
@@ -774,35 +705,24 @@ test('a file up to 20 MB is accepted and a file larger than 20 MB is rejected be
   }
 });
 
-test('a multipart submission with xray.pdf to contact function sends it in Resend attachments', async () => {
-  const { calls, fetch } = mockFetch();
+test('a multipart submission with xray.pdf to the generic worker sends it in attachments', async () => {
   const body = new FormData();
   body.set('_page', '/contact/');
-  body.set('_t', String(NOW - 10_000));
+  body.set('_t', String(Date.now() - 10_000));
   body.set('email', 'ann@example.com');
   body.set('message', 'See attached');
   body.append('attachments', new File([new Uint8Array([1, 2, 3, 4])], 'xray.pdf', { type: 'application/pdf' }));
 
-  const res = await handleContact(
-    new Request('https://example.com/api/contact', {
-      method: 'POST',
-      headers: { accept: 'application/json' },
-      body,
-    }),
-    ENV,
-    { fetch, now: NOW },
-  );
+  const { res, sent } = await submit(body);
   assert.equal(res.status, 200);
-  assert.equal(calls.length, 1);
-  const mail = JSON.parse(calls[0].init.body);
-  assert.equal(mail.attachments.length, 1);
-  assert.equal(mail.attachments[0].filename, 'xray.pdf');
-  assert.equal(mail.attachments[0].content_type, 'application/pdf');
-  assert.equal(mail.attachments[0].content, 'AQIDBA==');
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].attachments.length, 1);
+  assert.equal(sent[0].attachments[0].filename, 'xray.pdf');
+  assert.equal(sent[0].attachments[0].type, 'application/pdf');
+  assert.equal(sent[0].attachments[0].content, 'AQIDBA==');
 });
 
-test('a 15 MB image resized to 2 MB by env.IMAGES is attached in the Resend request', async () => {
-  const { calls, fetch } = mockFetch();
+test('a 15 MB image resized to 2 MB by env.IMAGES is attached in the worker email', async () => {
   const fifteenMb = 15 * 1024 * 1024;
   const twoMb = 2 * 1024 * 1024;
   const imagesBinding = {
@@ -829,27 +749,18 @@ test('a 15 MB image resized to 2 MB by env.IMAGES is attached in the Resend requ
 
   const body = new FormData();
   body.set('_page', '/contact/');
-  body.set('_t', String(NOW - 10_000));
+  body.set('_t', String(Date.now() - 10_000));
   body.set('email', 'ann@example.com');
   body.set('message', 'Big photo');
   body.append('attachments', new File([new Uint8Array(fifteenMb).fill(0x42)], 'carpet.png', { type: 'image/png' }));
 
-  const res = await handleContact(
-    new Request('https://example.com/api/contact', {
-      method: 'POST',
-      headers: { accept: 'application/json' },
-      body,
-    }),
-    { ...ENV, IMAGES: imagesBinding },
-    { fetch, now: NOW },
-  );
+  const { res, sent } = await submit(body, { env: { IMAGES: imagesBinding } });
   assert.equal(res.status, 200);
-  assert.equal(calls.length, 1);
-  const mail = JSON.parse(calls[0].init.body);
-  assert.equal(mail.attachments.length, 1);
-  assert.equal(mail.attachments[0].filename, 'carpet.jpg');
-  assert.equal(mail.attachments[0].content_type, 'image/jpeg');
-  assert.equal(Buffer.from(mail.attachments[0].content, 'base64').byteLength, twoMb);
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].attachments.length, 1);
+  assert.equal(sent[0].attachments[0].filename, 'carpet.jpg');
+  assert.equal(sent[0].attachments[0].type, 'image/jpeg');
+  assert.equal(Buffer.from(sent[0].attachments[0].content, 'base64').byteLength, twoMb);
 });
 
 test('content check reports a file field in a form whose target is the email link', () => {
