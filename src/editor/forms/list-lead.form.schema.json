@@ -18,7 +18,21 @@
       "when": [
         { "pointer": "/source", "truthy": true },
         { "pointer": "/source/mode", "not": "item" }
-      ]
+      ],
+      "left": {
+        "pointer": "/config/showOnly/property",
+        "label": "Show only: property",
+        "hideLabel": true,
+        "type": "select",
+        "write": "list-show-only-property"
+      },
+      "right": {
+        "pointer": "/config/showOnly/value",
+        "label": "Show only: value",
+        "hideLabel": true,
+        "type": "select",
+        "write": "list-show-only-value"
+      }
     }
   ]
 }
