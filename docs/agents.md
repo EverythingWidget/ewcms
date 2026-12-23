@@ -22,15 +22,15 @@ but read them too.
 
 ## Start a site
 
-A new site needs the default `content/` (including `content/animations.json`), `theme/`, and
-`public/`, or its build fails on missing animations, its pages use fallback fonts, and the
-check prints the missing tokens:
+A new site needs the default `content/` (including `content/animations.json`), `theme/`,
+`media/`, and `public/`, or its build fails on missing animations, its pages use fallback
+fonts, and the check prints the missing tokens:
 
 1. Run `ewcms dev` once in the site folder: an empty folder becomes a new site with all
-   default-site files, including `content/`, `theme/` (tokens, fonts, `meta.json`), and
-   `public/` (favicon, fonts).
-2. Or copy `default-site/content/`, `default-site/theme/`, and `default-site/public/` from
-   the ewcms package into the site.
+   default-site files, including `content/`, `theme/` (tokens, fonts, `meta.json`),
+   `media/`, and `public/` (favicon, fonts).
+2. Or copy `default-site/content/`, `default-site/theme/`, `default-site/media/`, and
+   `default-site/public/` from the ewcms package into the site.
 
 Pages live per language: `content/en/pages/` and `content/en/sources/` for `site.json`
 `"lang": "en"` (the default language). A new site starts with `content/en/`. For another

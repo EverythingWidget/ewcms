@@ -1,11 +1,20 @@
 import path from 'node:path';
 import { svelte, vitePreprocess } from '@sveltejs/vite-plugin-svelte';
-import { svelteDevtools } from '@sveltejs/vite-devtools-svelte';
 import staticSite, { engineSveltePlugin } from './vite-plugin-static-site.mjs';
 import { mocksPlugin } from '../editor/sandbox/mock-api.mjs';
 import { loadSiteConfig } from './site-config.mjs';
 import fs from 'node:fs';
 import { ENGINE, enginePath, posixPath } from './engine.mjs';
+
+async function svelteDevtoolsPlugin() {
+  try {
+    const { svelteDevtools } = await import('@sveltejs/vite-devtools-svelte');
+    return svelteDevtools();
+  } catch {
+    return false;
+  }
+}
+
 function engineAliases() {
   const { exports } = JSON.parse(fs.readFileSync(enginePath('package.json'), 'utf8'));
   return Object.entries(exports)
@@ -17,7 +26,7 @@ function engineAliases() {
 }
 
 export { staticSite, engineSveltePlugin, mocksPlugin };
-export function siteConfig({ root = process.cwd() } = {}) {
+export function siteConfig({ root = process.cwd(), devtools = true } = {}) {
   root = path.resolve(root);
   // the site's folders (ewcms.config.mjs): public files and the build
   const site = loadSiteConfig(root);
@@ -31,7 +40,7 @@ export function siteConfig({ root = process.cwd() } = {}) {
       // the mock sandbox's list and deletes (dev only), before the site's pages
       mocksPlugin(),
       staticSite(),
-      svelteDevtools(),
+      devtools ? svelteDevtoolsPlugin() : false,
       engineSveltePlugin(),
       // Svelte is editor-only (src/editor/svelte, and the editor's mock sandbox: src/editor/sandbox/). The public site never imports it.
       // vitePreprocess: components can use <style lang="scss">. Runes mode everywhere (also for a
