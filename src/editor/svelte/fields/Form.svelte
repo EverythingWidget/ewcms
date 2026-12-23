@@ -79,6 +79,12 @@
     const at = { ...f, file: fieldFile, ptr, edit };
     if (f.list) return { ...at, items: (f.items || []).map((subs) => subs.map(loopField)) };
     if (f.type === 'collapsible') return { ...at, fields: (f.fields || []).map(loopField) };
+    if (f.type === 'match')
+      return {
+        ...at,
+        left: f.left ? loopField(f.left) : f.left,
+        right: f.right ? loopField(f.right) : f.right,
+      };
     return at;
   }
 

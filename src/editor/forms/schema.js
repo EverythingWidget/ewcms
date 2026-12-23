@@ -26,7 +26,11 @@ export function formTabs(schema) {
 
 const flattenFields = (fields) =>
   (fields || []).flatMap((f) =>
-    f?.type === 'collapsible' ? [f, ...flattenFields(f.fields)] : [f],
+    f?.type === 'collapsible'
+      ? [f, ...flattenFields(f.fields)]
+      : f?.type === 'match'
+        ? [f, f.left, f.right].filter(Boolean)
+        : [f],
   );
 
 export function formFields(schema) {

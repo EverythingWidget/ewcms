@@ -19,7 +19,6 @@
   import { isPropertySegment, isSegments, segmentText } from '../../../render/layout/segments.js';
   import { defaultProperty, hasProperty, ruleOf, ID } from '../../../render/content/query.js';
   import { MATCH_TYPES } from '../../../render/content/property-types.js';
-  import Hint from '../controls/Hint.svelte';
   import ErrorMessage from '../controls/ErrorMessage.svelte';
 
   let { g, live, base, list = false, shown, sourceIds, onsource, tip: tip_ = null } = $props();
@@ -228,6 +227,7 @@
       }),
       main: isMain,
       showMain: params.length > 0,
+      hint: mainHint,
     }),
   );
 
@@ -270,11 +270,7 @@
     transient
     context={{ pickMode, setMain }}
     slots={{ rest: sourceRest }}
-  >
-    {#if params.length}
-      <Hint class={['widget-source__hint', mainHint.warn && 'is-warn']}>{mainHint.text}</Hint>
-    {/if}
-  </Form>
+  />
 </div>
 
 {#snippet sourceTip()}
@@ -462,11 +458,11 @@
     border-top: 1px solid transparent;
   }
 
-  :global(.widget-source__hint) {
+  :global(.widget-source .widget-source__hint) {
     margin: calc(-1 * var(--space-2)) 0 0;
   }
 
-  :global(.widget-source__hint.is-warn) {
+  :global(.widget-source .widget-source__hint.is-warn) {
     color: var(--c-notice);
   }
 </style>

@@ -33,6 +33,8 @@ import { BACKDROP_DEFAULTS } from '../../render/backdrop.js';
 import { DEFAULT_TIMING } from '../../render/layout/motion.js';
 import { setCurtainMode } from '../svelte/animations/entrance-curtain.js';
 import { keepFor } from '../svelte/animations/motion.js';
+import { innerSourceFor } from '../lib/item-template.js';
+import { ITEM_LINK } from '../../widgets/list/item-link.js';
 
 const omit = (value, unset) => (unset !== undefined && value === unset ? undefined : value);
 
@@ -81,6 +83,14 @@ export function writeFormField(live, f, value, ctx = {}) {
   if (f.write === 'motion-default') return writeMotionDefault(live, f, value);
   if (f.write === 'page-curtain-mode') return writePageCurtainMode(live, f, value);
   if (f.write === 'page-curtain-text') return writePageCurtainText(live, f, value);
+  if (f.write === 'template-missing') return writeTemplateMissing(live, f, value);
+  if (f.write === 'template-sub') return writeTemplateSub(live, f, value);
+  if (f.write === 'template-value') return writeTemplateValue(live, f, value);
+  if (f.write === 'template-item-link') return writeTemplateItemLink(live, f, value);
+  if (f.write === 'template-inner-source') return writeTemplateInnerSource(live, f, value, ctx);
+  if (f.write === 'template-match') return writeTemplateMatch(live, f, value);
+  if (f.write === 'list-show-only-property') return writeListShowOnlyProperty(live, f, value);
+  if (f.write === 'list-show-only-value') return writeListShowOnlyValue(live, f, value);
   const next = f.omitEmpty && (value === '' || value === false) ? undefined : omit(value, f.unset);
   live.store.set(file, ptr, next, {
     source: 'panel',
@@ -602,6 +612,95 @@ function writeThemeTypography(live, f, value) {
     key: `text:${THEME}#/typography/${group}/${key}`,
     source: 'panel',
   });
+}
+
+function writeTemplateMissing(live, f, value) {
+  live.store.set(f.file, f.ptr, value || undefined, { source: 'panel', structure: true });
+}
+
+function writeTemplateSub(live, f, value) {
+  live.store.set(f.file, f.ptr, value || undefined, { source: 'panel', structure: true });
+}
+
+function writeTemplateValue(live, f, value) {
+  const next = typeof f.writeValue === 'function' ? f.writeValue(value) : value;
+  live.store.set(f.file, f.ptr, next, { source: 'panel', structure: !!f.structure });
+}
+
+function widgetPtr(f) {
+  const ptr = String(f.ptr || '');
+  const cut = ptr.lastIndexOf('/config/');
+  if (cut >= 0) return ptr.slice(0, cut);
+  const sub = ptr.lastIndexOf('/sub');
+  if (sub >= 0) return ptr.slice(0, sub);
+  return ptr;
+}
+
+function writeTemplateItemLink(live, f, value) {
+  const base = widgetPtr(f);
+  const itemLink = Array.isArray(value) && value.length === 1 && value[0]?.property === ITEM_LINK;
+  live.store.batch(
+    () => {
+      live.store.set(f.file, `${base}/itemLink`, itemLink ? true : undefined, {
+        source: 'panel',
+        structure: true,
+      });
+      if (!itemLink) live.store.set(f.file, `${base}/sub`, undefined, { source: 'panel', structure: true });
+      live.store.set(
+        f.file,
+        f.ptr,
+        itemLink ? undefined : typeof f.writeValue === 'function' ? f.writeValue(value) : value,
+        { source: 'panel', structure: true },
+      );
+    },
+    { source: 'panel' },
+  );
+}
+
+function writeTemplateInnerSource(live, f, value, ctx) {
+  const base = String(f.ptr || '').replace(/\/source\/mode$/, '');
+  const prev = live.get(f.file, `${base}/source`) || {};
+  live.store.set(
+    f.file,
+    `${base}/source`,
+    innerSourceFor(value, prev, {
+      listProperty: ctx.listProperty || 'images',
+      source: ctx.innerFrom || '',
+      own: 'id',
+    }),
+    { source: 'panel', structure: true },
+  );
+}
+
+function writeTemplateMatch(live, f, value) {
+  const base = String(f.ptr || '').replace(/\/source\/where\/rules\/0\/(property|parent)$/, '');
+  const where = structuredClone(live.get(f.file, `${base}/source/where`) || { op: 'and', rules: [{}] });
+  where.rules[0] = { ...where.rules[0], [f.matchKey]: value };
+  live.store.set(f.file, `${base}/source/where`, where, { source: 'panel', structure: true });
+}
+
+function showOnlyPtr(f) {
+  return String(f.ptr || '').replace(/\/(property|value)$/, '');
+}
+
+function writeListShowOnlyProperty(live, f, value) {
+  live.store.set(f.file, showOnlyPtr(f), value ? { property: value } : undefined, {
+    key: `config:${f.file}${showOnlyPtr(f)}`,
+    source: 'panel',
+    structure: true,
+  });
+}
+
+function writeListShowOnlyValue(live, f, value) {
+  const ptr = showOnlyPtr(f);
+  const property = live.get(f.file, `${ptr}/property`);
+  if (!property) return;
+  live.store.set(
+    f.file,
+    ptr,
+    { property, value: String(value) },
+    { key: `config:${f.file}${ptr}`, source: 'panel', structure: true },
+  );
 }
 
 function writeHeaderLook(live, f, value) {

@@ -9,11 +9,16 @@
       "type": "seg",
       "write": "widget-source-mode"
     },
+    { "slot": "rest" },
     {
       "pointer": "/main",
       "label": "Main widget",
       "type": "boolean",
       "write": "widget-main"
+    },
+    {
+      "type": "hint",
+      "text": "Off: no widget is the main widget, so no pages are built"
     }
   ]
 }
