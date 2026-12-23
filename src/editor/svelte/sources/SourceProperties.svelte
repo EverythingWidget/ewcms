@@ -1,9 +1,7 @@
 <script>
-  import Input from '../controls/Input.svelte';
   import { plural } from '../../lib/format.js';
   import Button from '../controls/Button.svelte';
   import ConfirmRow from '../controls/ConfirmRow.svelte';
-  import Field from '../fields/Field.svelte';
   import InfoHelp from '../controls/InfoHelp.svelte';
   import ListItem from '../controls/ListItem.svelte';
   import { listDrag, itemsOf } from '../controls/list-drag.svelte.js';
@@ -18,10 +16,10 @@
   import { pad } from './source-items.js';
   import Hint from '../controls/Hint.svelte';
   import Form from '../fields/Form.svelte';
-  import { readFormSchema } from '../../forms/schema.js';
-  import propertiesForm from '../../forms/source-properties.form.schema.json';
-
-  const FORM = readFormSchema(propertiesForm);
+  import { sourcePropertiesFormSchema } from '../../forms/panels.js';
+  import sourcePropertiesSchema from '../../forms/source-properties.form.schema.json';
+  import { createStore } from '../../store.js';
+  import { createLive } from '../state/live.svelte.js';
 
   let {
     pane,
@@ -31,14 +29,11 @@
     openDetail,
     propAt = $bindable(),
     adding = $bindable(),
-    newLabel = $bindable(),
-    newType = $bindable(),
     confirmingProp = $bindable(),
   } = $props();
 
   const list = $derived(live.current(file)?.items);
   const schema = $derived.by(() => {
-    // a copy: the store edits the schema in place, and a same object would not re-run what reads it
     return file ? { ...live.schema(file) } : { properties: [] };
   });
   const sid = $derived(file ? sourceIdOf(file) : '');
@@ -59,14 +54,14 @@
     live.store.set(schemaFile(sid), '/properties', next, { source: 'panel' });
   async function addProperty(e) {
     e.preventDefault();
-    const label = newLabel.trim();
+    const label = addLabel.trim();
+    const type = addLive.get('new-property.json', '/type') || 'text';
     if (!label) return;
     const key = propertyKeyOf(label, keys);
-    setProps([...props, { key, label, type: newType }]);
+    setProps([...props, { key, label, type }]);
     propAt = props.length;
     adding = false;
-    newLabel = '';
-    newType = 'text';
+    addStore.load({ 'new-property.json': { label: '', type: 'text' } });
   }
   function removeProperty() {
     const at = propIndex;
@@ -85,11 +80,6 @@
     if (!propUses) return removeProperty();
     confirmingProp = true;
   }
-  const setProp = (key, value) =>
-    live.store.set(schemaFile(sid), `/properties/${propIndex}/${key}`, value, {
-      key: `prop:${sid}#${propIndex}/${key}`,
-      source: 'panel',
-    });
   function pickProperty(i) {
     propAt = i;
     confirmingProp = false;
@@ -112,6 +102,37 @@
     swallowClick: true,
   });
   const pdrag = $derived(pd.drag);
+
+  const addStore = createStore();
+  addStore.load({ 'new-property.json': { label: '', type: 'text' } });
+  const addLive = createLive(addStore);
+  const addLabel = $derived(String(addLive.get('new-property.json', '/label') || ''));
+  const addSchema = $derived({
+    id: 'new-property',
+    title: 'Add property',
+    save: 'new-property.json',
+    surface: 'inline',
+    fields: [
+      ...sourcePropertiesSchema.fields
+        .filter((f) => f.pointer === '/label' || f.pointer === '/type')
+        .map((f) => (f.pointer === '/type' ? { ...f, options: typeOptions('') } : f)),
+      {
+        type: 'hint',
+        text: `Key ${propertyKeyOf(addLabel, keys)} · fixed once added, templates use it`,
+      },
+      { slot: 'addActions' },
+    ],
+  });
+  const detailSchema = $derived(
+    prop
+      ? sourcePropertiesFormSchema(sid, propIndex, prop)
+      : {
+          id: 'source-properties',
+          title: 'Properties',
+          surface: 'inline',
+          fields: [{ slot: 'head' }],
+        },
+  );
 </script>
 
 {#if pane === 'list'}
@@ -134,28 +155,15 @@
   {/if}
   {#if adding}
     <form class="source-properties__add" aria-label="Add property" onsubmit={addProperty}>
-      <Field label="Label" wrap>
-        <Input
-          bind:value={newLabel}
-          aria-label="Property label"
-          placeholder="From price"
-          {@attach (n) => n.focus()}
-        />
-      </Field>
-      <Field
-        label="Type"
-        type="select"
-        options={typeOptions('')}
-        value={newType}
-        onvalue={(v) => (newType = v)}
-      />
-      <Hint>
-        Key <code>{propertyKeyOf(newLabel, keys)}</code> · fixed once added, templates use it
-      </Hint>
-      <div class="source-properties__add-actions">
-        <Button onclick={() => ((adding = false), (newLabel = ''))}>Cancel</Button>
-        <Button type="submit" variant="primary" disabled={!newLabel.trim()}>Add property</Button>
-      </div>
+      <Form schema={addSchema} live={addLive} transient slots={{ addActions }}>
+        {#snippet addActions()}
+          <div class="source-properties__add-actions">
+            <Button onclick={() => (adding = false)}>Cancel</Button>
+            <Button type="submit" variant="primary" disabled={!addLabel.trim()}>Add property</Button
+            >
+          </div>
+        {/snippet}
+      </Form>
     </form>
   {/if}
   <div class="list source-properties__list-items" role="list" bind:this={propsEl}>
@@ -184,41 +192,32 @@
     {/each}
   </div>
 {:else}
-  <Form schema={FORM} {live} at="sources" transient>
-    {#if !prop}
-      <Hint>No properties yet. Add one on the left.</Hint>
-    {:else}
-      <header class="source-properties__detail-head">
-        <h4 class="source-properties__item-title">{prop.label || prop.key}</h4>
-        {#if confirmingProp}
-          <ConfirmRow
-            message={`${plural(propUses, 'item')} ${propUses === 1 ? 'has' : 'have'} a ${prop.label || prop.key}. Remove it and its values?`}
-            confirmLabel="Remove"
-            oncancel={() => (confirmingProp = false)}
-            onconfirm={removeProperty}
-          />
-        {:else}
-          <Button
-            variant="danger"
-            icon="trash"
-            disabled={prop.key === schema.title}
-            title={prop.key === schema.title ? 'It names each item: it stays' : ''}
-            onclick={askRemove}>Remove</Button
-          >
-        {/if}
-      </header>
-      <div class="fields">
-        <Field label="Label" value={prop.label || ''} onvalue={(v) => setProp('label', v)} />
-        <Field
-          label="Type"
-          type="select"
-          options={typeOptions(prop.type)}
-          value={prop.type}
-          onvalue={(v) => setProp('type', v)}
-        />
-        <Hint>Key <code>{prop.key}</code> · fixed, templates use it</Hint>
-      </div>
-    {/if}
+  <Form schema={detailSchema} {live} at="sources" transient slots={{ head }}>
+    {#snippet head()}
+      {#if !prop}
+        <Hint>No properties yet. Add one on the left.</Hint>
+      {:else}
+        <header class="source-properties__detail-head">
+          <h4 class="source-properties__item-title">{prop.label || prop.key}</h4>
+          {#if confirmingProp}
+            <ConfirmRow
+              message={`${plural(propUses, 'item')} ${propUses === 1 ? 'has' : 'have'} a ${prop.label || prop.key}. Remove it and its values?`}
+              confirmLabel="Remove"
+              oncancel={() => (confirmingProp = false)}
+              onconfirm={removeProperty}
+            />
+          {:else}
+            <Button
+              variant="danger"
+              icon="trash"
+              disabled={prop.key === schema.title}
+              title={prop.key === schema.title ? 'It names each item: it stays' : ''}
+              onclick={askRemove}>Remove</Button
+            >
+          {/if}
+        </header>
+      {/if}
+    {/snippet}
   </Form>
 {/if}
 

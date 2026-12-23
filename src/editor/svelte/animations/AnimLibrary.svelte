@@ -6,13 +6,8 @@
   import { animationOf, layerPtr, animationModel } from './motion.js';
   import ListItem from '../controls/ListItem.svelte';
   import Hint from '../controls/Hint.svelte';
-  import Form from '../fields/Form.svelte';
-  import { readFormSchema } from '../../forms/schema.js';
-  import animationForm from '../../forms/animation.form.schema.json';
 
   let { live, bridge, cfg, items, sections = [], gsap } = $props();
-
-  const SCHEMA = readFormSchema(animationForm);
 
   let root = $state();
   const names = $derived(Object.keys(cfg.animations));
@@ -59,7 +54,10 @@
           <ListItem
             icon="wand-magic-sparkles"
             name={n}
-            meta="{cfg.animations[n].type} · {count(onPage(n).length, 'use')} on this page · {count(targets(n).length, 'data-anim name')}"
+            meta="{cfg.animations[n].type} · {count(onPage(n).length, 'use')} on this page · {count(
+              targets(n).length,
+              'data-anim name',
+            )}"
             go
             data-name={n}
             onclick={() => goTo(n)}
@@ -68,41 +66,38 @@
       {/each}
     </ul>
   {:else}
-    <Form schema={SCHEMA} {live} at="animations" transient>
-      <div class="anim-library__info">
-        <Hint flush class="anim-library__text">
-          Type {m.type}. Used by {count(uses.length, 'widget or element', 'widgets or elements')} on this
-          page and by {targets(name).join(', ') || 'no data-anim name'} on the site. Widgets, elements
-          and names can set their own timing only.
-        </Hint>
-        <Button
-          icon="play"
-          title="Play the page’s animations again"
-          disabled={!uses.length}
-          onclick={replay}
-        >
-          Replay
-        </Button>
-      </div>
-      {#key name}
-        <MotionGroups
-          {live}
-          {gsap}
-          {m}
-          scope="animation"
-          ptr={layerPtr(m, null, 'animation')}
-          key="library"
-        />
-      {/key}
-    </Form>
+    <div class="anim-library__info">
+      <Hint flush class="anim-library__text">
+        Type {m.type}. Used by {count(uses.length, 'widget or element', 'widgets or elements')} on this
+        page and by {targets(name).join(', ') || 'no data-anim name'} on the site. Widgets, elements and
+        names can set their own timing only.
+      </Hint>
+      <Button
+        icon="play"
+        title="Play the page’s animations again"
+        disabled={!uses.length}
+        onclick={replay}
+      >
+        Replay
+      </Button>
+    </div>
+    {#key name}
+      <MotionGroups
+        {live}
+        {gsap}
+        {m}
+        scope="animation"
+        ptr={layerPtr(m, null, 'animation')}
+        key="library"
+      />
+    {/key}
   {/if}
 </div>
 
 <style lang="scss">
   @use '../../styles/mixins' as *;
 
-  .anim-library,
-  .anim-library > :global(.form) {
+  .anim-library {
     @include stack(var(--space-3));
   }
 

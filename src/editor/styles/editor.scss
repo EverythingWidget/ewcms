@@ -363,6 +363,24 @@ kbd {
   border-radius: var(--radius-md);
 }
 
+.field.is-hide-label {
+  flex-direction: row;
+  align-items: center;
+}
+
+.field.is-hide-label > .field__ctrl {
+  flex: 1;
+  min-width: 0;
+}
+
+.field.is-hide-label > .reset-arrow {
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  border-radius: var(--radius-md);
+  --reset-hover-bg: var(--c-fill-hover);
+}
+
 // a field's error row brings its own top padding; the field's gap is the one space
 .field > :global(.error-message) {
   padding-top: 0;

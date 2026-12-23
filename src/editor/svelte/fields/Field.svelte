@@ -274,6 +274,7 @@
     unsaved && 'is-unsaved',
     selected && 'is-selected',
     half && 'is-half',
+    hideLabel && 'is-hide-label',
     // (a slider quiets itself: no opacity)
     type !== 'slider' && disabled && 'is-disabled',
     view === 'inherit' && 'is-inherit',
@@ -531,6 +532,14 @@
         {/if}
       {/if}
     </div>
+  {/if}
+  {#if hideLabel && reset}
+    <ResetArrow
+      shown={reset.on}
+      title={reset.on ? reset.title : undefined}
+      label={reset.on ? reset.label : undefined}
+      onclick={() => reset.on && reset.run()}
+    />
   {/if}
   {#if hint || defaultHint}<span class="field__hint">{defaultHint || hint}</span>{/if}
   <ErrorMessage message={error} />

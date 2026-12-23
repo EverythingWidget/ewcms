@@ -1,23 +1,15 @@
 <script>
   import { untrack } from 'svelte';
   import Field from '../fields/Field.svelte';
-  import ResetArrow from '../controls/ResetArrow.svelte';
-  import { expandClip } from '../../lib/grow.js';
   import Form from '../fields/Form.svelte';
-  import { readFormSchema } from '../../forms/schema.js';
-  import { layoutFormSchema } from '../../forms/panels.js';
-  import colorForm from '../../forms/color.form.schema.json';
-  import typographyForm from '../../forms/typography.form.schema.json';
-  import layoutForm from '../../forms/layout.form.schema.json';
+  import { layoutFormSchema, typographyFormSchema, colorFormSchema } from '../../forms/panels.js';
   import Button from '../controls/Button.svelte';
   import AreaHead from '../shell/AreaHead.svelte';
   import ColorElement from '../fields/ColorElement.svelte';
   import { ui } from '../state/ui.svelte.js';
   import { THEME } from '../../../render/content/files.js';
-  import Hint from '../controls/Hint.svelte';
   import { googleFontError, normalizeGoogleFont } from '../../../render/layout/type.js';
   import {
-    TYPE_CASES,
     TYPE_FONT_OF,
     TYPE_KEYS,
     TYPE_WEIGHTS,
@@ -36,10 +28,6 @@
   import { areaOf } from '../../areas.js';
 
   let { live, bridge, actions } = $props();
-
-  const SCHEMAS = Object.fromEntries(
-    [colorForm, typographyForm, layoutForm].map((s) => [s.id, readFormSchema(s)]),
-  );
 
   const element = $derived(
     areaOf('theme').at.subs.includes(ui.themeElement) ? ui.themeElement : '',
@@ -206,79 +194,6 @@
     });
   }
 
-  const WEIGHT_OPTIONS = TYPE_WEIGHTS.map((w) => [w, String(w)]);
-  const CASE_OPTIONS = TYPE_CASES.map((c) => [c, c[0].toUpperCase() + c.slice(1)]);
-  const WEIGHT_FIELD = { key: 'weight', label: 'Weight', type: 'seg', options: WEIGHT_OPTIONS };
-  const caseField = (fallback) => ({
-    key: 'case',
-    label: 'Case',
-    type: 'select',
-    options: CASE_OPTIONS,
-    placeholder: (v) => v || fallback,
-  });
-  const CONTROL_TEXT_FIELDS = [
-    { key: 'size', label: 'Size (px)', type: 'number', min: 1, step: 1, empty: true, half: true },
-    {
-      key: 'letterSpacing',
-      label: 'Letter spacing',
-      type: 'number',
-      step: 0.01,
-      empty: true,
-      half: true,
-    },
-  ];
-  const CONTROL_LOOK_FIELDS = [WEIGHT_FIELD, caseField('Uppercase')];
-  const LINE_SIZE_FIELDS = [
-    {
-      key: 'min',
-      label: 'Min (px)',
-      type: 'number',
-      min: 1,
-      step: 1,
-      empty: true,
-      half: true,
-      resetDetail: (v) => v,
-    },
-    {
-      key: 'max',
-      label: 'Max (px)',
-      type: 'number',
-      min: 1,
-      step: 1,
-      empty: true,
-      half: true,
-      resetDetail: (v) => v,
-    },
-  ];
-  const LINE_SPACING_FIELDS = [
-    {
-      key: 'line',
-      label: 'Line height',
-      type: 'number',
-      min: 0.05,
-      step: 0.05,
-      empty: true,
-      half: true,
-      resetDetail: (v) => v,
-    },
-    {
-      key: 'letterSpacing',
-      label: 'Letter spacing',
-      type: 'number',
-      step: 0.01,
-      empty: true,
-      half: true,
-      placeholder: (v) => v || '',
-      resetDetail: (v) => v || 'the theme’s',
-    },
-  ];
-  const LINE_LOOK_FIELDS = [WEIGHT_FIELD, caseField('None')];
-  const BODY_SCALE_FIELDS = [
-    { key: 'size', label: 'Size (px)', type: 'number', step: 1, empty: true },
-    { key: 'line', label: 'Line height', type: 'number', step: 0.05, empty: true },
-    { key: 'letterSpacing', label: 'Letter spacing', type: 'number', step: 0.01, empty: true },
-  ];
-  const BODY_LOOK_FIELDS = [WEIGHT_FIELD];
   const DEFAULT_WEIGHT = {
     title: 400,
     heading: 400,
@@ -389,6 +304,37 @@
     };
   });
 
+  const look = $derived({
+    fontOptions,
+    rolePlaceholder,
+    roleReset,
+    fontPlaceholder: (group) =>
+      group === 'buttons'
+        ? fontOptions.length
+          ? themeButton.font || 'The theme’s font'
+          : 'The theme has none'
+        : styleFontPlaceholder(group),
+    fallback: (group, key) => {
+      if (group === 'nav') return themeNav[key];
+      if (group === 'body') return themeBody[key];
+      if (group === 'buttons') return themeButton[key];
+      if (key === 'min' || key === 'max' || key === 'line') return themeType[group]?.[key];
+      if (key === 'letterSpacing') return themeLook[group]?.letterSpacing;
+      return themeLook[group]?.[key];
+    },
+    typeReset: (group, key, fallback) => {
+      const line = !['nav', 'body', 'buttons'].includes(group);
+      const detail =
+        line && (key === 'min' || key === 'max' || key === 'line')
+          ? fallback
+          : line && key === 'letterSpacing'
+            ? fallback || 'the theme’s'
+            : undefined;
+      return typeReset(group, key, detail);
+    },
+    clear: (group) => setType(group, 'font', undefined),
+  });
+
   const contained = $derived.by(() => {
     return containedOf(theme());
   });
@@ -410,222 +356,85 @@
     </div>
 
     <Form
-      schema={element === 'layout' ? layoutFormSchema(live) : SCHEMAS[element]}
+      schema={element === 'layout'
+        ? layoutFormSchema(live)
+        : element === 'typography'
+          ? typographyFormSchema(live, look)
+          : colorFormSchema()}
       {live}
       {bridge}
       at="theme"
       transient
-      slots={element === 'layout' ? { widths: layoutWidths } : {}}
-    >
-      {#if element === 'color'}
-        <ColorElement {live} {bridge} />
-      {:else if element === 'typography'}
-        <div class="theme-panel__element">
-          <div class="theme-panel__preview">
-            <Button
-              label={specimen ? 'Close preview' : 'Preview'}
-              title={specimen
-                ? 'Back to the page you were on'
-                : 'Every text style on a page of its own'}
-              aria-pressed={specimen}
-              onclick={() => actions.showSpecimen(!specimen)}
-            />
-          </div>
-          <div class="fields">
-            {#each TYPE_RESERVED.fonts as role (role)}
-              <Field
-                edit="{THEME}#/typography/fonts/{role}"
-                label={FONT_ROLE_LABEL[role]}
-                type="select"
-                options={fontOptions}
-                placeholder={rolePlaceholder(role)}
-                disabled={!fontOptions.length}
-                value={live.get(THEME, `/typography/fonts/${role}`)}
-                unsaved={live.changed(THEME, `/typography/fonts/${role}`)}
-                reset={roleReset(role)}
-                help="fonts"
-                helpButton={role === TYPE_RESERVED.fonts[0]}
-                onvalue={(value) => setFontRole(role, value)}
-              />
-            {/each}
-          </div>
-          <div class="theme-panel__buttons">
-            <p class="theme-panel__style-name">Google Fonts</p>
-            {#each families as item, i (item.family)}
-              <div class="fields">
-                <Field label={item.family} type="none">
-                  {#snippet actions()}
-                    <Button
-                      variant="ghost"
-                      icon="trash"
-                      aria-label="Remove {item.family}"
-                      onclick={() => removeFamily(i)}
-                    />
-                  {/snippet}
-                  <Field
-                    label="Weights"
-                    placeholder="400, 700"
-                    value={(item.weights || []).join(', ')}
-                    onvalue={(value) => setFamilyWeights(i, parseWeights(value))}
-                  />
-                </Field>
-              </div>
-            {/each}
-            <div class="fields">
-              <Field
-                label="Family"
-                placeholder="Montserrat"
-                value={newFamily}
-                error={newFamilyError}
-                onvalue={(value) => {
-                  newFamily = typeof value === 'string' ? value : '';
-                  newFamilyError = '';
-                }}
-              />
-              <Field
-                label="Weights"
-                placeholder="400, 700"
-                value={newWeights}
-                onvalue={(value) => (newWeights = typeof value === 'string' ? value : '')}
-              />
-              <Button label="Add font" onclick={addFamily} />
-            </div>
-          </div>
-          <div class="theme-panel__buttons">
-            <p class="theme-panel__style-name">Navigation text</p>
-            <div class="fields">
-              {@render typeFields('nav', CONTROL_TEXT_FIELDS, themeNav)}
-            </div>
-            <div class="theme-panel__look">
-              {@render typeFields('nav', CONTROL_LOOK_FIELDS, themeNav)}
-            </div>
-            <Hint>Navigation shape is in Theme › Layout.</Hint>
-          </div>
-          <div class="theme-panel__styles">
-            {#each LINE_STYLES as [k, name, tag] (k)}
-              <div class="style-row">
-                <p class="theme-panel__style-name">
-                  {name} · {tag.toUpperCase()}
-                  <InfoHelp label="About {name}" help="typeStyle" helpPart={k} />
-                </p>
-                <div class="fields">
-                  {@render typeFields(k, LINE_SIZE_FIELDS, themeType[k], k)}
-                </div>
-                <div class="fields theme-panel__spacing">
-                  {@render typeFields(
-                    k,
-                    LINE_SPACING_FIELDS,
-                    { line: themeType[k].line, letterSpacing: themeLook[k]?.letterSpacing },
-                    k,
-                  )}
-                </div>
-                <div class="theme-panel__look">
-                  {@render typeFields(k, LINE_LOOK_FIELDS, themeLook[k], k)}
-                </div>
-                <div class="theme-panel__style-font">
-                  <Field
-                    edit="{THEME}#/typography/{k}/font"
-                    label="Font"
-                    hideLabel
-                    type="select"
-                    options={fontOptions}
-                    placeholder={styleFontPlaceholder(k)}
-                    disabled={!fontOptions.length}
-                    value={typeValue(k, 'font')}
-                    unsaved={live.changed(THEME, `/typography/${k}/font`)}
-                    help="typeStyle"
-                    helpPart={k}
-                    helpButton={false}
-                    onvalue={(value) => setType(k, 'font', value)}
-                  />
-                  {#if typeValue(k, 'font')}
-                    <div class="theme-panel__font-reset" transition:expandClip>
-                      <ResetArrow
-                        title={styleFontPlaceholder(k)}
-                        label="Use the default font for this style"
-                        onclick={() => setType(k, 'font', undefined)}
-                      />
-                    </div>
-                  {/if}
-                </div>
-              </div>
-            {/each}
-          </div>
-          <div class="style-row theme-panel__body">
-            <p class="theme-panel__style-name">Body</p>
-            <div class="theme-panel__scale">
-              {@render typeFields('body', BODY_SCALE_FIELDS, themeBody)}
-            </div>
-            <div class="theme-panel__look">
-              {@render typeFields('body', BODY_LOOK_FIELDS, themeBody)}
-            </div>
-          </div>
-          <div class="theme-panel__buttons">
-            <p class="theme-panel__style-name">Button text</p>
-            <div class="fields">
-              {@render typeFields('buttons', CONTROL_TEXT_FIELDS, themeButton)}
-            </div>
-            <div class="theme-panel__look">
-              {@render typeFields('buttons', CONTROL_LOOK_FIELDS, themeButton)}
-            </div>
-            <div class="theme-panel__style-font">
-              <Field
-                edit="{THEME}#/typography/buttons/font"
-                label="Font"
-                hideLabel
-                type="select"
-                options={fontOptions}
-                placeholder={fontOptions.length
-                  ? themeButton.font || 'The theme’s font'
-                  : 'The theme has none'}
-                disabled={!fontOptions.length}
-                value={typeValue('buttons', 'font')}
-                unsaved={live.changed(THEME, '/typography/buttons/font')}
-                onvalue={(value) => setType('buttons', 'font', value)}
-              />
-              {#if typeValue('buttons', 'font')}
-                <div class="theme-panel__font-reset" transition:expandClip>
-                  <ResetArrow
-                    title="Use the theme’s"
-                    label="Use the theme’s"
-                    onclick={() => setType('buttons', 'font', undefined)}
-                  />
-                </div>
-              {/if}
-            </div>
-            <Hint>Button shape is in Theme › Layout.</Hint>
-          </div>
-        </div>
-      {/if}
-    </Form>
+      halves={element === 'typography'}
+      slots={element === 'layout'
+        ? { widths: layoutWidths }
+        : element === 'color'
+          ? { colorElement }
+          : { preview, googleFonts }}
+    />
   {/if}
 </section>
 
-{#snippet typeFields(group, fields, defaults, helpPart = '')}
-  {#each fields as field (field.key)}
-    {@const fallback = defaults?.[field.key]}
-    <Field
-      edit="{THEME}#/typography/{group}/{field.key}"
-      label={field.label}
-      type={field.type}
-      min={field.min}
-      step={field.step}
-      empty={field.empty}
-      half={field.half}
-      options={field.options}
-      placeholder={field.placeholder ? field.placeholder(fallback) : String(fallback ?? '')}
-      value={field.type === 'seg'
-        ? (typeValue(group, field.key) ?? fallback)
-        : typeValue(group, field.key)}
-      unsaved={live.changed(THEME, `/typography/${group}/${field.key}`)}
-      reset={typeReset(group, field.key, field.resetDetail?.(fallback))}
-      help={helpPart ? 'typeStyle' : ''}
-      {helpPart}
-      helpButton={!helpPart}
-      onvalue={(value) => setType(group, field.key, value)}
+{#snippet preview()}
+  <div class="theme-panel__preview">
+    <Button
+      label={specimen ? 'Close preview' : 'Preview'}
+      title={specimen ? 'Back to the page you were on' : 'Every text style on a page of its own'}
+      aria-pressed={specimen}
+      onclick={() => actions.showSpecimen(!specimen)}
     />
-  {/each}
+  </div>
 {/snippet}
+
+{#snippet googleFonts()}
+  <div class="theme-panel__buttons">
+    <p class="theme-panel__style-name">Google Fonts</p>
+    {#each families as item, i (item.family)}
+      <div class="fields">
+        <Field label={item.family} type="none">
+          {#snippet actions()}
+            <Button
+              variant="ghost"
+              icon="trash"
+              aria-label="Remove {item.family}"
+              onclick={() => removeFamily(i)}
+            />
+          {/snippet}
+          <Field
+            label="Weights"
+            placeholder="400, 700"
+            value={(item.weights || []).join(', ')}
+            onvalue={(value) => setFamilyWeights(i, parseWeights(value))}
+          />
+        </Field>
+      </div>
+    {/each}
+    <div class="fields">
+      <Field
+        label="Family"
+        placeholder="Montserrat"
+        value={newFamily}
+        error={newFamilyError}
+        onvalue={(value) => {
+          newFamily = typeof value === 'string' ? value : '';
+          newFamilyError = '';
+        }}
+      />
+      <Field
+        label="Weights"
+        placeholder="400, 700"
+        value={newWeights}
+        onvalue={(value) => (newWeights = typeof value === 'string' ? value : '')}
+      />
+      <Button label="Add font" onclick={addFamily} />
+    </div>
+  </div>
+{/snippet}
+
+{#snippet colorElement()}
+  <ColorElement {live} {bridge} />
+{/snippet}
+
 {#snippet layoutWidths()}
   <ul class="theme-panel__widths" aria-label="Contained width at common window sizes">
     {#each WINDOWS as w (w)}
@@ -648,16 +457,8 @@
     background: var(--c-surface);
   }
 
-  .theme-panel__element {
-    @include stack(var(--space-3));
-  }
-
   .theme-panel__preview :global(.button) {
     width: 100%;
-  }
-
-  .theme-panel__styles {
-    @include stack(var(--space-5));
   }
 
   .theme-panel__style-name {
@@ -669,49 +470,6 @@
     font-size: var(--fs-md);
     font-weight: var(--fw-medium);
     line-height: var(--lh-16);
-  }
-
-  .theme-panel__style-font {
-    display: flex;
-    align-items: center;
-    margin-top: var(--gap-fields);
-
-    > :global(.field) {
-      flex: 1;
-      min-width: 0;
-    }
-  }
-
-  .theme-panel__font-reset {
-    display: flex;
-    flex: none;
-    min-width: 0;
-    padding-inline-start: var(--space-2);
-    overflow: hidden;
-
-    > :global(.reset-arrow) {
-      width: 32px;
-      height: 32px;
-      margin: 0;
-      border-radius: var(--radius-md);
-      --reset-hover-bg: var(--c-fill-hover);
-    }
-  }
-
-  .theme-panel__spacing {
-    margin-top: var(--gap-fields);
-  }
-
-  .theme-panel__look {
-    display: grid;
-    gap: var(--gap-fields);
-    margin-top: var(--gap-fields);
-  }
-
-  .theme-panel__scale {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--gap-fields);
   }
 
   .theme-panel__widths {

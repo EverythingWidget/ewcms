@@ -255,9 +255,10 @@
       {live}
       edit={f.edit}
       label={f.label}
-      value={asLink(live.get(f.file, f.ptr))}
-      unsaved={live.changed(f.file, f.ptr)}
+      value={asLink(f.value !== undefined ? f.value : live.get(f.file, f.ptr))}
+      unsaved={f.unsaved ?? live.changed(f.file, f.ptr)}
       empty="No link"
+      optional={!!f.optional}
       help={f.help}
       inline={!!extra.inline}
       properties={bindings ? bindings.properties('link') : null}

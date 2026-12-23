@@ -50,8 +50,6 @@
   const tab = $derived(ui.sources.tab === 'properties' ? 'properties' : 'items');
   let propAt = $state(0);
   let adding = $state(false);
-  let newLabel = $state('');
-  let newType = $state('text');
   let confirmingProp = $state(false);
   let creating = $state(false);
   let narrow = $state(isExplorerNarrow(explorerWindowWidth()));
@@ -337,8 +335,6 @@
               openDetail={() => (detailOpen = true)}
               bind:propAt
               bind:adding
-              bind:newLabel
-              bind:newType
               bind:confirmingProp
             />
           {:else if isList}
@@ -406,8 +402,6 @@
               openDetail={() => (detailOpen = true)}
               bind:propAt
               bind:adding
-              bind:newLabel
-              bind:newType
               bind:confirmingProp
             />
           {:else if !isList}

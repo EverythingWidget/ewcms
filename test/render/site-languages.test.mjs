@@ -5,7 +5,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SITE_A } from '../fixtures/index.mjs';
 import { tempDir } from '../helpers/temp-dir.mjs';
-import { cleanup, document, load, window } from '../helpers/dom.mjs';
+import { cleanup, document, load, loadModule, window } from '../helpers/dom.mjs';
+import { createStore } from '../../src/editor/store.js';
 import { paramPage, warnings } from '../helpers/test-layout.mjs';
 import { contentFilePath, loadContent, readContentDir } from '../../src/cli/content.mjs';
 import { contentDirOf, languagesOf } from '../../src/cli/site-config.mjs';
@@ -60,7 +61,10 @@ const pageOf = (root, lang, id, opts) =>
 
 async function build(root) {
   fs.mkdirSync(path.join(root, 'dist'), { recursive: true });
-  fs.copyFileSync(new URL('../../src/render/shell/index.html', import.meta.url), path.join(root, 'dist/index.html'));
+  fs.copyFileSync(
+    new URL('../../src/render/shell/index.html', import.meta.url),
+    path.join(root, 'dist/index.html'),
+  );
   const plugin = staticSite();
   plugin.config({ root });
   const logger = { info() {}, warn() {}, error() {} };
@@ -340,23 +344,19 @@ test('Site settings: "Default language", offering only the listed languages', as
   globalThis.addEventListener ??= () => {};
   globalThis.removeEventListener ??= () => {};
   const shown = async (site) => {
-    const at = (p) =>
-      p
-        .split('/')
-        .filter(Boolean)
-        .reduce((o, k) => o?.[k], site);
-    const live = {
-      get: (file, p) => (file === 'site.json' ? at(p) : undefined),
-      changed: () => false,
-      store: { set() {} },
-      files: { 'site.json': site },
-    };
+    const { createLive } = await loadModule('state/live.svelte.js');
+    const store = createStore();
+    store.load({ 'site.json': site, 'lang/site.json': { version: 1 } });
+    const live = createLive(store);
     const target = document.createElement('div');
     document.body.append(target);
     const app = mount(Component, { target, props: { live, actions: [] } });
     flushSync();
-    const select = target.querySelector('[id$="-lang"]');
-    const label = target.querySelector(`label[for="${select.id}"]`).textContent.trim();
+    const field = [...target.querySelectorAll('.field')].find((f) =>
+      /(?:Default language|Language)/.test(f.querySelector('.field__label')?.textContent || ''),
+    );
+    const label = field.querySelector('.field__label').textContent.trim();
+    const select = field.querySelector('[aria-haspopup], [role="combobox"]');
     select.click();
     flushSync();
     await new Promise((r) => setTimeout(r, 0));
@@ -423,7 +423,6 @@ test('dev server: /en/ pages come from the en folder, with no edit markers', asy
   assert.match(en.body, />About us</);
   assert.equal((await get('/en/alleen-nl/')).statusCode, 404);
 });
-
 
 const checked = (root) => quietly(() => checkContentOf(root));
 
@@ -626,7 +625,6 @@ test('menu: a dropdown link to a page in no language keeps "#" and the warning',
   assert.match(seen.join('\n'), /\[links\].*"Gone" points at page "pag-missing", which is no page/);
 });
 
-
 test('Set as home: a redirect from the page’s own slug; the old home page’s own slug is its URL', () => {
   const root = copy();
   edit(root, 'nl/routes.json', () => ({
@@ -671,7 +669,6 @@ test('the editor refuses a slug that starts with a language code, or that anothe
   fs.cpSync(SITE_A, one, { recursive: true });
   assert.equal(quietly(() => pagesOp(one, { op: 'add', slug: 'en', title: 'En' })).status, 200);
 });
-
 
 test('the home page’s own slug stays taken: add and rename refuse it, and check passes after the home page changes', async () => {
   const root = copy();
@@ -718,7 +715,6 @@ test('duplicate and Set as home’s old-home slug skip the home page’s own slu
   assert.ok(readJson(other, 'routes.json').routes['/old-home-2/'] === 'pag-home');
   assert.deepEqual(await checked(other), []);
 });
-
 
 const pageFile = (id, widgets) => ({
   version: 1,
@@ -855,7 +851,10 @@ test('another language: every link to a page or item page it misses goes to the 
   const [body, seen] = rendered(root, 'en');
   const links = (re) => [...body.matchAll(re)].map((m) => m[1]);
   assert.match(body, /<a href="\/alleen-nl\/"[^>]*>Link<\/a>|href="\/alleen-nl\/"[^>]*>Link</);
-  assert.match(body, /<a class="[^"]*\bbtn glass\b[^"]*" href="\/alleen-nl\/"[^>]*><span>Dutch<\/span>/);
+  assert.match(
+    body,
+    /<a class="[^"]*\bbtn glass\b[^"]*" href="\/alleen-nl\/"[^>]*><span>Dutch<\/span>/,
+  );
   assert.match(body, /<footer[\s\S]*href="\/alleen-nl\/"[\s\S]*<\/footer>/);
   assert.match(body, /class="btn glass nav__cta" href="\/alleen-nl\/"/);
   assert.ok(links(/class="li__link[^"]*" href="([^"]+)"/g).includes('/mensen/noor/'), body);
@@ -916,7 +915,6 @@ test('the logo: another language without a home page goes to the default-languag
   assert.match(rendered(none, 'en', 'over-ons')[0], /class="header__logo" href="\/en\/"/);
 });
 
-
 test('a dropdown row for an item only this language has: its spot on the list page, not "#"', () => {
   const root = probe();
   edit(root, 'en/sources/people.json', (d) => ({
@@ -932,7 +930,6 @@ test('a dropdown row for an item only this language has: its spot on the list pa
   assert.match(nl, /<a class="dropdown__row" href="\/mensen\/noor\/">/);
   assert.match(nl, /<a class="dropdown__row" href="\/mensen\/anna\/">/);
 });
-
 
 const paired = (root) => {
   const groups = ['nl', 'en'].map((lang) => ({
@@ -954,8 +951,14 @@ test('hreflang: self, the translation and x-default; canonical stays the page’
   const nl = headOf(TWO, 'nl', 'over-ons');
   const en = headOf(TWO, 'en', 'over-ons');
   for (const head of [nl, en]) {
-    assert.match(head, /<link rel="alternate" hreflang="nl" href="https:\/\/studiotwee\.nl\/over-ons\/" \/>/);
-    assert.match(head, /<link rel="alternate" hreflang="en" href="https:\/\/studiotwee\.nl\/en\/over-ons\/" \/>/);
+    assert.match(
+      head,
+      /<link rel="alternate" hreflang="nl" href="https:\/\/studiotwee\.nl\/over-ons\/" \/>/,
+    );
+    assert.match(
+      head,
+      /<link rel="alternate" hreflang="en" href="https:\/\/studiotwee\.nl\/en\/over-ons\/" \/>/,
+    );
     assert.match(
       head,
       /<link rel="alternate" hreflang="x-default" href="https:\/\/studiotwee\.nl\/over-ons\/" \/>/,
@@ -1000,7 +1003,6 @@ test('item pages are not paired', () => {
   assert.equal(groups[0].routes[0].alternates, undefined);
   assert.equal(groups[1].routes[0].alternates, undefined);
 });
-
 
 const report = async (root) => {
   const warnings = [];
@@ -1117,7 +1119,10 @@ test('ewcms check: footer ids, a page with no route, and a link missing /<lang>/
   }));
   const lostReport = await report(lost);
   assert.deepEqual(lostReport.problems, []);
-  assert.match(lostReport.warnings.join('\n'), /content\/en: page files with no route: pag-noroute/);
+  assert.match(
+    lostReport.warnings.join('\n'),
+    /content\/en: page files with no route: pag-noroute/,
+  );
   assert.match(
     lostReport.warnings.join('\n'),
     /content\/en: only in this folder: pages\/pag-enly\.json, pages\/pag-noroute\.json/,

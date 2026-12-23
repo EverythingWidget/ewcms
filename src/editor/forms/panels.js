@@ -1,5 +1,11 @@
 import { readFormSchema } from './schema.js';
 import headerSchema from './header.form.schema.json';
+import siteSettingsSchema from './site-settings.form.schema.json';
+import menuItemSchema from './menu-item.form.schema.json';
+import typographySchema from './typography.form.schema.json';
+import colorSchema from './color.form.schema.json';
+import sourcePropertiesSchema from './source-properties.form.schema.json';
+import newSourceSchema from './new-source.form.schema.json';
 import sectionSchema from './section.form.schema.json';
 import pageSettings from './page-settings.form.schema.json';
 import layoutSchema from './layout.form.schema.json';
@@ -19,8 +25,14 @@ import {
   LANG_HEADER,
   LANG_SITE,
   ROUTES,
+  SITE,
   THEME,
+  schemaFile,
 } from '../../render/content/files.js';
+import { languageLabel, languageOptions, langHint } from '../lib/languages.js';
+import { DEFAULT_BANNER_TEXT, bannerLook } from '../../render/consent.js';
+import { PROPERTY_TYPE_NAMES } from '../lib/source-edit.js';
+import { editorName } from '../lib/editor-name.js';
 import { isExternal } from '../../render/helpers.js';
 import {
   headerBorderColorOf,
@@ -63,6 +75,12 @@ const CURTAIN = readFormSchema(curtainSchema);
 const PAGE_SLUG = readFormSchema(pageSlugSchema);
 const PAGE_STYLE = readFormSchema(pageStyleSchema);
 const TEMPLATE_COLS = readFormSchema(templateCols);
+const SITE_SETTINGS = readFormSchema(siteSettingsSchema);
+const MENU_ITEM = readFormSchema(menuItemSchema);
+const TYPOGRAPHY = readFormSchema(typographySchema);
+const COLOR = readFormSchema(colorSchema);
+const SOURCE_PROPERTIES = readFormSchema(sourcePropertiesSchema);
+const NEW_SOURCE = readFormSchema(newSourceSchema);
 
 const lookValue = (live, key) =>
   live.get(THEME, `/header/${key}`) ?? live.get(HEADER_FILE, `/${key}`);
@@ -524,6 +542,206 @@ export function pageSlugFormSchema(file, { ownPage, hint }) {
 
 export function pageStyleFormSchema(file) {
   return { ...PAGE_STYLE, save: file };
+}
+
+export function colorFormSchema() {
+  return COLOR;
+}
+
+export function siteSettingsFormSchema(live, { help = {} } = {}) {
+  const languages = live.get(SITE, '/languages');
+  const bannerOn = live.get(SITE, '/cookieBanner') === true;
+  const site = live.current?.(SITE) || live.get(SITE, '') || {};
+  const bannerStyle = bannerLook(site, 'cookieBannerStyle');
+  const email = live.get(SITE, '/email') || 'not set';
+  const cookieOff = (f) =>
+    f.pointer === '/cookieBannerText' ||
+    f.pointer === '/cookieBannerPlace' ||
+    f.pointer === '/cookieBannerSide' ||
+    f.slot === 'cookieStyle';
+  const mapField = (f) => {
+    if (f.type === 'hint' && String(f.text || '').startsWith('Email link:'))
+      return {
+        ...f,
+        text: `Email link: the visitor’s mail app, to the site email (${email}).`,
+      };
+    if (f.slot || f.type === 'heading' || f.type === 'hint' || f.type === 'collapsible') return f;
+    const file = f.file === 'lang/site.json' ? LANG_SITE : f.file || SITE;
+    const next = { ...f, file, ptr: f.pointer };
+    if (f.pointer === '/name') return { ...next, helpContent: help.name };
+    if (f.pointer === '/title')
+      return {
+        ...next,
+        helpContent: help.title,
+        placeholder: live.get(LANG_SITE, '/name') || undefined,
+      };
+    if (f.pointer === '/lang')
+      return {
+        ...next,
+        label: languageLabel(languages),
+        options: languageOptions(live.get(SITE, '/lang'), languages),
+        value: live.get(SITE, '/lang') || 'en',
+        hint: langHint(live.get(SITE, '/lang') || 'en', languages),
+      };
+    if (f.pointer === '/robots') return { ...next, value: live.get(SITE, '/robots') || 'index' };
+    if (f.pointer === '/forms/target')
+      return { ...next, value: live.get(SITE, '/forms/target') || 'function' };
+    if (f.pointer === '/cookieBanner') return { ...next, value: bannerOn };
+    if (f.pointer === '/cookieBannerText')
+      return {
+        ...next,
+        placeholder: DEFAULT_BANNER_TEXT,
+        disabled: !bannerOn,
+        view: bannerOn ? 'edit' : 'dim',
+        value: live.get(LANG_SITE, '/cookieBannerText') || '',
+      };
+    if (f.pointer === '/cookieBannerPlace' || f.pointer === '/cookieBannerSide')
+      return {
+        ...next,
+        value: bannerLook(site, f.pointer.slice(1)),
+        disabled: !bannerOn,
+        view: bannerOn ? 'edit' : 'dim',
+      };
+    if (cookieOff(f)) return { ...next, disabled: !bannerOn };
+    return next;
+  };
+  return {
+    ...SITE_SETTINGS,
+    tabs: SITE_SETTINGS.tabs.map((t) => ({
+      ...t,
+      fields: t.fields
+        .filter((f) => f.pointer !== '/cookieBannerSide' || bannerStyle === 'pill')
+        .map(mapField),
+    })),
+  };
+}
+
+export function menuItemFormSchema(live, { path, entry, sources }) {
+  const base = path.length > 1 ? `/menu/${path[0]}/children/${path[1]}` : `/menu/${path[0]}`;
+  const labelKey = (all = false) => (entry?.id ? `${entry.id}${all ? '.all' : ''}` : '');
+  const hasSubmenu = path.length === 1 && !!(entry.items || entry.children?.length);
+  const hasLink = !!(entry.page || entry.item || entry.href);
+  const fields = MENU_ITEM.fields
+    .filter((f) => {
+      if (f.pointer === '/items') return !entry.children?.length;
+      if (f.pointer === '/all') return hasSubmenu && hasLink;
+      return true;
+    })
+    .map((f) => {
+      if (f.slot) return f;
+      if (f.pointer === '/label' || f.pointer === '/all') {
+        const all = f.pointer === '/all';
+        const key = labelKey(all);
+        return {
+          ...f,
+          file: LANG_HEADER,
+          ptr: key ? `/labels/${key}` : '/labels/',
+          value: key ? live.get(LANG_HEADER, `/labels/${key}`) : undefined,
+        };
+      }
+      if (f.type === 'link')
+        return {
+          ...f,
+          file: HEADER_FILE,
+          ptr: base,
+          value: entry,
+          optional: hasSubmenu,
+          unsaved: ['page', 'item', 'href', 'newTab'].some((k) =>
+            live.changed(HEADER_FILE, `${base}/${k}`),
+          ),
+        };
+      if (f.pointer === '/items')
+        return {
+          ...f,
+          file: HEADER_FILE,
+          ptr: `${base}/items`,
+          label: path.length === 1 ? 'Dropdown: the items of' : 'Lists the items of',
+          options: [['', 'None'], ...sources.map((s) => [s, editorName(s)])],
+          value: entry.items ?? '',
+        };
+      return f;
+    });
+  return {
+    ...MENU_ITEM,
+    id: entry.id || MENU_ITEM.id,
+    save: HEADER_FILE + '#' + base,
+    fields,
+  };
+}
+
+export function typographyFormSchema(live, look) {
+  const typeValue = (pointer) => live.get(THEME, pointer);
+  return {
+    ...TYPOGRAPHY,
+    fields: TYPOGRAPHY.fields.map((f) => {
+      if (f.slot || f.type === 'heading' || f.type === 'hint') return f;
+      const next = { ...f, file: THEME, ptr: f.pointer };
+      const parts = f.pointer.replace(/^\/typography\//, '').split('/');
+      if (parts[0] === 'fonts') {
+        const role = parts[1];
+        return {
+          ...next,
+          options: look.fontOptions,
+          placeholder: look.rolePlaceholder(role),
+          disabled: !look.fontOptions.length,
+          reset: look.roleReset(role),
+          value: typeValue(f.pointer),
+        };
+      }
+      const [group, key] = parts;
+      const fallback = look.fallback(group, key);
+      if (key === 'font')
+        return {
+          ...next,
+          options: look.fontOptions,
+          placeholder: look.fontPlaceholder(group),
+          disabled: !look.fontOptions.length,
+          reset: {
+            on: !!typeValue(f.pointer),
+            label: group === 'buttons' ? 'Use the theme’s' : 'Use the default font for this style',
+            title: group === 'buttons' ? 'Use the theme’s' : look.fontPlaceholder(group),
+            run: () => look.clear(group, 'font'),
+          },
+          value: typeValue(f.pointer),
+        };
+      return {
+        ...next,
+        placeholder:
+          f.type === 'number'
+            ? String(fallback ?? '')
+            : key === 'case'
+              ? fallback ||
+                (group === 'nav' || group === 'buttons' || group === 'label' ? 'Uppercase' : 'None')
+              : f.placeholder,
+        value: f.type === 'seg' ? (typeValue(f.pointer) ?? fallback) : typeValue(f.pointer),
+        reset: look.typeReset(group, key, fallback),
+      };
+    }),
+  };
+}
+
+const typeOptions = (current) =>
+  Object.entries({
+    ...PROPERTY_TYPE_NAMES,
+    ...(current && !PROPERTY_TYPE_NAMES[current] ? { [current]: current } : {}),
+  });
+
+export function sourcePropertiesFormSchema(sid, index, prop) {
+  const file = schemaFile(sid);
+  return {
+    ...SOURCE_PROPERTIES,
+    save: file + '#/properties/' + index,
+    fields: SOURCE_PROPERTIES.fields.map((f) => {
+      if (f.type === 'hint') return { ...f, text: `Key ${prop.key} · fixed, templates use it` };
+      if (f.pointer === '/type') return { ...f, options: typeOptions(prop.type), value: prop.type };
+      if (f.pointer === '/label') return { ...f, value: prop.label || '' };
+      return f;
+    }),
+  };
+}
+
+export function newSourceFormSchema() {
+  return { ...NEW_SOURCE, save: 'new-source.json' };
 }
 
 export { HEADER_FORM, SECTION as SECTION_FORM };

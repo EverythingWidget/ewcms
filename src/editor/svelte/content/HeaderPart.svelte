@@ -1,12 +1,8 @@
 <script>
-  import Field from '../fields/Field.svelte';
-  import LinkField from '../fields/LinkField.svelte';
   import Button from '../controls/Button.svelte';
   import PageCard from './PageCard.svelte';
   import Form from '../fields/Form.svelte';
-  import { readFormSchema } from '../../forms/schema.js';
-  import { headerFormSchema } from '../../forms/panels.js';
-  import menuItemSchema from '../../forms/menu-item.form.schema.json';
+  import { headerFormSchema, menuItemFormSchema } from '../../forms/panels.js';
   import { onDestroy } from 'svelte';
   import { createPopup } from '../../lib/widget-popup.js';
   import { listDrag, itemsOf } from '../controls/list-drag.svelte.js';
@@ -20,7 +16,6 @@
   import { containedOf, gridRowPx } from '../../../render/layout/contain.js';
   import Hint from '../controls/Hint.svelte';
   import { openSiteSettings } from '../dialogs/dialogs.svelte.js';
-  import { linkKind } from '../../../render/hrefs.js';
 
   let { live, actions, tab = 'menu' } = $props();
 
@@ -39,8 +34,6 @@
 
   const at = (list, path) => (path.length === 1 ? list[path[0]] : list[path[0]].children[path[1]]);
   const siblings = (list, path) => (path.length === 1 ? list : list[path[0]].children);
-  const ptrOf = (path, key) =>
-    `/menu/${path[0]}${path.length > 1 ? `/children/${path[1]}` : ''}/${key}`;
 
   const move = (path, to) =>
     change((list) => {
@@ -81,45 +74,12 @@
       { source: 'panel' },
     );
 
-  function setLink(path, link) {
-    change((list) => {
-      const item = at(list, path);
-      delete item.page;
-      delete item.item;
-      delete item.href;
-      if (link) Object.assign(item, link);
-      else delete item.newTab;
-    });
-  }
-
   const lookValue = (key) => live.get(THEME, `/header/${key}`) ?? live.get(HEADER, `/${key}`);
   const rows = $derived(headerRows(lookValue('rows')));
   const rowsPhone = $derived(headerRows(lookValue('rowsPhone')));
   const phoneView = $derived(ui.viewport === 'phone');
   const contained = $derived(containedOf(live.get(THEME, '') || {}));
   const px = (n, phone) => Math.round(n * gridRowPx(phone ? 390 : 1440, contained, phone));
-
-  const setItems = (path, value) =>
-    change((list) => {
-      const item = at(list, path);
-      if (value) item.items = value;
-      else delete item.items;
-    });
-
-  function setLabel(path, value, all = false) {
-    let entry = at(listOf(), path);
-    if (!entry.id) {
-      const id = newId('mn', takenIds());
-      change((list) => (at(list, path).id = id));
-      entry = { ...entry, id };
-    }
-    const ptr = `/labels/${labelKey(entry, all)}`;
-    live.store.set(LANG_HEADER, ptr, value || undefined, {
-      key: `text:${LANG_HEADER}#${ptr}`,
-      source: 'panel',
-      keep: 1,
-    });
-  }
 
   const nameOf = (item) => labelOf(item) || '(no label)';
 
@@ -143,11 +103,9 @@
     const top = listOf()[i];
     return j === undefined ? top : top?.children?.[j];
   });
-  const MENU_ITEM = readFormSchema(menuItemSchema);
   const itemForm = $derived(
     openEntry && {
-      ...MENU_ITEM,
-      id: openEntry.id || MENU_ITEM.id,
+      ...menuItemFormSchema(live, { path: openPath, entry: openEntry, sources }),
       title: nameOf(openEntry),
       element: 'menu-link:' + open,
     },
@@ -217,55 +175,15 @@
   });
 </script>
 
-{#snippet fields(entry, path)}
-  {@const ptr = (key) => ptrOf(path, key)}
-  {@const hasSubmenu = path.length === 1 && !!(entry.items || entry.children?.length)}
-  {@const hasLink = !!linkKind(entry)}
-  <Field
-    edit="{LANG_HEADER}#/labels/{labelKey(entry)}"
-    label="Label"
-    value={labelOf(entry)}
-    unsaved={!!entry.id && live.changed(LANG_HEADER, `/labels/${labelKey(entry)}`)}
-    onvalue={(v) => setLabel(path, v)}
-  />
-  <LinkField
-    {live}
-    edit="{HEADER}#{ptr('page')}"
-    value={entry}
-    optional={hasSubmenu}
-    unsaved={['page', 'item', 'href', 'newTab'].some((k) => live.changed(HEADER, ptr(k)))}
-    onvalue={(link) => setLink(path, link)}
-  />
-  {#if !entry.children?.length}
-    <Field
-      label={path.length === 1 ? 'Dropdown: the items of' : 'Lists the items of'}
-      type="select"
-      options={[
-        { value: '', label: 'None' },
-        ...sources.map((s) => ({ value: s, label: editorName(s) })),
-      ]}
-      value={entry.items ?? ''}
-      unsaved={live.changed(HEADER, ptr('items'))}
-      onvalue={(v) => setItems(path, v)}
-    />
-  {/if}
-  {#if hasSubmenu && hasLink}
-    <Field
-      edit="{LANG_HEADER}#/labels/{labelKey(entry, true)}"
-      label="Link to the page at the top of the dropdown (empty: none)"
-      value={labelOf(entry, true) ?? ''}
-      unsaved={!!entry.id && live.changed(LANG_HEADER, `/labels/${labelKey(entry, true)}`)}
-      onvalue={(v) => setLabel(path, v, true)}
-    />
-  {/if}
-  {#if entry.page && routeOfEntry(entry)?.path !== '/'}
-    {@const why = homeBlock(entry)}
+{#snippet setHomeSlot()}
+  {#if openEntry?.page && routeOfEntry(openEntry)?.path !== '/'}
+    {@const why = homeBlock(openEntry)}
     <div class="header-part__sethome">
       <Button
         icon="house"
         disabled={!!why || homing}
         title={why || 'Make its page the home page: its URL redirects to /'}
-        onclick={() => setHome(entry)}>Set as home page</Button
+        onclick={() => setHome(openEntry)}>Set as home page</Button
       >
     </div>
   {/if}
@@ -372,9 +290,9 @@
       onclose={closeMenuItem}
       card={cardEl}
       focus={() => cardEl()?.querySelector('.page-card__open')}
-    >
-      <div class="fields">{@render fields(openEntry, openPath)}</div>
-    </Form>
+      context={{ path: openPath }}
+      slots={{ setHome: setHomeSlot }}
+    />
   {/if}
 {:else if tab === 'style'}
   <Hint>The header on every page. Its height is rows of the grid.</Hint>

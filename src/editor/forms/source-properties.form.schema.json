@@ -2,5 +2,21 @@
   "id": "source-properties",
   "title": "Properties",
   "surface": "inline",
-  "fields": []
+  "fields": [
+    { "slot": "head" },
+    {
+      "pointer": "/label",
+      "label": "Label",
+      "type": "text"
+    },
+    {
+      "pointer": "/type",
+      "label": "Type",
+      "type": "select"
+    },
+    {
+      "type": "hint",
+      "text": "Key · fixed, templates use it"
+    }
+  ]
 }

@@ -24,7 +24,10 @@ test('themeMetaHead: theme-color and color-scheme (theme.json color), preloads',
   assert.doesNotMatch(themeMetaHead({ ...meta, themeColor: '#123456' }).meta, /theme-color/);
   assert.doesNotMatch(themeMetaHead(meta, '#050505').meta, /color-scheme/);
   assert.deepEqual(themeMetaHead({}), { meta: '', preloads: '' });
-  assert.deepEqual(themeMetaHead({}, '', 'light').meta, '<meta name="color-scheme" content="light" />');
+  assert.deepEqual(
+    themeMetaHead({}, '', 'light').meta,
+    '<meta name="color-scheme" content="light" />',
+  );
 });
 
 test('loadSiteConfig: the site theme folder, its style files and meta.json', () => {
@@ -77,18 +80,12 @@ test('theme/meta.json fonts: check warns when the list is missing or typography 
   fs.writeFileSync(path.join(root, 'theme/tokens.scss'), ':root { --bg: #fff; }\n');
   assert.doesNotMatch(themeWarning(loadSiteConfig(root)), /"fonts"/);
   fs.writeFileSync(path.join(root, 'theme/meta.json'), JSON.stringify({ name: 'X' }));
-  assert.match(
-    themeWarning(loadSiteConfig(root)),
-    /meta\.json should list "fonts".*family/,
-  );
+  assert.match(themeWarning(loadSiteConfig(root)), /meta\.json should list "fonts".*family/);
   fs.writeFileSync(
     path.join(root, 'theme/meta.json'),
     JSON.stringify({
       name: 'X',
-      fonts: [
-        { family: 'DM Mono', fallback: 'monospace' },
-        { family: 'Momo Trust Display' },
-      ],
+      fonts: [{ family: 'DM Mono', fallback: 'monospace' }, { family: 'Momo Trust Display' }],
     }),
   );
   const listed = tempDir('theme-fonts-');
@@ -99,16 +96,15 @@ test('theme/meta.json fonts: check warns when the list is missing or typography 
     path.join(listed, 'theme/meta.json'),
     JSON.stringify({
       name: 'X',
-      fonts: [
-        { family: 'DM Mono', fallback: 'monospace' },
-        { family: 'Momo Trust Display' },
-      ],
+      fonts: [{ family: 'DM Mono', fallback: 'monospace' }, { family: 'Momo Trust Display' }],
     }),
   );
   assert.doesNotMatch(themeWarning(loadSiteConfig(listed)), /"fonts"/);
   fs.writeFileSync(
     path.join(listed, 'content/theme.json'),
-    JSON.stringify({ typography: { heading: { font: 'Comic Sans' }, fonts: { body: 'Comic Sans' } } }),
+    JSON.stringify({
+      typography: { heading: { font: 'Comic Sans' }, fonts: { body: 'Comic Sans' } },
+    }),
   );
   const w = themeWarning(loadSiteConfig(listed));
   assert.match(
@@ -147,21 +143,33 @@ import { createStore } from '../../src/editor/store.js';
 import { THEME } from '../../src/render/content/files.js';
 
 test('Theme › Typography: Label has the same controls as Title, weight segmented, case a dropdown, no visible Font label', async () => {
-  const virtualConfig = fileURLToPath(new URL('../../node_modules/virtual:editor-config', import.meta.url));
+  const virtualConfig = fileURLToPath(
+    new URL('../../node_modules/virtual:editor-config', import.meta.url),
+  );
   let made = false;
   try {
     await mkdir(virtualConfig);
     made = true;
-    await writeFile(path.join(virtualConfig, 'package.json'), '{"name":"virtual:editor-config","main":"index.js"}');
+    await writeFile(
+      path.join(virtualConfig, 'package.json'),
+      '{"name":"virtual:editor-config","main":"index.js"}',
+    );
     await writeFile(path.join(virtualConfig, 'index.js'), 'export default { fonts: [] };');
   } catch (e) {
     if (e.code !== 'EEXIST') throw e;
   }
   if (!fs.existsSync(path.join(virtualConfig, 'index.js'))) {
-    await writeFile(path.join(virtualConfig, 'package.json'), '{"name":"virtual:editor-config","main":"index.js"}');
+    await writeFile(
+      path.join(virtualConfig, 'package.json'),
+      '{"name":"virtual:editor-config","main":"index.js"}',
+    );
     await writeFile(path.join(virtualConfig, 'index.js'), 'export default { fonts: [] };');
   }
-  globalThis.matchMedia ??= () => ({ matches: true, addEventListener() {}, removeEventListener() {} });
+  globalThis.matchMedia ??= () => ({
+    matches: true,
+    addEventListener() {},
+    removeEventListener() {},
+  });
   globalThis.ResizeObserver ??= class {
     observe() {}
     unobserve() {}
@@ -195,10 +203,15 @@ test('Theme › Typography: Label has the same controls as Title, weight segment
       ]);
     const title = controlsOf('title');
     assert.deepEqual(controlsOf('label'), title);
-    assert.deepEqual(
-      title.map(([k]) => k).sort(),
-      ['case', 'font', 'letterSpacing', 'line', 'max', 'min', 'weight'],
-    );
+    assert.deepEqual(title.map(([k]) => k).sort(), [
+      'case',
+      'font',
+      'letterSpacing',
+      'line',
+      'max',
+      'min',
+      'weight',
+    ]);
     assert.equal(title.find(([k]) => k === 'weight')[1], 'segmented');
     assert.equal(title.find(([k]) => k === 'case')[1], 'dropdown');
     assert.equal(title.find(([k]) => k === 'letterSpacing')[1], 'number');
@@ -211,7 +224,12 @@ test('Theme › Typography: Label has the same controls as Title, weight segment
       const font = target.querySelector(`[data-edit="${THEME}#/typography/${style}/font"]`);
       const shown = [...font.querySelectorAll('*')]
         .filter((el) => !el.closest('[aria-haspopup], [role="combobox"], button'))
-        .map((el) => [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join(''))
+        .map((el) =>
+          [...el.childNodes]
+            .filter((n) => n.nodeType === 3)
+            .map((n) => n.textContent)
+            .join(''),
+        )
         .join(' ');
       assert.doesNotMatch(shown, /Font/);
       const control = font.querySelector('[aria-haspopup], [role="combobox"]');
@@ -225,7 +243,9 @@ test('Theme › Typography: Label has the same controls as Title, weight segment
 });
 
 test('Theme › Typography shows the Button text group and Theme › Layout the site radius and Button shape fields; each edits theme.json', async () => {
-  const virtualConfig = fileURLToPath(new URL('../../node_modules/virtual:editor-config', import.meta.url));
+  const virtualConfig = fileURLToPath(
+    new URL('../../node_modules/virtual:editor-config', import.meta.url),
+  );
   let made = false;
   try {
     await mkdir(virtualConfig);
@@ -234,10 +254,17 @@ test('Theme › Typography shows the Button text group and Theme › Layout the 
     if (e.code !== 'EEXIST') throw e;
   }
   if (!fs.existsSync(path.join(virtualConfig, 'index.js'))) {
-    await writeFile(path.join(virtualConfig, 'package.json'), '{"name":"virtual:editor-config","main":"index.js"}');
+    await writeFile(
+      path.join(virtualConfig, 'package.json'),
+      '{"name":"virtual:editor-config","main":"index.js"}',
+    );
     await writeFile(path.join(virtualConfig, 'index.js'), 'export default { fonts: [] };');
   }
-  globalThis.matchMedia ??= () => ({ matches: true, addEventListener() {}, removeEventListener() {} });
+  globalThis.matchMedia ??= () => ({
+    matches: true,
+    addEventListener() {},
+    removeEventListener() {},
+  });
   globalThis.ResizeObserver ??= class {
     observe() {}
     unobserve() {}
@@ -341,7 +368,8 @@ test('layout.list sets the site list defaults; a list template’s own item styl
   const { warnings } = await import('../helpers/test-layout.mjs');
   const { loadContent } = await import('../../src/cli/content.mjs');
   const { buildRoutes } = await import('../../src/render/content/routes.js');
-  const { newWidget, newSection, renderSections } = await import('../../src/render/layout/index.js');
+  const { newWidget, newSection, renderSections } =
+    await import('../../src/render/layout/index.js');
   const { template } = await import('../helpers/grid-helper.mjs');
   const { SITE_A, withImage } = await import('../fixtures/index.mjs');
   const { layoutVarList } = await import('../../src/render/layout/contain.js');
@@ -380,7 +408,9 @@ test('layout.list sets the site list defaults; a list template’s own item styl
 });
 
 test('Theme › Typography shows Navigation text and Theme › Layout Navigation shape and List defaults; each edits theme.json', async () => {
-  const virtualConfig = fileURLToPath(new URL('../../node_modules/virtual:editor-config', import.meta.url));
+  const virtualConfig = fileURLToPath(
+    new URL('../../node_modules/virtual:editor-config', import.meta.url),
+  );
   let made = false;
   try {
     await mkdir(virtualConfig);
@@ -389,10 +419,17 @@ test('Theme › Typography shows Navigation text and Theme › Layout Navigation
     if (e.code !== 'EEXIST') throw e;
   }
   if (!fs.existsSync(path.join(virtualConfig, 'index.js'))) {
-    await writeFile(path.join(virtualConfig, 'package.json'), '{"name":"virtual:editor-config","main":"index.js"}');
+    await writeFile(
+      path.join(virtualConfig, 'package.json'),
+      '{"name":"virtual:editor-config","main":"index.js"}',
+    );
     await writeFile(path.join(virtualConfig, 'index.js'), 'export default { fonts: [] };');
   }
-  globalThis.matchMedia ??= () => ({ matches: true, addEventListener() {}, removeEventListener() {} });
+  globalThis.matchMedia ??= () => ({
+    matches: true,
+    addEventListener() {},
+    removeEventListener() {},
+  });
   globalThis.ResizeObserver ??= class {
     observe() {}
     unobserve() {}
@@ -437,7 +474,10 @@ test('Theme › Typography shows Navigation text and Theme › Layout Navigation
     ]);
     assert.ok(names(typo.target).includes('Navigation text'));
     assert.match(typo.target.textContent, /Navigation shape is in Theme › Layout\./);
-    type(typo.target.querySelector(`[data-edit="${THEME}#/typography/nav/letterSpacing"] input`), '0.03');
+    type(
+      typo.target.querySelector(`[data-edit="${THEME}#/typography/nav/letterSpacing"] input`),
+      '0.03',
+    );
     assert.equal(typo.live.get(THEME, '/typography/nav/letterSpacing'), 0.03);
     typo.close();
 
@@ -447,12 +487,18 @@ test('Theme › Typography shows Navigation text and Theme › Layout Navigation
       'activeStyle',
       'radius',
     ]);
-    assert.deepEqual(keysOf(layout.target, '/layout/list/').sort(), ['imageRatio', 'padding', 'radius']);
+    assert.deepEqual(keysOf(layout.target, '/layout/list/').sort(), [
+      'imageRatio',
+      'padding',
+      'radius',
+    ]);
     assert.ok(names(layout.target).includes('Navigation shape'));
     assert.ok(names(layout.target).includes('List defaults'));
     assert.match(layout.target.textContent, /Navigation text is in Theme › Typography\./);
     const underline = [
-      ...layout.target.querySelectorAll(`[data-edit="${THEME}#/layout/nav/activeStyle"] [role="radio"]`),
+      ...layout.target.querySelectorAll(
+        `[data-edit="${THEME}#/layout/nav/activeStyle"] [role="radio"]`,
+      ),
     ].find((b) => b.textContent.trim() === 'Underline');
     underline.click();
     flushSync();
@@ -487,14 +533,20 @@ const loaded = (theme, header) =>
 
 const logoStyle = (content) => {
   const ctx = { ...siteA, header: content.header, theme: content.theme, routes: siteARoutes };
-  const { document } = parseHTML('<!doctype html><html><body>' + renderHeader(ctx) + '</body></html>');
+  const { document } = parseHTML(
+    '<!doctype html><html><body>' + renderHeader(ctx) + '</body></html>',
+  );
   return document.querySelector('a.header__logo').getAttribute('style') || '';
 };
 
 const headerClass = (content) => {
   const ctx = { ...siteA, header: content.header, theme: content.theme, routes: siteARoutes };
-  const { document } = parseHTML('<!doctype html><html><body>' + renderHeader(ctx) + '</body></html>');
-  return [...document.querySelector('[data-header]').classList].find((c) => c.startsWith('rc-')) || '';
+  const { document } = parseHTML(
+    '<!doctype html><html><body>' + renderHeader(ctx) + '</body></html>',
+  );
+  return (
+    [...document.querySelector('[data-header]').classList].find((c) => c.startsWith('rc-')) || ''
+  );
 };
 
 test('theme.json header sets logo size, header rows and the header role colors', () => {
@@ -509,13 +561,23 @@ test('theme.json header sets logo size, header rows and the header role colors',
 });
 
 test('theme.json header logoSize takes the three steps and a pixel number', () => {
-  for (const [size, px] of [['small', 22], ['medium', 30], ['large', 40], [48, 48]])
-    assert.equal(logoStyle(loaded({ header: { logoSize: size } }, {})), '--logo-size: ' + px + 'px');
+  for (const [size, px] of [
+    ['small', 22],
+    ['medium', 30],
+    ['large', 40],
+    [48, 48],
+  ])
+    assert.equal(
+      logoStyle(loaded({ header: { logoSize: size } }, {})),
+      '--logo-size: ' + px + 'px',
+    );
   assert.deepEqual(checkContent(THEME_FILE, { version: 1, header: { logoSize: 48 } }), []);
   assert.deepEqual(checkContent(THEME_FILE, { version: 1, header: { logoSize: 'medium' } }), []);
   for (const bad of ['48', '48px', 0, 'huge'])
     assert.ok(
-      checkContent(THEME_FILE, { version: 1, header: { logoSize: bad } }).some((p) => p.includes('"logoSize"')),
+      checkContent(THEME_FILE, { version: 1, header: { logoSize: bad } }).some((p) =>
+        p.includes('"logoSize"'),
+      ),
       JSON.stringify(bad),
     );
 });
@@ -553,7 +615,10 @@ test('the rewrite puts the look values in theme.json header and takes them out o
   assert.deepEqual(out.conflicts, []);
   assert.deepEqual(theme, { version: 1, color: { scheme: 'dark' } });
 
-  const clash = rewriteHeaderLook({ version: 1, header: { rows: 5 } }, { version: 1, rows: 8, rowsPhone: 11 });
+  const clash = rewriteHeaderLook(
+    { version: 1, header: { rows: 5 } },
+    { version: 1, rows: 8, rowsPhone: 11 },
+  );
   assert.equal(clash.theme.header.rows, 5);
   assert.equal(clash.header.rows, 8);
   assert.equal(clash.theme.header.rowsPhone, 11);
@@ -604,7 +669,9 @@ test('Header › Style: changing rows or the role colors saves theme.json header
 });
 
 test('Theme › Typography: each text style shows Min and Max, then Line height and Letter spacing; Button text and Navigation text show Size and Letter spacing together', async () => {
-  const virtualConfig = fileURLToPath(new URL('../../node_modules/virtual:editor-config', import.meta.url));
+  const virtualConfig = fileURLToPath(
+    new URL('../../node_modules/virtual:editor-config', import.meta.url),
+  );
   let made = false;
   try {
     await mkdir(virtualConfig);
@@ -613,10 +680,17 @@ test('Theme › Typography: each text style shows Min and Max, then Line height 
     if (e.code !== 'EEXIST') throw e;
   }
   if (!fs.existsSync(path.join(virtualConfig, 'index.js'))) {
-    await writeFile(path.join(virtualConfig, 'package.json'), '{"name":"virtual:editor-config","main":"index.js"}');
+    await writeFile(
+      path.join(virtualConfig, 'package.json'),
+      '{"name":"virtual:editor-config","main":"index.js"}',
+    );
     await writeFile(path.join(virtualConfig, 'index.js'), 'export default { fonts: [] };');
   }
-  globalThis.matchMedia ??= () => ({ matches: true, addEventListener() {}, removeEventListener() {} });
+  globalThis.matchMedia ??= () => ({
+    matches: true,
+    addEventListener() {},
+    removeEventListener() {},
+  });
   globalThis.ResizeObserver ??= class {
     observe() {}
     unobserve() {}
@@ -638,10 +712,7 @@ test('Theme › Typography: each text style shows Min and Max, then Line height 
     });
     flushSync();
     const field = (pointer) => target.querySelector(`[data-edit="${THEME}#${pointer}"]`);
-    const rowOf = (...pointers) => {
-      const rows = pointers.map((p) => field(p).parentElement);
-      return rows.every((r) => r === rows[0]);
-    };
+    const half = (pointer) => field(pointer).classList.contains('is-half');
     const order = (prefix) =>
       [...target.querySelectorAll(`[data-edit^="${THEME}#${prefix}"]`)].map((f) =>
         f.getAttribute('data-edit').split('/').pop(),
@@ -653,18 +724,39 @@ test('Theme › Typography: each text style shows Min and Max, then Line height 
       flushSync();
     };
 
-    for (const style of ['title', 'heading', 'subheading', 'statement', 'paragraph', 'label', 'small']) {
-      assert.deepEqual(order(`/typography/${style}/`).slice(0, 4), ['min', 'max', 'line', 'letterSpacing'], style);
-      assert.ok(rowOf(`/typography/${style}/min`, `/typography/${style}/max`), style);
-      assert.ok(rowOf(`/typography/${style}/line`, `/typography/${style}/letterSpacing`), style);
-      assert.ok(!rowOf(`/typography/${style}/max`, `/typography/${style}/line`), style);
+    for (const style of [
+      'title',
+      'heading',
+      'subheading',
+      'statement',
+      'paragraph',
+      'label',
+      'small',
+    ]) {
+      assert.deepEqual(
+        order(`/typography/${style}/`).slice(0, 4),
+        ['min', 'max', 'line', 'letterSpacing'],
+        style,
+      );
+      assert.ok(half(`/typography/${style}/min`) && half(`/typography/${style}/max`), style);
+      assert.ok(
+        half(`/typography/${style}/line`) && half(`/typography/${style}/letterSpacing`),
+        style,
+      );
     }
     type(field('/typography/heading/line').querySelector('input'), '1.3');
     assert.equal(live.get(THEME, '/typography/heading/line'), 1.3);
 
     for (const group of ['buttons', 'nav']) {
-      assert.deepEqual(order(`/typography/${group}/`).slice(0, 2), ['size', 'letterSpacing'], group);
-      assert.ok(rowOf(`/typography/${group}/size`, `/typography/${group}/letterSpacing`), group);
+      assert.deepEqual(
+        order(`/typography/${group}/`).slice(0, 2),
+        ['size', 'letterSpacing'],
+        group,
+      );
+      assert.ok(
+        half(`/typography/${group}/size`) && half(`/typography/${group}/letterSpacing`),
+        group,
+      );
     }
     type(field('/typography/buttons/size').querySelector('input'), '18');
     assert.equal(live.get(THEME, '/typography/buttons/size'), 18);
@@ -676,7 +768,9 @@ test('Theme › Typography: each text style shows Min and Max, then Line height 
 });
 
 test('Theme › Typography: a style or Button text with its own font shows a reset beside the Font dropdown, and clicking it clears that font', async () => {
-  const virtualConfig = fileURLToPath(new URL('../../node_modules/virtual:editor-config', import.meta.url));
+  const virtualConfig = fileURLToPath(
+    new URL('../../node_modules/virtual:editor-config', import.meta.url),
+  );
   let made = false;
   try {
     await mkdir(virtualConfig);
@@ -685,10 +779,17 @@ test('Theme › Typography: a style or Button text with its own font shows a res
     if (e.code !== 'EEXIST') throw e;
   }
   if (!fs.existsSync(path.join(virtualConfig, 'index.js'))) {
-    await writeFile(path.join(virtualConfig, 'package.json'), '{"name":"virtual:editor-config","main":"index.js"}');
+    await writeFile(
+      path.join(virtualConfig, 'package.json'),
+      '{"name":"virtual:editor-config","main":"index.js"}',
+    );
     await writeFile(path.join(virtualConfig, 'index.js'), 'export default { fonts: [] };');
   }
-  globalThis.matchMedia ??= () => ({ matches: true, addEventListener() {}, removeEventListener() {} });
+  globalThis.matchMedia ??= () => ({
+    matches: true,
+    addEventListener() {},
+    removeEventListener() {},
+  });
   globalThis.ResizeObserver ??= class {
     observe() {}
     unobserve() {}
@@ -714,20 +815,20 @@ test('Theme › Typography: a style or Button text with its own font shows a res
       props: { live, bridge: {}, actions: { showSpecimen() {} } },
     });
     flushSync();
-    const rowOf = (edit) => target.querySelector(`[data-edit="${edit}"]`).parentElement;
-    const resetIn = (row) =>
-      [...row.querySelectorAll('button')].find((b) => !b.closest('[data-edit]') && b.getAttribute('aria-label'));
+    const fieldOf = (edit) => target.querySelector(`[data-edit="${edit}"]`);
+    const resetIn = (field) =>
+      [...field.querySelectorAll('button.reset-arrow')].find((b) => b.getAttribute('aria-label'));
     const tick = async () => {
       await new Promise((r) => setTimeout(r, 0));
       flushSync();
     };
 
-    const titleRow = rowOf(`${THEME}#/typography/title/font`);
-    const headingRow = rowOf(`${THEME}#/typography/heading/font`);
-    const buttonRow = rowOf(`${THEME}#/typography/buttons/font`);
+    const titleRow = fieldOf(`${THEME}#/typography/title/font`);
+    const headingRow = fieldOf(`${THEME}#/typography/heading/font`);
+    const buttonRow = fieldOf(`${THEME}#/typography/buttons/font`);
     for (const row of [titleRow, headingRow, buttonRow]) {
       assert.equal(
-        row.querySelector('[data-edit] [aria-haspopup], [data-edit] [role="combobox"]').getAttribute('aria-label'),
+        row.querySelector('[aria-haspopup], [role="combobox"]').getAttribute('aria-label'),
         'Font',
       );
     }

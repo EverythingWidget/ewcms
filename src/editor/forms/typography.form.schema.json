@@ -3,5 +3,860 @@
   "title": "Typography",
   "save": "theme.json",
   "surface": "inline",
-  "fields": []
+  "fields": [
+    {
+      "slot": "preview"
+    },
+    {
+      "pointer": "/typography/fonts/display",
+      "label": "Display font",
+      "type": "select",
+      "write": "theme-typography",
+      "help": "fonts",
+      "helpButton": true
+    },
+    {
+      "pointer": "/typography/fonts/body",
+      "label": "Body font",
+      "type": "select",
+      "write": "theme-typography",
+      "help": "fonts",
+      "helpButton": false
+    },
+    {
+      "pointer": "/typography/fonts/nav",
+      "label": "Navigation font",
+      "type": "select",
+      "write": "theme-typography",
+      "help": "fonts",
+      "helpButton": false
+    },
+    {
+      "slot": "googleFonts"
+    },
+    {
+      "type": "heading",
+      "label": "Navigation text"
+    },
+    {
+      "pointer": "/typography/nav/size",
+      "label": "Size (px)",
+      "type": "number",
+      "empty": true,
+      "write": "theme-typography",
+      "min": 1,
+      "step": 1,
+      "half": true
+    },
+    {
+      "pointer": "/typography/nav/letterSpacing",
+      "label": "Letter spacing",
+      "type": "number",
+      "empty": true,
+      "write": "theme-typography",
+      "step": 0.01,
+      "half": true
+    },
+    {
+      "pointer": "/typography/nav/weight",
+      "label": "Weight",
+      "type": "seg",
+      "write": "theme-typography",
+      "options": [
+        [300, "300"],
+        [400, "400"],
+        [500, "500"],
+        [600, "600"],
+        [700, "700"]
+      ]
+    },
+    {
+      "pointer": "/typography/nav/case",
+      "label": "Case",
+      "type": "select",
+      "write": "theme-typography",
+      "options": [
+        ["none", "None"],
+        ["uppercase", "Uppercase"],
+        ["lowercase", "Lowercase"],
+        ["capitalize", "Capitalize"]
+      ]
+    },
+    {
+      "type": "hint",
+      "text": "Navigation shape is in Theme › Layout."
+    },
+    {
+      "type": "heading",
+      "label": "Title · H1"
+    },
+    {
+      "pointer": "/typography/title/min",
+      "label": "Min (px)",
+      "type": "number",
+      "empty": true,
+      "write": "theme-typography",
+      "min": 1,
+      "step": 1,
+      "half": true,
+      "help": "typeStyle",
+      "helpPart": "title",
+      "helpButton": true
+    },
+    {
+      "pointer": "/typography/title/max",
+      "label": "Max (px)",
+      "type": "number",
+      "empty": true,
+      "write": "theme-typography",
+      "min": 1,
+      "step": 1,
+      "half": true,
+      "help": "typeStyle",
+      "helpPart": "title",
+      "helpButton": false
+    },
+    {
+      "pointer": "/typography/title/line",
+      "label": "Line height",
+      "type": "number",
+      "empty": true,
+      "write": "theme-typography",
+      "min": 0.05,
+      "step": 0.05,
+      "half": true,
+      "help": "typeStyle",
+      "helpPart": "title",
+      "helpButton": false
+    },
+    {
+      "pointer": "/typography/title/letterSpacing",
+      "label": "Letter spacing",
+      "type": "number",
+      "empty": true,
+      "write": "theme-typography",
+      "step": 0.01,
+      "half": true,
+      "help": "typeStyle",
+      "helpPart": "title",
+      "helpButton": false
+    },
+    {
+      "pointer": "/typography/title/weight",
+      "label": "Weight",
+      "type": "seg",
+      "write": "theme-typography",
+      "options": [
+        [300, "300"],
+        [400, "400"],
+        [500, "500"],
+        [600, "600"],
+        [700, "700"]
+      ],
+      "help": "typeStyle",
+      "helpPart": "title",
+      "helpButton": false
+    },
+    {
+      "pointer": "/typography/title/case",
+      "label": "Case",
+      "type": "select",
+      "write": "theme-typography",
+      "options": [
+        ["none", "None"],
+        ["uppercase", "Uppercase"],
+        ["lowercase", "Lowercase"],
+        ["capitalize", "Capitalize"]
+      ],
+      "help": "typeStyle",
+      "helpPart": "title",
+      "helpButton": false
+    },
+    {
+      "pointer": "/typography/title/font",
+      "label": "Font",
+      "type": "select",
+      "hideLabel": true,
+      "write": "theme-typography",
+      "help": "typeStyle",
+      "helpPart": "title",
+      "helpButton": false
+    },
+    {
+      "type": "heading",
+      "label": "Heading · H2"
+    },
+    {
+      "pointer": "/typography/heading/min",
+      "label": "Min (px)",
+      "type": "number",
+      "empty": true,
+      "write": "theme-typography",
+      "min": 1,
+      "step": 1,
+      "half": true,
+      "help": "typeStyle",
+      "helpPart": "heading",
+      "helpButton": true
+    },
+    {
+      "pointer": "/typography/heading/max",
+      "label": "Max (px)",
+      "type": "number",
+      "empty": true,
+      "write": "theme-typography",
+      "min": 1,
+      "step": 1,
+      "half": true,
+      "help": "typeStyle",
+      "helpPart": "heading",
+      "helpButton": false
+    },
+    {
+      "pointer": "/typography/heading/line",
+      "label": "Line height",
+      "type": "number",
+      "empty": true,
+      "write": "theme-typography",
+      "min": 0.05,
+      "step": 0.05,
+      "half": true,
+      "help": "typeStyle",
+      "helpPart": "heading",
+      "helpButton": false
+    },
+    {
+      "pointer": "/typography/heading/letterSpacing",
+      "label": "Letter spacing",
+      "type": "number",
+      "empty": true,
+      "write": "theme-typography",
+      "step": 0.01,
+      "half": true,
+      "help": "typeStyle",
+      "helpPart": "heading",
+      "helpButton": false
+    },
+    {
+      "pointer": "/typography/heading/weight",
+      "label": "Weight",
+      "type": "seg",
+      "write": "theme-typography",
+      "options": [
+        [300, "300"],
+        [400, "400"],
+        [500, "500"],
+        [600, "600"],
+        [700, "700"]
+      ],
+      "help": "typeStyle",
+      "helpPart": "heading",
+      "helpButton": false
+    },
+    {
+      "pointer": "/typography/heading/case",
+      "label": "Case",
+      "type": "select",
+      "write": "theme-typography",
+      "options": [
+        ["none", "None"],
+        ["uppercase", "Uppercase"],
+        ["lowercase", "Lowercase"],
+        ["capitalize", "Capitalize"]
+      ],
+      "help": "typeStyle",
+      "helpPart": "heading",
+      "helpButton": false
+    },
+    {
+      "pointer": "/typography/heading/font",
+      "label": "Font",
+      "type": "select",
+      "hideLabel": true,
+      "write": "theme-typography",
+      "help": "typeStyle",
+      "helpPart": "heading",
+      "helpButton": false
+    },
+    {
+      "type": "heading",
+      "label": "Subheading · H3"
+    },
+    {
+      "pointer": "/typography/subheading/min",
+      "label": "Min (px)",
+      "type": "number",
+      "empty": true,
+      "write": "theme-typography",
+      "min": 1,
+      "step": 1,
+      "half": true,
+      "help": "typeStyle",
+      "helpPart": "subheading",
+      "helpButton": true
+    },
+    {
+      "pointer": "/typography/subheading/max",
+      "label": "Max (px)",
+      "type": "number",
+      "empty": true,
+      "write": "theme-typography",
+      "min": 1,
+      "step": 1,
+      "half": true,
+      "help": "typeStyle",
+      "helpPart": "subheading",
+      "helpButton": false
+    },
+    {
+      "pointer": "/typography/subheading/line",
+      "label": "Line height",
+      "type": "number",
+      "empty": true,
+      "write": "theme-typography",
+      "min": 0.05,
+      "step": 0.05,
+      "half": true,
+      "help": "typeStyle",
+      "helpPart": "subheading",
+      "helpButton": false
+    },
+    {
+      "pointer": "/typography/subheading/letterSpacing",
+      "label": "Letter spacing",
+      "type": "number",
+      "empty": true,
+      "write": "theme-typography",
+      "step": 0.01,
+      "half": true,
+      "help": "typeStyle",
+      "helpPart": "subheading",
+      "helpButton": false
+    },
+    {
+      "pointer": "/typography/subheading/weight",
+      "label": "Weight",
+      "type": "seg",
+      "write": "theme-typography",
+      "options": [
+        [300, "300"],
+        [400, "400"],
+        [500, "500"],
+        [600, "600"],
+        [700, "700"]
+      ],
+      "help": "typeStyle",
+      "helpPart": "subheading",
+      "helpButton": false
+    },
+    {
+      "pointer": "/typography/subheading/case",
+      "label": "Case",
+      "type": "select",
+      "write": "theme-typography",
+      "options": [
+        ["none", "None"],
+        ["uppercase", "Uppercase"],
+        ["lowercase", "Lowercase"],
+        ["capitalize", "Capitalize"]
+      ],
+      "help": "typeStyle",
+      "helpPart": "subheading",
+      "helpButton": false
+    },
+    {
+      "pointer": "/typography/subheading/font",
+      "label": "Font",
+      "type": "select",
+      "hideLabel": true,
+      "write": "theme-typography",
+      "help": "typeStyle",
+      "helpPart": "subheading",
+      "helpButton": false
+    },
+    {
+      "type": "heading",
+      "label": "Statement · P"
+    },
+    {
+      "pointer": "/typography/statement/min",
+      "label": "Min (px)",
+      "type": "number",
+      "empty": true,
+      "write": "theme-typography",
+      "min": 1,
+      "step": 1,
+      "half": true,
+      "help": "typeStyle",
+      "helpPart": "statement",
+      "helpButton": true
+    },
+    {
+      "pointer": "/typography/statement/max",
+      "label": "Max (px)",
+      "type": "number",
+      "empty": true,
+      "write": "theme-typography",
+      "min": 1,
+      "step": 1,
+      "half": true,
+      "help": "typeStyle",
+      "helpPart": "statement",
+      "helpButton": false
+    },
+    {
+      "pointer": "/typography/statement/line",
+      "label": "Line height",
+      "type": "number",
+      "empty": true,
+      "write": "theme-typography",
+      "min": 0.05,
+      "step": 0.05,
+      "half": true,
+      "help": "typeStyle",
+      "helpPart": "statement",
+      "helpButton": false
+    },
+    {
+      "pointer": "/typography/statement/letterSpacing",
+      "label": "Letter spacing",
+      "type": "number",
+      "empty": true,
+      "write": "theme-typography",
+      "step": 0.01,
+      "half": true,
+      "help": "typeStyle",
+      "helpPart": "statement",
+      "helpButton": false
+    },
+    {
+      "pointer": "/typography/statement/weight",
+      "label": "Weight",
+      "type": "seg",
+      "write": "theme-typography",
+      "options": [
+        [300, "300"],
+        [400, "400"],
+        [500, "500"],
+        [600, "600"],
+        [700, "700"]
+      ],
+      "help": "typeStyle",
+      "helpPart": "statement",
+      "helpButton": false
+    },
+    {
+      "pointer": "/typography/statement/case",
+      "label": "Case",
+      "type": "select",
+      "write": "theme-typography",
+      "options": [
+        ["none", "None"],
+        ["uppercase", "Uppercase"],
+        ["lowercase", "Lowercase"],
+        ["capitalize", "Capitalize"]
+      ],
+      "help": "typeStyle",
+      "helpPart": "statement",
+      "helpButton": false
+    },
+    {
+      "pointer": "/typography/statement/font",
+      "label": "Font",
+      "type": "select",
+      "hideLabel": true,
+      "write": "theme-typography",
+      "help": "typeStyle",
+      "helpPart": "statement",
+      "helpButton": false
+    },
+    {
+      "type": "heading",
+      "label": "Paragraph · P"
+    },
+    {
+      "pointer": "/typography/paragraph/min",
+      "label": "Min (px)",
+      "type": "number",
+      "empty": true,
+      "write": "theme-typography",
+      "min": 1,
+      "step": 1,
+      "half": true,
+      "help": "typeStyle",
+      "helpPart": "paragraph",
+      "helpButton": true
+    },
+    {
+      "pointer": "/typography/paragraph/max",
+      "label": "Max (px)",
+      "type": "number",
+      "empty": true,
+      "write": "theme-typography",
+      "min": 1,
+      "step": 1,
+      "half": true,
+      "help": "typeStyle",
+      "helpPart": "paragraph",
+      "helpButton": false
+    },
+    {
+      "pointer": "/typography/paragraph/line",
+      "label": "Line height",
+      "type": "number",
+      "empty": true,
+      "write": "theme-typography",
+      "min": 0.05,
+      "step": 0.05,
+      "half": true,
+      "help": "typeStyle",
+      "helpPart": "paragraph",
+      "helpButton": false
+    },
+    {
+      "pointer": "/typography/paragraph/letterSpacing",
+      "label": "Letter spacing",
+      "type": "number",
+      "empty": true,
+      "write": "theme-typography",
+      "step": 0.01,
+      "half": true,
+      "help": "typeStyle",
+      "helpPart": "paragraph",
+      "helpButton": false
+    },
+    {
+      "pointer": "/typography/paragraph/weight",
+      "label": "Weight",
+      "type": "seg",
+      "write": "theme-typography",
+      "options": [
+        [300, "300"],
+        [400, "400"],
+        [500, "500"],
+        [600, "600"],
+        [700, "700"]
+      ],
+      "help": "typeStyle",
+      "helpPart": "paragraph",
+      "helpButton": false
+    },
+    {
+      "pointer": "/typography/paragraph/case",
+      "label": "Case",
+      "type": "select",
+      "write": "theme-typography",
+      "options": [
+        ["none", "None"],
+        ["uppercase", "Uppercase"],
+        ["lowercase", "Lowercase"],
+        ["capitalize", "Capitalize"]
+      ],
+      "help": "typeStyle",
+      "helpPart": "paragraph",
+      "helpButton": false
+    },
+    {
+      "pointer": "/typography/paragraph/font",
+      "label": "Font",
+      "type": "select",
+      "hideLabel": true,
+      "write": "theme-typography",
+      "help": "typeStyle",
+      "helpPart": "paragraph",
+      "helpButton": false
+    },
+    {
+      "type": "heading",
+      "label": "Label · P"
+    },
+    {
+      "pointer": "/typography/label/min",
+      "label": "Min (px)",
+      "type": "number",
+      "empty": true,
+      "write": "theme-typography",
+      "min": 1,
+      "step": 1,
+      "half": true,
+      "help": "typeStyle",
+      "helpPart": "label",
+      "helpButton": true
+    },
+    {
+      "pointer": "/typography/label/max",
+      "label": "Max (px)",
+      "type": "number",
+      "empty": true,
+      "write": "theme-typography",
+      "min": 1,
+      "step": 1,
+      "half": true,
+      "help": "typeStyle",
+      "helpPart": "label",
+      "helpButton": false
+    },
+    {
+      "pointer": "/typography/label/line",
+      "label": "Line height",
+      "type": "number",
+      "empty": true,
+      "write": "theme-typography",
+      "min": 0.05,
+      "step": 0.05,
+      "half": true,
+      "help": "typeStyle",
+      "helpPart": "label",
+      "helpButton": false
+    },
+    {
+      "pointer": "/typography/label/letterSpacing",
+      "label": "Letter spacing",
+      "type": "number",
+      "empty": true,
+      "write": "theme-typography",
+      "step": 0.01,
+      "half": true,
+      "help": "typeStyle",
+      "helpPart": "label",
+      "helpButton": false
+    },
+    {
+      "pointer": "/typography/label/weight",
+      "label": "Weight",
+      "type": "seg",
+      "write": "theme-typography",
+      "options": [
+        [300, "300"],
+        [400, "400"],
+        [500, "500"],
+        [600, "600"],
+        [700, "700"]
+      ],
+      "help": "typeStyle",
+      "helpPart": "label",
+      "helpButton": false
+    },
+    {
+      "pointer": "/typography/label/case",
+      "label": "Case",
+      "type": "select",
+      "write": "theme-typography",
+      "options": [
+        ["none", "None"],
+        ["uppercase", "Uppercase"],
+        ["lowercase", "Lowercase"],
+        ["capitalize", "Capitalize"]
+      ],
+      "help": "typeStyle",
+      "helpPart": "label",
+      "helpButton": false
+    },
+    {
+      "pointer": "/typography/label/font",
+      "label": "Font",
+      "type": "select",
+      "hideLabel": true,
+      "write": "theme-typography",
+      "help": "typeStyle",
+      "helpPart": "label",
+      "helpButton": false
+    },
+    {
+      "type": "heading",
+      "label": "Small · P"
+    },
+    {
+      "pointer": "/typography/small/min",
+      "label": "Min (px)",
+      "type": "number",
+      "empty": true,
+      "write": "theme-typography",
+      "min": 1,
+      "step": 1,
+      "half": true,
+      "help": "typeStyle",
+      "helpPart": "small",
+      "helpButton": true
+    },
+    {
+      "pointer": "/typography/small/max",
+      "label": "Max (px)",
+      "type": "number",
+      "empty": true,
+      "write": "theme-typography",
+      "min": 1,
+      "step": 1,
+      "half": true,
+      "help": "typeStyle",
+      "helpPart": "small",
+      "helpButton": false
+    },
+    {
+      "pointer": "/typography/small/line",
+      "label": "Line height",
+      "type": "number",
+      "empty": true,
+      "write": "theme-typography",
+      "min": 0.05,
+      "step": 0.05,
+      "half": true,
+      "help": "typeStyle",
+      "helpPart": "small",
+      "helpButton": false
+    },
+    {
+      "pointer": "/typography/small/letterSpacing",
+      "label": "Letter spacing",
+      "type": "number",
+      "empty": true,
+      "write": "theme-typography",
+      "step": 0.01,
+      "half": true,
+      "help": "typeStyle",
+      "helpPart": "small",
+      "helpButton": false
+    },
+    {
+      "pointer": "/typography/small/weight",
+      "label": "Weight",
+      "type": "seg",
+      "write": "theme-typography",
+      "options": [
+        [300, "300"],
+        [400, "400"],
+        [500, "500"],
+        [600, "600"],
+        [700, "700"]
+      ],
+      "help": "typeStyle",
+      "helpPart": "small",
+      "helpButton": false
+    },
+    {
+      "pointer": "/typography/small/case",
+      "label": "Case",
+      "type": "select",
+      "write": "theme-typography",
+      "options": [
+        ["none", "None"],
+        ["uppercase", "Uppercase"],
+        ["lowercase", "Lowercase"],
+        ["capitalize", "Capitalize"]
+      ],
+      "help": "typeStyle",
+      "helpPart": "small",
+      "helpButton": false
+    },
+    {
+      "pointer": "/typography/small/font",
+      "label": "Font",
+      "type": "select",
+      "hideLabel": true,
+      "write": "theme-typography",
+      "help": "typeStyle",
+      "helpPart": "small",
+      "helpButton": false
+    },
+    {
+      "type": "heading",
+      "label": "Body"
+    },
+    {
+      "pointer": "/typography/body/size",
+      "label": "Size (px)",
+      "type": "number",
+      "empty": true,
+      "write": "theme-typography",
+      "step": 1
+    },
+    {
+      "pointer": "/typography/body/line",
+      "label": "Line height",
+      "type": "number",
+      "empty": true,
+      "write": "theme-typography",
+      "step": 0.05
+    },
+    {
+      "pointer": "/typography/body/letterSpacing",
+      "label": "Letter spacing",
+      "type": "number",
+      "empty": true,
+      "write": "theme-typography",
+      "step": 0.01
+    },
+    {
+      "pointer": "/typography/body/weight",
+      "label": "Weight",
+      "type": "seg",
+      "write": "theme-typography",
+      "options": [
+        [300, "300"],
+        [400, "400"],
+        [500, "500"],
+        [600, "600"],
+        [700, "700"]
+      ]
+    },
+    {
+      "type": "heading",
+      "label": "Button text"
+    },
+    {
+      "pointer": "/typography/buttons/size",
+      "label": "Size (px)",
+      "type": "number",
+      "empty": true,
+      "write": "theme-typography",
+      "min": 1,
+      "step": 1,
+      "half": true
+    },
+    {
+      "pointer": "/typography/buttons/letterSpacing",
+      "label": "Letter spacing",
+      "type": "number",
+      "empty": true,
+      "write": "theme-typography",
+      "step": 0.01,
+      "half": true
+    },
+    {
+      "pointer": "/typography/buttons/weight",
+      "label": "Weight",
+      "type": "seg",
+      "write": "theme-typography",
+      "options": [
+        [300, "300"],
+        [400, "400"],
+        [500, "500"],
+        [600, "600"],
+        [700, "700"]
+      ]
+    },
+    {
+      "pointer": "/typography/buttons/case",
+      "label": "Case",
+      "type": "select",
+      "write": "theme-typography",
+      "options": [
+        ["none", "None"],
+        ["uppercase", "Uppercase"],
+        ["lowercase", "Lowercase"],
+        ["capitalize", "Capitalize"]
+      ]
+    },
+    {
+      "pointer": "/typography/buttons/font",
+      "label": "Font",
+      "type": "select",
+      "hideLabel": true,
+      "write": "theme-typography"
+    },
+    {
+      "type": "hint",
+      "text": "Button shape is in Theme › Layout."
+    }
+  ]
 }
