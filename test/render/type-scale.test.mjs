@@ -242,16 +242,16 @@ test("the preview follows theme.json: its theme-vars style's :root:root block (t
   const head = `
       :root { --accent: #123456; }
       :root:root {
-        --brand: #cc2020; --contain: 80;
+        --palette-4: #cc2020; --contain: 80;
       }
     `;
   const t = themeStyleText(head, { color: { brand: '#00FF00' }, typography: { heading: { min: 40 } } });
   assert.match(t, /:root \{ --accent: #123456; \}/);
-  assert.match(t, /:root:root \{\s*--brand: #00ff00; --palette-4: #00ff00; --type-heading-min: 40px;\s*\}/);
-  assert.doesNotMatch(t, /#cc2020|--contain/);
+  assert.match(t, /:root:root \{\s*--palette-4: #00ff00; --type-heading-min: 40px;\s*\}/);
+  assert.doesNotMatch(t, /#cc2020|--contain|--brand:/);
   assert.equal(t.match(/:root:root/g).length, 1);
   const none = themeStyleText(head, {});
-  assert.doesNotMatch(none, /:root:root|--brand/);
+  assert.doesNotMatch(none, /:root:root/);
   assert.match(none, /--accent: #123456/);
   assert.equal(themeStyleText(themeStyleText(head, {}), { layout: { containedCols: 80 } }).match(/:root:root/g).length, 1);
   const v = { color: { brand: '#cc2020' } };
@@ -265,9 +265,10 @@ test("the preview follows theme.json: its theme-vars style's :root:root block (t
   applyThemeVars(doc, {});
   assert.equal(els['theme-vars'], undefined);
   applyThemeVars(doc, { color: { brand: '#cc2020' } });
-  assert.match(els['theme-vars'].textContent, /:root:root \{\s*--brand: #cc2020; --palette-4: #cc2020;\s*\}/);
+  assert.match(els['theme-vars'].textContent, /:root:root \{\s*--palette-4: #cc2020;\s*\}/);
+  assert.doesNotMatch(els['theme-vars'].textContent, /--brand:/);
   applyThemeVars(doc, {});
-  assert.doesNotMatch(els['theme-vars'].textContent, /--brand/);
+  assert.doesNotMatch(els['theme-vars'].textContent, /--palette-4/);
   applyThemeVars(null, {});
   const fonts = [
     { family: 'DM Mono', fallback: 'monospace' },

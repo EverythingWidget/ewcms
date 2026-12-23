@@ -55,9 +55,14 @@ test('theme.json: color (#rrggbb only), typography, layout; nothing else', () =>
   assert.equal(themeVars({}), '');
   assert.match(
     themeVars(ok),
-    /^--brand: #cc2020; --palette-4: #cc2020; --type-heading-min: 30px; .*--contain: 96; --section-space: 2$/,
+    /^--palette-4: #cc2020; --type-heading-min: 30px; .*--contain: 96; --section-space: 2$/,
   );
-  assert.ok(THEME_VARS.includes('--brand') && THEME_VARS.includes('--contain'));
+  assert.equal(THEME_VARS.includes('--brand'), false);
+  assert.ok(THEME_VARS.includes('--contain'));
+  assert.equal(
+    themeVarList(ok).some(([name]) => name === '--brand'),
+    false,
+  );
 });
 
 test('the page head: theme.json brand, typography and layout in :root:root (beats tokens.scss)', () => {
@@ -70,9 +75,10 @@ test('the page head: theme.json brand, typography and layout in :root:root (beat
   const h = head({ site, theme, route: {} }, { page: 'home' }, '');
   assert.match(
     h,
-    /:root:root \{\s*--brand: #cc2020; --palette-4: #cc2020; --type-title-max: 200px; --contain: 100;\s*\}/,
+    /:root:root \{\s*--palette-4: #cc2020; --type-title-max: 200px; --contain: 100;\s*\}/,
   );
   assert.match(h, /<style id="theme-vars">/);
+  assert.doesNotMatch(h, /--brand:/);
   assert.doesNotMatch(h, /accent-init/);
   const none = head(
     {
@@ -83,7 +89,7 @@ test('the page head: theme.json brand, typography and layout in :root:root (beat
     { page: 'home' },
     '',
   );
-  assert.doesNotMatch(none.replace(/<style id="role-colors">[\s\S]*?<\/style>/, ''), /theme-vars|--brand|--type-|--contain/);
+  assert.doesNotMatch(none.replace(/<style id="role-colors">[\s\S]*?<\/style>/, ''), /theme-vars|--type-|--contain/);
 });
 
 test('the page head sets --accent only for an album colour, never --site-accent (F91)', () => {
@@ -98,7 +104,7 @@ test('the page head sets --accent only for an album colour, never --site-accent 
 
 test('Theme › Color: the palette replaces the Brand color field; color.brand still reads as slot 4 until a palette', () => {
   const t = themeVarList({ color: { brand: '#CC2020' } });
-  assert.deepEqual(t, [['--brand', '#cc2020'], ['--palette-4', '#cc2020']]);
+  assert.deepEqual(t, [['--palette-4', '#cc2020']]);
 });
 
 test('a color picker dragged: one undo step, no page pass, the style written only when it differs', () => {
