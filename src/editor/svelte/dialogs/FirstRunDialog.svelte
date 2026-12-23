@@ -43,7 +43,7 @@
   </Field>
   <Field label="Language" labelFor="{uid}-lang">
     <Select id="{uid}-lang" bind:value={lang} options={languageOptions()} />
-    <Hint class="first-run-dialog__note">{hint}</Hint>
+    <Hint class="first-run-dialog__note" --hint-min-height="var(--size-control)">{hint}</Hint>
   </Field>
   {#snippet actions()}
     <Button onclick={() => closeDialog('firstRun')}>Later</Button>
@@ -56,9 +56,3 @@
     >
   {/snippet}
 </Dialog>
-
-<style lang="scss">
-  :global(.first-run-dialog__note) {
-    min-height: var(--size-control);
-  }
-</style>

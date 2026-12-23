@@ -50,9 +50,6 @@
   .scroll-backdrop--off {
     --seg-color: var(--c-text-faint);
     --seg-active-color: var(--c-text-faint);
-  }
-
-  .scroll-backdrop--off :global(.field__label) {
-    color: var(--c-text-faint);
+    --field-label-color: var(--c-text-faint);
   }
 </style>

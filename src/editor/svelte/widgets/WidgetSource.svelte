@@ -261,7 +261,11 @@
   });
 </script>
 
-<div class="widget-source" bind:this={el}>
+<div
+  class="widget-source"
+  bind:this={el}
+  style:--hint-color={mainHint.warn ? 'var(--c-notice)' : undefined}
+>
   <Form
     schema={sourceSchema}
     {live}
@@ -355,10 +359,6 @@
       <span>{showsLine.text}</span>
     </p>
   {/if}
-
-  {#if params.length}
-    <hr class="widget-source__line" />
-  {/if}
 {/snippet}
 
 <style lang="scss">
@@ -449,20 +449,5 @@
     &.is-miss {
       color: var(--c-notice);
     }
-  }
-
-  .widget-source__line {
-    width: 100%;
-    margin: 0;
-    border: 0;
-    border-top: 1px solid transparent;
-  }
-
-  :global(.widget-source .widget-source__hint) {
-    margin: calc(-1 * var(--space-2)) 0 0;
-  }
-
-  :global(.widget-source .widget-source__hint.is-warn) {
-    color: var(--c-notice);
   }
 </style>

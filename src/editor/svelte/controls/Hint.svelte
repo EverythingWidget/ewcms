@@ -1,10 +1,14 @@
 <script>
-  let { tone = 'default', flush = false, class: cls, children, ...rest } = $props();
+  let { tone = 'default', flush = false, clip = false, class: cls, children, ...rest } = $props();
   const boxed = $derived(tone === 'warn' || tone === 'error');
   const role = $derived(tone === 'warn' ? 'status' : tone === 'error' ? 'alert' : undefined);
 </script>
 
-<div class={['hint', boxed && `hint--${tone}`, flush && 'hint--flush', cls]} {role} {...rest}>
+<div
+  class={['hint', boxed && `hint--${tone}`, flush && 'hint--flush', clip && 'hint--clip', cls]}
+  {role}
+  {...rest}
+>
   {#if boxed}
     <span class="hint__icon" aria-hidden="true"
       ><i class="fa-solid fa-triangle-exclamation"></i></span
@@ -17,16 +21,26 @@
 
 <style lang="scss">
   :where(.hint) {
-    margin: 0;
-    color: var(--c-text-quiet);
+    margin: var(--hint-margin, 0);
+    color: var(--hint-color, var(--c-text-quiet));
   }
 
   .hint {
     display: flex;
     align-items: center;
-    gap: var(--space-2);
+    gap: var(--hint-gap, var(--space-2));
+    min-height: var(--hint-min-height, auto);
     font-size: var(--fs-sm);
     line-height: var(--lh-16);
+  }
+
+  .hint--clip {
+    display: block;
+    overflow: hidden;
+    min-width: 0;
+    height: var(--lh-16);
+    white-space: nowrap;
+    text-overflow: ellipsis;
   }
 
   .hint--warn,
