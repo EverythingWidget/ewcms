@@ -1,9 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
-import { IMAGE_TYPES } from '../../cli/r2.mjs';
-import { buildImages } from '../../cli/images.mjs';
-import { loadSiteConfig } from '../../cli/site-config.mjs';
+import { IMAGE_TYPES } from '../../node/r2.mjs';
+import { buildImages } from '../../node/images.mjs';
+import { loadSiteConfig } from '../../node/site-config.mjs';
 import { slugify } from '../../render/helpers.js';
 
 const EXTS = {

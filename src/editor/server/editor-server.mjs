@@ -1,11 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { loadSiteConfig } from '../../cli/site-config.mjs';
+import { loadSiteConfig } from '../../node/site-config.mjs';
 import { IMAGES } from '../../render/content/files.js';
-import { MAX_UPLOAD, deleteImage, r2Config, uploadImage, writeImages } from '../../cli/r2.mjs';
+import { MAX_UPLOAD, deleteImage, r2Config, uploadImage, writeImages } from '../../node/r2.mjs';
 import { uploadLocal } from './local-upload.mjs';
 import { imageUses } from '../lib/image-uses.js';
-import { contentFilePath, writeFileAtomic } from '../../cli/content.mjs';
+import { contentFilePath, writeFileAtomic } from '../../node/content.mjs';
 import { checkContent } from '../../render/check/validate.js';
 import {
   createLocalDataLayer,

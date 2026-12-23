@@ -1,10 +1,3 @@
-// Three editor-only Stylelint rules (see stylelint.config.mjs):
-//   local/grid-4px             sizes and gaps in multiples of 4px (0, 1px and 999px+ pills are fine)
-//   local/no-alpha-text-color  text colors without transparency (rgba, / alpha, #rrggbbaa)
-//   local/block-is-file-name   a component's own classes are its file name in kebab-case (.link-field,
-//                              .link-field__row, .link-field--wide); other blocks only inside :global()
-//   local/no-raw-tokens        no raw hex, rgb()/hsl() colours or px font sizes outside token files
-//                              (_tokens.scss): use the tokens (--c-*, --fs-*)
 import stylelint from 'stylelint';
 
 const {
@@ -19,7 +12,6 @@ const SIZE =
   /^(padding|margin|gap|row-gap|column-gap|width|height|min-width|min-height|max-width|max-height|border-radius|top|left|right|bottom|inset|translate)(-|$)/;
 const PX = /(-?\d*\.?\d+)px\b/g;
 
-/** px numbers in a declaration that must sit on the grid; for transform only those in translate(). */
 function pxValues(prop, value) {
   if (prop === 'transform') {
     return [...value.matchAll(/translate[XYZ3d]*\(([^)]*)\)/g)].flatMap((m) =>
@@ -96,7 +88,6 @@ const raw = createPlugin(RAW, (on) => (root, result) => {
 });
 
 const BLOCK = 'local/block-is-file-name';
-/** Classes that are states, not blocks (is-selected, has-tip, tone-info). */
 const STATE = /^(is|has|tone)-/;
 const kebab = (name) =>
   name

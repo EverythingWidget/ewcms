@@ -1,7 +1,7 @@
 <!--
   The sandbox index: this machine's mocks (src/editor/sandbox/mocks/, git-ignored), newest first, each
   opening live (?mock=name); delete one, or every mock older than N days (/__mocks,
-  scripts/mock-api.mjs). The kit's demo (src/editor/sandbox/kit/demo.svelte, tracked) is listed first.
+  src/editor/sandbox/mock-api.mjs). The kit's demo (src/editor/sandbox/kit/demo.svelte, tracked) is listed first.
   It refreshes by itself when a mock is added, changed or removed. Its own plain look: no
   editor styles or components (those are for the mocks only).
 -->

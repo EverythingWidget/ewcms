@@ -6,7 +6,7 @@
  * Plain Node, no shell: the same on Windows, macOS and Linux.
  */
 import { dev } from '../src/cli/cli.mjs';
-import { MOCK_PORT } from './mock-api.mjs';
+import { MOCK_PORT } from '../src/editor/sandbox/mock-api.mjs';
 import { mockSite } from '../src/cli/engine.mjs';
 
 const port = Number(process.env.MOCK_PORT || MOCK_PORT);

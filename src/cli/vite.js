@@ -2,7 +2,7 @@ import path from 'node:path';
 import { svelte, vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import { svelteDevtools } from '@sveltejs/vite-devtools-svelte';
 import staticSite, { engineSveltePlugin } from './vite-plugin-static-site.mjs';
-import { mocksPlugin } from '../../scripts/mock-api.mjs';
+import { mocksPlugin } from '../editor/sandbox/mock-api.mjs';
 import { loadSiteConfig } from './site-config.mjs';
 import fs from 'node:fs';
 import { ENGINE, enginePath, posixPath } from './engine.mjs';
@@ -28,7 +28,7 @@ export function siteConfig({ root = process.cwd() } = {}) {
     // the site's .env.local (R2_* keys for the editor's uploads)
     envDir: root,
     plugins: [
-      // the mock sandbox's list and deletes (dev only: scripts/mock-api.mjs), before the site's pages
+      // the mock sandbox's list and deletes (dev only), before the site's pages
       mocksPlugin(),
       staticSite(),
       svelteDevtools(),

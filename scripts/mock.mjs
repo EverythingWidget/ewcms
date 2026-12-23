@@ -21,7 +21,7 @@ import { numberArg, openShot, textArg, waitReady } from './shot.mjs';
 import { loadState } from '../src/editor/sandbox/kit/ready.js';
 import { dirname, join, resolve } from 'node:path';
 import { enginePath, mockSite } from '../src/cli/engine.mjs';
-import { MOCKS_DIR, MOCK_PORT, PID_FILE } from './mock-api.mjs';
+import { MOCKS_DIR, MOCK_PORT, PID_FILE } from '../src/editor/sandbox/mock-api.mjs';
 import { variantFile } from '../src/editor/sandbox/kit/variants.js';
 import { POPUP_RECTS, withPopups } from '../src/editor/sandbox/kit/popups.js';
 

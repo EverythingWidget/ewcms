@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
-import { ENGINE_VERSION } from '../../cli/engine.mjs';
+import { ENGINE_VERSION } from '../../node/engine.mjs';
 
 export const BOOT = `${process.pid}-${Date.now()}`;
 const CHECK_TTL = 10 * 60 * 1000;
