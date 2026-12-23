@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { formatJSON } from '../lib/json-format.js';
-import { loadSiteConfig } from '../../cli/site-config.mjs';
+import { loadSiteConfig } from '../../node/site-config.mjs';
 import {
   ANIMATIONS,
   IMAGES,
@@ -25,7 +25,7 @@ import {
   langFileName,
 } from '../../render/content/files.js';
 import { checkItems, imageChecker, schemaOf } from '../../render/content/schemas.js';
-import { r2Config } from '../../cli/r2.mjs';
+import { r2Config } from '../../node/r2.mjs';
 import {
   assertNoSettingsFolder,
   contentFilePath,
@@ -36,7 +36,7 @@ import {
   readContentDir,
   walkJson,
   writeFileAtomic,
-} from '../../cli/content.mjs';
+} from '../../node/content.mjs';
 import { checkContent, routeChecks } from '../../render/check/validate.js';
 import { omitDefaults } from '../../render/theme/defaults.js';
 import { bindingProblems } from '../../render/layout/bindings.js';

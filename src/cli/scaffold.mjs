@@ -3,7 +3,7 @@ import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { ENGINE, enginePath, ENGINE_VERSION, sameFile } from './engine.mjs';
 import { CONFIG_FILE, DEFAULTS, loadSiteConfig } from './site-config.mjs';
-import { repoEnv } from '../editor/server/git-env.mjs';
+import { repoEnv } from '../node/git-env.mjs';
 import { listDir } from './list-dir.mjs';
 
 export const DEFAULT_SITE = enginePath('default-site');

@@ -1,26 +1,11 @@
-/**
- * The mock sandbox's local files (dev only): src/editor/sandbox/mocks/<name>.svelte or .html, which live on
- * the machine that makes them (git-ignored). Lists them for the viewer (src/editor/sandbox/Viewer.svelte)
- * and deletes them, never anything outside src/editor/sandbox/mocks/: a name is one plain file name, its
- * resolved path must sit directly in the folder.
- *
- *   GET  /__mocks/list                         [{ name, file, mtime }] newest first
- *   POST /__mocks/delete  { name }             one mock
- *   POST /__mocks/delete  { olderThanDays: N } every mock last changed more than N days ago
- *
- * POSTs must be JSON (a page elsewhere can't send that without asking first). The Vite plugin
- * tells the viewer when a mock is added, changed or removed ("mocks:changed").
- */
 import fs from 'node:fs';
 import path from 'node:path';
-import { enginePath } from '../src/cli/engine.mjs';
+import { enginePath } from '../../node/engine.mjs';
 
-// the engine's src/editor/sandbox/mocks/ (git-ignored there), whichever site the dev server runs
 export const MOCKS_DIR = enginePath('src', 'editor', 'sandbox', 'mocks');
 const EXT = /\.(svelte|html)$/;
 const NAME = /^[\w.-]+$/;
 
-/** The path of mock file `file` ("a.svelte") in `dir`, or null if it isn't one there. */
 export function mockPath(dir, file) {
   if (typeof file !== 'string' || !NAME.test(file) || !EXT.test(file) || file.startsWith('.'))
     return null;
@@ -29,7 +14,6 @@ export function mockPath(dir, file) {
   return path.dirname(p) === root && path.relative(root, p) === file ? p : null;
 }
 
-/** The mocks in `dir`, newest first: { name, file, mtime (ms) }. */
 export function listMocks(dir = MOCKS_DIR) {
   if (!fs.existsSync(dir)) return [];
   return fs
@@ -43,7 +27,6 @@ export function listMocks(dir = MOCKS_DIR) {
     .sort((a, b) => b.mtime - a.mtime || a.name.localeCompare(b.name));
 }
 
-/** Delete one mock by name ("a" or "a.svelte"): the files deleted. */
 export function deleteMock(dir, name) {
   if (typeof name !== 'string') throw new Error('No mock name');
   const files = EXT.test(name) ? [name] : [`${name}.svelte`, `${name}.html`];
@@ -55,7 +38,6 @@ export function deleteMock(dir, name) {
   return gone.map((p) => path.basename(p));
 }
 
-/** Delete every mock last changed more than `days` days before `now`: the files deleted. */
 export function deleteOlder(dir, days, now = Date.now()) {
   if (!(Number.isFinite(days) && days >= 0)) throw new Error('"olderThanDays" must be 0 or more');
   const before = now - days * 86400000;
@@ -81,7 +63,6 @@ function readJSON(req) {
   });
 }
 
-/** The /__mocks middleware (Connect): (req, res, next). */
 export function mocksMiddleware(dir = MOCKS_DIR) {
   return async (req, res, next) => {
     const url = new URL(req.url, 'http://x');
@@ -112,7 +93,6 @@ export function mocksMiddleware(dir = MOCKS_DIR) {
   };
 }
 
-/** Vite plugin (dev server only): the /__mocks endpoints, and "mocks:changed" to the viewer. */
 export function mocksPlugin(dir = MOCKS_DIR) {
   return {
     name: 'mock-sandbox',
@@ -130,11 +110,6 @@ export function mocksPlugin(dir = MOCKS_DIR) {
   };
 }
 
-/**
- * The mock sandbox's port: `bun run mock:serve` serves it, `bun run mock` and `mock:push` use
- * it (MOCK_PORT overrides all three).
- */
 export const MOCK_PORT = 5199;
 
-/** Where `bun run mock` writes the PID of the dev server it started (git-ignored). */
 export const PID_FILE = enginePath('src', 'editor', 'sandbox', '.mock-server.pid');

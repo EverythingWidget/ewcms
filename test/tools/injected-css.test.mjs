@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import stylelint from 'stylelint';
-import local from '../../scripts/stylelint-editor-rules.mjs';
+import local from '../../src/node/stylelint-editor-rules.mjs';
 
 const BORDER = /left: -(1\.5|2)px/g;
 

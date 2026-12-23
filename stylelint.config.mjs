@@ -1,8 +1,8 @@
 // Stylelint: standard SCSS rules, relaxed where they fight the code's conventions.
 // Prettier owns formatting. Editor files also get the local 4px-grid, text-color and
 // raw-token rules (no hex or rgb()/hsl() colours, or px font sizes, outside _tokens.scss).
-import local from './scripts/stylelint-editor-rules.mjs';
-import { BLOCK_ALLOW } from './scripts/block-allow.mjs';
+import local from './src/node/stylelint-editor-rules.mjs';
+import { BLOCK_ALLOW } from './src/node/block-allow.mjs';
 
 export default {
   extends: ['stylelint-config-standard-scss'],
@@ -44,7 +44,7 @@ export default {
         'local/grid-4px': true,
         'local/no-alpha-text-color': true,
         'local/no-raw-tokens': true,
-        // a block is its component's file name; the leftovers are listed in scripts/block-allow.mjs
+        // a block is its component's file name; the leftovers are listed in src/node/block-allow.mjs
         'local/block-is-file-name': [true, { allow: BLOCK_ALLOW }],
       },
     },

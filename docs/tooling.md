@@ -47,7 +47,7 @@ Fast tests sit in `test/{render,widgets,client,cli,editor}/` by the behaviour th
   configs. `console.log` warns in browser code.
 - **Stylelint** (`stylelint.config.mjs`): standard SCSS rules, relaxed, BEM class names
   (`block__elem--mod`), Svelte `<style>` blocks too.
-- **Editor-only rules** (`scripts/stylelint-editor-rules.mjs`, for `src/editor/**` except `src/editor/sandbox/`):
+- **Editor-only rules** (`src/node/stylelint-editor-rules.mjs`, for `src/editor/**` except `src/editor/sandbox/`):
   - `local/grid-4px`: padding, margin, gap, sizes, radius, offsets, inset and translate in
     multiples of 4px (0, 1px and 999px pills are fine; font sizes, line heights, borders and
     %/em/vw are not checked).

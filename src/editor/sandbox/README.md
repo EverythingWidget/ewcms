@@ -10,7 +10,7 @@ fonts), Font Awesome icons and Svelte components. Never built (`src/cli/vite.js`
 `index.html` only).
 
 What is in git: the builder (this folder's `main.js`, `Viewer.svelte`, `sandbox.scss`, the kit
-in `kit/` with its demo `kit/demo.svelte`, `scripts/mock-serve.mjs`, `scripts/mock-api.mjs`,
+in `kit/` with its demo `kit/demo.svelte`, `mock-api.mjs`, `scripts/mock-serve.mjs`,
 `scripts/mock.mjs`). What is not: the mocks themselves. `src/editor/sandbox/mocks/` (and
 `src/editor/sandbox/history/`, `src/editor/sandbox/thumbs/`) are git-ignored and live only on the machine that makes
 them.
@@ -33,7 +33,7 @@ the editor's styles, icons and panel load only on a mock page, for the mock. Cli
 itself, and edits to an open mock hot-reload. Each mock has a delete button, and **Delete older
 than N days** removes every mock last changed before then (both ask first).
 
-Deletes go through `POST /__mocks/delete` (dev server only, `scripts/mock-api.mjs`): JSON only,
+Deletes go through `POST /__mocks/delete` (dev server only, `src/editor/sandbox/mock-api.mjs`): JSON only,
 this page's origin only, and only a plain `<name>.svelte` / `.html` directly in
 `src/editor/sandbox/mocks/`. The path is resolved and checked, so `../`, absolute paths, subfolders and
 other files are refused.

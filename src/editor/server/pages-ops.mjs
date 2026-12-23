@@ -31,7 +31,7 @@ import {
   contentFilePath,
   readContentFile,
   writeFileAtomic,
-} from '../../cli/content.mjs';
+} from '../../node/content.mjs';
 import { set as setAt } from '../lib/pointer.js';
 import { linkPage, linksTo, menuIds, pageSlugProblem, titleOf, unlinkPage } from '../lib/pages.js';
 import {
@@ -50,8 +50,8 @@ import { eachWidget, newId } from '../../render/layout/ids.js';
 import { sourceOf } from '../../render/layout/source.js';
 import { defaultWhere, rulesOf } from '../../render/content/query.js';
 import { contentDirOf, otherLabelsGone } from './local-data-layer.mjs';
-import { languageRoutes, otherLanguagePaths } from '../../cli/content.mjs';
-import { loadSiteConfig } from '../../cli/site-config.mjs';
+import { languageRoutes, otherLanguagePaths } from '../../node/content.mjs';
+import { loadSiteConfig } from '../../node/site-config.mjs';
 
 const HEAD_ROW = 17;
 

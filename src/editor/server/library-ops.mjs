@@ -9,7 +9,7 @@ import {
   templateFile,
   isTemplateId,
 } from '../../render/content/files.js';
-import { templateFiles, contentFilePath, writeFileAtomic } from '../../cli/content.mjs';
+import { templateFiles, contentFilePath, writeFileAtomic } from '../../node/content.mjs';
 import { readContentFiles } from './local-data-layer.mjs';
 import { newSource } from '../lib/source-edit.js';
 import { checkContent, syncedUsers } from '../../render/check/validate.js';

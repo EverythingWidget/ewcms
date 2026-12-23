@@ -2,10 +2,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFile } from 'node:child_process';
 import { repoEnv } from './git-env.mjs';
-import { loadSiteConfig, repoUrl } from '../../cli/site-config.mjs';
+import { loadSiteConfig, repoUrl } from '../../node/site-config.mjs';
 import { countEdits } from '../lib/edit-count.js';
 import { isContentFile } from '../../render/content/files.js';
-import { contentFilePath } from '../../cli/content.mjs';
+import { contentFilePath } from '../../node/content.mjs';
 
 const contentRel = (root) => loadSiteConfig(root).contentRel;
 const diskRel = (root, file) =>
@@ -273,7 +273,7 @@ export async function publish(root, message) {
       body: { error: 'Nothing to publish: no saved changes and no unpushed commits.' },
     };
   // what goes live must pass the same content check as `ewcms check` (problems only, not warnings).
-  const { checkContentOf } = await import('../../cli/cli.mjs');
+  const { checkContentOf } = await import('../../node/check-content.mjs');
   const contentProblems = await checkContentOf(root);
   if (contentProblems.length)
     return {

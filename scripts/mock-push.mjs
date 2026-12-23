@@ -13,7 +13,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { gunzipSync } from 'node:zlib';
-import { MOCKS_DIR, MOCK_PORT } from './mock-api.mjs';
+import { MOCKS_DIR, MOCK_PORT } from '../src/editor/sandbox/mock-api.mjs';
 
 const t = () => Date.now();
 const args = process.argv.slice(2);
