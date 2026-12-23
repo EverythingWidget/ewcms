@@ -90,7 +90,7 @@ import {
   THROUGH,
 } from '../../render/backdrop.js';
 import { isObject } from '../../render/is.js';
-import { curtainMode } from '../../client/anim/curtain.js';
+import { curtainMode } from '../../render/content/transitions.js';
 import { CURTAIN_ROWS } from '../svelte/animations/entrance-curtain.js';
 import {
   GROUPS,

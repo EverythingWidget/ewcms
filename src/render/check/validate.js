@@ -69,7 +69,7 @@ import {
   checkAnimations,
   checkImages,
 } from './check-files.js';
-import { checkItemTemplate } from '../../widgets/list/template-check.js';
+import { checkItemTemplate } from '../../widgets/index.js';
 import {
   gridProblems,
   needsProblem,

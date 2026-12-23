@@ -1,3 +1,11 @@
+export {
+  PAGE_MODES,
+  pageMode,
+  curtainMode,
+  curtainForMode,
+  curtainFor,
+} from '../../render/content/transitions.js';
+
 const CURTAIN_DEFAULTS = {
   in: { duration: 0.7, ease: 'expo.inOut' },
   labelIn: { duration: 0.45, ease: 'expo.out' },
@@ -6,23 +14,6 @@ const CURTAIN_DEFAULTS = {
 };
 
 export const CURTAIN_MODES = ['global', 'off'];
-
-export const PAGE_MODES = ['none', 'fade', 'curtain'];
-
-export function pageMode(page) {
-  if (PAGE_MODES.includes(page?.mode)) return page.mode;
-  return page?.curtain ? 'curtain' : 'fade';
-}
-
-export function curtainForMode(page, own) {
-  if (pageMode(page) !== 'curtain' || curtainMode(own) === 'off') return null;
-  return page?.mode === 'curtain' ? page.curtain || true : page?.curtain;
-}
-
-export const curtainMode = (transition) => (transition?.curtain === 'off' ? 'off' : 'global');
-
-export const curtainFor = (transition, global) =>
-  curtainMode(transition) === 'off' ? null : global;
 
 const num = (v, d) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
 

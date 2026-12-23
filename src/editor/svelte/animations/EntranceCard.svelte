@@ -4,7 +4,7 @@
   import Collapsible from '../controls/Collapsible.svelte';
   import { ui } from '../state/ui.svelte.js';
   import { splitEdit } from '../../../render/helpers.js';
-  import { curtainMode } from '../../../client/anim/curtain.js';
+  import { curtainMode } from '../../../render/content/transitions.js';
   import Hint from '../controls/Hint.svelte';
   import { entrancePageCurtainFormSchema } from '../../forms/panels.js';
   import { writeFormField } from '../../forms/write.js';

@@ -12,6 +12,12 @@ import icon from './icon/index.js';
 import { details } from './list/details.js';
 import { isSegments } from '../render/layout/segments.js';
 
+export { flatWidgets, nestingProblems } from './list/nested.js';
+export { detailsWarnings } from './list/details.js';
+export { STYLE_KEYS } from './list/item-style.js';
+export { templateOfPath, templatePreview } from './list/template-preview.js';
+export { checkItemTemplate } from './list/template-check.js';
+
 export const BUILTIN_WIDGETS = Object.freeze([
   text,
   image,

@@ -1,6 +1,6 @@
 import { COLS, MCOLS } from './grid.js';
 import { isObject } from '../is.js';
-import { STYLE_KEYS } from '../../widgets/list/item-style.js';
+import { STYLE_KEYS } from '../../widgets/index.js';
 import { layoutSpaceVars, spaceRows } from './space.js';
 
 export const CONTAINED = 115;

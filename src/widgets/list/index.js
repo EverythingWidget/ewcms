@@ -15,7 +15,7 @@ import {
 import { contentPath, templateFile } from '../../render/content/files.js';
 import { isObject } from '../../render/is.js';
 import { t } from '../../render/content/strings.js';
-import { keysOf, resolveWidget } from '../../render/layout/bindings.js';
+import { keysOf, resolveWidget } from '../../render/layout/resolve.js';
 import { hideMissing, missingState } from '../../render/layout/missing.js';
 import { isSegments, segmentEmpty } from '../../render/layout/segments.js';
 import { WIDGET_TYPES } from '../index.js';

@@ -23,7 +23,7 @@ import {
 
 export { getRoutes, buildRoutes, languagePathProblems, samePathProblems, sitemapXml };
 export { attachAlternates } from './content/translations.js';
-export { templatePreview, templateOfPath } from '../widgets/list/template-preview.js';
+export { templatePreview, templateOfPath } from '../widgets/index.js';
 export { syncedPreview, syncedOfPath } from './synced-preview.js';
 export { typeSpecimen, isTypeSpecimen } from './layout/type-specimen.js';
 export { seoWarnings, siteBase } from './seo.js';
