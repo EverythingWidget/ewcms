@@ -8,7 +8,9 @@
   import { readFormSchema } from '../../forms/schema.js';
   import siteSettings from '../../forms/site-settings.form.schema.json';
   import { SEO_SETTINGS, SITE_SETTINGS } from '../fields/content-groups.js';
-  import { languageLabel, languageOptions, langHint } from '../../lib/languages.js';
+  import { languageLabel, languageOptions, langHint, LANGUAGES } from '../../lib/languages.js';
+  import ListItem from '../controls/ListItem.svelte';
+  import Button from '../controls/Button.svelte';
   import { TARGETS } from '../../../widgets/form/index.js';
   import { SITE, siteFileOf } from '../../../render/content/files.js';
   import Hint from '../controls/Hint.svelte';
@@ -17,7 +19,7 @@
   import Switch from '../controls/Switch.svelte';
   import ThumbChoice from '../controls/ThumbChoice.svelte';
 
-  let { live } = $props();
+  let { live, actions } = $props();
 
   const SCHEMA = readFormSchema(siteSettings);
   const tab = $derived(argsOf('siteSettings')?.tab || undefined);
@@ -44,6 +46,25 @@
   ];
   // site.json languages: with more than one, Language is the default one of them
   const languages = $derived(live.get(SITE, '/languages'));
+  const defaultLang = $derived(String(live.get(SITE, '/lang') || 'en'));
+  const extraLanguages = $derived(
+    (Array.isArray(languages) ? languages : []).filter((code) => code && code !== defaultLang),
+  );
+  const addable = $derived(
+    LANGUAGES.filter(([code]) => code !== defaultLang && !extraLanguages.includes(code)).map(
+      ([value, label]) => ({ value, label, hint: value }),
+    ),
+  );
+  let adding = $state('');
+  async function addLanguage() {
+    const code = adding || addable[0]?.value;
+    if (!code) return;
+    await actions?.languagesOp?.({ op: 'add', lang: code });
+    adding = '';
+  }
+  async function removeLanguage(code) {
+    await actions?.languagesOp?.({ op: 'remove', lang: code });
+  }
   const bannerOn = $derived(live.get(SITE, '/cookieBanner') === true);
   const bannerStyle = $derived(bannerLook(live.get(SITE, ''), 'cookieBannerStyle'));
   const bannerPlace = $derived(bannerLook(live.get(SITE, ''), 'cookieBannerPlace'));
@@ -93,6 +114,25 @@
           onchange={(value) => set('lang', value)}
         />
         <Hint class="lang-note">{langHint(live.get(SITE, '/lang') || 'en', languages)}</Hint>
+      </Field>
+      <Field label="Languages" unsaved={live.changed(SITE, '/languages')}>
+        {#each extraLanguages as code (code)}
+          <ListItem
+            tone="dialog"
+            name={LANGUAGES.find(([l]) => l === code)?.[1] ?? code}
+            meta={code}
+            onremove={() => removeLanguage(code)}
+            removeLabel="Remove {code}"
+          />
+        {/each}
+        {#if addable.length}
+          <Select
+            value={adding || addable[0].value}
+            options={addable}
+            onchange={(value) => (adding = value)}
+          />
+          <Button onclick={addLanguage}>Add language</Button>
+        {/if}
       </Field>
     {:else if open === 'seo'}
       <Hint>

@@ -222,8 +222,7 @@
   const langOptions = $derived(
     langCodes.map((code) => ({ value: code, label: code.toUpperCase(), hint: '' })),
   );
-  let pickedLang = $state('');
-  const langValue = $derived(pickedLang && langCodes.includes(pickedLang) ? pickedLang : lang);
+  const langValue = $derived(ui.lang && langCodes.includes(ui.lang) ? ui.lang : lang);
 </script>
 
 <div class="breadcrumb">
@@ -249,7 +248,7 @@
       aria-label="Language"
       options={langOptions}
       value={langValue}
-      onchange={(v) => (pickedLang = v)}
+      onchange={(v) => actions?.switchLanguage?.(v)}
     />
   </div>
 </div>

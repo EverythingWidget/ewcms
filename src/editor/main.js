@@ -25,6 +25,9 @@ import { keepUnsaved, restoreUnsaved } from './keep-unsaved.js';
 import { conflictToast } from './lib/conflict-toast.js';
 import { createSaveFlow } from './save-flow.js';
 import { createTargetNav } from './target-nav.js';
+import { createLanguageSwitch, languagesOfFiles } from './lib/language-switch.js';
+import { languageOfPath } from './lib/languages.js';
+import { openMissingTranslation, openSwitchUnsaved } from './svelte/dialogs/dialogs.svelte.js';
 import { createPreviewSync } from './preview/preview-sync.js';
 import { createOverlayWiring } from './overlay/overlay-wiring.js';
 
@@ -71,7 +74,37 @@ const saveFlow = createSaveFlow({
   origin: location.origin,
 });
 const nav = createTargetNav({ store, live, bridge, overlay, saveFlow, startPath });
-const { save, refreshStatus } = saveFlow;
+const { save, refreshStatus, loadSite } = saveFlow;
+const askUnsaved = () =>
+  new Promise((resolve) => {
+    openSwitchUnsaved({
+      onsave: () => resolve('save'),
+      ondiscard: () => resolve('discard'),
+      oncancel: () => resolve('cancel'),
+    });
+  });
+const askCreate = (lang) =>
+  new Promise((resolve) => {
+    openMissingTranslation({
+      lang,
+      oncreate: () => resolve(true),
+      oncancel: () => resolve(false),
+    });
+  });
+const languages = createLanguageSwitch({
+  store,
+  live,
+  bridge,
+  data: { load: (lang) => dataLayer.load(lang), pagesOp: source.pagesOp },
+  save,
+  loadSite,
+});
+async function languagesOp(body) {
+  const res = await dataLayer.languages(body);
+  const loaded = await loadSite(ui.lang);
+  store.replace(loaded.files);
+  return res;
+}
 mount(App, {
   target: root,
   props: {
@@ -87,6 +120,8 @@ mount(App, {
       save,
       refreshStatus,
       pagesOp: nav.pagesOp,
+      switchLanguage: (lang) => languages.switchLanguage(lang, { askUnsaved, askCreate }),
+      languagesOp,
     },
   },
 });
@@ -121,7 +156,11 @@ async function boot() {
   ui.status = 'Loading content…';
   let loaded;
   try {
-    loaded = await saveFlow.loadSite();
+    loaded = await saveFlow.loadSite('');
+    const listed = languagesOfFiles(loaded.files);
+    const lang = languageOfPath(location.pathname, listed) || listed[0];
+    ui.lang = lang;
+    if (lang && lang !== listed[0]) loaded = await saveFlow.loadSite(lang);
   } catch (err) {
     ui.loadError = err.message;
     ready.failed(`Could not load content: ${err.message}`);

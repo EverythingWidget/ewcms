@@ -32,8 +32,8 @@ export function createSaveFlow({
   origin,
   delays: { copy: copyDelay = 400, disk: diskDelay = 200 } = {},
 }) {
-  async function loadSite() {
-    const loaded = await data.load();
+  async function loadSite(lang = ui.lang) {
+    const loaded = await data.load(lang || undefined);
     media.manifest = loaded.media || {};
     media.images = loaded.images || {};
     media.r2 = !!loaded.r2;
@@ -100,7 +100,7 @@ export function createSaveFlow({
           dirty.some(routesFile) && routesKey(store.base) !== routesKey({ ...store.base, ...sent }),
         site: dirty.includes(SITE) && siteKey(store.base) !== siteKey({ ...store.base, ...sent }),
       });
-      await data.save(sent);
+      await data.save(sent, ui.lang || undefined);
       // Saved first: markSaved emits, and the badge must not flash "Unsaved changes"
       ui.saved = true;
       store.markSaved(dirty, sent);
@@ -143,7 +143,7 @@ export function createSaveFlow({
           while (!files) {
             await saving;
             const before = saves;
-            const loaded = (await loadSite()).files;
+            const loaded = (await loadSite(ui.lang)).files;
             if (before === saves && !ui.saving) files = loaded;
           }
           const { moved, conflicts, gone, undoReset } = store.rebase(files, { complete: true });

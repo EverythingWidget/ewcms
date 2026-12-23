@@ -1,4 +1,5 @@
 import { widgetFormSchema, sourceItemFormSchema } from './schema.js';
+import { languageOfPath } from '../lib/languages.js';
 import { schemaFile } from '../../render/content/files.js';
 import { schemaOf } from '../../render/content/schemas.js';
 import { WIDGET_TABS, GAP_TAB } from './widget-tabs.js';
@@ -9,6 +10,8 @@ import typography from './typography.form.schema.json';
 import layout from './layout.form.schema.json';
 import sourceProperties from './source-properties.form.schema.json';
 import animation from './animation.form.schema.json';
+
+export { languageOfPath };
 
 const NAMED = {
   ...Object.fromEntries(
@@ -49,12 +52,6 @@ const decode = (s) => {
     return s;
   }
 };
-
-export function languageOfPath(pathname = '/', languages = []) {
-  const [first] = String(pathname).split('/').filter(Boolean);
-  const [, ...others] = languages;
-  return first && others.includes(first) ? first : languages[0] || '';
-}
 
 const schema = (id, title, extra = {}) => ({ id, title, fields: [], tabs: [], ...extra });
 

@@ -375,11 +375,11 @@ export default function staticSite() {
           if (!pathname.endsWith('/')) pathname += '/';
           const [defaultLang, ...others] = loadSiteConfig(root).languages;
           const other = others.find((l) => pathname.startsWith(`/${l}/`));
-          const defaultLanguageOnly = !other;
-          const draft = defaultLanguageOnly ? url.searchParams.get(DRAFT_PARAM) : null;
-          const content = other
+          const draftParam = url.searchParams.get(DRAFT_PARAM);
+          const draft = !other || draftParam ? draftParam : null;
+          const content = other && !draft
             ? loadContent(root, {}, other)
-            : loadContent(root, draftsFor(drafts, draft), defaultLang);
+            : loadContent(root, draftsFor(drafts, draft), other || defaultLang);
           const routes = getRoutes(content, { unbuilt: !!draft });
           const current = other || defaultLang;
           if (loadSiteConfig(root).languages.length > 1) {
@@ -416,7 +416,7 @@ export default function staticSite() {
             withDevCss(
               fill(
                 shell,
-                renderRoute(route, shown, { editable: !other, unbuilt: !!draft }),
+                renderRoute(route, shown, { editable: !other || !!draft, unbuilt: !!draft }),
                 loadSiteConfig(root).themeMeta,
                 loadSiteConfig(root),
               ),

@@ -21,6 +21,8 @@
   import Toasts from './Toasts.svelte';
   import SaveFailedDialog from '../dialogs/SaveFailedDialog.svelte';
   import UnsavedEditsDialog from '../dialogs/UnsavedEditsDialog.svelte';
+  import LanguageUnsavedDialog from '../dialogs/LanguageUnsavedDialog.svelte';
+  import MissingTranslationDialog from '../dialogs/MissingTranslationDialog.svelte';
   import FirstRunDialog from '../dialogs/FirstRunDialog.svelte';
   import AboutDialog from '../dialogs/AboutDialog.svelte';
   import { loadUpdate } from '../state/update.svelte.js';
@@ -236,11 +238,13 @@
   <AddPageDialog {live} {actions} />
   <MakeSyncedDialog {live} />
   <PageSettingsDialog {live} {actions} />
-  <SiteSettingsPanel {live} />
+  <SiteSettingsPanel {live} {actions} />
   <ItemDialog />
   <PreviewDialog {live} />
   <SaveFailedDialog />
   <UnsavedEditsDialog />
+  <LanguageUnsavedDialog />
+  <MissingTranslationDialog />
   <FirstRunDialog {live} {actions} />
   <AboutDialog />
   <Toasts />

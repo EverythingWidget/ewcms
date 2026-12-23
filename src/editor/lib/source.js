@@ -1,5 +1,8 @@
 import { media } from '../svelte/state/media.svelte.js';
 import { json } from '../data/http.js';
+import { ui } from '../svelte/state/ui.svelte.js';
+
+const withLang = (body) => (body?.lang || !ui.lang ? body : { ...body, lang: ui.lang });
 
 export const session = crypto.randomUUID();
 
@@ -13,7 +16,7 @@ export const draft = (files) =>
   json('/__editor/draft', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ files, session }),
+    body: JSON.stringify({ files, session, lang: ui.lang || undefined }),
   });
 
 export const sizes = (key) =>
@@ -27,7 +30,7 @@ export const pagesOp = (body) =>
   json('/__editor/pages', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
+    body: JSON.stringify(withLang(body)),
   });
 
 export const templatesOp = (body) =>
@@ -41,14 +44,14 @@ export const sourcesOp = (body) =>
   json('/__editor/sources', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
+    body: JSON.stringify(withLang(body)),
   });
 
 export const syncedOp = (body) =>
   json('/__editor/synced', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
+    body: JSON.stringify(withLang(body)),
   });
 
 export async function mediaOp(body) {
