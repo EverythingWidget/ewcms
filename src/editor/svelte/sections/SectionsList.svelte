@@ -126,6 +126,7 @@
     <Card
       id={s.id}
       title="Synced · {name}"
+      variant="section"
       off
       class={[
         'section-card',

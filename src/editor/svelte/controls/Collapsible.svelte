@@ -80,6 +80,7 @@
   {id}
   {off}
   {unsaved}
+  variant="collapsible"
   class={['collapsible', !isOpen && 'is-toggle', cls]}
   {bar}
   {stack}
@@ -98,11 +99,6 @@
 </Card>
 
 <style lang="scss">
-  :global(.collapsible > .card__bar),
-  :global(.collapsible.is-toggle) {
-    cursor: pointer;
-  }
-
   :global(.app__body > .collapsible > .card__bar) {
     position: sticky;
     top: -16px;
@@ -134,14 +130,6 @@
     &:hover {
       color: var(--c-text-strong);
     }
-  }
-
-  :global(.card__head:hover) ~ .collapsible__caret {
-    color: var(--c-text-strong);
-  }
-
-  :global(.card.collapsible) {
-    gap: 0;
   }
 
   .collapsible__body {

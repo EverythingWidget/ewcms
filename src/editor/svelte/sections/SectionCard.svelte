@@ -107,6 +107,7 @@
 <Card
   id={s.id}
   {title}
+  variant="section"
   off={!on}
   unsaved={unsaved ??
     (s?.id ? live.changedItem(file, '/sections', s.id) : live.changed(file, `/sections/${at}`))}
@@ -141,7 +142,7 @@
 
 {#snippet list()}
   <ul
-    class="section-card__widgets"
+    class={['section-card__widgets', !on && 'is-off']}
     aria-label="Reading order of widgets of {title}"
     bind:this={listEl}
   >
@@ -206,37 +207,14 @@
     margin-bottom: var(--space-3);
   }
 
-  :global(.card[data-card] > .card__bar) {
-    align-items: center;
-    min-height: var(--size-row);
-    padding: 0 var(--space-3);
-  }
-
-  :global(.card.section-card) {
-    gap: var(--space-2);
-    padding-inline: var(--space-3);
-  }
-
-  :global(.card.section-card > .card__bar) {
-    margin-inline: calc(-1 * var(--space-3));
-  }
-
-  :global(.card[data-card] .card__title) {
-    @include ellipsis;
-  }
-
-  :global(.card[data-section^='sec-'] > .card__bar) {
-    text-transform: none;
-  }
-
-  :global(.card[data-card].is-off) .section-card__widgets {
-    opacity: var(--o-dim);
-  }
-
   .section-card__widgets {
     @include stack(var(--space-2));
     margin: 0;
     padding: 0;
     list-style: none;
+
+    &.is-off {
+      opacity: var(--o-dim);
+    }
   }
 </style>

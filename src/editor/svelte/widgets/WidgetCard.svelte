@@ -35,6 +35,8 @@
 >
   <Card
     as="div"
+    variant="widget"
+    tone="widget"
     off={!on}
     class={[
       'widget-card',
@@ -123,47 +125,6 @@
     }
   }
 
-  :global {
-    .widget-card.widget-card {
-      flex-flow: row wrap;
-      align-items: center;
-      gap: 0;
-      column-gap: var(--space-1);
-      min-width: 0;
-      padding: 0;
-      border: 0;
-      border-color: transparent;
-      border-radius: var(--radius-md);
-      @include surface(var(--c-widget-card), $quiet: 45%);
-      background: var(--c-widget-card);
-      @include item-actions('.widget-card__play');
-
-      &:hover,
-      &.is-hot {
-        box-shadow: inset 0 0 0 1px var(--c-widget-line-hover);
-      }
-
-      &.is-open {
-        box-shadow: inset 0 0 0 2px var(--c-widget-accent);
-      }
-
-      &.is-blocked {
-        opacity: var(--o-disabled);
-        cursor: not-allowed;
-
-        * {
-          cursor: not-allowed;
-        }
-      }
-
-      &.is-lifted {
-        box-shadow:
-          inset 0 0 0 1px var(--c-widget-line-hover),
-          0 12px 28px -12px var(--c-scrim);
-      }
-    }
-  }
-
   .widget-card__body,
   .widget-card__after {
     display: flow-root;
@@ -184,7 +145,7 @@
     border: 0;
     border-radius: var(--radius-md);
     background: none;
-    color: var(--c-text);
+    color: var(--card-widget-open, var(--c-text));
     font: inherit;
     font-size: var(--fs-base);
     line-height: var(--lh-20);
@@ -201,10 +162,6 @@
     }
   }
 
-  :global(.card.widget-card.is-off) .widget-card__open {
-    color: var(--c-text-faint);
-  }
-
   .widget-card__grip {
     display: grid;
     flex: none;
@@ -214,16 +171,12 @@
     margin-left: var(--space-1);
     color: var(--c-text-faint);
     font-size: var(--fs-sm);
-    cursor: grab;
+    cursor: var(--card-widget-grip, grab);
     touch-action: none;
 
     &:hover {
       color: var(--c-text);
     }
-  }
-
-  :global(.card.widget-card.is-lifted) .widget-card__grip {
-    cursor: grabbing;
   }
 
   .widget-card__toggle {
@@ -286,10 +239,6 @@
   }
 
   .widget-card__name {
-    color: var(--c-widget-accent);
-  }
-
-  :global(.card.widget-card.is-off) .widget-card__name {
-    color: var(--c-text-faint);
+    color: var(--card-widget-name, var(--c-widget-accent));
   }
 </style>

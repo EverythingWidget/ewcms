@@ -163,7 +163,7 @@ and stylelint do not already hold:
   <script>import ResetArrow from './controls/ResetArrow.svelte';</script>
   <ResetArrow shown={reset.on} label="Use the default" onclick={reset.run} />
   ```
-- **A titled box that never closes**: `Card.svelte`. A title bar, optional `bar` snippet for controls, a body, and an optional `foot`. It owns the card-level states a section needs (selected, off, the unsaved marker, `data-card`, a click selects, a double click enters). `<Card title="Intro" selected {onselect} onenter={onsection} />`
+- **A titled box that never closes**: `Card.svelte`. A title bar, optional `bar` snippet for controls, a body, and an optional `foot`. It owns the card-level states a section needs (selected, off, the unsaved marker, `data-card`, a click selects, a double click enters). `variant` `widget` / `page` / `section` / `collapsible` is the box look; `tone` `widget` / `page` is the fill (`widget` and `page` variants use the matching tone when `tone` is omitted). `<Card title="Intro" selected {onselect} onenter={onsection} />`
   ```svelte
   <script>import Card from './controls/Card.svelte';</script>
   <Card title="Intro" selected onselect={select} onenter={enter}>
