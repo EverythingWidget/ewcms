@@ -20,7 +20,7 @@
   bind:this={box}
 >
   {#each toasts as t (t.id)}
-    <p class="toasts__toast toast--{t.kind}">
+    <p class="toasts__toast toasts__toast--{t.kind}">
       {t.text}
       {editorNames(t.files)}
       {t.note}
@@ -57,7 +57,7 @@
 
   .toasts {
     position: fixed;
-    inset: auto auto 24px 24px;
+    inset: auto auto var(--space-5) var(--space-5);
     margin: 0;
     padding: 0;
     border: 0;
@@ -79,20 +79,18 @@
     box-shadow:
       inset 0 0 0 1px var(--c-fill-active),
       0 24px 60px -20px var(--c-scrim);
+  }
 
-    &--ok {
-      box-shadow:
-        inset 3px 0 0 var(--c-success),
-        
-        0 20px 40px -16px var(--black);
-    }
+  .toasts__toast--ok {
+    box-shadow:
+      inset 3px 0 0 var(--c-success),
+      0 20px 40px -16px var(--black);
+  }
 
-    &--error {
-      box-shadow:
-        inset 3px 0 0 var(--c-error),
-        
-        0 20px 40px -16px var(--black);
-    }
+  .toasts__toast--error {
+    box-shadow:
+      inset 3px 0 0 var(--c-error),
+      0 20px 40px -16px var(--black);
   }
 
   .toasts__toast-action {
@@ -103,7 +101,7 @@
 
   .toasts__toast > :global(.button) {
     position: absolute;
-    top: 8px;
-    right: 8px;
+    top: var(--space-2);
+    right: var(--space-2);
   }
 </style>
