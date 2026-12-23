@@ -7,7 +7,7 @@
   import Collapsible from '../controls/Collapsible.svelte';
   import ColorSlot from './ColorSlot.svelte';
   import Button from '../controls/Button.svelte';
-  import ColorPickerPopover from './ColorPickerPopover.svelte';
+  import ColorWell from './ColorWell.svelte';
   import { ui } from '../state/ui.svelte.js';
   import { THEME } from '../../../render/content/files.js';
   import {
@@ -101,21 +101,6 @@
     ['transparent', 'Transparent'],
   ];
 
-  let custom = $state(null);
-  const customRow = $derived(custom ? roleRow(theme(), custom.spec) : null);
-  const customHex = $derived(customRow && isHexColor(customRow.shown) ? longHex(customRow.shown) : '');
-  const customSwatch = $derived(customRow ? swatchOf(theme(), customRow.shown) : '');
-  function closeCustom() {
-    custom = null;
-  }
-  function openCustom(spec, e) {
-    const anchor = e.currentTarget;
-    if (custom?.anchor === anchor) {
-      closeCustom();
-      return;
-    }
-    custom = { spec, anchor };
-  }
 
   const foldKey = (name, what) => `theme-color:${name}:${what}`;
   const isOpen = (name, what) => !!ui.sections[foldKey(name, what)];
@@ -253,16 +238,32 @@
           onclick={() => pick(spec, 'transparent')}><i class="fa-solid fa-ban" aria-hidden="true"></i></button
         >
       {/if}
-      <button
-        type="button"
-        class={['color-element__swatch', 'color-element__swatch--custom', swatches && hex && 'is-set']}
-        aria-haspopup="dialog"
-        aria-expanded={!!custom && rolePointer(custom.spec) === ptr}
-        style:--swatch={swatches && hex ? longHex(row.shown) : null}
-        title={hex ? `Custom · ${longHex(row.shown)}` : 'A custom color'}
-        aria-label={hex ? `Custom color, picked: ${longHex(row.shown)}` : 'Custom color'}
-        onclick={(e) => openCustom(spec, e)}><i class="fa-solid fa-eyedropper" aria-hidden="true"></i></button
+      <ColorWell
+        label={row.label || 'Custom color'}
+        value={hex ? longHex(row.shown) : swatchOf(theme(), row.shown) || '#000000'}
+        onchange={(v) => pick(spec, v)}
+        {live}
+        holdKey={`color:${THEME}#${ptr}`}
       >
+        {#snippet trigger({ open, toggle })}
+          <button
+            type="button"
+            class={['color-element__swatch', 'color-element__swatch--custom', swatches && hex && 'is-set']}
+            aria-haspopup="dialog"
+            aria-expanded={open}
+            style:--swatch={swatches && hex ? longHex(row.shown) : null}
+            title={hex ? `Custom · ${longHex(row.shown)}` : 'A custom color'}
+            aria-label={hex ? `Custom color, picked: ${longHex(row.shown)}` : 'Custom color'}
+            onclick={toggle}><i class="fa-solid fa-eyedropper" aria-hidden="true"></i></button
+          >
+        {/snippet}
+        {#snippet head(close)}
+          <div class="color-element__pick-bar">
+            <Button variant="ghost" icon="arrow-left" aria-label="Back" onclick={close} />
+            <span class="color-element__pick-name">{row.label}</span>
+          </div>
+        {/snippet}
+      </ColorWell>
     </div>
     {#if contrast}
       <p class={['color-element__role-contrast', contrast.verdict === 'Fail' && 'is-fail', contrast.verdict === 'Pass' && 'is-pass']}>
@@ -435,24 +436,6 @@
     helpVars={{ default: roleColorsLabel(DEFAULT_ROLE_COLORS) }}
   />
 </div>
-
-<ColorPickerPopover
-  open={!!custom}
-  anchor={custom?.anchor}
-  label={customRow?.label || 'Custom color'}
-  value={customHex || customSwatch || '#000000'}
-  onchange={(v) => pick(custom.spec, v)}
-  onclose={closeCustom}
-  {live}
-  holdKey={custom ? `color:${THEME}#${rolePointer(custom.spec)}` : ''}
->
-  {#snippet head()}
-    <div class="color-element__pick-bar">
-      <Button variant="ghost" icon="arrow-left" aria-label="Back" onclick={closeCustom} />
-      <span class="color-element__pick-name">{customRow.label}</span>
-    </div>
-  {/snippet}
-</ColorPickerPopover>
 
 <style lang="scss">
   @use '../../styles/mixins' as *;

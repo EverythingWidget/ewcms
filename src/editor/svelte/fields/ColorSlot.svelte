@@ -1,31 +1,43 @@
 <script>
   import Button from '../controls/Button.svelte';
   import ResetArrow from '../controls/ResetArrow.svelte';
-  import ColorPickerPopover from './ColorPickerPopover.svelte';
+  import ColorWell from './ColorWell.svelte';
 
   let { name, hex, follows, unsaved = false, onpick, reset, edit, live } = $props();
 
   let open = $state(false);
   let thumb = $state();
   let droplet = $state();
-  const toggle = () => (open = !open);
   const meta = $derived(
     follows === true ? `Site color · ${hex}` : follows === false ? `Custom · ${hex}` : hex,
   );
 </script>
 
 <div class={['color-slot', open && 'is-open']} data-edit={edit}>
-  <button
-    type="button"
-    bind:this={thumb}
-    class="color-slot__thumb"
-    style:--swatch={hex}
-    title="Pick a color"
-    aria-label="{name}: pick a color"
-    aria-haspopup="dialog"
-    aria-expanded={open}
-    onclick={toggle}
-  ></button>
+  <ColorWell
+    bind:open
+    anchor={thumb}
+    ignore={[droplet]}
+    label="{name}: color picker"
+    value={hex}
+    onchange={onpick}
+    {live}
+    holdKey={edit && `color:${edit}`}
+  >
+    {#snippet trigger({ toggle })}
+      <button
+        type="button"
+        bind:this={thumb}
+        class="color-slot__thumb"
+        style:--swatch={hex}
+        title="Pick a color"
+        aria-label="{name}: pick a color"
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        onclick={toggle}
+      ></button>
+    {/snippet}
+  </ColorWell>
   <span class="color-slot__info">
     <span class="color-slot__name">{name}<span class={['color-slot__dot', unsaved && 'is-on']}></span></span>
     <span class="color-slot__meta">{meta}</span>
@@ -37,7 +49,7 @@
       aria-label="{name}: pick a color"
       aria-haspopup="dialog"
       aria-expanded={open}
-      onclick={toggle}
+      onclick={() => (open = !open)}
     />
   </span>
   <span class="color-slot__reset">
@@ -45,17 +57,6 @@
   </span>
 </div>
 
-<ColorPickerPopover
-  {open}
-  anchor={thumb}
-  ignore={[droplet]}
-  label="{name}: color picker"
-  value={hex}
-  onchange={onpick}
-  onclose={() => (open = false)}
-  {live}
-  holdKey={edit && `color:${edit}`}
-/>
 
 <style lang="scss">
   @use '../../styles/mixins' as *;

@@ -245,7 +245,7 @@ and stylelint do not already hold:
   <script>import LinkField from './fields/LinkField.svelte';</script>
   <LinkField {live} label="Link" value={link} onvalue={setLink} />
   ```
-- **A color from the palette or one of the role colors**: `ColorSlot.svelte` (a palette card), `ColorPickerPopover.svelte` (the only place that opens `ColorPicker` in a `Popover`; 288px, optional `head`), `ColorPicker.svelte` (the picker itself), `RoleColorsPicker.svelte` (the role colors' name: all 5 as radio list items, each with its `RoleBadge.svelte`; `follow` makes unset follow the site's; used by Header › Style, the Section popup and Theme › Colors). One undo step while the popover is open: `holdKey` (`live.store.hold` / `release` in that one component). `<ColorPickerPopover {open} anchor={thumb} ignore={[droplet]} label="{name}: color picker" value={hex} onchange={onpick} onclose={() => (open = false)} {live} holdKey={edit && `color:${edit}`} />`
+- **A color from the palette or one of the role colors**: `ColorSlot.svelte` (a palette card), `ColorWell.svelte` (a swatch trigger plus its picker popover: open state, anchor, value in and out; `trigger({ open, toggle })` renders the swatch, `head(close)` is optional; used by `ColorSlot` and `ColorElement`'s custom swatch), `ColorPickerPopover.svelte` (the only place that opens `ColorPicker` in a `Popover`; 288px, optional `head`), `ColorPicker.svelte` (the picker itself), `RoleColorsPicker.svelte` (the role colors' name: all 5 as radio list items, each with its `RoleBadge.svelte`; `follow` makes unset follow the site's; used by Header › Style, the Section popup and Theme › Colors). One undo step while the popover is open: `holdKey` (`live.store.hold` / `release` in that one component). `<ColorPickerPopover {open} anchor={thumb} ignore={[droplet]} label="{name}: color picker" value={hex} onchange={onpick} onclose={() => (open = false)} {live} holdKey={edit && `color:${edit}`} />`
   ```svelte
   <script>import ColorPickerPopover from './fields/ColorPickerPopover.svelte';</script>
   <ColorPickerPopover {open} anchor={thumb} label="Brand: color picker" value={hex} {live}
@@ -315,7 +315,7 @@ Use the one named; a new third copy makes the cleanup bigger. (From the duplicat
   `AreaCard` and Sources' `.srow` are gone. A new value list is still `ListField`. ListField
   can use the same chrome later (not this change).
 - **Color wells.** `ColorSlot` (a 64px card) and `ColorElement`'s role swatches (compact) both open
-  `ColorPicker`; one well with two sizes is coming. Keep compact compact.
+  `ColorPicker` through `ColorWell`. Keep compact compact.
 - ~~**Tokens.**~~ Z-indexes are the `--z-*` tokens; durations are `--dur-fast` (0.2s),
   `--dur-base` (0.3s) and `--dur-slow` (0.5s) in `_tokens.scss`. Hex only in `_tokens.scss`.
 
