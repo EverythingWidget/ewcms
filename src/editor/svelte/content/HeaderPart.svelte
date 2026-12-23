@@ -20,6 +20,7 @@
   import { headerRows } from '../../../render/shell/header-rows.js';
   import { containedOf, gridRowPx } from '../../../render/layout/contain.js';
   import Hint from '../controls/Hint.svelte';
+  import { openSiteSettings } from '../dialogs/dialogs.svelte.js';
   import { phoneToggleOf } from '../../../render/shell/header.js';
   import { linkKind } from '../../../render/hrefs.js';
 
@@ -350,7 +351,8 @@
       {/each}
     </ul>
   {:else}
-    <Hint>No social links yet. Add them to site.json "social".</Hint>
+    <Hint>No social links yet. Add them in Site settings › Social links.</Hint>
+    <Button variant="ghost" onclick={() => openSiteSettings('social')}>Open Social links</Button>
   {/if}
 {/snippet}
 {#snippet phoneHead()}

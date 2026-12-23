@@ -1,6 +1,7 @@
 <script>
   import Field from '../fields/Field.svelte';
   import RedirectSettings from './RedirectSettings.svelte';
+  import SocialLinks from './SocialLinks.svelte';
   import Form from '../fields/Form.svelte';
   import Select from '../controls/Select.svelte';
   import { argsOf, openSiteSettings } from '../dialogs/dialogs.svelte.js';
@@ -156,6 +157,8 @@
         Email link: the visitor’s mail app, to the site email ({live.get(SITE, '/email') ||
           'not set'}).
       </Hint>
+    {:else if open === 'social'}
+      <SocialLinks {live} />
     {:else if open === 'redirects'}
       <RedirectSettings {live} />
     {:else if open === 'images'}

@@ -20,6 +20,11 @@
       "fields": []
     },
     {
+      "id": "social",
+      "label": "Social links",
+      "fields": []
+    },
+    {
       "id": "redirects",
       "label": "Redirects",
       "fields": []

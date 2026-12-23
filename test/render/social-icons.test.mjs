@@ -9,6 +9,7 @@ import { checkContentOf } from '../../src/cli/cli.mjs';
 import { buildRoutes } from '../../src/render/content/routes.js';
 import { header, phoneMenu } from '../../src/render/shell/header.js';
 import { SITE_A } from '../fixtures/index.mjs';
+import { NETWORKS, networkOf, withSocialLink } from '../../src/render/social-icons.js';
 import { tempDir } from '../helpers/temp-dir.mjs';
 
 const base = loadContent(SITE_A);
@@ -110,4 +111,19 @@ test('check: socialIcons on without any social link is a warning, not a problem'
     warnings.join('\n'),
     /content\/header\.json: "socialIcons" is on, but content\/site\.json has no "social" links: nothing to show/,
   );
+});
+
+test('withSocialLink keeps entries in network order and replaces a network in place', () => {
+  let list = withSocialLink([], 'tiktok', 'https://www.tiktok.com/@a');
+  list = withSocialLink(list, 'instagram', INSTAGRAM);
+  list = withSocialLink(list, 'x', 'https://x.com/a');
+  assert.deepEqual(list.map((entry) => networkOf(entry.url)), ['instagram', 'x', 'tiktok']);
+  assert.equal(list[0].label, 'Instagram');
+  list = withSocialLink(list, 'x', ' ');
+  assert.deepEqual(list.map((entry) => networkOf(entry.url)), ['instagram', 'tiktok']);
+});
+
+test('every network in NETWORKS is recognised from its own host', () => {
+  const sample = { instagram: 'instagram.com', facebook: 'facebook.com', linkedin: 'linkedin.com', x: 'x.com', youtube: 'youtube.com', tiktok: 'tiktok.com', pinterest: 'pinterest.com', whatsapp: 'wa.me' };
+  for (const [network] of NETWORKS) assert.equal(networkOf(`https://${sample[network]}/a`), network);
 });

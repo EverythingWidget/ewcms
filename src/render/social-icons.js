@@ -9,6 +9,17 @@ const HOSTS = {
   whatsapp: ['wa.me', 'whatsapp.com'],
 };
 
+export const NETWORKS = [
+  ['instagram', 'Instagram'],
+  ['facebook', 'Facebook'],
+  ['linkedin', 'LinkedIn'],
+  ['x', 'X'],
+  ['youtube', 'YouTube'],
+  ['tiktok', 'TikTok'],
+  ['pinterest', 'Pinterest'],
+  ['whatsapp', 'WhatsApp'],
+];
+
 const stroke =
   'fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"';
 
@@ -39,3 +50,23 @@ export const socialIcon = (network) =>
   SHAPES[network]
     ? `<svg class="social-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">${SHAPES[network]}</svg>`
     : '';
+
+export const socialUrlOf = (list, network) =>
+  (Array.isArray(list) ? list : []).find((entry) => networkOf(entry?.url) === network)?.url ?? '';
+
+export function withSocialLink(list, network, url) {
+  const entries = Array.isArray(list) ? list : [];
+  const trimmed = String(url ?? '').trim();
+  const others = entries.filter((entry) => networkOf(entry?.url) !== network);
+  if (!trimmed) return others;
+  const label = NETWORKS.find(([id]) => id === network)?.[1] ?? network;
+  const rank = (entry) => {
+    const index = NETWORKS.findIndex(([id]) => id === networkOf(entry?.url));
+    return index < 0 ? NETWORKS.length : index;
+  };
+  const ownRank = NETWORKS.findIndex(([id]) => id === network);
+  const at = others.findIndex((entry) => rank(entry) > ownRank);
+  const next = [...others];
+  next.splice(at < 0 ? next.length : at, 0, { label, url: trimmed });
+  return next;
+}
