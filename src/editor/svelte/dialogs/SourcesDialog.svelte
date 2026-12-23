@@ -242,8 +242,24 @@
     ui.sources.property = f.key;
     if (ui.selection?.edit !== f.edit) selectText(f.edit, { quiet: true });
   }
+  const itemCrumbs = $derived([
+    { label: editorName(file), onclick: closeDetail },
+    ...(item ? [{ label: itemName(item, schema) }] : []),
+  ]);
   const ready = () => live.loaded;
 </script>
+
+{#snippet sourcesHead(crumbs, onback)}
+  <ExplorerHead
+    title="Sources"
+    icon="fa-database"
+    sep="/"
+    {crumbs}
+    back="Back to Sources"
+    {onback}
+    onclose={() => closeDialog('sources')}
+  />
+{/snippet}
 
 <Dialog
   name="sources"
@@ -299,45 +315,9 @@
     </div>
   {:else}
     <ExplorerSplit bind:narrow open={detailOpen}>
-      {#snippet head()}
-        <ExplorerHead
-          title="Sources"
-          icon="fa-database"
-          sep="/"
-          crumbs={[
-            { label: editorName(file), onclick: closeDetail },
-            ...(item ? [{ label: itemName(item, schema) }] : []),
-          ]}
-          back="Back to Sources"
-          onback={() => goTo('')}
-          onclose={() => closeDialog('sources')}
-        />
-      {/snippet}
-      {#snippet listHead()}
-        <ExplorerHead
-          title="Sources"
-          icon="fa-database"
-          sep="/"
-          crumbs={[{ label: editorName(file) }]}
-          back="Back to Sources"
-          onback={() => goTo('')}
-          onclose={() => closeDialog('sources')}
-        />
-      {/snippet}
-      {#snippet detailHead()}
-        <ExplorerHead
-          title="Sources"
-          icon="fa-database"
-          sep="/"
-          crumbs={[
-            { label: editorName(file), onclick: closeDetail },
-            ...(item ? [{ label: itemName(item, schema) }] : []),
-          ]}
-          back="Back to Sources"
-          onback={closeDetail}
-          onclose={() => closeDialog('sources')}
-        />
-      {/snippet}
+      {#snippet head()}{@render sourcesHead(itemCrumbs, () => goTo(''))}{/snippet}
+      {#snippet listHead()}{@render sourcesHead([{ label: editorName(file) }], () => goTo(''))}{/snippet}
+      {#snippet detailHead()}{@render sourcesHead(itemCrumbs, closeDetail)}{/snippet}
       {#snippet listPane()}
         <nav class="sources-dialog__list" aria-label={tab === 'items' ? 'Items' : 'Properties'}>
           <Tabs
