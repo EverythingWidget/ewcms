@@ -17,6 +17,19 @@
       "type": "text",
       "hint": "Its first line’s properties joined by it; an empty one takes none",
       "write": "template-join"
+    },
+    {
+      "pointer": "/config/missing",
+      "label": "When a value is missing",
+      "type": "select",
+      "write": "template-missing"
+    },
+    {
+      "pointer": "/sub",
+      "label": "Sub-page",
+      "type": "select",
+      "write": "template-sub",
+      "when": { "pointer": "/itemLink", "is": true }
     }
   ]
 }

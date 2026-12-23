@@ -14,6 +14,7 @@
   import { ui } from '../state/ui.svelte.js';
   import { undoToast } from '../state/toasts.svelte.js';
   import MissingField from './MissingField.svelte';
+  import MatchRow from '../controls/MatchRow.svelte';
   import ImageList from './ImageList.svelte';
   import { runsOf, isSource, contentSettings } from './content-groups.js';
   import { parse } from '../../lib/pointer.js';
@@ -189,7 +190,24 @@
   {:else if f.type === 'heading'}
     <p class="group-fields__heading">{f.label}</p>
   {:else if f.type === 'hint'}
-    <Hint>{f.text}</Hint>
+    <Hint class={f.class}>{f.text}</Hint>
+  {:else if f.write === 'template-missing'}
+    <MissingField
+      edit={f.edit}
+      value={f.value !== undefined ? f.value : live.get(f.file, f.ptr) || ''}
+      options={f.options || []}
+      unsaved={live.changed(f.file, f.ptr)}
+      inherit
+      onvalue={(v) => setValue(f, v)}
+    />
+  {:else if f.type === 'match'}
+    {#if f.label}
+      <Field label={f.label} type="none" helpContent={f.helpContent} hint={f.hint || ''}>
+        {@render matchRow(f)}
+      </Field>
+    {:else}
+      {@render matchRow(f)}
+    {/if}
   {:else if f.type === 'collapsible'}
     {@const nested = (f.fields || []).filter(whenOk)}
     {@const nestedHalves = pairedHalves(nested)}
@@ -286,15 +304,14 @@
       onfocus={() => bridge?.focusEdit?.(f.edit)}
       onvalue={(value) => setValue(f, value)}
       oncommit={oncommit ? () => oncommit(f) : undefined}
-      properties={bindings && f.propertyType && f.type !== 'boolean'
-        ? bindings.properties(f.propertyType)
-        : null}
-      itemLabel={bindings?.itemLabel ?? ''}
-      formats={!!bindings && f.textual}
+      properties={f.properties ??
+        (bindings && f.propertyType && f.type !== 'boolean' ? bindings.properties(f.propertyType) : null)}
+      itemLabel={f.itemLabel ?? bindings?.itemLabel ?? ''}
+      formats={f.formats ?? (!!bindings && f.textual)}
       resolved={bindings?.resolved(f) ?? ''}
       lists={bindings?.lists ?? []}
       listItems={bindings?.listItems ?? null}
-      names={bindings?.names ?? null}
+      names={f.names ?? bindings?.names ?? null}
       error={f.errorHint ? f.errorHint(live.get(f.file, f.ptr)) : ''}
       {...extra}
     >
@@ -319,7 +336,36 @@
         {/if}
       {/snippet}
     </Field>
+    {#if f.nest && slots[f.nest]}
+      {@render slots[f.nest]()}
+    {/if}
   {/if}
+{/snippet}
+
+{#snippet matchRow(f)}
+  <MatchRow align={f.align || 'center'} between={f.between || 'is'} disabled={!!f.disabled || !!f.left?.disabled}>
+    {#snippet left()}
+      {@render matchPick(f.left)}
+    {/snippet}
+    {#snippet right()}
+      {@render matchPick(f.right)}
+    {/snippet}
+  </MatchRow>
+{/snippet}
+
+{#snippet matchPick(side)}
+  <Field
+    edit={side.edit}
+    label={side.label}
+    hideLabel={!!side.hideLabel}
+    type={side.type || 'select'}
+    value={side.value !== undefined ? side.value : live.get(side.file, side.ptr)}
+    options={side.options || []}
+    disabled={!!side.disabled}
+    placeholder={side.placeholder || ''}
+    unsaved={live.changed(side.file, side.ptr)}
+    onvalue={(value) => setValue(side, value)}
+  />
 {/snippet}
 
 {#snippet rows(fields, extra = {})}

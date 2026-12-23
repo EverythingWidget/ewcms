@@ -1,55 +1,11 @@
 <script>
   import WidgetSource from './WidgetSource.svelte';
-  import Field from '../fields/Field.svelte';
   import Form from '../fields/Form.svelte';
   import { listLeadFormSchema } from '../../forms/panels.js';
-  import { sourceFile } from '../../../render/content/files.js';
   import TemplateActions from '../templates/TemplateActions.svelte';
   import { PRESETS, templatePickerGroups } from '../../../widgets/list/presets.js';
-  import Select from '../controls/Select.svelte';
-  import MatchRow from '../controls/MatchRow.svelte';
-  import { sourceOf, widgetFromOf } from '../../../render/layout/source.js';
-  import {
-    showOnlyFields,
-    showOnlyItems,
-    showOnlyValues,
-  } from '../../../widgets/list/show-only.js';
 
   let { g, live, base, list = false, shown, sourceIds, onsource } = $props();
-
-  const itemsOf = (id) => {
-    const list = live.get(sourceFile(id), '/items');
-    return Array.isArray(list) ? list : [];
-  };
-  const showOnlyPtr = $derived(`${base}/config/showOnly`);
-  const listSource = $derived.by(() => {
-    const v = live.get(g.file, `${base}/source`);
-    return sourceOf({ source: v }) ? v : null;
-  });
-  const showOnlyOn = $derived(!!listSource && listSource.mode !== 'item');
-  const showOnly = $derived.by(() => {
-    const v = live.get(g.file, showOnlyPtr);
-    return { property: typeof v?.property === 'string' ? v.property : '', value: v?.value ?? '' };
-  });
-  const listFrom = $derived(widgetFromOf(live.content, g.file, { source: listSource }));
-  const soSchema = $derived.by(() => {
-    return listFrom ? live.schema(sourceFile(listFrom)) : null;
-  });
-  const soItems = $derived(listFrom ? itemsOf(listFrom) : []);
-  const soFields = $derived(showOnlyFields(soSchema, soItems));
-  const soValues = $derived(
-    showOnly.property ? showOnlyValues(soSchema, soItems, showOnly.property) : [],
-  );
-  const count = (property, value) => showOnlyItems(soItems, { property, value }).length;
-  const setShowOnly = (next) =>
-    live.store.set(g.file, showOnlyPtr, next, {
-      key: `config:${g.file}${showOnlyPtr}`,
-      source: 'panel',
-      structure: true,
-    });
-  const pickShowOnlyProperty = (property) => setShowOnly(property ? { property } : undefined);
-  const pickShowOnlyValue = (value) =>
-    showOnly.property && setShowOnly({ property: showOnly.property, value: String(value) });
 
   const templatePtr = $derived(`${base}/config/template`);
   const templateId = $derived.by(() => {
@@ -67,7 +23,15 @@
       source: 'panel',
       structure: true,
     });
-  const leadSchema = $derived(listLeadFormSchema(g.file, base, templateId, templateOptions));
+  const leadSchema = $derived.by(() => {
+    const schema = listLeadFormSchema(g.file, base, templateId, templateOptions, live);
+    return {
+      ...schema,
+      fields: schema.fields.map((f) =>
+        f.pointer === '/config/showOnly' ? { ...f, helpContent: showOnlyTip } : f,
+      ),
+    };
+  });
   let note = $state('');
 </script>
 
@@ -78,9 +42,26 @@
   source’s; drag its items in Sources to change it.
 {/snippet}
 
+{#snippet showOnlyTip()}
+  <b>Show only</b>: of the source’s items, only those whose property has the
+  value you pick (one property, one value). <b>All items</b> shows every item. Changing the items
+  in Sources changes what the List shows.
+{/snippet}
+
 <div class="list-lead">
+  <Form
+    schema={leadSchema}
+    {live}
+    {sourceIds}
+    {onsource}
+    transient
+    context={{ onTemplate: () => (note = '') }}
+    slots={{ templateActions, source: sourceSlot }}
+  />
+</div>
+
+{#snippet templateActions()}
   <div class="list-lead__template" data-template-picker>
-    <Form schema={leadSchema} {live} transient context={{ onTemplate: () => (note = '') }} />
     <TemplateActions
       {live}
       file={g.file}
@@ -90,46 +71,11 @@
       bind:note
     />
   </div>
+{/snippet}
 
+{#snippet sourceSlot()}
   <WidgetSource {g} {live} {base} {list} {shown} {sourceIds} {onsource} {tip} />
-
-  {#if showOnlyOn}
-    <div class="list-lead__show-only" data-show-only>
-      <Field label="Show only items where" type="none">
-        {#snippet tip()}<b>Show only</b>: of the source’s items, only those whose property has the
-          value you pick (one property, one value). <b>All items</b> shows every item. Changing the items
-          in Sources changes what the List shows.{/snippet}
-        <MatchRow disabled={!showOnly.property}>
-          {#snippet left()}
-            <Select
-              aria-label="Show only: property"
-              value={showOnly.property}
-              options={[
-                { value: '', label: 'All items' },
-                ...soFields.map((f) => ({ value: f.key, label: f.label })),
-              ]}
-              onchange={pickShowOnlyProperty}
-            />
-          {/snippet}
-          {#snippet right()}
-            <Select
-              aria-label="Show only: value"
-              value={String(showOnly.value)}
-              placeholder={showOnly.property ? 'Pick a value' : '—'}
-              disabled={!showOnly.property}
-              options={soValues.map((v) => ({
-                value: v,
-                label: v,
-                hint: `${count(showOnly.property, v)}`,
-              }))}
-              onchange={pickShowOnlyValue}
-            />
-          {/snippet}
-        </MatchRow>
-      </Field>
-    </div>
-  {/if}
-</div>
+{/snippet}
 
 <style lang="scss">
   @use '../../styles/mixins' as *;
@@ -140,11 +86,6 @@
   }
 
   .list-lead__template {
-    @include stack(var(--space-2));
-    min-width: 0;
-  }
-
-  .list-lead__show-only {
     @include stack(var(--space-2));
     min-width: 0;
   }

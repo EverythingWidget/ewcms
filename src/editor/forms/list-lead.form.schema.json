@@ -8,6 +8,17 @@
       "label": "Template",
       "type": "select",
       "write": "list-template"
+    },
+    { "slot": "templateActions" },
+    { "slot": "source" },
+    {
+      "pointer": "/config/showOnly",
+      "label": "Show only items where",
+      "type": "match",
+      "when": [
+        { "pointer": "/source", "truthy": true },
+        { "pointer": "/source/mode", "not": "item" }
+      ]
     }
   ]
 }
