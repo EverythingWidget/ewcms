@@ -152,7 +152,7 @@
     font-weight: var(--fw-medium);
 
     i {
-      width: 16px;
+      width: var(--space-4);
       color: var(--c-accent);
       text-align: center;
     }
@@ -169,9 +169,9 @@
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: 4px;
+    gap: var(--space-1);
     aspect-ratio: 2 / 1;
-    padding: 8px 12px;
+    padding: var(--space-2) var(--space-3);
     overflow: hidden;
     border-radius: var(--radius-sm);
     background: var(--c-surface);
@@ -228,7 +228,7 @@
     }
 
     .widgets-dialog__shape--row {
-      @include stack(4px);
+      @include stack(var(--space-1));
       height: 100%;
 
       b {

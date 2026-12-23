@@ -684,7 +684,7 @@
     @include surface(var(--c-card));
     background: var(--c-card);
     color: var(--c-text);
-    box-shadow: 0 8px 24px var(--black-a40);
+    box-shadow: 0 var(--space-2) var(--space-5) var(--black-a40);
   }
 
   .widget-toolbar__row,
@@ -797,7 +797,7 @@
     padding: var(--space-2);
     border-radius: var(--radius-md);
     background: var(--c-card);
-    box-shadow: 0 8px 24px var(--black-a40);
+    box-shadow: 0 var(--space-2) var(--space-5) var(--black-a40);
 
     &.is-link {
       @include surface(var(--c-card));

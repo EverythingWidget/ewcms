@@ -118,7 +118,7 @@
     }
 
     &.has-reset {
-      padding-right: calc(var(--space-3) + 16px + var(--space-2));
+      padding-right: calc(var(--space-3) + var(--space-4) + var(--space-2));
     }
 
     .motion-elements__id::after {
@@ -147,7 +147,7 @@
 
   .motion-elements__card > :global(.reset-arrow) {
     position: absolute;
-    top: calc(50% - 8px);
+    top: calc(50% - var(--space-2));
     right: var(--space-3);
     margin-left: 0;
   }

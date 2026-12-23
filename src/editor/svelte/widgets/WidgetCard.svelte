@@ -167,7 +167,7 @@
     flex: none;
     place-items: center;
     align-self: stretch;
-    width: 24px;
+    width: var(--size-label);
     margin-left: var(--space-1);
     color: var(--c-text-faint);
     font-size: var(--fs-sm);
@@ -184,7 +184,7 @@
     place-items: center;
     flex: none;
     align-self: stretch;
-    width: 16px;
+    width: var(--space-4);
     padding: 0;
     border: 0;
     border-radius: var(--radius-sm);

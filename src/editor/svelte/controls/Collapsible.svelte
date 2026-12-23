@@ -101,16 +101,16 @@
 <style lang="scss">
   :global(.app__body > .collapsible > .card__bar) {
     position: sticky;
-    top: -16px;
+    top: calc(-1 * var(--space-4));
     z-index: 1;
-    margin-bottom: -8px;
+    margin-bottom: calc(-1 * var(--space-2));
     padding: var(--space-3) var(--space-2) var(--space-2);
   }
 
   .collapsible__caret {
     display: grid;
     place-items: center;
-    width: 8px;
+    width: var(--space-2);
     height: 20px;
     padding: 0;
     border: 0;

@@ -450,10 +450,10 @@
 
   .theme-panel__head {
     position: sticky;
-    top: -12px;
+    top: calc(-1 * var(--space-3));
     z-index: 1;
-    margin: -12px 0 var(--space-1);
-    padding: 12px 0 4px;
+    margin: calc(-1 * var(--space-3)) 0 var(--space-1);
+    padding: var(--space-3) 0 var(--space-1);
     background: var(--c-surface);
   }
 
@@ -464,7 +464,7 @@
   .theme-panel__style-name {
     @include row(var(--space-2));
     margin: 0 0 var(--space-2);
-    min-height: 24px;
+    min-height: var(--size-label);
     color: var(--c-text-strong);
     font-family: var(--f-mono);
     font-size: var(--fs-md);
