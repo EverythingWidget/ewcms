@@ -47,7 +47,7 @@ test('overlay and preview folders hold the canvas and iframe files', () => {
 
 test('no file sits directly in src/editor/svelte/', () => {
   const loose = readdirSync(SVELTE_DIR, { withFileTypes: true })
-    .filter((e) => e.isFile() && e.name !== 'README.md')
+    .filter((e) => e.isFile())
     .map((e) => e.name);
   assert.deepEqual(loose, [], `move each into its area folder: ${loose.join(', ')}`);
 });
@@ -67,13 +67,4 @@ test('a control imports no editor area', () => {
     }
   }
   assert.deepEqual(bad, []);
-});
-
-test('every area folder says in a README what belongs there', () => {
-  const folders = readdirSync(SVELTE_DIR, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name);
-  assert.ok(folders.length >= 13, `found ${folders.length} folders`);
-  for (const f of folders) {
-    const text = readFileSync(join(SVELTE_DIR, f, 'README.md'), 'utf8').trim();
-    assert.ok(text && !text.includes('\n'), `${f}/README.md is one line`);
-  }
 });

@@ -6,7 +6,7 @@ export const SVELTE_DIR = fileURLToPath(new URL('../../src/editor/svelte/', impo
 
 export function svelteFiles() {
   return readdirSync(SVELTE_DIR, { recursive: true, withFileTypes: true })
-    .filter((e) => e.isFile() && e.name !== 'README.md')
+    .filter((e) => e.isFile())
     .map((e) => 'src/editor/svelte/' + relative(SVELTE_DIR, join(e.parentPath, e.name)).split('\\').join('/'))
     .sort();
 }
