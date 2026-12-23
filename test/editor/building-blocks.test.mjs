@@ -47,10 +47,9 @@ test('every component the docs name exists', () => {
   assert.deepEqual(gone, [], `named in docs/building-blocks.md but gone: ${gone.join(', ')}`);
 });
 
-test('the docs keep the rules, the in-progress list, and README links to them', () => {
+test('the docs keep the rules and README links to them', () => {
   assert.match(docs, /Before writing markup for a job, look here/);
   assert.match(docs, /guard test/);
-  assert.match(docs, /In progress: two systems still; do not add a new copy/);
   assert.match(read('README.md'), /\]\(docs\/building-blocks\.md\)/);
 });
 

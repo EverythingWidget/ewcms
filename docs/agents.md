@@ -7,6 +7,9 @@ Eeliya fixes details in the editor afterwards. The JSON is the source of truth, 
 `ewcms check` refuses content that breaks the rules. When the dev server runs, the editor
 picks up changes made on disk.
 
+Site CSS colors (palette, roles, Button modes): [COLORS.md](COLORS.md). Editor components,
+Screens and URLs: [building-blocks.md](building-blocks.md).
+
 ## The one rule
 
 **Run `ewcms check --no-lint` after every change, and fix every problem before you stop.**
@@ -90,7 +93,7 @@ Run the check after each step.
 ## Rules that bite
 
 - **Glossary.** Before adding or renaming any concept, check `## Glossary` in
-  `docs/building-blocks.md`; when renaming a concept, update its glossary row and add the
+  [building-blocks.md](building-blocks.md); when renaming a concept, update its glossary row and add the
   old name to `Retired (never use)` in the same commit.
 - **Every file** is a JSON object whose first key is `"version": 1`. No comments: keys
   starting with `_` are refused. JSON has no trailing commas.
@@ -187,10 +190,8 @@ check on them, so they always pass.
 }
 ```
 
-Colors are a `palette` of 5 and `roleColors`: named sets (Lightest, Light, Accent, Dark,
-Darkest) that give the palette slots jobs. `roleColorsName` picks the site's set (left out:
-`"darkest"`); the header (in `theme.json` `header`) and a section can pick their own with `roleColorsName`.
-`roleColors.<name>.templates.<id>` colors one item template's items ([COLORS.md](COLORS.md)).
+`palette`, `roleColors` and `roleColorsName` live in `content/theme.json`. Palette slots, role
+colors, Button modes and CSS variables: [COLORS.md](COLORS.md).
 
 ### Header and footer
 

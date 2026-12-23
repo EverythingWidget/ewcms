@@ -2,7 +2,13 @@ import { parseIssueNumber, git, gitOrThrow } from './ticket-git.mjs';
 import { checkChanged } from './check-changed.mjs';
 
 const usage = 'Usage: bun run ticket:land <N> "<subject>"';
-const author = 'Eeliya Rasta <eeliya@photo-motion.com>';
+
+function landAuthor(cwd) {
+  const name = process.env.GIT_AUTHOR_NAME || git(cwd, ['config', 'user.name']).stdout;
+  const email = process.env.GIT_AUTHOR_EMAIL || git(cwd, ['config', 'user.email']).stdout;
+  if (!name || !email) throw new Error('Set git config user.name and user.email, or GIT_AUTHOR_NAME and GIT_AUTHOR_EMAIL.');
+  return name + ' <' + email + '>';
+}
 
 export function ticketLand({ cwd = process.cwd(), number, subject, log = () => {}, runCheck = checkChanged }) {
   const issue = parseIssueNumber(number, usage);
@@ -19,7 +25,7 @@ export function ticketLand({ cwd = process.cwd(), number, subject, log = () => {
     if (!result.ok) throw new Error('git ' + args.join(' ') + ' failed; nothing was forced or discarded (branch ' + branch + ' kept).\n' + (result.stderr || result.stdout));
     return result.stdout;
   };
-  step(['commit', '--author=' + author, '-m', title, '-m', 'Closes #' + issue]);
+  step(['commit', '--author=' + landAuthor(cwd), '-m', title, '-m', 'Closes #' + issue]);
   step(['checkout', 'main']);
   step(['pull', '--ff-only']);
   step(['merge', '--ff-only', branch]);

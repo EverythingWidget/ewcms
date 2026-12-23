@@ -299,24 +299,6 @@ and stylelint do not already hold:
   <BusyIndicator overlay size="lg" />
   ```
 
-## In progress: two systems still; do not add a new copy
-
-Use the one named; a new third copy makes the cleanup bigger. (From the duplicate-systems audit; strike a line here in the commit that finishes it.)
-
-- ~~**Motion fields.**~~ Done: motion, entrance, and scroll backdrop fields come from JSON form schemas via `Form`. Ease is `Field` `type="ease"`.
-- ~~**Sliders and numbers.**~~ Done: a number on a range is `Field` `type="slider"`
-  (`Slider.svelte`; first: a section's Shade and Tile). `type="number"` stays for a number that
-  isn't a range (Rows, Scroll, the motion numbers until they move). The curtain timeline and the
-  color picker keep their own sliders (the hue bar could take the shared track once it has a
-  vertical, boxless form).
-- ~~**List items.**~~ A list item is `ListItem` (`tone` area or dialog); `ExplorerRow`,
-  `AreaCard` and Sources' `.srow` are gone. A new value list is still `ListField`. ListField
-  can use the same chrome later (not this change).
-- **Color wells.** `ColorSlot` (a 64px card) and `ColorElement`'s role swatches (compact) both open
-  `ColorPicker` through `ColorWell`. Keep compact compact.
-- ~~**Tokens.**~~ Z-indexes are the `--z-*` tokens; durations are `--dur-fast` (0.2s),
-  `--dur-base` (0.3s) and `--dur-slow` (0.5s) in `_tokens.scss`. Hex only in `_tokens.scss`.
-
 ## Editor forms (#170)
 
 A **form** is a set of fields that edits one thing and saves it to content. It says its fields
