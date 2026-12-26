@@ -7,6 +7,7 @@
   import LinkField from '../fields/LinkField.svelte';
   import { ui, previewClicks } from '../state/ui.svelte.js';
   import { targetFile } from '../../overlay/layout-sync.js';
+  import { fromHost, shownSection } from '../../lib/item-section.js';
   import { WIDGET_TYPES } from '../../../widgets/index.js';
   import { sourceFile, templateIdOf } from '../../../render/content/files.js';
   import { sampleSource } from '../../../widgets/list/template-preview.js';
@@ -44,13 +45,23 @@
     if (!id || previewClicks() !== 'arrange') return null;
     const file = targetFile(ui.target, bridge.doc);
     const list = live.get(file, '/sections') || [];
-    for (const [at, s] of list.entries()) {
+    for (const [at] of list.entries()) {
+      const s = shownSection(live.store, file, at);
       const j = (s?.widgets || []).findIndex((widget) => widget?.id === id);
-      if (j >= 0) return { id, file, at, j, base: `/sections/${at}/widgets/${j}` };
+      if (j < 0) continue;
+      const host = fromHost(live.store, file, at);
+      return {
+        id,
+        file,
+        formFile: host ? host.file : file,
+        at,
+        j,
+        base: host ? `${host.ptr}/widgets/${j}` : `/sections/${at}/widgets/${j}`,
+      };
     }
     return null;
   });
-  const widget = $derived(where ? live.copy(where.file, where.base) || {} : null);
+  const widget = $derived(where ? live.copy(where.formFile || where.file, where.base) || {} : null);
   const type = $derived(WIDGET_TYPES[widget?.type] || {});
   const hasText = $derived(!!type.settings?.some((f) => f.type === 'rich'));
   const rich = $derived(ui.rich && ui.rich.widget === where?.id ? ui.rich : null);
@@ -64,7 +75,9 @@
     ['center', 'Align centre'],
     ['right', 'Align right'],
   ];
-  const bodyRef = $derived(where ? { file: where.file, ptr: `${where.base}/body` } : null);
+  const bodyRef = $derived(
+    where ? { file: where.formFile || where.file, ptr: `${where.base}/body` } : null,
+  );
 
   const track = trackWidget(
     () => bridge,

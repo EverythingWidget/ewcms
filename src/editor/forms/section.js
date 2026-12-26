@@ -15,6 +15,7 @@ import {
 } from '../../render/layout/index.js';
 import { PLACES } from '../../render/layout/place.js';
 import { dividerOf } from '../../render/layout/divider.js';
+import { shownSection } from '../lib/item-section.js';
 
 const SECTION = readFormSchema(sectionSchema);
 
@@ -31,7 +32,7 @@ function sectionNameHint(live, file, at) {
 
 export function sectionFormSchema(live, { file, at, id, title, phone = false, secRows = null }) {
   const sections = live.current(file)?.sections || [];
-  const section = sections[at] || {};
+  const section = shownSection(live.store, file, at) || sections[at] || {};
   const bg = backgroundFields(section);
   const divider = dividerOf(section);
   const site = siteRoleColorsOf(live.current(THEME));
@@ -43,7 +44,13 @@ export function sectionFormSchema(live, { file, at, id, title, phone = false, se
         .filter((f) => f.pointer !== '/rows/min' || currentHeight === 'custom')
         .map((f) => {
           if (f.pointer === '/name')
-            return { ...f, file, ptr: base + f.pointer, hint: sectionNameHint(live, file, at) };
+            return {
+              ...f,
+              file,
+              ptr: base + f.pointer,
+              hint: sectionNameHint(live, file, at),
+              value: section.name || '',
+            };
           if (f.pointer === '/height') {
             const pointer = phone ? '/phone/height' : '/height';
             return {
@@ -70,6 +77,13 @@ export function sectionFormSchema(live, { file, at, id, title, phone = false, se
                 : {}),
             };
           }
+          if (f.pointer === '/flow')
+            return {
+              ...f,
+              file,
+              ptr: base + f.pointer,
+              value: section.flow === 'stacked' ? 'stacked' : 'free',
+            };
           if (f.pointer === '/width')
             return {
               ...f,

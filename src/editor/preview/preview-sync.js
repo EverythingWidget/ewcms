@@ -51,6 +51,8 @@ import {
   siteKey,
 } from '../lib/needs-reload.js';
 import { isTypeSpecimen } from '../../render/layout/type-specimen.js';
+import { setItemEdit } from '../lib/item-section.js';
+import { isFromRef } from '../../render/content/files.js';
 
 export function createPreviewSync({
   store,
@@ -146,7 +148,8 @@ export function createPreviewSync({
       const ids = new Set(sectionsUsing(doc, { templates, sources }, content.templates));
       if (sources.length)
         for (const s of root.querySelectorAll('[data-sec]'))
-          if (s.querySelector('[data-bound], [data-property]')) ids.add(s.dataset.sec);
+          if (s.querySelector('[data-bound], [data-property]') || s.hasAttribute('data-from'))
+            ids.add(s.dataset.sec);
       renderSections([...ids], root);
     }
   }
@@ -190,6 +193,7 @@ export function createPreviewSync({
   bridge.on('navigate', (path) => {
     ready.drawn();
     ui.path = path;
+    setItemEdit({ path, editFrom: ui.editFrom });
     const shown = live.routeOf(path);
     if (shown?.template && !shown.unbuilt) ui.previewAt[shown.pid] = path;
     backdropShown = null;
@@ -224,7 +228,8 @@ export function createPreviewSync({
   bridge.on('rich', (state) => (ui.rich = state));
   bridge.on('richDone', (edit) => {
     const [, file, ptr] =
-      /^(.*?)#(\/sections\/[^/]+\/widgets\/[^/]+)\//.exec(String(edit || '')) || [];
+      /^(.*?)#(\/(?:sections\/[^/]+|items\/\d+\/[^/]+)\/widgets\/[^/]+)\//.exec(String(edit || '')) ||
+      [];
     const only = file ? store.get(file, ptr)?.id : null;
     for (const root of syncRoots(bridge.doc)) syncSections({ structure: true, only }, root);
     const id = templateIdOf(String(edit || '').split('#')[0]);
@@ -342,7 +347,9 @@ export function createPreviewSync({
       for (const root of roots)
         if (
           files.includes(root.dataset.pageFile) ||
-          (root.dataset.pageFile === FOOTER && files.includes(page))
+          (root.dataset.pageFile === FOOTER && files.includes(page)) ||
+          (files.some((f) => sourceIdOf(f)) &&
+            (store.current[root.dataset.pageFile]?.sections || []).some(isFromRef))
         )
           // content or config too (keyOf), not only a flagged structure edit: else the preview
           // can stay stale until a reload. Not while a Text is being typed (that would end it).

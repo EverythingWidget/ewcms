@@ -111,7 +111,7 @@ export function checkSchema(s) {
 const empty = (v) => v === undefined || v === null || v === '';
 
 function checkValue(f, v, imageExists) {
-  if (empty(v) && f.type !== 'images' && f.type !== 'rich') return [];
+  if (empty(v) && f.type !== 'images' && f.type !== 'rich' && f.type !== 'section') return [];
   const want = (what) => [`must be ${what}`];
   if (f.type === 'link') {
     const bad = linkProblem(asLink(v));
@@ -125,6 +125,12 @@ function checkValue(f, v, imageExists) {
     case 'rich': {
       if (v === undefined || v === null) return [];
       return checkBody(v, f.key);
+    }
+    case 'section': {
+      if (v === undefined || v === null) return [];
+      if (!isObject(v)) return want('a section');
+      if (!Array.isArray(v.widgets)) return want('a section with a widgets list');
+      return [];
     }
     case 'images': {
       if (v === undefined) return [];
@@ -183,7 +189,13 @@ export function checkItems(list, schema, { imageExists, own = false } = {}) {
       const label = `"${f.label || labelOf(f.key)}"`;
       if (
         f.required &&
-        (f.type === 'images' ? !v?.length : f.type === 'rich' ? isBlankBody(v) : empty(v))
+        (f.type === 'images'
+          ? !v?.length
+          : f.type === 'rich'
+            ? isBlankBody(v)
+            : f.type === 'section'
+              ? !isObject(v)
+              : empty(v))
       )
         out.push(`${name}: ${label} is required`);
       out.push(...checkValue(f, v, imageExists).map((m) => `${name}: ${label} ${m}`));

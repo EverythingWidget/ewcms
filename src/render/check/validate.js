@@ -20,12 +20,17 @@ import {
   templateIdOf,
   isSyncedId,
   isSyncedRef,
+  isFromRef,
   syncedFile,
   FOOTER,
+  contentFromFiles,
+  hasParam,
+  pageIdOf,
 } from '../content/files.js';
 import { CORE_STRINGS } from '../content/strings.js';
 import { checkTheme } from '../theme/theme.js';
-import { checkSchema } from '../content/schemas.js';
+import { checkSchema, schemaOf } from '../content/schemas.js';
+import { pageSourceOf } from '../layout/source.js';
 import { WIDGET_TYPES } from '../../widgets/index.js';
 import {
   COLS,
@@ -129,6 +134,8 @@ function checkDoc(file, d) {
       if (k !== 'sections') out.push(`"${k}" must be left out: the footer has only "sections"`);
     if (Array.isArray(d.sections) && d.sections.some(isSyncedRef))
       out.push('a synced section goes on a page, not in the footer');
+    if (Array.isArray(d.sections) && d.sections.some(isFromRef))
+      out.push('a section from an item goes on a [param] page, not in the footer');
     return [...out, ...checkSections(d.sections)];
   }
   out.push(
@@ -186,6 +193,8 @@ function checkSynced(d) {
     return [...out, '"sections" must be a list of exactly one section ({ id, widgets })'];
   if (isSyncedRef(d.sections[0]))
     return [...out, "section 1: a synced section can't be a reference to another one"];
+  if (isFromRef(d.sections[0]))
+    return [...out, 'section 1: a section from an item goes on a [param] page, not in a synced section'];
   return [...out, ...checkSections(d.sections)];
 }
 
@@ -201,6 +210,50 @@ function checkSyncedRef(s, at) {
       out.push(
         `${where}: "${k}" must be left out: a synced section has only id, synced and enabled on a page (Detach it to change it here)`,
       );
+  return out;
+}
+
+export function sourceSectionProblems(content) {
+  const out = [];
+  for (const id of Object.keys(content?.sources || {})) {
+    const schema = schemaOf(content, id);
+    const props = (schema.properties || []).filter((f) => f.type === 'section');
+    if (!props.length) continue;
+    const list = Array.isArray(content.sources[id]) ? content.sources[id] : [];
+    list.forEach((item, i) => {
+      if (!isObject(item)) return;
+      for (const f of props) {
+        const v = item[f.key];
+        if (v === undefined || v === null) continue;
+        if (!isObject(v)) continue;
+        const where = `${contentPath(`sources/${id}.json`)}: item ${i + 1}, "${f.label || f.key}"`;
+        out.push(...checkSection(v, 0).map((p) => `${where}: ${p.replace(/^section 1: /, '')}`));
+      }
+    });
+  }
+  return out;
+}
+
+export function fromRefProblems(files) {
+  const out = [];
+  const content = contentFromFiles(files || {});
+  for (const [file, d] of Object.entries(files || {})) {
+    if (docKindOf(file) !== 'page' || !Array.isArray(d?.sections)) continue;
+    const pid = pageIdOf(file, content) || d.id;
+    d.sections.forEach((s, at) => {
+      if (!isFromRef(s) || !isObject(s.from) || typeof s.from.property !== 'string') return;
+      const where = `${contentPath(file)}: section ${at + 1}`;
+      if (!hasParam(pid))
+        out.push(`${where}: "from" is only for a [param] item page`);
+      const source = pageSourceOf(content, pid);
+      const schema = source ? schemaOf(content, source) : null;
+      const prop = (schema?.properties || []).find((f) => f.key === s.from.property);
+      if (!prop)
+        out.push(`${where}: "from.property" "${s.from.property}" is not a property of this page's source`);
+      else if (prop.type !== 'section')
+        out.push(`${where}: "from.property" "${s.from.property}" must be a section property`);
+    });
+  }
   return out;
 }
 
@@ -311,7 +364,9 @@ function checkSections(sections) {
   const out = [];
   if (!Array.isArray(sections)) return out;
   out.push(
-    ...sections.flatMap((s, at) => (isSyncedRef(s) ? checkSyncedRef(s, at) : checkSection(s, at))),
+    ...sections.flatMap((s, at) =>
+      isSyncedRef(s) ? checkSyncedRef(s, at) : isFromRef(s) ? checkFromRef(s, at) : checkSection(s, at),
+    ),
   );
   const shown = new Set();
   sections.forEach((s, at) => {
@@ -384,6 +439,7 @@ function checkSection(s, at) {
   out.push(...backgroundProblems(s.background).map((p) => `${where}: ${p}`));
   out.push(...dividerProblems(s.divider).map((p) => `${where}: ${p}`));
   if (s.enabled !== undefined && typeof s.enabled !== 'boolean') bad('enabled', 'true or false');
+  if (s.flow !== undefined && s.flow !== 'stacked') bad('flow', '"stacked" or left out');
   out.push(
     ...unknownKeyProblems(
       s,
@@ -399,6 +455,7 @@ function checkSection(s, at) {
         'background',
         'divider',
         'enabled',
+        'flow',
         'widgets',
       ],
       'section setting',
@@ -412,14 +469,35 @@ function checkSection(s, at) {
           `${where}, widget ${j + 1}: "layer" ${w.layer} puts the widget behind the section's background: use 0 or more`,
         );
     });
-  for (const o of overlaps(s.widgets))
+  for (const o of overlaps(s.widgets, s.flow))
     warnings.push(
       `${where}: widgets "${o.a}" and "${o.b}" overlap on the ${o.grid} grid (${span('row', o.rows)}, ${span('column', o.cols)}): move one, or link one under the other`,
     );
   return [
     ...out,
-    ...s.widgets.flatMap((widget, j) => checkWidget(widget, `${where}, widget ${j + 1}`)),
+    ...s.widgets.flatMap((widget, j) =>
+      checkWidget(widget, `${where}, widget ${j + 1}`, s.flow === 'stacked'),
+    ),
   ];
+}
+
+function checkFromRef(s, at) {
+  const where = `section ${at + 1}`;
+  if (!isObject(s)) return [`${where} must be an object`];
+  const out = [];
+  if (!isId(s.id, 'sec')) out.push(`${where}: "id" must be ${idWant('sec', s.id)}`);
+  if (!isObject(s.from) || typeof s.from.property !== 'string' || !s.from.property)
+    out.push(`${where}: "from" must be { "property": "<key>" }`);
+  else if (Object.keys(s.from).some((k) => k !== 'property'))
+    out.push(`${where}: "from" must be { "property": "<key>" }`);
+  if (s.enabled !== undefined && typeof s.enabled !== 'boolean')
+    out.push(`${where}: "enabled" must be true or false`);
+  for (const k of Object.keys(s))
+    if (!['id', 'from', 'enabled'].includes(k))
+      out.push(
+        `${where}: "${k}" must be left out: a section from an item has only id, from and enabled on a page`,
+      );
+  return out;
 }
 
 const span = (name, [first, last]) =>
@@ -472,7 +550,7 @@ function sourceProblems(src, t) {
 
 export const contentWarnings = () => [...warnings];
 export const checkOnlyProblems = () => [...checkProblems];
-function checkWidget(widget, where) {
+function checkWidget(widget, where, stacked = false) {
   if (!isObject(widget)) return [`${where} must be an object`];
   if (typeof widget.type !== 'string') return [`${where} needs a "type"`];
   const t = WIDGET_TYPES[widget.type];
@@ -480,7 +558,7 @@ function checkWidget(widget, where) {
   const out = [];
   const bad = (key, want) => out.push(`${name}: "${key}" must be ${want}`);
   if (!isId(widget.id, 'wdg')) bad('id', idWant('wdg', widget.id));
-  out.push(...gridProblems(widget).map((p) => `${name}: ${p}`));
+  out.push(...gridProblems(widget, stacked).map((p) => `${name}: ${p}`));
   out.push(...widgetKeyProblems(widget).map((p) => `${name}: ${p}`));
   for (const f of t?.settings || [])
     if (f?.check) out.push(...f.check(widget[f.key]).map((p) => `${name}: ${p}`));

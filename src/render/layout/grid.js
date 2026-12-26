@@ -1,5 +1,5 @@
 import { isObject } from '../is.js';
-import { resolveRows } from './flow.js';
+import { resolveRows, stackedRows } from './flow.js';
 export const COLS = 120;
 export const MCOLS = 60;
 export const PHONE_MAX = 760;
@@ -38,16 +38,22 @@ export function settleAreas(areas, cols = COLS) {
   return new Map(areas.map((a) => [a.id, { ...placeOf(a, cols), ...at[a.id] }]));
 }
 
-export const settledDesktop = (widgets) =>
-  settleAreas(
-    (Array.isArray(widgets) ? widgets : [])
-      .filter((widget) => widget?.id)
-      .map((widget) => ({
-        id: widget.id,
-        ...placeOf(baseOf(widget)),
-        link: linkShape(baseOf(widget).link),
-      })),
-  );
+export const settledDesktop = (widgets, flow) => {
+  const list = (Array.isArray(widgets) ? widgets : []).filter((widget) => widget?.id);
+  const areas = list.map((widget) => ({
+    id: widget.id,
+    ...placeOf(baseOf(widget)),
+    link: linkShape(baseOf(widget).link),
+  }));
+  if (flow === 'stacked') {
+    const at = stackedRows(areas);
+    for (const area of areas) {
+      const row = at[area.id]?.row;
+      if (row) area.row = row;
+    }
+  }
+  return settleAreas(areas);
+};
 
 export const hasPhoneArea = (m) => !!m && AREA_KEYS.some((k) => m[k] !== undefined);
 
@@ -98,10 +104,10 @@ export function phoneStack(widgets) {
   return out;
 }
 
-export function readingOrder(list, widgets = list) {
+export function readingOrder(list, widgets = list, flow) {
   list = (Array.isArray(list) ? list : []).filter((widget) => widget?.id);
   const byId = new Map(list.map((widget) => [widget.id, widget]));
-  const desk = settledDesktop(widgets);
+  const desk = settledDesktop(widgets, flow);
   const tops = new Map();
   const topOf = (widget, seen = new Set()) => {
     if (tops.has(widget.id)) return tops.get(widget.id);

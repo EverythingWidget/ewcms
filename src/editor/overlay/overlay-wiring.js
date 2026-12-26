@@ -9,6 +9,7 @@ import { undoToast, toast } from '../svelte/state/toasts.svelte.js';
 import { COLS } from '../../render/layout/grid.js';
 import { HEADER_ITEM_IDS, headerRowsOf, placeHeaderItem } from './header-menu.js';
 import { targetFile } from './layout-sync.js';
+import { shownSection } from '../lib/item-section.js';
 import {
   linkWidget,
   moveWidgets,
@@ -22,8 +23,9 @@ export function createOverlayWiring({ store, ui = uiState, bridge }) {
   function widgetAt(id) {
     const file = targetFile(ui.target, bridge.doc);
     const list = store.current[file]?.sections || [];
-    for (const [at, s] of list.entries()) {
-      const j = (s.widgets || []).findIndex((widget) => widget.id === id);
+    for (const [at] of list.entries()) {
+      const s = shownSection(store, file, at);
+      const j = (s?.widgets || []).findIndex((widget) => widget.id === id);
       if (j >= 0) return { file, at, j };
     }
     return null;

@@ -31,7 +31,7 @@ function sectionsOf(route, content, ids, file, doc = docOf(content, file)) {
   });
 }
 
-export function previewSections(content, { path, file, data, ids } = {}) {
+export function previewSections(content, { path, file, data, ids, editFrom = '' } = {}) {
   if (typeof file !== 'string' || !Array.isArray(ids)) return { error: 'No file or ids' };
   if (typeof path !== 'string' || !path) return { error: 'No page path' };
   const notHere = { error: `${path} is not a page of ${file}` };
@@ -56,8 +56,9 @@ export function previewSections(content, { path, file, data, ids } = {}) {
     if (!preview || file !== preview.route.file) return notHere;
     return { html: sectionsOf(preview.route, preview.content, ids, file, data) };
   }
-  const route = getRoutes(content, { unbuilt: true }).find((r) => r.path === path);
-  if (!route || (docKindOf(file) !== 'footer' && pageFile(route.id, content) !== file))
+  const found = getRoutes(content, { unbuilt: true }).find((r) => r.path === path);
+  if (!found || (docKindOf(file) !== 'footer' && pageFile(found.id, content) !== file))
     return notHere;
+  const route = editFrom ? { ...found, editFrom } : found;
   return { html: sectionsOf(route, content, ids, file) };
 }

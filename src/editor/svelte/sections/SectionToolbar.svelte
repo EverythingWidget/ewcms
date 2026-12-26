@@ -6,7 +6,8 @@
   import { locate } from '../../overlay/reveal.js';
   import { shownRowsBoth } from '../../overlay/shown-rows.js';
   import { widgetType } from '../../../widgets/index.js';
-  import { docKindOf, syncedFile } from '../../../render/content/files.js';
+  import { docKindOf, isFromRef, syncedFile } from '../../../render/content/files.js';
+  import { fromLabel, shownSection } from '../../lib/item-section.js';
   import { openMakeSynced } from '../dialogs/dialogs.svelte.js';
   import {
     duplicateSection,
@@ -26,14 +27,20 @@
     return Array.isArray(list) ? list : [];
   });
   const at = $derived(ui.selSection ? sections.findIndex((s) => s?.id === ui.selSection) : -1);
-  const s = $derived(at < 0 ? null : sections[at]);
+  const s = $derived(at < 0 ? null : shownSection(live.store, file, at) || sections[at]);
   const title = $derived(
     s?.synced
       ? `Synced · ${live.get(syncedFile(s.synced), '/name') || s.synced}`
-      : (s && typeof s.name === 'string' && s.name.trim()) || `Section ${at + 1}`,
+      : isFromRef(sections[at]) && ui.editFrom !== sections[at].from?.property
+        ? `Item · ${fromLabel(live.store, file, sections[at], ui.path)}`
+        : (s && typeof s.name === 'string' && s.name.trim()) || `Section ${at + 1}`,
   );
   const on = $derived(s?.enabled !== false);
-  const locked = $derived(!!s?.synced);
+  const locked = $derived(
+    !!sections[at]?.synced ||
+      (isFromRef(sections[at]) && ui.editFrom !== sections[at].from?.property) ||
+      (!!ui.editFrom && sections[at]?.from?.property !== ui.editFrom),
+  );
   const syncedView = $derived(docKindOf(file) === 'synced');
   const canMakeSynced = $derived(docKindOf(file) === 'page' && !locked);
 

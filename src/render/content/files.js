@@ -30,6 +30,7 @@ export const syncedFile = (id) => `${SYNCED}/${id}.json`;
 const SYNCED_FILE = /^synced\/(sy-[a-z0-9]{4,12})\.json$/;
 export const syncedIdOf = (file) => SYNCED_FILE.exec(file || '')?.[1] ?? null;
 export const isSyncedRef = (s) => isObject(s) && s.synced !== undefined;
+export const isFromRef = (s) => isObject(s) && s.from !== undefined;
 
 function resolveSynced(sections, synced, where = 'a page') {
   if (!Array.isArray(sections) || !sections.some(isSyncedRef)) return sections;

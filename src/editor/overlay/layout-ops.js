@@ -39,18 +39,45 @@ import { WIDGET_TYPES } from '../../widgets/index.js';
 import {
   contentFromFiles,
   hasParam,
+  isFromRef,
   pageIdOf,
   paramsOf,
   syncedFile,
   templateIdOf,
 } from '../../render/content/files.js';
+import { fromHost, itemEdit } from '../lib/item-section.js';
 
-const listOf = (store, file) => {
+const pageList = (store, file) => {
   const list = store.get(file, '/sections');
   return Array.isArray(list) ? structuredClone(list) : [];
 };
-const write = (store, file, list, structure = true) =>
-  store.set(file, '/sections', list, { source: 'panel', structure });
+const listOf = (store, file) =>
+  pageList(store, file).map((s, at) => {
+    const host = fromHost(store, file, at);
+    if (!host) return s;
+    const own = host.section;
+    return own
+      ? { ...structuredClone(own), id: s.id, from: s.from, ...(s.enabled === false ? { enabled: false } : {}) }
+      : { id: s.id, from: s.from, widgets: [], ...(s.enabled === false ? { enabled: false } : {}) };
+  });
+const write = (store, file, list, structure = true) => {
+  const page = pageList(store, file);
+  const next = list.map((s, at) => {
+    const orig = page[at];
+    if (!isFromRef(orig) || itemEdit().editFrom !== orig.from?.property) return s;
+    const host = fromHost(store, file, at);
+    if (!host) return orig;
+    const own = { ...s };
+    delete own.from;
+    store.set(host.file, host.ptr, { ...own, id: host.section?.id || own.id }, { source: 'panel', structure });
+    return orig;
+  });
+  if (list.length !== page.length || list.some((s, at) => s !== next[at] && !isFromRef(page[at])))
+    return store.set(file, '/sections', next, { source: 'panel', structure });
+  if (next.some((s, at) => s !== page[at]))
+    return store.set(file, '/sections', next, { source: 'panel', structure });
+  return true;
+};
 
 export const DUP_SHIFT = 2;
 
@@ -104,7 +131,7 @@ function dropFollowerRows(section) {
  * needs once it follows no one.
  */
 function freeFollowersOf(section, ids, { shown, shownPhone } = {}) {
-  const desk = settledAreas(section.widgets);
+  const desk = settledAreas(section.widgets, false, true, section.flow);
   const phone = settledAreas(section.widgets, true);
   for (const widget of section.widgets || []) {
     if (ids.includes(baseOf(widget).link?.to))
@@ -125,6 +152,12 @@ function freeFollowersOf(section, ids, { shown, shownPhone } = {}) {
 const writeSection = (store, file, at, section, key) => {
   for (const widget of section.widgets || []) fitRows(widget);
   dropFollowerRows(section);
+  const host = fromHost(store, file, at);
+  if (host) {
+    const own = { ...section };
+    delete own.from;
+    return store.set(host.file, host.ptr, { ...own, id: host.section?.id || own.id }, { source: 'panel', key });
+  }
   return store.set(file, `/sections/${at}`, section, { source: 'panel', key });
 };
 
@@ -172,7 +205,7 @@ export function addSection(store, file, type, at) {
 
 export function duplicateSection(store, file, at) {
   const list = listOf(store, file);
-  if (list[at]?.synced) return false;
+  if (list[at]?.synced || isFromRef(list[at])) return false;
   list.splice(at + 1, 0, copyOf(list[at], 'sec', idsOf(list)));
   return write(store, file, list);
 }
@@ -185,7 +218,7 @@ export function syncedDocOf(store, file, at, name) {
 export function makeSynced(store, file, at, id) {
   const list = listOf(store, file);
   const s = list[at];
-  if (!s || s.synced) return false;
+  if (!s || s.synced || isFromRef(s)) return false;
   list[at] = { id: s.id, synced: id, ...(s.enabled === false ? { enabled: false } : {}) };
   return write(store, file, list);
 }
@@ -246,13 +279,16 @@ export function setSection(store, file, at, patch, key) {
 }
 
 export function setSectionBackground(store, file, at, patch, key) {
-  const was = store.get(file, `/sections/${at}/background`);
+  const host = fromHost(store, file, at);
+  const was = host
+    ? store.get(host.file, `${host.ptr}/background`)
+    : store.get(file, `/sections/${at}/background`);
   const next = { ...(was && typeof was === 'object' ? was : {}), ...patch };
   for (const k of Object.keys(next)) if (next[k] === undefined) delete next[k];
   const s = { background: next };
   tidyBackground(s);
   const markup = (b) => JSON.stringify([b?.image ?? null, b?.size ?? null]);
-  return store.set(file, `/sections/${at}/background`, s.background, {
+  return store.set(host ? host.file : file, host ? `${host.ptr}/background` : `/sections/${at}/background`, s.background, {
     source: 'panel',
     key,
     structure: markup(was) !== markup(s.background),
@@ -260,14 +296,17 @@ export function setSectionBackground(store, file, at, patch, key) {
 }
 
 export function setSectionDivider(store, file, at, patch, key) {
-  const was = store.get(file, `/sections/${at}/divider`);
+  const host = fromHost(store, file, at);
+  const was = host
+    ? store.get(host.file, `${host.ptr}/divider`)
+    : store.get(file, `/sections/${at}/divider`);
   const next = { ...(was && typeof was === 'object' ? was : {}), ...patch };
   for (const k of Object.keys(next)) if (next[k] === undefined) delete next[k];
   if (!DIVIDER_SHAPES.includes(next.shape))
-    return store.set(file, `/sections/${at}/divider`, undefined, { source: 'panel', key });
+    return store.set(host ? host.file : file, host ? `${host.ptr}/divider` : `/sections/${at}/divider`, undefined, { source: 'panel', key });
   if (next.shape === 'corners') delete next.repeats;
   for (const [k, v] of Object.entries(DIVIDER_DEFAULTS)) if (next[k] === v) delete next[k];
-  return store.set(file, `/sections/${at}/divider`, next, { source: 'panel', key });
+  return store.set(host ? host.file : file, host ? `${host.ptr}/divider` : `/sections/${at}/divider`, next, { source: 'panel', key });
 }
 
 export function toggleSection(store, file, at) {
@@ -456,7 +495,7 @@ function writeDropMain(store, file, list, gone) {
 }
 
 function areasOf(section, flow = {}, phone = false, override = {}) {
-  const settled = settledAreas(section.widgets, phone);
+  const settled = settledAreas(section.widgets, phone, true, phone ? undefined : section.flow);
   return (section.widgets || []).map((widget) => {
     const a =
       override[widget.id] ||
@@ -528,7 +567,7 @@ export function placeWidget(store, file, at, j, pos, key, { flow, rows = 0, size
   storeFlow(section, j, flow);
   const widget = section.widgets[j];
   const prevLink = linkOf(widget);
-  const from = flow?.[widget.id] || settledAreas(section.widgets).get(widget.id);
+  const from = flow?.[widget.id] || settledAreas(section.widgets, false, true, section.flow).get(widget.id);
   const prevBottom = from.row + from.rows;
   if (size === 'rows') widget.size = 'rows';
   const p = placeOf(pos);
@@ -557,7 +596,7 @@ export function placeAt(
   }
   const now =
     flow[widget.id] ||
-    settledAreas(section.widgets, phone).get(widget.id) ||
+    settledAreas(section.widgets, phone, true, phone ? undefined : section.flow).get(widget.id) ||
     (phone ? phoneAreaOf(widget, section.widgets) : placeOf(baseOf(widget)));
   const span = Number.isFinite(width)
     ? Math.min(Math.max(1, Math.round(width)), cols)
@@ -602,7 +641,7 @@ export function linkWidget(store, file, at, j, to, gap = 0, { phone = false, row
   const next = to === null ? undefined : { to, gap };
   // detached: it stays where it is, so it keeps the row it sits at now (the one shown, or the
   // chain's) instead of the leader's bottom plus the gap
-  const now = settledAreas(section.widgets, phone).get(widget.id)?.row;
+  const now = settledAreas(section.widgets, phone, true, phone ? undefined : section.flow).get(widget.id)?.row;
   const keep = Number.isInteger(row) && row > 0 ? row : now;
   const stay = !next && keep ? { row: keep } : {};
   if (phone) {
@@ -685,7 +724,7 @@ export function moveWidgets(
       if (hasPhoneArea(phoneOf(widget))) setPhone(widget, { row: a.row, rows: a.rows });
     } else setBase(widget, { row: a.row, rows: a.rows });
   });
-  const settled = settledAreas(section.widgets, phone);
+  const settled = settledAreas(section.widgets, phone, true, phone ? undefined : section.flow);
   for (const j of js) {
     const widget = section.widgets[j];
     const from = flow[widget.id] || settled.get(widget.id);
@@ -722,7 +761,7 @@ export function duplicateWidgets(store, file, at, ids, { shown, shownPhone } = {
   const js = indexesOf(section, ids);
   if (!js.length) return [];
   const taken = idsOf(list);
-  const settled = [settledAreas(section.widgets), settledAreas(section.widgets, true)];
+  const settled = [settledAreas(section.widgets, false, true, section.flow), settledAreas(section.widgets, true)];
   const areaOf = (widget, phone = false) => {
     const pos = phone ? phoneOf(widget) : baseOf(widget);
     const p = settled[+phone].get(widget.id) ?? placeOf(pos, phone ? MCOLS : COLS);

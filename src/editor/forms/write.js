@@ -35,6 +35,8 @@ import { setCurtainMode } from '../svelte/animations/entrance-curtain.js';
 import { keepFor } from '../svelte/animations/motion.js';
 import { innerSourceFor } from '../lib/item-template.js';
 import { ITEM_LINK } from '../../widgets/list/item-link.js';
+import { fromHost, pageOfItemWidget, shownSection } from '../lib/item-section.js';
+import { sourceIdOf } from '../../render/content/files.js';
 
 const omit = (value, unset) => (unset !== undefined && value === unset ? undefined : value);
 
@@ -111,11 +113,16 @@ export function writeFormField(live, f, value, ctx = {}) {
 }
 
 function widgetAt(live, f, ctx) {
-  const file = f.file || ctx.file;
+  const page = ctx.file || f.file;
   const at = ctx.at;
   const j = ctx.j;
-  if (Number.isInteger(at) && Number.isInteger(j)) return { file, at, j };
+  if (Number.isInteger(at) && Number.isInteger(j)) return { file: page, at, j };
   const parts = String(f.ptr || '').split('/');
+  if (sourceIdOf(f.file) && parts[0] === 'items' && parts[3] === 'widgets') {
+    const widget = parts[4];
+    return pageOfItemWidget(live.store, ctx.file || page, widget);
+  }
+  const file = f.file || ctx.file;
   const si = parts.indexOf('sections');
   const wi = parts.indexOf('widgets');
   if (si < 0 || wi < 0) return null;
@@ -125,15 +132,21 @@ function widgetAt(live, f, ctx) {
   const atN = /^\d+$/.test(section)
     ? Number(section)
     : sections.findIndex((s) => s?.id === section);
-  const widgets = sections[atN]?.widgets || [];
+  const widgets = shownSection(live.store, file, atN)?.widgets || sections[atN]?.widgets || [];
   const jN = /^\d+$/.test(widget) ? Number(widget) : widgets.findIndex((w) => w?.id === widget);
   return atN >= 0 && jN >= 0 ? { file, at: atN, j: jN } : null;
+}
+
+function widgetOf(live, loc) {
+  const host = fromHost(live.store, loc.file, loc.at);
+  if (host) return host.section?.widgets?.[loc.j] || {};
+  return live.get(loc.file, `/sections/${loc.at}/widgets/${loc.j}`) || {};
 }
 
 function writeAspect(live, f, value, ctx) {
   const loc = widgetAt(live, f, ctx);
   if (!loc) return;
-  const widget = live.get(loc.file, `/sections/${loc.at}/widgets/${loc.j}`) || {};
+  const widget = widgetOf(live, loc);
   const size = sizeOf(widget);
   const ratio = widget.aspect || '4:5';
   if (value && typeof value === 'object') {
@@ -166,7 +179,7 @@ function writeGrid(live, f, value, ctx) {
 function writeShowOn(live, f, value, ctx) {
   const loc = widgetAt(live, f, ctx);
   if (!loc) return;
-  const widget = live.get(loc.file, `/sections/${loc.at}/widgets/${loc.j}`) || {};
+  const widget = widgetOf(live, loc);
   const { phone, ...layout } = widget.layout || {};
   setWidget(live.store, loc.file, loc.at, loc.j, {
     showOn: value === 'all' ? undefined : value,
@@ -177,7 +190,7 @@ function writeShowOn(live, f, value, ctx) {
 function writeBox(live, f, value, ctx) {
   const loc = widgetAt(live, f, ctx);
   if (!loc) return;
-  const widget = live.get(loc.file, `/sections/${loc.at}/widgets/${loc.j}`) || {};
+  const widget = widgetOf(live, loc);
   if (value === (fillOf(widget) ? 'fill' : 'fit')) return;
   setWidget(live.store, loc.file, loc.at, loc.j, { box: value });
 }
@@ -213,7 +226,7 @@ function writeSectionHeight(live, f, value, ctx) {
   const at = sectionIndex(live, f, ctx);
   if (at < 0) return;
   const phone = f.pointer === '/phone/height' || !!ctx.phone;
-  const s = live.current(f.file)?.sections?.[at];
+  const s = shownSection(live.store, ctx.file || f.file, at);
   if (!s) return;
   const now = phone ? phoneHeightOf(s) : heightOf(s);
   if (value === now) return;

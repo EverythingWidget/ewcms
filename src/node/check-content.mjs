@@ -34,6 +34,8 @@ export async function checkContentOf(root, { warnings = [], notes = [] } = {}) {
     contentWarnings,
     checkOnlyProblems,
     syncedRefProblems,
+    fromRefProblems,
+    sourceSectionProblems,
     idClashes,
     routeChecks,
     menuLabelProblems,
@@ -115,7 +117,7 @@ export async function checkContentOf(root, { warnings = [], notes = [] } = {}) {
     return problems;
   }
   const files = readContentDir(root);
-  problems.push(...syncedRefProblems(files), ...idClashes(files));
+  problems.push(...syncedRefProblems(files), ...fromRefProblems(files), ...idClashes(files));
   const routing = routeChecks(files, { complete: true, elsewhere: otherPageIds(root) });
   problems.push(...routing.problems, ...menuLabelProblems(files), ...labelIdProblems(files));
   warnings.push(...routing.warnings);
@@ -151,7 +153,7 @@ export async function checkContentOf(root, { warnings = [], notes = [] } = {}) {
     return [err.message];
   }
   content = { ...content, media: mediaOnDisk(root) };
-  problems.push(...checkSources(content));
+  problems.push(...checkSources(content), ...sourceSectionProblems(content));
   const bindings = render.bindingChecks(content);
   problems.push(...bindings.filter((p) => p.level === 'error').map((p) => p.message));
   warnings.push(...bindings.filter((p) => p.level !== 'error').map((p) => p.message));

@@ -9,6 +9,7 @@ import { DRAFT_PARAM, draftsFor, editorMiddleware } from '../editor/server/edito
 import { contactMiddleware } from '../functions/contact-dev.mjs';
 import { EDITOR_HTML, wantsEditor } from '../editor/lib/editor-url.js';
 import { checkSources } from '../render/content/schemas.js';
+import { sourceSectionProblems } from '../render/check/validate.js';
 import { FOLDERS, ROOT_FILES, setContentDir } from '../render/content/files.js';
 import { THEME_LAYERS, contentDirOf, loadSiteConfig } from './site-config.mjs';
 import { kitPhotosMiddleware } from '../editor/sandbox/kit/photos.js';
@@ -503,7 +504,7 @@ export default function staticSite() {
             ? routeChecks(readContentDir(root), { elsewhere: otherPageIds(root) })
             : { warnings: [], problems: [] };
         for (const w of routing.warnings) config.logger.warn(`\x1b[33m[routes]\x1b[0m ${w}`);
-        const problems = [...routing.problems, ...checkSources(content)];
+        const problems = [...routing.problems, ...checkSources(content), ...sourceSectionProblems(content)];
         if (problems.length) throw new Error(`Content problems:\n  ${problems.join('\n  ')}`);
         const bindings = bindingChecks(content);
         const wrong = bindings.filter((p) => p.level === 'error').map((p) => p.message);

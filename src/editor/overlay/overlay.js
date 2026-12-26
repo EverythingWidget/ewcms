@@ -241,6 +241,8 @@ export function createOverlay({
     tplOpen() ||
     (hdrOpen() && sec === hdrSec()) ||
     (!sec.hasAttribute('data-synced') &&
+      (!sec.hasAttribute('data-from') || ui.editFrom === sec.dataset.from) &&
+      (!ui.editFrom || sec.dataset.from === ui.editFrom) &&
       !S.doc.querySelector('[data-header][data-ed-open]') &&
       !!sec.closest('[data-footer]') === !!S.doc.querySelector('[data-footer][data-ed-open]'));
   const secById = (id) =>

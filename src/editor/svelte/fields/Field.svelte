@@ -405,6 +405,7 @@
                 ? {
                     value: v,
                     icon: look.icon,
+                    ...(look.text ? { text } : {}),
                     label: text,
                     title: look.title || text,
                     off: look.off,

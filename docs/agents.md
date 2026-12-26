@@ -126,7 +126,8 @@ Run the check after each step.
   widgets with their own phone area: overlap with the stacked ones shows only on a phone
   screenshot.
 - **Layout.** A widget without `layout` is full width at row 1. `layout.base` holds `col`,
-  `span`, `row`, and `rows` only for `size: "aspect"` or `"rows"`. With `size: "rows"`,
+  `span`, `row`, and `rows` only for `size: "aspect"` or `"rows"`. In a section with
+  `"flow": "stacked"`, `row` is left out and widgets follow list order. With `size: "rows"`,
   `rows` is the height. With `size: "aspect"`, the height is the widget's width × `aspect`,
   worked out on the page; the stored `rows` is only the height used before that (and without
   JavaScript). The check requires `rows` for both but does not check that an aspect widget's
@@ -1013,7 +1014,7 @@ point at pages, not at redirects.
 
 A source is `content/<lang>/sources/<name>.json` with `"items"`. Its schema,
 `<name>.schema.json`, names `label`, `title` (the property that names an item) and
-`properties`. A property `type` is `text`, `multiline`, `rich`, `number`, `image`, `images`, `link`,
+`properties`. A property `type` is `text`, `multiline`, `rich`, `section`, `number`, `image`, `images`, `link`,
 `choice` (`options`), `boolean` or `date`. `width: "half"`, `required`, `help` and `list` are
 optional. Keys the schema does not name are refused. Without a schema file the check infers
 types from the items. An item with `"placeholder": true` is shown with a Placeholder tag; its
@@ -1024,6 +1025,14 @@ A `rich` property stores the same line array as a Text widget `body`:
 `quote: true` is mutually exclusive with `list`; `indent` (`1..3`) is only allowed when `list` is set.
 Bind a Text widget line to `{ "property": "body" }` on an item page to render headings, bold, italic,
 strikethrough, links, blockquotes and nested lists as HTML.
+
+A `section` property stores a section on each item: the same `id`, settings and `widgets` as a
+page section. On a `[param]` item page, a section `{ "id": "sec-…", "from": { "property": "body" } }`
+renders that item's stored section in its place in `sections`. The page holds only the reference.
+
+A section may set `"flow": "stacked"`. Its widgets follow the `widgets` list from top to bottom
+and do not need `row`. `col` and `span` still apply, so a widget can sit beside another. Any
+section can use this. Without `flow`, widgets keep free placement with `row`.
 
 **Blog or Jobs source recipe.** Add `content/<lang>/sources/posts.schema.json` (or `jobs.schema.json`)
 with `title` (`text`), `date` (`date`, `width: "half"`, `list: true`), `summary` (`multiline`) and

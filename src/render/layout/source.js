@@ -1,4 +1,4 @@
-import { isTemplate, pageIdOf, paramsOf, parentId } from '../content/files.js';
+import { isTemplate, pageIdOf, paramsOf, parentId, sourceFile } from '../content/files.js';
 import { routeByKey } from '../content/route-table.js';
 import { isObject } from '../is.js';
 import { schemaOf } from '../content/schemas.js';
@@ -6,6 +6,8 @@ import { defaultWhere, query, unmatched } from '../content/query.js';
 import { widgetsOf, eachWidget, isOff } from './ids.js';
 
 export const MODES = ['item', 'all', 'url'];
+
+const pageItemOf = (route) => route?.album ?? null;
 
 export const sourceOf = (widget) => {
   const s = widget?.source;
@@ -32,9 +34,37 @@ export const widgetFromOf = (content, file, widget) =>
 
 const listOf = (ctx, from) => (Array.isArray(ctx?.sources?.[from]) ? ctx.sources[from] : []);
 
+export function fromSectionOf(section, route, ctx) {
+  if (!section || section.from === undefined) return section;
+  const key = isObject(section.from) ? section.from.property : '';
+  const item = pageItemOf(route);
+  const own = typeof key === 'string' && key ? item?.[key] : undefined;
+  const source = route?.source;
+  const list = Array.isArray(ctx?.sources?.[source]) ? ctx.sources[source] : [];
+  const index = item ? list.findIndex((it) => it?.id === item.id) : -1;
+  const editing = route?.editFrom === key && source && index >= 0;
+  if (!isObject(own))
+    return {
+      id: section.id,
+      from: section.from,
+      widgets: [],
+      enabled: section.enabled,
+      ...(editing
+        ? { editFile: sourceFile(source), editParts: ['items', index, key] }
+        : { missing: true }),
+    };
+  return {
+    ...own,
+    id: section.id,
+    from: section.from,
+    ...(section.enabled === false ? { enabled: false } : {}),
+    ...(editing ? { editFile: sourceFile(source), editParts: ['items', index, key] } : {}),
+  };
+}
+
 export function widgetItems(ctx, route, widget, type) {
   if (type?.pageItem) {
-    const item = route?.album ?? null;
+    const item = pageItemOf(route);
     const source = item ? (route?.source ?? null) : null;
     return {
       source,

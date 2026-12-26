@@ -81,10 +81,11 @@ export const EMPTY_ROUTE = {
 export function renderRoute(
   route,
   content,
-  { editable = false, unbuilt = false, preview = false } = {},
+  { editable = false, unbuilt = false, preview = false, editFrom = '' } = {},
 ) {
   return withEditable(editable, () => {
     route ||= EMPTY_ROUTE;
+    if (editFrom) route = { ...route, editFrom };
     const own = content.site || { name: '', title: '', url: '', lang: 'en' };
     const site = preview ? previewSite(own) : own;
     const shown = content.site && !preview ? content : { ...content, site };

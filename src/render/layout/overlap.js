@@ -4,7 +4,7 @@ import { isObject } from '../is.js';
 
 const ownLink = (widget, phone) => linkShape(phone ? phoneOf(widget)?.link : baseOf(widget).link);
 
-export function overlaps(widgets) {
+export function overlaps(widgets, flow) {
   const list = (Array.isArray(widgets) ? widgets : []).filter(
     (widget) =>
       isObject(widget) && typeof widget.id === 'string' && widget.config?.enabled !== false,
@@ -13,11 +13,12 @@ export function overlaps(widgets) {
     gridOverlaps(
       list.filter((widget) => !hiddenOn(widget, phone)),
       phone,
+      flow,
     ),
   );
 }
 
-function gridOverlaps(list, phone) {
+function gridOverlaps(list, phone, flow) {
   const shown = phone ? list.filter((widget) => hasPhoneArea(phoneOf(widget))) : list;
   const byId = new Map(shown.map((widget) => [widget.id, widget]));
   const known = new Map();
@@ -33,7 +34,7 @@ function gridOverlaps(list, phone) {
     known.set(widget.id, ok);
     return ok;
   };
-  const areas = settledAreas(phone ? list : shown, phone);
+  const areas = settledAreas(phone ? list : shown, phone, true, flow);
   const placed = shown
     .filter((widget) => topKnown(widget) && areas.has(widget.id))
     .map((widget) => ({ widget, area: areas.get(widget.id) }));

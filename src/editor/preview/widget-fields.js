@@ -3,7 +3,7 @@ import { splitEdit, isExternal } from '../../render/helpers.js';
 import { isSegments } from '../../render/layout/segments.js';
 import { get } from '../lib/pointer.js';
 
-const WIDGET = /^\/sections\/([^/]+)\/widgets\/([^/]+)\/([^/]+)/;
+const WIDGET = /^\/(?:sections\/([^/]+)|items\/\d+\/[^/]+)\/widgets\/([^/]+)\/([^/]+)/;
 
 export const settingOf = (widget, key) =>
   widgetType(widget?.type)?.settings?.find((f) => f?.key === key);
@@ -15,7 +15,9 @@ export function settingAt(store, edit) {
   const { file, ptr } = splitEdit(String(edit || ''));
   const m = WIDGET.exec(ptr || '');
   if (!m) return undefined;
-  const widget = get(store?.current?.[file], `/sections/${m[1]}/widgets/${m[2]}`);
+  const widget = m[1]
+    ? get(store?.current?.[file], `/sections/${m[1]}/widgets/${m[2]}`)
+    : get(store?.current?.[file], ptr.replace(/\/[^/]+$/, ''));
   return settingOf(widget, m[3]);
 }
 

@@ -15,7 +15,8 @@ import {
   followsDivider,
   lastShownSection,
 } from '../../render/layout/divider.js';
-import { FOOTER, isSyncedRef, syncedFile, templateFile } from '../../render/content/files.js';
+import { FOOTER, isFromRef, isSyncedRef, syncedFile, templateFile } from '../../render/content/files.js';
+import { itemSectionOf } from '../lib/item-section.js';
 import { get, set } from '../lib/pointer.js';
 import { applyConfig, configStep, settingOf } from '../preview/widget-fields.js';
 
@@ -219,7 +220,7 @@ function applyLayout(
       })
       .map((d) => `;${d}`)
       .join('');
-    node.style.cssText = widgetVars(widget, s.widgets) + kept;
+    node.style.cssText = widgetVars(widget, s.widgets, true, s.flow) + kept;
     node.toggleAttribute('hidden', widget.config?.enabled === false);
     if (
       (node.getAttribute('class') || '') !== wasCls ||
@@ -264,17 +265,22 @@ export function syncLayout(
   const file = view?.dataset.pageFile;
   const sections = store.current[file]?.sections;
   if (!view || !Array.isArray(sections)) return Object.assign([], { motion: [] });
-  const resolved = sections.map((s) => {
+  const resolve = (s, at, page = file) => {
     const own = isSyncedRef(s) && store.current[syncedFile(s.synced)]?.sections?.[0];
-    return own ? { ...own, enabled: s.enabled } : s;
-  });
+    if (own) return { ...own, enabled: s.enabled };
+    if (!isFromRef(s)) return s;
+    const host = itemSectionOf(store, page, at);
+    return host?.section
+      ? { ...host.section, id: s.id, from: s.from, enabled: s.enabled }
+      : { id: s.id, from: s.from, widgets: [], enabled: s.enabled };
+  };
+  const resolved = sections.map((s, at) => resolve(s, at));
   const above =
     file === FOOTER
       ? lastShownSection(
-          (store.current[previewFile(doc)]?.sections || []).map((s) => {
-            const own = isSyncedRef(s) && store.current[syncedFile(s.synced)]?.sections?.[0];
-            return own ? { ...own, enabled: s.enabled } : s;
-          }),
+          (store.current[previewFile(doc)]?.sections || []).map((s, at) =>
+            resolve(s, at, previewFile(doc)),
+          ),
         )
       : null;
   const dividers = dividersOf(resolved, above);

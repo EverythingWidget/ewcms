@@ -5,6 +5,7 @@
   import { sectionTabOf } from '../../lib/section-style.js';
   import { sectionFormSchema } from '../../forms/panels.js';
   import { dividerOf } from '../../../render/layout/divider.js';
+  import { shownSection } from '../../lib/item-section.js';
   import { writeFormField } from '../../forms/write.js';
 
   let { live, bridge, file, id, popup, onclose } = $props();
@@ -15,7 +16,7 @@
   });
   const at = $derived(sections.findIndex((s) => s?.id === id));
   const title = $derived.by(() => {
-    const n = sections[at]?.name;
+    const n = shownSection(live.store, file, at)?.name;
     return (typeof n === 'string' && n.trim()) || `Section ${at + 1}`;
   });
 
@@ -31,7 +32,7 @@
       secRows: ui.secRows,
     }),
   );
-  const divider = $derived(dividerOf(sections[at]));
+  const divider = $derived(dividerOf(shownSection(live.store, file, at)));
 
   const card = () => document.querySelector(`.card[data-section="${CSS.escape(id)}"]`);
 </script>
