@@ -34,18 +34,19 @@
   const tab = $derived(widgetTabOf(ui.form));
   const pickTab = (v) => setForm(g.id + '/' + v);
   const { at, j, section } = $derived(g.widget);
-  const base = $derived(`/sections/${section}/widgets/${g.id}`);
-  const widget = $derived(live.copy(g.file, base) || {});
+  const formFile = $derived(g.formFile || g.file);
+  const base = $derived(g.base || `/sections/${section}/widgets/${g.id}`);
+  const widget = $derived(live.copy(formFile, base) || {});
   const type = $derived(WIDGET_TYPES[g.type] || {});
   const itemTpl = $derived(!!templateIdOf(g.file));
 
   const pageId = $derived(pageIdOf(g.file, live.files) || '');
   const source = $derived.by(() => {
-    const v = live.get(g.file, `${base}/source`);
+    const v = live.get(formFile, `${base}/source`);
     return v && typeof v === 'object' ? structuredClone(v) : null;
   });
   const showOnly = $derived.by(() => {
-    const v = live.get(g.file, `${base}/config/showOnly`);
+    const v = live.get(formFile, `${base}/config/showOnly`);
     return v && typeof v === 'object' ? structuredClone(v) : null;
   });
   const shown = $derived.by(() => {
@@ -111,7 +112,7 @@
       ),
   );
   const formSchema = $derived({
-    ...widgetFormSchema(widget, ['sections', section, 'widgets', g.id], g.file),
+    ...widgetFormSchema(widget, g.formParts || ['sections', section, 'widgets', g.id], formFile),
     title: g.name || g.title,
     surface: popup ? 'popup' : 'inline',
     element: g.id,

@@ -15,7 +15,8 @@ import {
   followsDivider,
   lastShownSection,
 } from '../../render/layout/divider.js';
-import { FOOTER, isSyncedRef, syncedFile, templateFile } from '../../render/content/files.js';
+import { FOOTER, isFromRef, isSyncedRef, syncedFile, templateFile } from '../../render/content/files.js';
+import { itemSectionOf } from '../lib/item-section.js';
 import { get, set } from '../lib/pointer.js';
 import { applyConfig, configStep, settingOf } from '../preview/widget-fields.js';
 
@@ -77,13 +78,24 @@ const needsRender = (was, now) =>
 const sectionsIn = (view) =>
   new Map([...view.querySelectorAll('[data-sec]')].map((el) => [el.dataset.sec, el]));
 
+const resolveSection = (store, s, at, page) => {
+  const own = isSyncedRef(s) && store.current[syncedFile(s.synced)]?.sections?.[0];
+  if (own) return { ...own, enabled: s.enabled };
+  if (!isFromRef(s)) return s;
+  const host = itemSectionOf(store, page, at);
+  return host?.section
+    ? { ...host.section, id: s.id, from: s.from, enabled: s.enabled }
+    : { id: s.id, from: s.from, widgets: [], enabled: s.enabled };
+};
+
 export function markRendered(doc, store, view = pageView(doc)) {
-  const sections = store.current[view?.dataset.pageFile]?.sections;
+  const file = view?.dataset.pageFile;
+  const sections = store.current[file]?.sections;
   if (!view || !Array.isArray(sections)) return;
   const els = sectionsIn(view);
   sections.forEach((s, at) => {
     const el = els.get(s?.id);
-    if (el) rendered.set(el, shapeOf(s, at));
+    if (el) rendered.set(el, shapeOf(resolveSection(store, s, at, file), at));
   });
 }
 
@@ -219,7 +231,7 @@ function applyLayout(
       })
       .map((d) => `;${d}`)
       .join('');
-    node.style.cssText = widgetVars(widget, s.widgets) + kept;
+    node.style.cssText = widgetVars(widget, s.widgets, true, s.flow) + kept;
     node.toggleAttribute('hidden', widget.config?.enabled === false);
     if (
       (node.getAttribute('class') || '') !== wasCls ||
@@ -264,17 +276,13 @@ export function syncLayout(
   const file = view?.dataset.pageFile;
   const sections = store.current[file]?.sections;
   if (!view || !Array.isArray(sections)) return Object.assign([], { motion: [] });
-  const resolved = sections.map((s) => {
-    const own = isSyncedRef(s) && store.current[syncedFile(s.synced)]?.sections?.[0];
-    return own ? { ...own, enabled: s.enabled } : s;
-  });
+  const resolved = sections.map((s, at) => resolveSection(store, s, at, file));
   const above =
     file === FOOTER
       ? lastShownSection(
-          (store.current[previewFile(doc)]?.sections || []).map((s) => {
-            const own = isSyncedRef(s) && store.current[syncedFile(s.synced)]?.sections?.[0];
-            return own ? { ...own, enabled: s.enabled } : s;
-          }),
+          (store.current[previewFile(doc)]?.sections || []).map((s, at) =>
+            resolveSection(store, s, at, previewFile(doc)),
+          ),
         )
       : null;
   const dividers = dividersOf(resolved, above);
@@ -299,18 +307,19 @@ export function syncLayout(
   const touched = { layout: false };
   sections.forEach((s, at) => {
     const el = els.get(s?.id);
-    if (el && applyLayout(el, s, stale.motion, touched, { href, divider: dividers[at] }))
+    const shown = resolved[at];
+    if (el && applyLayout(el, shown, stale.motion, touched, { href, divider: dividers[at] }))
       stale.remount = true;
     if (!el) return stale.push(s.id);
     // `force`: the section holding this widget is rendered again whatever the snapshot says (a
     // Text being typed leaves the snapshot behind, so it can't tell that the preview is stale)
-    if (force && (s.widgets || []).some((w) => w?.id === force)) {
-      rendered.set(el, shapeOf(s, at));
+    if (force && (shown.widgets || []).some((w) => w?.id === force)) {
+      rendered.set(el, shapeOf(shown, at));
       return stale.push(s.id);
     }
     if (!structure) return;
     const was = rendered.get(el);
-    const now = shapeOf(s, at);
+    const now = shapeOf(shown, at);
     if (needsRender(was, now)) return stale.push(s.id);
     if (!sameShape(was, now)) {
       if (moveWidgets(el, was, now)) touched.layout = true;

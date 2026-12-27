@@ -35,6 +35,7 @@
   import { targetFile } from '../../overlay/layout-sync.js';
   import { WIDGET_TYPES } from '../../../widgets/index.js';
   import { addWidget, ownPhoneLayoutOf } from '../../overlay/layout-ops.js';
+  import { shownSection } from '../../lib/item-section.js';
   import { shownRowsBoth } from '../../overlay/shown-rows.js';
   import { swapView } from '../../lib/slide.js';
   import { partOf } from '../../areas.js';
@@ -156,7 +157,7 @@
   const addTo = (at, type) =>
     editComing(async () => {
       await hooks.settled();
-      const section = live.store.current[file]?.sections?.[at];
+      const section = shownSection(live.store, file, at);
       const measured = await shownRowsBoth(
         bridge?.doc,
         (section?.widgets || []).map((widget) => widget.id),

@@ -21,6 +21,7 @@
   import { openMedia } from '../state/media.svelte.js';
   import { pairedHalves } from '../sources/source-items.js';
   import SourceField from '../sources/SourceField.svelte';
+  import SectionProperty from '../sources/SectionProperty.svelte';
   import { sourceFile, THEME } from '../../../render/content/files.js';
   import { siteRoleColorsOf } from '../../../render/theme/colors.js';
   import { roleColorsShown, roleSwatch } from '../../lib/role-colors.js';
@@ -158,7 +159,9 @@
   const page = $derived(live.current(g.file));
   const sectionRoleColors = $derived(
     roleColorsShown(
-      g.widget ? live.get(g.file, `/sections/${g.widget.section}/roleColorsName`) : undefined,
+      g.widget
+        ? live.get(g.formFile || g.file, g.formFile ? `${g.base.replace(/\/widgets\/[^/]+$/, '')}/roleColorsName` : `/sections/${g.widget.section}/roleColorsName`)
+        : undefined,
       siteRoleColorsOf(theme),
     ),
   );
@@ -174,11 +177,11 @@
     );
   const helpKey = (f) => (f.help && HELP_TEXTS[f.help] ? f.help : '');
   const missingPtr = $derived(
-    g.widget ? `/sections/${g.widget.section}/widgets/${g.id}/config/missing` : '',
+    g.widget ? `${g.base || `/sections/${g.widget.section}/widgets/${g.id}`}/config/missing` : '',
   );
   const setMissing = (v) =>
-    live.store.set(g.file, missingPtr, v === 'hide' ? undefined : v, {
-      key: `config:${g.file}${missingPtr}`,
+    live.store.set(g.formFile || g.file, missingPtr, v === 'hide' ? undefined : v, {
+      key: `config:${g.formFile || g.file}${missingPtr}`,
       source: 'panel',
       structure: true,
     });
@@ -257,6 +260,8 @@
       value={live.get(f.file, f.ptr)}
       onvalue={(value) => setValue(f, value)}
     />
+  {:else if f.type === 'section'}
+    <SectionProperty {live} {f} />
   {:else if f.type === 'source'}
     <SourceField
       store={live.store}

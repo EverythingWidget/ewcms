@@ -16,13 +16,19 @@
     widgetModel,
   } from '../animations/motion.js';
   import Hint from '../controls/Hint.svelte';
+  import { fromHost } from '../../lib/item-section.js';
 
   let { live, bridge, gsap, cfg, file, at, j, el = null, onlibrary } = $props();
 
-  const base = $derived(`/sections/${at}/widgets/${j}`);
+  const host = $derived.by(() => {
+    live.current(file);
+    return fromHost(live.store, file, at);
+  });
+  const base = $derived(host ? `${host.ptr}/widgets/${j}` : `/sections/${at}/widgets/${j}`);
+  const formFile = $derived(host ? host.file : file);
   const ptr = $derived(`${base}/motion`);
   const motion = $derived.by(() => {
-    const m = live.get(file, ptr);
+    const m = live.get(formFile, ptr);
     return m && typeof m === 'object' ? { ...m } : null;
   });
   const m = $derived(widgetModel(cfg, motion));
@@ -36,7 +42,7 @@
 
   const motionSchema = $derived(
     widgetMotionFormSchema(
-      file,
+      formFile,
       ptr,
       motion?.animation ?? '',
       options.map((o) => [o.value, o.label]),

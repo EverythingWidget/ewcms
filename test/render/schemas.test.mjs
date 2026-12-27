@@ -50,7 +50,7 @@ test('schema files: their own name, not a source; checked as a schema', () => {
     checkContent('sources/people.schema.json', { version: 1, title: 'x', properties: [{}] }),
     [
       'property 1: needs a "key"',
-      'property 1: "type" must be one of text, multiline, rich, number, image, images, link, choice, boolean, date',
+      'property 1: "type" must be one of text, multiline, rich, section, number, image, images, link, choice, boolean, date',
       '"title" must be the key of one of its properties',
     ],
   );

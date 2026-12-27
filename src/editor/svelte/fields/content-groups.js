@@ -7,6 +7,7 @@ import { widgetType } from '../../../widgets/index.js';
 import { propertyTypeOf } from '../../../render/layout/bindings.js';
 import { targetFile } from '../../overlay/layout-sync.js';
 import { TEXT_TYPES } from '../../../render/content/property-types.js';
+import { fromHost, itemEdit, shownSections } from '../../lib/item-section.js';
 
 export const isSource = (file) => sourceIdOf(file) !== null;
 
@@ -29,8 +30,7 @@ function fieldLabel(f) {
 const described = (f) => ({ ...f, label: fieldLabel(f) });
 
 function sectionsOf(store, file) {
-  const list = store.current[file]?.sections;
-  return Array.isArray(list) ? list : [];
+  return shownSections(store, file);
 }
 
 export function nameOf(s) {
@@ -126,16 +126,24 @@ function widgetGroup(store, file, at, j) {
   const s = section.widgets[j];
   const t = widgetType(s?.type);
   const sources = sourceIds(store.current);
-  const base = pointer(['sections', section.id, 'widgets', s.id]);
+  const host = fromHost(store, file, at);
+  const formFile = host ? host.file : file;
+  const formParts = host
+    ? [...host.parts, 'widgets', s.id]
+    : ['sections', section.id, 'widgets', s.id];
+  const base = pointer(formParts);
   return {
     id: s.id,
     type: s?.type,
     widget: { at, j, section: section.id },
     file,
+    formFile,
+    formParts,
+    base,
     icon: t?.icon || 'question',
     title: t?.label || `Unknown type "${s?.type}"`,
     name: nameOf(s) || (typeof s?.role === 'string' && s.role.trim()) || '',
-    toggle: { file, ptr: `${base}/config/enabled` },
+    toggle: { file: formFile, ptr: `${base}/config/enabled` },
     config: (t?.config || []).map((c) => ({
       ...c,
       ptr: `${base}/config/${c.key}`,
@@ -149,7 +157,7 @@ function widgetGroup(store, file, at, j) {
             ]
           : c.options,
     })),
-    fields: t ? registryFields(file, ['sections', section.id, 'widgets', s.id], s, t) : [],
+    fields: t ? registryFields(formFile, formParts, s, t) : [],
   };
 }
 
@@ -164,7 +172,10 @@ function fieldsOf(bridge, file) {
   return bridge
     .editFields()
     .map(({ edit, file, ptr, type }) => ({ edit, file, ptr, type }))
-    .filter((f) => f.file === file && !f.ptr.endsWith('/enabled'));
+    .filter(
+      (f) =>
+        (f.file === file || (itemEdit().editFrom && isSource(f.file))) && !f.ptr.endsWith('/enabled'),
+    );
 }
 
 export function contentGroups(store, bridge, target) {
@@ -185,7 +196,11 @@ export function contentGroups(store, bridge, target) {
   for (const f of fieldsOf(bridge, file)) {
     const parts = parse(f.ptr);
     const g =
-      parts[0] === 'sections' && parts[2] === 'widgets' ? place[`${parts[1]}/${parts[3]}`] : null;
+      parts[0] === 'sections' && parts[2] === 'widgets'
+        ? place[`${parts[1]}/${parts[3]}`]
+        : parts[0] === 'items' && parts[3] === 'widgets'
+          ? [...place.values()].find((x) => x.id === parts[4])
+          : null;
     if (g && !allFields(g).some((x) => x.edit === f.edit)) g.fields.push(described(f));
   }
   return [...groups.values()];

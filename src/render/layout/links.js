@@ -27,8 +27,8 @@ export function linkOf(widget, phone = false, widgets) {
   return phoneLinkOf(widget, widgets && phoneStack(widgets));
 }
 
-export function settledAreas(widgets, phone = false, stacked = true) {
-  if (!phone) return settledDesktop(widgets);
+export function settledAreas(widgets, phone = false, stacked = true, flow) {
+  if (!phone) return settledDesktop(widgets, flow);
   const list = (Array.isArray(widgets) ? widgets : []).filter((widget) => widget?.id);
   const stack = stacked ? phoneStack(list) : undefined;
   return settleAreas(

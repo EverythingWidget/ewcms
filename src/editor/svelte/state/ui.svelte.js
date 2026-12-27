@@ -18,6 +18,7 @@ export const ui = $state({
   focusParam: null,
   specimenFrom: '',
   path: '/',
+  editFrom: '',
   originStack: [],
   target: { kind: 'page', path: '/', title: 'Home' },
   previewVersion: 0,

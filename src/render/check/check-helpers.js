@@ -12,9 +12,17 @@ export const whole = (v, min) => Number.isInteger(v) && v >= min;
 const MAX_ROWS = 999;
 const MAX_RATIO = 20;
 
-function checkArea(p, key, cols = COLS, rows = true, defaults = false, optionalRows = false) {
+function checkArea(
+  p,
+  key,
+  cols = COLS,
+  rows = true,
+  defaults = false,
+  optionalRows = false,
+  stacked = false,
+) {
   const out = [];
-  const follows = isObject(p.link) && p.row === undefined;
+  const follows = (isObject(p.link) && p.row === undefined) || (stacked && p.row === undefined);
   for (const k of ['col', 'span', 'row'])
     if (!(defaults && p[k] === undefined) && !(follows && k === 'row') && !whole(p[k], 1))
       out.push(`"${key}.${k}" must be a whole number from 1`);
@@ -33,7 +41,7 @@ function checkArea(p, key, cols = COLS, rows = true, defaults = false, optionalR
   return out;
 }
 
-function checkWidgetLayout(widget) {
+function checkWidgetLayout(widget, stacked = false) {
   const out = [];
   for (const k of ['pos', 'phone', 'link', 'mobile'])
     if (widget[k] !== undefined)
@@ -48,19 +56,19 @@ function checkWidgetLayout(widget) {
     return [...out, '"layout" must be an object { base, phone? }'];
   const rows = storesRows(widget);
   const optionalRows = !rows && isVerticalDivider(widget);
-  const part = (o, key, cols, whole) => {
+  const part = (o, key, cols, whole, stack) => {
     if (!isObject(o)) return [`"${key}" must be an object { col, span, row, rows?, link? }`];
     const res = [];
     const extra = Object.keys(o).filter((k) => !AREA_KEYS.includes(k) && k !== 'link');
     if (extra.length) res.push(`"${key}.${extra[0]}" must be left out (area and link only)`);
     const need = rows && (whole || o.rows !== undefined);
     if (whole || AREA_KEYS.some((k) => o[k] !== undefined))
-      res.push(...checkArea(o, key, cols, need, whole, optionalRows));
+      res.push(...checkArea(o, key, cols, need, whole, optionalRows, stack));
     return res;
   };
-  out.push(...part(l.base, 'layout.base', COLS, true));
+  out.push(...part(l.base, 'layout.base', COLS, true, stacked));
   if (l.phone !== undefined && l.phone !== null)
-    out.push(...part(l.phone, 'layout.phone', MCOLS, false));
+    out.push(...part(l.phone, 'layout.phone', MCOLS, false, false));
   return out;
 }
 
@@ -94,8 +102,8 @@ export const unfinishedProblems = (w) =>
 
 export const checkOnly = (at, list) => checkProblems.push(...list.map((p) => `${at}: ${p}`));
 
-export function gridProblems(w) {
-  const out = [...checkWidgetLayout(w)];
+export function gridProblems(w, stacked = false) {
+  const out = [...checkWidgetLayout(w, stacked)];
   if (w.size !== undefined && !SIZES.includes(w.size))
     out.push(`"size" must be ${SIZES.join(', ')}`);
   if ((w.size === 'aspect' || w.aspect !== undefined) && !isRatio(w.aspect))

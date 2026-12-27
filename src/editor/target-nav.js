@@ -21,7 +21,10 @@ import { oneAtATime } from './lib/one-at-a-time.js';
 import { pageMenu } from './lib/page-entries.js';
 import { pageShowing } from './lib/pages.js';
 import { pathOfId } from '../render/content/routes.js';
-import { pageFileOf, isPattern, slugOfPage, templateFile } from '../render/content/files.js';
+import { pageFileOf, isPattern, slugOfPage, sourceFile, templateFile } from '../render/content/files.js';
+import { blankItemSection, itemPageOf, setItemEdit } from './lib/item-section.js';
+import { isObject } from '../render/is.js';
+import { closeDialog } from './svelte/dialogs/dialogs.svelte.js';
 import { fits } from '../render/content/redirects.js';
 import { setPartOpen } from './overlay/layout-sync.js';
 import { syncedOfPath } from '../render/synced-preview.js';
@@ -68,6 +71,42 @@ export function createTargetNav({
     setMode('edit');
     pickTarget(entry);
     ui.originStack = stack;
+  };
+
+  ui.openItemSection = (source, itemId, property) => {
+    const route = itemPageOf(live.routes, source, itemId);
+    if (!route) return void toast('That item page no longer exists.', { kind: 'error' });
+    const file = sourceFile(source);
+    const list = store.current[file]?.items;
+    const index = Array.isArray(list) ? list.findIndex((it) => it?.id === itemId) : -1;
+    if (index < 0) return void toast('That item no longer exists.', { kind: 'error' });
+    if (!isObject(list[index]?.[property])) {
+      const taken = new Set(
+        (store.current[pageFileOf(route.pid)]?.sections || []).map((s) => s?.id).filter(Boolean),
+      );
+      store.set(file, `/items/${index}/${property}`, blankItemSection(taken), {
+        source: 'panel',
+        structure: true,
+      });
+    }
+    closeDialog('sources');
+    const entry = ui.pages.find((p) => p.kind === 'page' && p.template === route.pid);
+    if (!entry) return void toast('That item page no longer exists.', { kind: 'error' });
+    closeWidgetPopup();
+    if (ui.panel !== EDIT_PANEL) setPanel(EDIT_PANEL);
+    setMode('edit');
+    ui.editFrom = property;
+    setItemEdit({ path: route.path, editFrom: property });
+    pickTarget(entry, route.path);
+    ui.editFrom = property;
+    setItemEdit({ path: route.path, editFrom: property });
+    bridge.reload();
+  };
+
+  ui.doneFrom = () => {
+    ui.editFrom = '';
+    setItemEdit({ editFrom: '' });
+    bridge.reload();
   };
 
   ui.openSynced = (id) => {
@@ -194,6 +233,7 @@ export function createTargetNav({
     landing?.done(false);
     if (!item) return;
     ui.originStack = [];
+    if (!ui.editFrom) setItemEdit({ editFrom: '' });
     if (item.kind !== 'page') {
       ui.target = item;
       applyPart();

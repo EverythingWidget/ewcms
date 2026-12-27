@@ -10,6 +10,7 @@
   import { widgetType } from '../../../widgets/index.js';
   import { nameOf } from '../fields/content-groups.js';
   import { ui } from '../state/ui.svelte.js';
+  import { shownSection } from '../../lib/item-section.js';
   import Button from '../controls/Button.svelte';
   import Field from '../fields/Field.svelte';
   import InfoHelp from '../controls/InfoHelp.svelte';
@@ -33,7 +34,8 @@
   const link = $derived(linkOf(widget, ui.viewport === 'phone'));
   const leader = $derived.by(() => {
     if (!link) return '';
-    const widget = (live.get(file, `/sections/${at}`)?.widgets || []).find(
+    live.current(file);
+    const widget = (shownSection(live.store, file, at)?.widgets || []).find(
       (w) => w?.id === link.to,
     );
     const label = [widgetType(widget?.type)?.label, widget?.role].filter(Boolean).join(' · ');

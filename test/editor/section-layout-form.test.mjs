@@ -77,14 +77,14 @@ test('section schema Layout tab lists Name, Height, Width and Rows and passes va
   const layout = sectionSchema.tabs.find((t) => t.id === 'layout');
   assert.deepEqual(
     layout.fields.map((f) => f.label),
-    ['Name', 'Height', 'Width', 'Rows'],
+    ['Name', 'Height', 'Width', 'Widget order', 'Rows'],
   );
 });
 
 test('Layout tab renders Height and Width with drawn SVG icons', () => {
   const { dialog, done } = openPopup();
   try {
-    assert.deepEqual(fieldLabels(dialog), ['Name', 'Height', 'Width']);
+    assert.deepEqual(fieldLabels(dialog), ['Name', 'Height', 'Width', 'Widget order']);
     const heightGroup = dialog.querySelector('[role="radiogroup"][aria-labelledby="sec-a-height"]');
     const widthGroup = dialog.querySelector('[role="radiogroup"][aria-labelledby="sec-a-width"]');
     assert.ok(heightGroup);

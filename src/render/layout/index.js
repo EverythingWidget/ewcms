@@ -5,14 +5,14 @@ import { motionAttrs } from './motion.js';
 import { keysOf, missingOf, resolveWidget } from './bindings.js';
 import { hideMissing, missingState } from './missing.js';
 import { isSegments } from './segments.js';
-import { widgetItems } from './source.js';
+import { fromSectionOf, widgetItems } from './source.js';
 import { COLS, baseOf, isVerticalDivider, phoneAreaOf, placeOf, setBase, showOnOf } from './grid.js';
 import { spaceBelowOf } from './space.js';
 import { linkOf, settledAreas } from './links.js';
 import { placeClass, placeVars } from './place.js';
 import { withRootAttrs } from './root-attrs.js';
 import { backgroundClass, backgroundVars, renderBackground } from './background.js';
-import { contentPath, FOOTER } from '../content/files.js';
+import { contentPath, FOOTER, isFromRef } from '../content/files.js';
 import {
   dividerClass,
   dividersOf,
@@ -113,7 +113,10 @@ export function newSection(taken, widgets = []) {
 
 export function rowsOf(section) {
   const widgets = Array.isArray(section?.widgets) ? section.widgets : [];
-  return Math.max(1, ...[...settledAreas(widgets).values()].map((p) => p.row + p.rows - 1));
+  return Math.max(
+    1,
+    ...[...settledAreas(widgets, false, true, section?.flow).values()].map((p) => p.row + p.rows - 1),
+  );
 }
 
 export function phoneRowsOf(section) {
@@ -189,8 +192,8 @@ export function widgetClass(widget) {
   );
 }
 
-export function widgetVars(widget, widgets, stacked = true) {
-  const p = settledAreas(widgets).get(widget?.id) ?? placeOf(baseOf(widget));
+export function widgetVars(widget, widgets, stacked = true, flow) {
+  const p = settledAreas(widgets, false, true, flow).get(widget?.id) ?? placeOf(baseOf(widget));
   const m =
     settledAreas(widgets, true, stacked).get(widget?.id) ??
     phoneAreaOf(widget, stacked ? widgets : undefined);
@@ -235,7 +238,11 @@ function renderWidgetHere(ctx, route, file, section, at, j, widget, siblings, le
     warnOnce(`${where}: unknown widget type "${widget?.type}": skipped`, 'layout');
     return '';
   }
-  const parts = (path) => ['sections', section?.id, 'widgets', widget?.id, ...[path].flat()];
+  const parts = (path) =>
+    section?.editParts
+      ? [...section.editParts, 'widgets', widget?.id, ...[path].flat()]
+      : ['sections', section?.id, 'widgets', widget?.id, ...[path].flat()];
+  const host = section?.editFile || file;
   const shown = widgetItems(ctx, route, widget, t);
   const { item } = shown;
   if (t.item && !item) {
@@ -248,19 +255,19 @@ function renderWidgetHere(ctx, route, file, section, at, j, widget, siblings, le
   if (gone.skip) return '';
   const noValue = gone.attr;
   const bound = (value, path) => {
-    const attr = ` data-bound="${esc(editRef(file, parts(path)))}"`;
+    const attr = ` data-bound="${esc(editRef(host, parts(path)))}"`;
     const miss = missingOf({ v: value }, { settings: [{ key: 'v' }] }, scope).missing.length;
     return miss ? `${attr} data-bound-missing` : attr;
   };
   const api = {
     id: widget.id,
-    file,
+    file: host,
     top: at === 0 && file !== FOOTER,
     ...shown,
     scopeItems: items,
     ed: (path, type, opts) => {
       const value = [path].flat().reduce((v, k) => v?.[k], widget);
-      if (!isSegments(value)) return ed(file, parts(path), type, opts);
+      if (!isSegments(value)) return ed(host, parts(path), type, opts);
       return editable ? bound(value, path) : '';
     },
   };
@@ -271,7 +278,7 @@ function renderWidgetHere(ctx, route, file, section, at, j, widget, siblings, le
   const hidden = widget.config?.enabled === false ? ' hidden' : '';
   return withRootAttrs(t.render(data, ctx, api), {
     cls: widgetClass(widget),
-    style: widgetVars(widget, siblings),
+    style: widgetVars(widget, siblings, true, section?.flow),
     attrs: `${marker}${lead}${linkAttrs(widget, siblings)}${motionAttrs(widget)}${noValue}${hidden}`,
   });
 }
@@ -289,10 +296,18 @@ function followedWidgets(list) {
 }
 
 export function renderSection(ctx, route, file, section, at, divider = null) {
+  section = fromSectionOf(section, route, ctx);
   if (section?.enabled === false && !editable) return '';
   if (section?.missing) return '';
   const list = Array.isArray(section?.widgets) ? section.widgets : [];
-  const locked = editable && typeof section?.synced === 'string';
+  const editingFrom = isFromRef(section) && route?.editFrom === section.from?.property;
+  const locked =
+    editable &&
+    (typeof section?.synced === 'string' ||
+      (isFromRef(section) && !editingFrom) ||
+      (!!route?.editFrom && !editingFrom));
+  const fromMark =
+    editable && isFromRef(section) ? ` data-from="${esc(section.from?.property || '')}"` : '';
   const was = editable;
   if (locked) setEditable(false);
   let widgets;
@@ -305,7 +320,7 @@ export function renderSection(ctx, route, file, section, at, divider = null) {
     if (locked) setEditable(was);
   }
   const marker = editable
-    ? ` data-sec="${esc(section?.id ?? '')}"${locked ? ` data-synced="${esc(section.synced)}"` : ''}`
+    ? ` data-sec="${esc(section?.id ?? '')}"${locked && section.synced ? ` data-synced="${esc(section.synced)}"` : ''}${fromMark}`
     : '';
   const anchor = sectionAnchor(section);
   const hidden = section?.enabled === false ? ' hidden' : '';

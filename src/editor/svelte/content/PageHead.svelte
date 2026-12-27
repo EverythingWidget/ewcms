@@ -57,18 +57,23 @@
   );
   const isPart = $derived(t?.kind === 'part');
   const isPage = $derived(t?.kind === 'page');
+  const editingFrom = $derived(!!ui.editFrom && isPage);
   const backLabel = $derived(
-    isItemTemplate
-      ? backLabelOf(ui.originStack, nameOf)
-      : isSynced
-        ? 'Done'
-        : isPart
-          ? 'Back to areas'
-          : 'Back to pages',
+    editingFrom
+      ? 'Done'
+      : isItemTemplate
+        ? backLabelOf(ui.originStack, nameOf)
+        : isSynced
+          ? 'Done'
+          : isPart
+            ? 'Back to areas'
+            : 'Back to pages',
   );
-  const back = () =>
-    ((origins.length || (isSynced && ui.originStack.length)) && actions.returnToOrigin?.()) ||
+  const back = () => {
+    if (editingFrom) return ui.doneFrom?.();
+    if ((origins.length || (isSynced && ui.originStack.length)) && actions.returnToOrigin?.()) return;
     list();
+  };
 
   function list() {
     if (isItemTemplate) return actions.setPanel(TEMPLATES_PANEL);
@@ -103,7 +108,7 @@
 </script>
 
 <div class="page-head">
-  <BackHead {backLabel} backTitle={backLabel} {title} {uses} onback={isPage ? undefined : back}>
+  <BackHead {backLabel} backTitle={backLabel} {title} {uses} onback={isPage && !editingFrom ? undefined : back}>
     {#if origins.length}
       <nav class="page-head__path" aria-label="Where you came from">
         {#each origins as c, i (c.at)}

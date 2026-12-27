@@ -86,6 +86,31 @@
           ]
         },
         {
+          "pointer": "/flow",
+          "label": "Widget order",
+          "type": "seg",
+          "write": "section",
+          "unset": "free",
+          "options": [
+            [
+              "free",
+              "Free",
+              {
+                "icon": "table-cells",
+                "text": true
+              }
+            ],
+            [
+              "stacked",
+              "Stacked",
+              {
+                "icon": "bars",
+                "text": true
+              }
+            ]
+          ]
+        },
+        {
           "pointer": "/rows/min",
           "label": "Rows",
           "type": "number",

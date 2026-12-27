@@ -6,7 +6,7 @@ import { analyze } from './helpers/unused-exports.mjs';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const fixture = fileURLToPath(new URL('./fixtures/unused-exports', import.meta.url));
 
-test('src named exports are imported elsewhere or are public entrypoints', () => {
+test('src named exports are imported elsewhere or are public entrypoints', { timeout: 20000 }, () => {
   const { unused, parseErrors } = analyze(root);
   assert.deepEqual(parseErrors, []);
   assert.deepEqual(

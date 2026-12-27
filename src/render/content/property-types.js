@@ -36,6 +36,13 @@ export const PROPERTY_TYPES = Object.freeze({
     fits: ['rich', 'multiline', 'text'],
     blank: [],
   },
+  section: {
+    source: true,
+    value: 'section',
+    control: 'section',
+    label: 'Section',
+    blank: null,
+  },
   number: {
     source: true,
     setting: true,
@@ -138,7 +145,9 @@ export const controlOf = (type) => PROPERTY_TYPES[type]?.control ?? 'text';
 
 export const blankOf = (type) => {
   const b = PROPERTY_TYPES[type]?.blank;
-  return Array.isArray(b) ? [] : (b ?? '');
+  if (Array.isArray(b)) return [];
+  if (b && typeof b === 'object') return structuredClone(b);
+  return b ?? '';
 };
 
 export function parseInput(control, raw) {

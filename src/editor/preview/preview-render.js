@@ -1,4 +1,5 @@
 import { previewSections } from '../../render/preview-sections.js';
+import { itemEdit } from '../lib/item-section.js';
 import { splitEdit } from '../../render/helpers.js';
 import { previewContent } from '../lib/preview-content.js';
 import { get } from '../lib/pointer.js';
@@ -11,6 +12,7 @@ export const previewHtml = (store, media, { path, file, ids }) =>
     file,
     data: store.current[file],
     ids,
+    editFrom: itemEdit().editFrom || '',
   });
 
 function busyIn(doc, ids, busy = {}) {
