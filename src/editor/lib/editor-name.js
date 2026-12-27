@@ -7,6 +7,7 @@ import {
   SITE,
   STRINGS,
   THEME,
+  CUSTOM_CSS,
   pageIdOf,
   schemaFile,
   schemaIdOf,
@@ -29,6 +30,7 @@ const filesNow = (files) => files || live?.files || {};
 const ROOT_NAMES = {
   [SITE]: 'Site settings',
   [THEME]: 'Theme',
+  [CUSTOM_CSS]: 'Custom CSS',
   [HEADER]: 'Header',
   [LANG_HEADER]: 'Header',
   [LANG_SITE]: 'Site settings',

@@ -12,6 +12,7 @@ import { checkSources } from '../render/content/schemas.js';
 import { sourceSectionProblems } from '../render/check/validate.js';
 import { FOLDERS, ROOT_FILES, setContentDir } from '../render/content/files.js';
 import { THEME_LAYERS, contentDirOf, loadSiteConfig } from './site-config.mjs';
+import { customCssPath, readCustomCss } from '../node/custom-css.mjs';
 import { kitPhotosMiddleware } from '../editor/sandbox/kit/photos.js';
 import { fontsOf } from '../render/layout/type.js';
 import {
@@ -144,6 +145,22 @@ export function wantsPage(pathname, accept = '') {
 }
 
 const OPTIONAL_LAYER_STUB = "// none in the site's theme\n";
+const CUSTOM_CSS_ID = 'virtual:site-custom-css';
+const CUSTOM_CSS_RESOLVED = `\0${CUSTOM_CSS_ID}`;
+
+function appendCustomCss(root, outDir) {
+  const css = readCustomCss(root);
+  if (!css.trim()) return;
+  const assets = path.join(outDir, 'assets');
+  if (!fs.existsSync(assets)) return;
+  const text = css.endsWith('\n') ? css : `${css}\n`;
+  for (const name of fs.readdirSync(assets)) {
+    if (!name.endsWith('.css')) continue;
+    const file = path.join(assets, name);
+    const cur = fs.readFileSync(file, 'utf8');
+    fs.writeFileSync(file, `${cur}${cur.endsWith('\n') || !cur ? '' : '\n'}${text}`);
+  }
+}
 
 function writeThemeLayers(site) {
   const dir = path.join(site.generatedDir, 'theme-layers');
@@ -218,11 +235,17 @@ export default function staticSite() {
       order: 'pre',
       handler(id) {
         if ([EDITOR_CONFIG, SITE_WIDGETS, SITE_WIDGET_CLIENTS].includes(id)) return `\0${id}`;
+        if (id === CUSTOM_CSS_ID) return CUSTOM_CSS_RESOLVED;
         if (isVirtualShell(id, config.root)) return siteShellId(config.root);
       },
     },
     load(id) {
       if (isVirtualShell(id, config.root)) return readShell(shellFile(config.root));
+      if (id === CUSTOM_CSS_RESOLVED) {
+        const file = customCssPath(config.root);
+        if (fs.existsSync(file)) this.addWatchFile(file);
+        return `export default ${JSON.stringify(readCustomCss(config.root))};\n`;
+      }
       if (id === `\0${EDITOR_CONFIG}`) return editorConfigModule(loadSiteConfig(config.root));
       if (id === `\0${SITE_WIDGETS}`) return widgetsModule(config.root);
       if (id === `\0${SITE_WIDGET_CLIENTS}`) return widgetClientsModule(config.root);
@@ -307,14 +330,18 @@ export default function staticSite() {
         }
       };
       server.watcher.on('all', followLang);
-      if (site.themeDir) {
-        server.watcher.add(site.themeDir);
-        const relayer = (file) => {
-          if (path.dirname(path.resolve(file)) === path.resolve(site.themeDir))
-            writeThemeLayers(site);
-        };
-        server.watcher.on('add', relayer).on('unlink', relayer);
-      }
+      const themePath = path.resolve(root, site.config.themeDir);
+      server.watcher.add(themePath);
+      const relayer = (file) => {
+        if (path.dirname(path.resolve(file)) === themePath) writeThemeLayers(loadSiteConfig(root));
+      };
+      server.watcher.on('add', relayer).on('unlink', relayer);
+      const customChanged = (file) => {
+        if (path.resolve(file) !== customCssPath(root)) return;
+        const mod = server.moduleGraph.getModuleById(CUSTOM_CSS_RESOLVED);
+        if (mod) server.moduleGraph.invalidateModule(mod);
+      };
+      server.watcher.on('add', customChanged).on('change', customChanged).on('unlink', customChanged);
 
       server.middlewares.use(
         '/__editor',
@@ -437,7 +464,9 @@ export default function staticSite() {
       if (file.endsWith('.tmp')) return []; // writeFileAtomic's temporary file
       const rel = path.relative(config.root, file).split(path.sep).join('/');
       const site = loadSiteConfig(config.root);
+      const customCss = path.resolve(file) === customCssPath(config.root);
       const content =
+        customCss ||
         [...languageDirs(config.root), site.templatesDir, site.generatedDir].some((d) =>
           rel.startsWith(`${posixRel(config.root, d)}/`),
         ) ||
@@ -455,7 +484,11 @@ export default function staticSite() {
       server.ws.send({
         type: 'custom',
         event: 'site:changed',
-        data: { files: [template ? `ewcms/${engineRel}` : rel], content, external },
+        data: {
+          files: [template ? `ewcms/${engineRel}` : customCss ? 'theme/custom.css' : rel],
+          content,
+          external,
+        },
       });
       // returning [] for content: otherwise Vite full-reloads every page that imports it; src/render keeps Vite's own HMR
       if (content) return [];
@@ -467,6 +500,7 @@ export default function staticSite() {
       const outDir = path.resolve(root, config.build.outDir);
       const shellFile = path.join(outDir, 'index.html');
       if (!fs.existsSync(shellFile)) return;
+      appendCustomCss(root, outDir);
       const shell = fs.readFileSync(shellFile, 'utf8');
       const {
         buildRedirects,

@@ -8,6 +8,7 @@ import {
   ROUTES,
   SITE,
   THEME,
+  CUSTOM_CSS,
   contentFromFiles,
   pidOfFile,
   schemaIdOf,
@@ -31,7 +32,7 @@ const HEADER_LIVE_KEYS = [
   'overlay',
 ];
 
-export const IN_PLACE = [FOOTER, ANIMATIONS, THEME];
+export const IN_PLACE = [FOOTER, ANIMATIONS, THEME, CUSTOM_CSS];
 
 export const routesFile = (file) =>
   file === ROUTES ||

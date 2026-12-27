@@ -37,6 +37,15 @@ export const AREAS = [
     opens: { at: 'theme/layout' },
   },
   {
+    id: 'custom-css',
+    label: 'Custom CSS',
+    icon: 'code',
+    subtitle: () => 'Rules loaded last',
+    group: 'theme',
+    status: 'ready',
+    opens: { popup: true },
+  },
+  {
     id: 'animations',
     label: 'Animations',
     icon: 'play',
@@ -200,7 +209,15 @@ export const AREAS = [
 ];
 
 export const opensIn = (a) =>
-  a?.opens?.panel ? 'panel' : a?.opens?.dialog ? 'dialog' : a?.opens?.at ? 'place' : null;
+  a?.opens?.panel
+    ? 'panel'
+    : a?.opens?.dialog
+      ? 'dialog'
+      : a?.opens?.popup
+        ? 'popup'
+        : a?.opens?.at
+          ? 'place'
+          : null;
 
 export const menuOf = (group) => AREAS.filter((a) => a.group === group && a.menu !== false);
 

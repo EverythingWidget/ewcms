@@ -287,7 +287,7 @@ export function themeWarning(site) {
       ? fs.readFileSync(path.join(site.themeDir, f), 'utf8')
       : '';
   const own = new Set([
-    ...tokensSet(read('tokens.scss') + read('overrides.scss')),
+    ...tokensSet(read('tokens.scss') + read('custom.css')),
     ...siteTypeTokens(site),
   ]);
   const defaultSite = fs.readFileSync(path.join(DEFAULT_SITE_THEME, 'tokens.scss'), 'utf8');

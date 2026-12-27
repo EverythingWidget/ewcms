@@ -38,6 +38,7 @@ test('loadSiteConfig: the site theme folder, its style files and meta.json', () 
   const site = loadSiteConfig(root);
   assert.equal(site.themeDir, path.join(root, 'theme'));
   assert.deepEqual(site.themeLayers, ['tokens.scss']);
+  assert.ok(!site.themeLayers.includes('overrides.scss'));
   assert.deepEqual(site.themeMeta, meta);
   const other = tempDir('theme-');
   fs.writeFileSync(

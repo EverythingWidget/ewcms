@@ -7,6 +7,7 @@ import { uploadLocal } from './local-upload.mjs';
 import { imageUses } from '../lib/image-uses.js';
 import { contentFilePath, writeFileAtomic } from '../../node/content.mjs';
 import { checkContent } from '../../render/check/validate.js';
+import { isCustomCss } from '../../node/custom-css.mjs';
 import {
   createLocalDataLayer,
   diskRel,
@@ -160,7 +161,10 @@ export function draftOp(root, drafts, files, session, lang) {
     return { status: 400, body: { error: 'No files' } };
   const known = editableFiles(root, lang);
   const kept = Object.fromEntries(
-    Object.entries(files).filter(([f, data]) => known.has(f) && checkContent(f, data).length === 0),
+    Object.entries(files).filter(
+      ([f, data]) =>
+        known.has(f) && (isCustomCss(f) ? typeof data === 'string' : checkContent(f, data).length === 0),
+    ),
   );
   delete drafts[session];
   if (Object.keys(kept).length) drafts[session] = kept;

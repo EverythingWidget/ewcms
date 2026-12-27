@@ -16,7 +16,7 @@ export const DEFAULTS = Object.freeze({
   repo: Object.freeze({ owner: '', name: '' }),
 });
 
-export const THEME_LAYERS = Object.freeze(['fonts.scss', 'tokens.scss', 'overrides.scss']);
+export const THEME_LAYERS = Object.freeze(['fonts.scss', 'tokens.scss']);
 export const THEME_META = 'meta.json';
 
 export const DEFAULT_SITE_THEME = enginePath('default-site', 'theme');

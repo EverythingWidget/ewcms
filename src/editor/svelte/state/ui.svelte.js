@@ -29,6 +29,7 @@ export const ui = $state({
   widget: null,
   popup: false,
   customCode: null,
+  customCss: false,
   popupShut: false,
   hot: null,
   multi: [],
@@ -162,6 +163,17 @@ export function openCustomCode(slot) {
 
 export function closeCustomCode() {
   ui.customCode = null;
+}
+
+export function openCustomCss() {
+  closeSectionPopup();
+  closePopup();
+  closeCustomCode();
+  ui.customCss = true;
+}
+
+export function closeCustomCss() {
+  ui.customCss = false;
 }
 
 export function deselectSections() {
