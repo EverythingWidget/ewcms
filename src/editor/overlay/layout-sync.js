@@ -16,7 +16,7 @@ import {
   lastShownSection,
 } from '../../render/layout/divider.js';
 import { FOOTER, isFromRef, isSyncedRef, syncedFile, templateFile } from '../../render/content/files.js';
-import { itemSectionOf } from '../lib/item-section.js';
+import { shownSection } from '../lib/item-section.js';
 import { get, set } from '../lib/pointer.js';
 import { applyConfig, configStep, settingOf } from '../preview/widget-fields.js';
 
@@ -82,10 +82,7 @@ const resolveSection = (store, s, at, page) => {
   const own = isSyncedRef(s) && store.current[syncedFile(s.synced)]?.sections?.[0];
   if (own) return { ...own, enabled: s.enabled };
   if (!isFromRef(s)) return s;
-  const host = itemSectionOf(store, page, at);
-  return host?.section
-    ? { ...host.section, id: s.id, from: s.from, enabled: s.enabled }
-    : { id: s.id, from: s.from, widgets: [], enabled: s.enabled };
+  return shownSection(store, page, at);
 };
 
 export function markRendered(doc, store, view = pageView(doc)) {

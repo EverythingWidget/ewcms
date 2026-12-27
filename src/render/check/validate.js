@@ -338,7 +338,6 @@ function languageIdClashes(files, skip = new Set()) {
   const out = [];
   const first = new Map();
   for (const [file, data] of Object.entries(files || {})) {
-    if (file.startsWith('sources/')) continue;
     for (const id of storedIds(data)) {
       const was = first.get(id);
       if (was === undefined) first.set(id, file);

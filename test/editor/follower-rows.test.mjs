@@ -46,10 +46,10 @@ test('dragging a leader writes no rows for its followers, and leaves the phone a
   const store = load(chain());
   const phoneBefore = Object.fromEntries(widgets(store).map((w) => [w.id, structuredClone(w.layout.phone)]));
   const before = FOLLOWERS.map((id) => rowOf(store, id));
-  const flow = Object.fromEntries(
+  const places = Object.fromEntries(
     [...settledAreas(widgets(store)).entries()].map(([id, a]) => [id, { ...a }]),
   );
-  placeWidget(store, F, 0, 0, { col: 1, span: 120, row: 4 }, undefined, { flow });
+  placeWidget(store, F, 0, 0, { col: 1, span: 120, row: 4 }, undefined, { places });
   assert.equal(byId(store, 'wdg-aaaa').layout.base.row, 4, 'the leader moved');
   for (const id of FOLLOWERS) {
     assert.equal('row' in byId(store, id).layout.base, false, `${id} has no desktop row`);

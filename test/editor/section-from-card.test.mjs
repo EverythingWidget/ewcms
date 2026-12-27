@@ -5,6 +5,7 @@ import { createStore } from '../../src/editor/store.js';
 import { readContentDir } from '../../src/cli/content.mjs';
 import { SITE_A } from '../fixtures/index.mjs';
 import { setItemEdit } from '../../src/editor/lib/item-section.js';
+
 import { removeWidgets } from '../../src/editor/overlay/layout-ops.js';
 
 const FILE = 'pages/pag-gk6t.json';
@@ -28,7 +29,7 @@ before(async () => {
 
 after(() => {
   ui.editFrom = '';
-  setItemEdit({ path: '/', editFrom: '' });
+  setItemEdit({ path: '/' });
   cleanup();
 });
 
@@ -54,7 +55,7 @@ function mountList() {
   });
   ui.path = '/photography/people/noor-vermeer/';
   ui.editFrom = '';
-  setItemEdit({ path: ui.path, editFrom: '' });
+  setItemEdit({ path: ui.path });
   ui.target = { kind: 'page', template: 'photography/people/[person]', path: ui.path };
   const target = document.createElement('div');
   document.body.append(target);

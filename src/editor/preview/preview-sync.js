@@ -37,7 +37,7 @@ import {
 import { markRendered, patchTexts, previewFile, syncLayout, syncRoots } from '../overlay/layout-sync.js';
 import { previewHtml, renderPreview } from './preview-render.js';
 import { applySiteName } from './shell-sync.js';
-import { applyCustomCss } from './custom-css.js';
+import { applyCustomCss } from '../../client/custom-css.js';
 import { hrefOf } from '../../render/hrefs.js';
 import { watchMod } from '../keys.js';
 import { syncedOfPath } from '../../render/synced-preview.js';
@@ -53,7 +53,7 @@ import {
   siteKey,
 } from '../lib/needs-reload.js';
 import { isTypeSpecimen } from '../../render/layout/type-specimen.js';
-import { setItemEdit } from '../lib/item-section.js';
+import { itemEdit, setItemEdit } from '../lib/item-section.js';
 import { isFromRef } from '../../render/content/files.js';
 
 export function createPreviewSync({
@@ -196,7 +196,8 @@ export function createPreviewSync({
   bridge.on('navigate', (path) => {
     ready.drawn();
     ui.path = path;
-    setItemEdit({ path, editFrom: ui.editFrom });
+    if (ui.editFrom && path !== itemEdit().path) ui.editFrom = '';
+    setItemEdit({ path });
     const shown = live.routeOf(path);
     if (shown?.template && !shown.unbuilt) ui.previewAt[shown.pid] = path;
     backdropShown = null;

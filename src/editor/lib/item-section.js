@@ -3,23 +3,30 @@ import { getRoutes } from '../../render/content/routes.js';
 import { isObject } from '../../render/is.js';
 import { newId } from '../../render/layout/ids.js';
 import { widgetType } from '../../widgets/index.js';
+import { ui } from '../svelte/state/ui.svelte.js';
 
-const here = { path: '/', editFrom: '' };
+let path = '/';
 
-export function setItemEdit({ path, editFrom } = {}) {
-  if (path !== undefined) here.path = path || '/';
-  if (editFrom !== undefined) here.editFrom = editFrom || '';
+export function setItemEdit({ path: next } = {}) {
+  if (next !== undefined) path = next || '/';
 }
 
-export const itemEdit = () => here;
+export const itemEdit = () => ({ path, editFrom: ui.editFrom || '' });
 
-const routeOf = (store, path = here.path) =>
-  getRoutes(contentFromFiles(store.current), { unbuilt: true }).find((r) => r.path === path) || null;
+export function mergeFromSection(ref, own) {
+  const hidden = ref?.enabled === false ? { enabled: false } : {};
+  return isObject(own)
+    ? { ...own, id: ref.id, from: ref.from, ...hidden }
+    : { id: ref.id, from: ref.from, widgets: [], ...hidden };
+}
 
-export function itemSectionOf(store, file, at, path = here.path) {
+const routeOf = (store, at = path) =>
+  getRoutes(contentFromFiles(store.current), { unbuilt: true }).find((r) => r.path === at) || null;
+
+function itemSectionOf(store, file, at, here = path) {
   const ref = store.current[file]?.sections?.[at];
   if (!isFromRef(ref)) return null;
-  const route = routeOf(store, path);
+  const route = routeOf(store, here);
   const source = route?.source;
   const item = route?.album;
   const key = ref.from?.property;
@@ -39,26 +46,23 @@ export function itemSectionOf(store, file, at, path = here.path) {
   };
 }
 
-export function fromHost(store, file, at, path = here.path) {
-  const host = itemSectionOf(store, file, at, path);
-  if (!host || !here.editFrom || host.key !== here.editFrom) return null;
+export function fromHost(store, file, at, here = path) {
+  const host = itemSectionOf(store, file, at, here);
+  if (!host || !ui.editFrom || host.key !== ui.editFrom) return null;
   return host;
 }
 
-export function shownSection(store, file, at, path = here.path) {
+export function shownSection(store, file, at, here = path) {
   const s = store.current[file]?.sections?.[at];
-  const host = itemSectionOf(store, file, at, path);
+  const host = itemSectionOf(store, file, at, here);
   if (!host) return s;
-  const own = host.section;
-  return isObject(own)
-    ? { ...own, id: s.id, from: s.from, ...(s.enabled === false ? { enabled: false } : {}) }
-    : { id: s.id, from: s.from, widgets: [], ...(s.enabled === false ? { enabled: false } : {}) };
+  return mergeFromSection(s, host.section);
 }
 
-export function shownSections(store, file, path = here.path) {
+export function shownSections(store, file, here = path) {
   const list = store.current[file]?.sections;
   if (!Array.isArray(list)) return [];
-  return list.map((_, at) => shownSection(store, file, at, path));
+  return list.map((_, at) => shownSection(store, file, at, here));
 }
 
 export function itemPageOf(routes, source, itemId) {
@@ -80,10 +84,10 @@ export function sectionSummary(section) {
   };
 }
 
-export function fromLabel(store, file, section, path = here.path) {
+export function fromLabel(store, file, section, here = path) {
   const key = section?.from?.property;
   if (!key) return '';
-  const route = routeOf(store, path);
+  const route = routeOf(store, here);
   const source = route?.source;
   if (!source) return key;
   const schema = store.current[`sources/${source}.schema.json`];

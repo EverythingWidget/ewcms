@@ -76,8 +76,8 @@ test("a drag stores where the section's widgets are now (their real rows), one u
   };
   const store = createStore();
   store.load({ [F]: structuredClone(page) });
-  const flow = { 'wdg-aaaa': pos(1, 10), 'wdg-bbbb': pos(12, 4), 'wdg-cccc': pos(18, 2) };
-  placeWidget(store, F, 0, 2, pos(30, 2), undefined, { flow });
+  const places = { 'wdg-aaaa': pos(1, 10), 'wdg-bbbb': pos(12, 4), 'wdg-cccc': pos(18, 2) };
+  placeWidget(store, F, 0, 2, pos(30, 2), undefined, { places });
   const s = store.current[F].sections[0];
   assert.deepEqual(
     s.widgets.map((x) => [x.layout.base.row, x.layout.base.rows]),
@@ -98,7 +98,7 @@ test("a drag stores where the section's widgets are now (their real rows), one u
     1,
     { col: 1, span: 12, row: 1, rows: 3 },
     {
-      flow: {
+      places: {
         'wdg-aaaa': { col: 1, span: 12, row: 1, rows: 9 },
         'wdg-cccc': { col: 1, span: 12, row: 7, rows: 3 },
       },

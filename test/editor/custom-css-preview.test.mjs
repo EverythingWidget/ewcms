@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseHTML } from 'linkedom';
-import { applyCustomCss, CUSTOM_CSS_STYLE_ID } from '../../src/editor/preview/custom-css.js';
+import { applyCustomCss, CUSTOM_CSS_STYLE_ID } from '../../src/client/custom-css.js';
 import { createStore } from '../../src/editor/store.js';
 import { CUSTOM_CSS } from '../../src/render/content/files.js';
 

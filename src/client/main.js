@@ -1,5 +1,6 @@
 import './styles/main.scss';
 import customCss from 'virtual:site-custom-css';
+import { applyCustomCss } from './custom-css.js';
 import { gsap, ScrollTrigger } from './lib/env.js';
 import {
   mount as mountAnimations,
@@ -29,15 +30,7 @@ import siteWidgets from 'virtual:site-widgets/client';
 // the early dev stylesheet gives way to Vite's, which is in now and receives HMR
 if (import.meta.env.DEV) document.getElementById('ew-dev-css')?.remove();
 
-if (import.meta.env.DEV) {
-  let el = document.getElementById('ew-custom-css');
-  if (!el) {
-    el = document.createElement('style');
-    el.id = 'ew-custom-css';
-  }
-  el.textContent = typeof customCss === 'string' ? customCss : '';
-  document.head.append(el);
-}
+if (import.meta.env.DEV) applyCustomCss(document, customCss);
 
 const widgetModule =
   ({ type, init }) =>

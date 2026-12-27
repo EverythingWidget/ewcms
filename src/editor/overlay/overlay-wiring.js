@@ -57,17 +57,17 @@ export function createOverlayWiring({ store, ui = uiState, bridge }) {
       closePopup();
       selectWidgets(ids);
     },
-    ongroupmove(ids, dc, dr, { phone = false, flow = {}, rows = 0 } = {}) {
-      if (HEADER_ITEM_IDS.includes(ids[0])) return nudgeMenu(ids[0], dc, dr, flow[ids[0]]);
+    ongroupmove(ids, dc, dr, { phone = false, places = {}, rows = 0 } = {}) {
+      if (HEADER_ITEM_IDS.includes(ids[0])) return nudgeMenu(ids[0], dc, dr, places[ids[0]]);
       const found = widgetAt(ids[0]);
-      if (found) moveWidgets(store, found.file, found.at, ids, dc, dr, { phone, flow, rows });
+      if (found) moveWidgets(store, found.file, found.at, ids, dc, dr, { phone, places, rows });
     },
-    onplace(id, pos, { phone = false, flow = {}, rows = 0, size } = {}) {
+    onplace(id, pos, { phone = false, places = {}, rows = 0, size } = {}) {
       if (HEADER_ITEM_IDS.includes(id)) return void (!phone && placeHeaderItem(store, id, pos, headerRowsOf(bridge.doc)));
       const found = widgetAt(id);
       if (!found) return;
-      if (phone) placePhone(store, found.file, found.at, found.j, pos, { flow, rows });
-      else placeWidget(store, found.file, found.at, found.j, pos, undefined, { flow, rows, size });
+      if (phone) placePhone(store, found.file, found.at, found.j, pos, { places, rows });
+      else placeWidget(store, found.file, found.at, found.j, pos, undefined, { places, rows, size });
       if (size === 'rows') undoToast(store, `Auto height off: ${pos.rows} rows tall`);
     },
     onsize(id, size, rows) {

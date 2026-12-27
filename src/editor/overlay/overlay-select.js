@@ -16,7 +16,7 @@ export function createOverlaySelect(ctx) {
     widgetsIn,
     widgetOf,
     isPhone,
-    flowOf,
+    placesOf,
     linkOfEl,
     minOf,
     setArea,
@@ -38,12 +38,12 @@ export function createOverlaySelect(ctx) {
     const sec = secOf(widgetEl(ids[0]));
     if (!sec) return null;
     const phone = isPhone();
-    const flow = flowOf(sec, phone);
+    const places = placesOf(sec, phone);
     const members = ids
-      .map((id) => ({ id, el: widgetEl(id), from: flow[id] }))
+      .map((id) => ({ id, el: widgetEl(id), from: places[id] }))
       .filter((m) => m.el && m.from);
     if (!members.length) return null;
-    return { sec, phone, flow, members, cols: phone ? MCOLS : COLS };
+    return { sec, phone, places, members, cols: phone ? MCOLS : COLS };
   }
 
   function startGroup(e, ids, el) {
@@ -51,7 +51,7 @@ export function createOverlaySelect(ctx) {
     if (!g) return;
     e.preventDefault();
     e.stopPropagation();
-    const { sec, phone, flow } = g;
+    const { sec, phone, places } = g;
     const rows = Number(sec.style.getPropertyValue('--frows')) || 0;
     S.doc.documentElement.setAttribute('data-flow-hold', 'move');
     S.els.sel.classList.add('is-dragging', 'is-moving');
@@ -63,11 +63,11 @@ export function createOverlaySelect(ctx) {
       y: e.clientY,
       lines: linesOf(sec, S.win),
       items: widgetsIn(sec)
-        .filter((n) => flow[idOf(n)])
+        .filter((n) => places[idOf(n)])
         .map((n) => ({
           id: idOf(n),
           el: n,
-          ...flow[idOf(n)],
+          ...places[idOf(n)],
           link: ids.includes(idOf(n)) ? null : linkOfEl(n),
         })),
       dc: 0,
@@ -137,7 +137,7 @@ export function createOverlaySelect(ctx) {
       g.dr,
       {
         phone: g.phone,
-        flow: g.flow,
+        places: g.places,
         rows: g.content || 0,
       },
     );
@@ -163,7 +163,7 @@ export function createOverlaySelect(ctx) {
         g.members.map((m) => m.id),
         d.dc,
         d.dr,
-        { phone: g.phone, flow: g.flow },
+        { phone: g.phone, places: g.places },
       );
     return true;
   }

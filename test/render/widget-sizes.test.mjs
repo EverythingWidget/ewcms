@@ -237,7 +237,7 @@ test('custom rows: widget moves only grow them; the bottom edge sets them; phone
   const s = () => store.current[F].sections[0];
   const vars = /^--rows:50;--mrows:\d+;--minrows:50;--mminrows:25$/;
   placeWidget(store, F, 0, 0, { col: 5, span: 24, row: 3, rows: 10 }, undefined, {
-    flow: { 'wdg-aaaa': a.layout.base },
+    places: { 'wdg-aaaa': a.layout.base },
     rows: 12,
   });
   assert.match(sectionVars(s()), vars);

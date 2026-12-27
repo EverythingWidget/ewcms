@@ -3,7 +3,7 @@ import { linesOf } from '../../render/layout/geometry.js';
 import { setSecRows } from '../svelte/state/ui.svelte.js';
 
 export function createOverlayRows(ctx) {
-  const { S, ui, tplOpen, isPhone, secOf, widgetEl, flowOf, secKey, kick, onrows, escKeys } = ctx;
+  const { S, ui, tplOpen, isPhone, secOf, widgetEl, placesOf, secKey, kick, onrows, escKeys } = ctx;
 
   function minOf(sec, phone) {
     return parseInt(sec?.style.getPropertyValue(phone ? '--mminrows' : '--minrows'), 10) || 0;
@@ -17,8 +17,8 @@ export function createOverlayRows(ctx) {
     e.preventDefault();
     e.stopPropagation();
     const phone = isPhone();
-    const flow = flowOf(sec, phone);
-    const content = Math.max(1, ...Object.values(flow).map((a) => a.row + a.rows - 1));
+    const places = placesOf(sec, phone);
+    const content = Math.max(1, ...Object.values(places).map((a) => a.row + a.rows - 1));
     const rows = Number(sec.style.getPropertyValue('--frows')) || minOf(sec, phone) || content;
     const lines = linesOf(sec, S.win);
     S.doc.documentElement.setAttribute('data-flow-hold', '');

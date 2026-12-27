@@ -131,7 +131,7 @@ Run the check after each step.
   screenshot.
 - **Layout.** A widget without `layout` is full width at row 1. `layout.base` holds `col`,
   `span`, `row`, and `rows` only for `size: "aspect"` or `"rows"`. In a section with
-  `"flow": "stacked"`, `row` is left out and widgets follow list order. With `size: "rows"`,
+  `"flow": "stacked"`, `row` is optional and preserved, and widgets follow list order. With `size: "rows"`,
   `rows` is the height. With `size: "aspect"`, the height is the widget's width × `aspect`,
   worked out on the page; the stored `rows` is only the height used before that (and without
   JavaScript). The check requires `rows` for both but does not check that an aspect widget's

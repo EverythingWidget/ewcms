@@ -146,7 +146,6 @@ export const controlOf = (type) => PROPERTY_TYPES[type]?.control ?? 'text';
 export const blankOf = (type) => {
   const b = PROPERTY_TYPES[type]?.blank;
   if (Array.isArray(b)) return [];
-  if (b && typeof b === 'object') return structuredClone(b);
   return b ?? '';
 };
 
