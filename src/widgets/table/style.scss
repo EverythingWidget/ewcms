@@ -31,9 +31,14 @@
 
 .table--lines th,
 .table--lines td {
-  padding: 12px 0;
+  padding: 12px 16px 12px 0;
   border: 0;
   border-bottom: 1px solid var(--color-line);
+}
+
+.table--lines th:last-child,
+.table--lines td:last-child {
+  padding-right: 0;
 }
 
 .table--lines.table--header th {

@@ -149,6 +149,7 @@ export function sectionClass(s) {
       (h !== 'auto' ? ` sec--h-${h}` : '') +
       (own ? ` sec--mh-${m}` : '') +
       (s?.width === 'full' ? ' sec--full' : '') +
+      (s?.flow === 'stacked' ? ' sec--stacked' : '') +
       backgroundClass(s),
     s?.roleColorsName,
   );
@@ -193,7 +194,10 @@ export function widgetClass(widget) {
 }
 
 export function widgetVars(widget, widgets, stacked = true, flow) {
-  const p = settledAreas(widgets, false, true, flow).get(widget?.id) ?? placeOf(baseOf(widget));
+  const stackedFlow = flow === 'stacked';
+  const p = stackedFlow
+    ? placeOf(baseOf(widget))
+    : (settledAreas(widgets, false, true, flow).get(widget?.id) ?? placeOf(baseOf(widget)));
   const m =
     settledAreas(widgets, true, stacked).get(widget?.id) ??
     phoneAreaOf(widget, stacked ? widgets : undefined);

@@ -11,6 +11,7 @@ Settled decisions by Eeliya: don't re-propose one without a new reason. When a t
 - 2026-12-09: ewcms runs on Bun everywhere (CLI, editor server, scripts, tests). Why: one runtime and package manager. (#29)
 - 2026-12-10: Live URL/webhook sources are server-rendered by a Cloudflare Worker; every other route stays prerendered. No fetching in the browser. A URL source's structure is fetched once and saved as `<id>.schema.json`. Why: browser fetching kills SEO and link previews, and exposes keys. (#68)
 - 2026-12-23: Theme vars emit palette slots, not the legacy `--brand` alias. Layout numbers in `src/client/styles/_tokens.scss` stay equal to `grid.js` / `type.js`; a fast test asserts that parity. Why: one color name, one set of grid and type numbers. (#372)
+- 2026-12-27: A stacked section lays widgets out with CSS auto-height rows and keeps each widget's stored Free `row` and `rows`. Why: switching back to Free restores placement, and auto-height widgets must not overlap. (#388)
 
 ## Content format
 

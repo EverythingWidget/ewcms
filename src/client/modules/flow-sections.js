@@ -94,9 +94,17 @@ export function flowSections(root, phone) {
   const css = (el) => win.getComputedStyle(el);
   let changed = false;
   const secs = [];
+  const stacked = [];
   for (const sec of root.querySelectorAll('.sec')) {
     if (sec.hidden) changed = clear(sec) || changed;
-    else secs.push({ sec });
+    else if (sec.classList.contains('sec--stacked')) {
+      changed = clear(sec) || changed;
+      stacked.push(sec);
+    } else secs.push({ sec });
+  }
+  for (const sec of stacked) {
+    const cell = cellOf(widthOf(css(sec)), phone ? MCOLS : COLS);
+    if (cell && set(sec, '--cell', `${cell}px`)) changed = true;
   }
   for (const s of secs) s.cell = cellOf(widthOf(css(s.sec)), phone ? MCOLS : COLS);
   for (const s of secs) if (s.cell && set(s.sec, '--cell', `${s.cell}px`)) changed = true;

@@ -271,10 +271,35 @@ export function removeSections(store, file, ids) {
   );
 }
 
+const areaHits = (a, b) =>
+  a.row < b.row + b.rows && b.row < a.row + a.rows && a.col < b.col + b.span && b.col < a.col + a.span;
+
+function fillMissingRows(section) {
+  const widgets = section.widgets || [];
+  const placed = [];
+  const pending = [];
+  for (const widget of widgets) {
+    if (!widget?.id) continue;
+    if (linkOf(widget) || Number.isInteger(baseOf(widget).row)) {
+      const area = settledAreas(widgets).get(widget.id) ?? placeOf(baseOf(widget));
+      placed.push(area);
+    } else pending.push(widget);
+  }
+  for (const widget of pending) {
+    const p = placeOf(baseOf(widget));
+    let row = 1;
+    while (placed.some((other) => areaHits({ ...p, row }, other))) row++;
+    setBase(widget, { row });
+    placed.push({ ...p, row });
+  }
+}
+
 export function setSection(store, file, at, patch, key) {
-  const next = { ...listOf(store, file)[at], ...patch };
+  const prev = listOf(store, file)[at];
+  const next = { ...prev, ...patch };
   for (const k of Object.keys(patch))
     if (patch[k] === undefined || patch[k] === DEFAULTS.section[k]) delete next[k];
+  if (prev?.flow === 'stacked' && next.flow !== 'stacked') fillMissingRows(next);
   return writeSection(store, file, at, tidyPhone(next), key);
 }
 
@@ -444,7 +469,11 @@ export function addWidget(store, file, at, type, { shown, shownPhone } = {}) {
   const list = listOf(store, file);
   const section = list[at];
   const first = !section.widgets?.length;
-  const widget = addedWidget(type, idsOf(list), { col: 1, row: first ? 1 : below(section, shown) });
+  const stacked = section.flow === 'stacked';
+  const widget = addedWidget(type, idsOf(list), {
+    col: 1,
+    row: stacked ? 1 : first ? 1 : below(section, shown),
+  });
   const content = contentFromFiles(store.current);
   const lang = String(content.site?.lang || '')
     .toLowerCase()
@@ -465,7 +494,8 @@ export function addWidget(store, file, at, type, { shown, shownPhone } = {}) {
     if (fit) widget.source = fit;
     else delete widget.source;
   }
-  if (!first) placeAtEnd(section, widget, { shown, shownPhone });
+  if (stacked) setBase(widget, { row: undefined });
+  else if (!first) placeAtEnd(section, widget, { shown, shownPhone });
 
   section.widgets = [...(section.widgets || []), widget];
   write(store, file, list);

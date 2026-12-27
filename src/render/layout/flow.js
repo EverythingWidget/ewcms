@@ -1,22 +1,3 @@
-const overlaps = (a, b) =>
-  a.row < b.row + b.rows && b.row < a.row + a.rows && a.col < b.col + b.span && b.col < a.col + a.span;
-
-export function stackedRows(items) {
-  const placed = [];
-  const at = {};
-  for (const widget of items) {
-    const rows = Number.isInteger(widget.need) && widget.need > 0 ? widget.need : widget.rows;
-    const col = widget.col;
-    const span = widget.span;
-    let row = 1;
-    while (placed.some((p) => overlaps({ row, rows, col, span }, p))) row++;
-    const next = { id: widget.id, row, rows, col, span };
-    placed.push(next);
-    at[widget.id] = { row, rows };
-  }
-  return at;
-}
-
 export function resolveRows(items, sectionRows = 1) {
   const byId = new Map();
   for (const widget of items)

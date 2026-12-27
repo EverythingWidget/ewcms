@@ -109,6 +109,20 @@
   min-width: 0;
 }
 
+.sec--stacked {
+  grid-template-rows: none;
+  grid-auto-rows: auto;
+  grid-auto-flow: row dense;
+  row-gap: var(--gap);
+  place-content: start;
+  align-items: start;
+
+  > .wgt {
+    grid-row: auto;
+    align-self: start;
+  }
+}
+
 .wgt .ts {
   max-width: none;
 }
@@ -175,6 +189,17 @@
     > .wgt {
       grid-column: var(--mc, 1) / span var(--ms, var(--mcols));
       grid-row: var(--fr, var(--mr, 1)) / span var(--frs, var(--mrs, 1));
+    }
+  }
+  .sec--stacked {
+    grid-template-rows: none;
+    grid-auto-rows: auto;
+    grid-auto-flow: row dense;
+    row-gap: var(--gap);
+
+    > .wgt {
+      grid-column: var(--mc, var(--c, 1)) / span var(--ms, var(--s, var(--mcols)));
+      grid-row: auto;
     }
   }
   .sec--full {
