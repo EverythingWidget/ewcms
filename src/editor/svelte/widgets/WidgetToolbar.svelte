@@ -268,7 +268,9 @@
   }
   function saveLink() {
     const link =
-      linkValue?.href !== undefined ? { href: String(linkValue.href).trim() } : linkValue;
+      linkValue?.href !== undefined
+        ? { ...linkValue, href: String(linkValue.href).trim() }
+        : linkValue;
     open = null;
     bridge.holdRich(false);
     apply((body, sel) =>

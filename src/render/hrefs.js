@@ -34,15 +34,12 @@ export const UNSAFE_HREF =
 export const linkKind = (v) =>
   isObject(v) ? (KINDS.filter((k) => v[k] !== undefined)[0] ?? null) : null;
 
-const NEW_TAB_ONLY = '"newTab" works only on a Button\'s link, a menu item and the CTA';
-
 export function linkProblem(v, extra = []) {
   if (!isObject(v)) return 'a link: { "page" }, { "item" } or { "href" }';
   const kinds = KINDS.filter((k) => v[k] !== undefined);
   if (kinds.length !== 1) return 'one of "page" (a page id), "item" ({ source, id }) or "href"';
-  const allowed = [...KINDS, ...extra, ...(kinds[0] === 'item' ? ['sub'] : [])];
+  const allowed = [...KINDS, 'newTab', ...extra, ...(kinds[0] === 'item' ? ['sub'] : [])];
   const others = Object.keys(v).filter((k) => !allowed.includes(k));
-  if (others[0] === 'newTab') return NEW_TAB_ONLY;
   if (others[0] === 'sub') return '"sub" is only for an "item" link';
   if (others.length) return `a link has no "${others[0]}"`;
   if (v.newTab !== undefined && typeof v.newTab !== 'boolean')

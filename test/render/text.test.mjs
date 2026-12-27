@@ -366,7 +366,10 @@ test('Text widget bound to a Source item rich property renders full HTML while p
   assert.match(richHtml, /<strong>Bold<\/strong>/);
   assert.match(richHtml, /<em>italic<\/em>/);
   assert.match(richHtml, /<s>struck<\/s>/);
-  assert.match(richHtml, /<a href="https:\/\/example\.com">docs<\/a>/);
+  assert.match(
+    richHtml,
+    /<a href="https:\/\/example\.com" target="_blank" rel="noopener">docs<\/a>/,
+  );
   assert.match(richHtml, /<blockquote[^>]*><p[^>]*>Ship it\.<\/p><\/blockquote>/);
   assert.match(richHtml, /<ul[^>]*><li[^>]*>One<ul[^>]*><li[^>]*>Two<\/li><\/ul><\/li><\/ul>/);
 

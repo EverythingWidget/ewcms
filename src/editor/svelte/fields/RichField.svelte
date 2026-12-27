@@ -288,7 +288,11 @@
       linkError = true;
       return;
     }
-    const next = setLink(body, target.from, target.to, { href });
+    const had = linkIn(body, target.from, target.to);
+    const next = setLink(body, target.from, target.to, {
+      href,
+      ...(typeof had?.newTab === 'boolean' ? { newTab: had.newTab } : {}),
+    });
     linkOpen = false;
     linkError = false;
     commit(next, target, true);

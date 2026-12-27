@@ -155,11 +155,12 @@ export async function preview(root, opts = {}) {
   const server = await vitePreview(
     await viteConfig(
       root,
-      { preview: { port: opts.port || 4173, strictPort: !!opts.port } },
+      { preview: { port: opts.port || 4173, strictPort: !!opts.port, host: '127.0.0.1' } },
       { devtools: false },
     ),
   );
   server.printUrls();
+  return server;
 }
 
 async function optional(name) {
