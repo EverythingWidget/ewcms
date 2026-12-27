@@ -358,6 +358,7 @@ synced section editors: that fixture has no templates or synced sections.
 | Color | `&at=theme&form=color` | `src/editor/forms/color.form.schema.json`, `src/editor/svelte/theme/ThemePanel.svelte`, `src/editor/svelte/fields/ColorElement.svelte` |
 | Typography | `&at=theme&form=typography` | `src/editor/forms/typography.form.schema.json`, `src/editor/svelte/theme/ThemePanel.svelte` |
 | Layout | `&at=theme&form=layout` | `src/editor/forms/layout.form.schema.json`, `src/editor/svelte/theme/ThemePanel.svelte` |
+| Custom CSS | no URL; opens from the Theme list | `src/editor/svelte/theme/CustomCssPopup.svelte`, `src/editor/svelte/controls/CodeEditor.svelte`, `src/editor/svelte/controls/SettingsPopup.svelte` |
 | Typography › Preview | path `/__type/?edit&at=theme&form=typography` | `src/editor/svelte/theme/ThemePanel.svelte`, `src/render/layout/type-specimen.js` |
 | Templates | `&at=templates` | `src/editor/svelte/templates/TemplatesPanel.svelte`, `src/editor/svelte/content/PagesList.svelte` |
 | Item template editor | path `/__template/<tpl-id>/?edit&at=page` | `src/editor/svelte/templates/TemplatePanel.svelte`, `src/editor/svelte/templates/TemplateWidgetFields.svelte`, `src/widgets/list/template-preview.js` |

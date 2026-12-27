@@ -19,6 +19,7 @@ import {
   FOOTER,
   HEADER,
   THEME,
+  CUSTOM_CSS,
   contentFromFiles,
   schemaIdOf,
   sourceIdOf,
@@ -36,6 +37,7 @@ import {
 import { markRendered, patchTexts, previewFile, syncLayout, syncRoots } from '../overlay/layout-sync.js';
 import { previewHtml, renderPreview } from './preview-render.js';
 import { applySiteName } from './shell-sync.js';
+import { applyCustomCss } from './custom-css.js';
 import { hrefOf } from '../../render/hrefs.js';
 import { watchMod } from '../keys.js';
 import { syncedOfPath } from '../../render/synced-preview.js';
@@ -103,6 +105,7 @@ export function createPreviewSync({
     applyPart();
     pushCurtains();
     applyTheme(bridge.doc, store.current[THEME], fonts);
+    applyCustomCss(bridge.doc, store.current[CUSTOM_CSS]);
     applyLook();
     headerSeen = headerKey(store.current);
     siteSeen = siteKey(store.current);
@@ -316,6 +319,8 @@ export function createPreviewSync({
     const header = files.some(headerFile) && headerMoved();
     const typed = src?.nodeType === 1 && src.isContentEditable;
     if (files.includes(THEME)) applyTheme(bridge.doc, store.current[THEME], fonts);
+    if (files.includes(CUSTOM_CSS) || src === 'load' || src === 'rebase' || src === 'saved')
+      applyCustomCss(bridge.doc, store.current[CUSTOM_CSS]);
     if (files.includes(page) || files.includes(HEADER) || files.includes(THEME)) applyLook();
     if (files.some(siteFile)) applySiteName(bridge.doc, store, live.content, bridge.patchText);
     if (src === 'saved' || src === 'rebase') pushDraft();
@@ -326,7 +331,7 @@ export function createPreviewSync({
         templates: typed ? [] : files.map(templateIdOf).filter(Boolean),
         sources: typed ? [] : files.map((f) => sourceIdOf(f) || schemaIdOf(f)).filter(Boolean),
       });
-    if (files.every((f) => f === THEME)) return;
+    if (files.every((f) => f === THEME || f === CUSTOM_CSS)) return;
     if (files.some((f) => templateIdOf(f) || syncedIdOf(f))) updatePages();
     if (src === 'saved') return;
     const textChanged = files.some((f) => f !== ANIMATIONS);

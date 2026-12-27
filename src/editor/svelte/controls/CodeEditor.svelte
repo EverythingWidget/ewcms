@@ -4,8 +4,9 @@
   import 'prism-code-editor/layout.css';
   import 'prism-code-editor/prism/languages/markup';
   import 'prism-code-editor/languages/html';
+  import 'prism-code-editor/languages/css';
 
-  let { value = '', onvalue, label = 'Custom code', describedBy } = $props();
+  let { value = '', onvalue, label = 'Custom code', describedBy, language = 'html' } = $props();
 
   let root = $state();
   let editor;
@@ -14,7 +15,7 @@
     let opened = false;
     const initial = value ?? '';
     editor = createEditor(root, {
-      language: 'html',
+      language,
       value: initial,
       lineNumbers: false,
       wordWrap: true,

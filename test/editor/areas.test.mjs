@@ -115,6 +115,7 @@ test('a record is the whole area: id, label, icon, subtitle, status, what it ope
     assert.ok(['ready', 'soon'].includes(a.status), a.id);
     if (a.status === 'ready') assert.ok(opensIn(a), a.id);
     if (a.opens?.at) assert.ok(parseAt(a.opens.at)?.sub, a.id);
+    else if (a.opens?.popup) assert.equal(opensIn(a), 'popup', a.id);
     else if (a.opens) assert.equal(typeof (a.opens.panel || a.opens.dialog), 'function', a.id);
   }
   assert.equal(new Set(AREAS.map((a) => a.id)).size, AREAS.length);
@@ -131,6 +132,7 @@ test("each area's second line says what it holds, counted", () => {
   assert.equal(s('color'), 'Palette and role colors');
   assert.equal(s('typography'), 'Fonts and text styles');
   assert.equal(s('layout'), 'Contained width and section space');
+  assert.equal(s('custom-css'), 'Rules loaded last');
   assert.equal(s('site-settings'), 'Name, SEO, forms and redirects');
   assert.equal(s('templates'), '7 templates');
   assert.equal(areaOf('templates').subtitle({ templates: 1 }), '1 template');
@@ -164,7 +166,7 @@ test("Templates: their own area; a template's ← and Done come back to Template
 test('the main menu: Theme, Structure and Site, each over its list items; History and About below, under no heading', () => {
   const { target, done } = show(AreaList, { actions: { setPanel() {} } });
   assert.deepEqual(menu(target), [
-    ['Theme', ['color', 'typography', 'layout', 'animations']],
+    ['Theme', ['color', 'typography', 'layout', 'custom-css', 'animations']],
     ['Structure', ['pages', 'header', 'footer', 'templates']],
     ['Site', ['site-settings', 'media', 'sources']],
     [null, ['history', 'about']],
@@ -181,7 +183,7 @@ test('the main menu: Theme, Structure and Site, each over its list items; Histor
   assert.equal(target.querySelector('[data-area="theme"]'), null);
   assert.deepEqual(
     menuOf('theme').map((a) => a.label),
-    ['Color', 'Typography', 'Layout', 'Animations'],
+    ['Color', 'Typography', 'Layout', 'Custom CSS', 'Animations'],
   );
   done();
 });

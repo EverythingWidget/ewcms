@@ -15,6 +15,7 @@ import {
   contentFromFiles,
   setContentDir,
   THEME,
+  CUSTOM_CSS,
   itemsOf,
   schemaFile,
   schemaIdOf,
@@ -39,6 +40,7 @@ import {
 } from '../../node/content.mjs';
 import { checkContent, routeChecks } from '../../render/check/validate.js';
 import { omitDefaults } from '../../render/theme/defaults.js';
+import { customCssPath, isCustomCss, readCustomCss, writeCustomCss } from '../../node/custom-css.mjs';
 import { bindingProblems } from '../../render/layout/bindings.js';
 import { motionProblems } from '../../render/layout/motion.js';
 import { WIDGET_TYPES } from '../../widgets/index.js';
@@ -55,7 +57,9 @@ const contentRel = (root, lang) =>
   path.relative(root, contentDirOf(root, lang)).split(path.sep).join('/');
 
 export const diskRel = (root, file, lang) =>
-  path.relative(root, contentFilePath(root, file, lang)).split(path.sep).join('/');
+  isCustomCss(file)
+    ? CUSTOM_CSS
+    : path.relative(root, contentFilePath(root, file, lang)).split(path.sep).join('/');
 
 const CREATABLE = [THEME, LANG_SITE, LANG_HEADER];
 
@@ -76,6 +80,7 @@ export function editableFiles(root, lang) {
     if (file !== IMAGES && (CREATABLE.includes(file) || fs.existsSync(contentFilePath(root, file))))
       files.push(file);
   files.push(...templateFiles(root));
+  files.push(CUSTOM_CSS);
   return new Set(files);
 }
 
@@ -83,9 +88,11 @@ export const readContentFiles = (root, lang) =>
   Object.fromEntries(
     [...editableFiles(root, lang)].map((f) => [
       f,
-      CREATABLE.includes(f) && !fs.existsSync(contentFilePath(root, f, lang))
-        ? { version: VERSION }
-        : readContentFile(root, f, { check: false, lang }),
+      isCustomCss(f)
+        ? readCustomCss(root)
+        : CREATABLE.includes(f) && !fs.existsSync(contentFilePath(root, f, lang))
+          ? { version: VERSION }
+          : readContentFile(root, f, { check: false, lang }),
     ]),
   );
 
@@ -158,9 +165,11 @@ function editableOf(root, disk, lang) {
       f,
       f in disk
         ? disk[f]
-        : CREATABLE.includes(f) && !fs.existsSync(contentFilePath(root, f, lang))
-          ? { version: VERSION }
-          : readContentFile(root, f, { check: false, lang }),
+        : isCustomCss(f)
+          ? readCustomCss(root)
+          : CREATABLE.includes(f) && !fs.existsSync(contentFilePath(root, f, lang))
+            ? { version: VERSION }
+            : readContentFile(root, f, { check: false, lang }),
     ]),
   );
 }
@@ -193,8 +202,11 @@ export function save(root, files, onWrite = () => {}, lang) {
   const bad = names.filter((n) => !editable.has(n));
   if (!names.length || bad.length)
     return { status: 400, body: { error: 'Not writable: ' + (bad.join(', ') || '(nothing)') } };
-  for (const n of names) files[n] = omitDefaults(n, files[n]);
-  const shape = names.flatMap((n) =>
+  if (names.includes(CUSTOM_CSS) && typeof files[CUSTOM_CSS] !== 'string')
+    return { status: 400, body: { error: 'Not saved. theme/custom.css must be text' } };
+  const jsonNames = names.filter((n) => !isCustomCss(n));
+  for (const n of jsonNames) files[n] = omitDefaults(n, files[n]);
+  const shape = jsonNames.flatMap((n) =>
     checkContent(n, files[n]).map((p) => diskRel(root, n, lang) + ': ' + p),
   );
   let problems = shape;
@@ -210,11 +222,19 @@ export function save(root, files, onWrite = () => {}, lang) {
   }
   if (problems.length)
     return { status: 400, body: { error: 'Not saved. ' + problems.join('; '), problems } };
-  const texts = new Map(names.map((n) => [contentFilePath(root, n, lang), formatJSON(files[n])]));
-  if (names.includes(HEADER))
+  const texts = new Map(jsonNames.map((n) => [contentFilePath(root, n, lang), formatJSON(files[n])]));
+  if (jsonNames.includes(HEADER))
     for (const [file, data] of otherLabelsGone(root, files[HEADER])) texts.set(file, formatJSON(data));
+  const cssFile = names.includes(CUSTOM_CSS) ? customCssPath(root) : '';
+  if (cssFile) {
+    const css = files[CUSTOM_CSS];
+    texts.set(cssFile, css.trim() ? (css.endsWith('\n') ? css : `${css}\n`) : '');
+  }
   onWrite(texts);
-  for (const [file, text] of texts) writeFileAtomic(file, text);
+  for (const [file, text] of texts) {
+    if (file === cssFile) writeCustomCss(root, text);
+    else writeFileAtomic(file, text);
+  }
   return { status: 200, body: { ok: true, written: names } };
 }
 

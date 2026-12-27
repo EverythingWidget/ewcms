@@ -69,6 +69,7 @@ export const HEADER = rootFile('header');
 export const ANIMATIONS = rootFile('animations');
 export const IMAGES = rootFile('images');
 export const THEME = rootFile('theme');
+export const CUSTOM_CSS = 'theme/custom.css';
 
 const langFile = (name) => `lang/${name}`;
 export const langFileName = (file) => String(file).replace(/^lang\//, '');

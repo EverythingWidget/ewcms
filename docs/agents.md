@@ -32,6 +32,10 @@ fonts, and the check prints the missing tokens:
 2. Or copy `default-site/content/`, `default-site/theme/`, `default-site/media/`, and
    `default-site/public/` from the ewcms package into the site.
 
+Optional `theme/custom.css` is plain CSS (not Sass). A missing or empty file is valid.
+`ewcms build` bundles it into the site CSS after the engine, layout and widget styles.
+`ewcms check` accepts a site with no `theme/custom.css`.
+
 Pages live per language: `content/en/pages/` and `content/en/sources/` for `site.json`
 `"lang": "en"` (the default language). A new site starts with `content/en/`. For another
 default language, set `site.json` `"lang"` (for example `"nl"`) and rename `content/en/` to
@@ -74,6 +78,7 @@ A site is its own folder. Only these parts are yours to edit:
 | `content/templates/tpl-<id>.json`                | item templates of the List                                          |
 | `media/`                                         | source images                                                       |
 | `theme/`                                         | the site's SCSS and fonts                                           |
+| `theme/custom.css`                               | optional plain CSS, loaded last after engine, layout and widget styles |
 
 Never edit `node_modules/ewcms`.
 

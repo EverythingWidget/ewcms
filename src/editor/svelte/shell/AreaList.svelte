@@ -2,9 +2,10 @@
   import ListItem from '../controls/ListItem.svelte';
   import { GROUPS, menuOf, opensIn } from '../../areas.js';
   import { applyPlace, parseAt } from '../state/at.js';
-  import { ui } from '../state/ui.svelte.js';
+  import { ui, openCustomCss, closeCustomCss } from '../state/ui.svelte.js';
+  import { CUSTOM_CSS, sourceIdOf } from '../../../render/content/files.js';
+  import CustomCssPopup from '../theme/CustomCssPopup.svelte';
   import { media, isR2 } from '../state/media.svelte.js';
-  import { sourceIdOf } from '../../../render/content/files.js';
   import { pageIds } from '../../lib/pages.js';
   import { upd, highlighted } from '../state/update.svelte.js';
 
@@ -29,6 +30,12 @@
   function open(area) {
     if (area.status !== 'ready') return;
     const how = opensIn(area);
+    if (how === 'popup') {
+      if (ui.customCss) closeCustomCss();
+      else openCustomCss();
+      return;
+    }
+    closeCustomCss();
     if (how === 'panel') actions.setPanel(area.id);
     else if (how === 'place') {
       const place = parseAt(area.opens.at);
@@ -48,6 +55,7 @@
     {/each}
     <div class="area-list__group">{@render list(menuOf(null))}</div>
   </div>
+  <CustomCssPopup {live} />
 </section>
 
 {#snippet list(areas)}
@@ -77,8 +85,11 @@
     go={!dlg}
     soon={area.status === 'soon'}
     update={!!area.highlight?.(counts)}
+    selected={area.id === 'custom-css' && ui.customCss}
+    unsaved={area.id === 'custom-css' && live.changed(CUSTOM_CSS, '')}
     data-area={area.id}
-    aria-haspopup={dlg ? 'dialog' : undefined}
+    data-popup-source={area.id === 'custom-css' ? 'custom-css' : undefined}
+    aria-haspopup={dlg ? 'dialog' : area.id === 'custom-css' ? 'dialog' : undefined}
     onclick={() => open(area)}
   />
 {/snippet}

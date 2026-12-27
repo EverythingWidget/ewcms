@@ -134,7 +134,7 @@ test('check: a warning for a theme that misses tokens of the look, none for a wh
   assert.doesNotMatch(w, /--error\b/);
   assert.doesNotMatch(w, /--bg\b|--fg\b|--brand\b/);
   fs.writeFileSync(
-    path.join(partial, 'theme/overrides.scss'),
+    path.join(partial, 'theme/custom.css'),
     fs.readFileSync(enginePath('default-site/theme/tokens.scss'), 'utf8'),
   );
   assert.equal(themeWarning(loadSiteConfig(partial)), '');
