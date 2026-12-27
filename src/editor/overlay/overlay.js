@@ -255,7 +255,7 @@ export function createOverlay({
       ? [...sec.children].filter((n) => n.matches(WIDGET()))
       : [...sec.querySelectorAll('[data-widget]')].filter((n) => secOf(n) === sec);
   const flowOf = (sec, phone) =>
-    hdrOpen()
+    hdrOpen() || sec.classList.contains('sec--stacked')
       ? Object.fromEntries(widgetsIn(sec).map((el) => [idOf(el), shownPlace(el, S.win)]))
       : flowAreas(sec, phone, widgetOf, widgetsIn(sec), idOf);
   const linkOfEl = (el) => linkAttr(el, isPhone());

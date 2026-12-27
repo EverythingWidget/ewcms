@@ -36,7 +36,43 @@ export function shownPlace(el, win) {
   const grid = el.parentElement ? win.getComputedStyle(el.parentElement) : null;
   const col = n(cs.gridColumnStart);
   const span = spanOf(cs.gridColumnStart, cs.gridColumnEnd, tracks(grid?.gridTemplateColumns));
-  const row = n(el.style.getPropertyValue('--fr')) || n(cs.gridRowStart);
-  const rows = n(el.style.getPropertyValue('--frs')) || spanOf(cs.gridRowStart, cs.gridRowEnd, tracks(grid?.gridTemplateRows));
+  let row = n(el.style.getPropertyValue('--fr')) || n(cs.gridRowStart);
+  let rows =
+    n(el.style.getPropertyValue('--frs')) ||
+    spanOf(cs.gridRowStart, cs.gridRowEnd, tracks(grid?.gridTemplateRows));
+  if ((!Number.isInteger(row) || row < 1 || !Number.isInteger(rows) || rows < 1) && grid)
+    ({ row, rows } = autoPlace(el, grid, row, rows));
   return { col, span, row, rows };
+}
+
+function autoPlace(el, grid, row, rows) {
+  const sizes = String(grid.gridTemplateRows || '')
+    .split(' ')
+    .map(parseFloat)
+    .filter(Number.isFinite);
+  if (!sizes.length || typeof el.getBoundingClientRect !== 'function' || !el.parentElement)
+    return { row: row || 1, rows: rows || 1 };
+  const box = el.getBoundingClientRect();
+  const parent = el.parentElement.getBoundingClientRect();
+  const gap = parseFloat(grid.rowGap) || 0;
+  const top = box.top - parent.top - (parseFloat(grid.paddingTop) || 0);
+  let at = 0;
+  let found = 1;
+  for (let i = 0; i < sizes.length; i++) {
+    if (top < at + sizes[i] + gap / 2 || i === sizes.length - 1) {
+      found = i + 1;
+      break;
+    }
+    at += sizes[i] + gap;
+  }
+  let span = 1;
+  let covered = sizes[found - 1] || box.height;
+  while (covered + 1 < box.height && found - 1 + span < sizes.length) {
+    covered += gap + sizes[found - 1 + span];
+    span++;
+  }
+  return {
+    row: Number.isInteger(row) && row > 0 ? row : found,
+    rows: Number.isInteger(rows) && rows > 0 ? rows : span,
+  };
 }

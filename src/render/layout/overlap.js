@@ -10,11 +10,13 @@ export function overlaps(widgets, flow) {
       isObject(widget) && typeof widget.id === 'string' && widget.config?.enabled !== false,
   );
   return [false, true].flatMap((phone) =>
-    gridOverlaps(
-      list.filter((widget) => !hiddenOn(widget, phone)),
-      phone,
-      flow,
-    ),
+    !phone && flow === 'stacked'
+      ? []
+      : gridOverlaps(
+          list.filter((widget) => !hiddenOn(widget, phone)),
+          phone,
+          flow,
+        ),
   );
 }
 

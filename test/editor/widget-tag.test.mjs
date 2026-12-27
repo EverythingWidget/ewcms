@@ -27,6 +27,35 @@ test('tag: size and place only, a changed part highlighted while dragged', () =>
   assert.deepEqual(shownPlace(el, win), { col: 88, span: 13, row: 154, rows: 7 });
 });
 
+test('shownPlace reads auto-height stacked rows from the used tracks', () => {
+  const grid = {
+    gridTemplateColumns: '8px '.repeat(4).trim(),
+    gridTemplateRows: '40px 20px',
+    paddingTop: '10px',
+    rowGap: '10px',
+  };
+  const parent = {
+    getBoundingClientRect: () => ({ top: 0 }),
+  };
+  const el = {
+    style: { getPropertyValue: () => '' },
+    parentElement: parent,
+    getBoundingClientRect: () => ({ top: 60, height: 20 }),
+  };
+  const win = {
+    getComputedStyle: (node) =>
+      node === parent
+        ? grid
+        : {
+            gridColumnStart: '2',
+            gridColumnEnd: 'span 2',
+            gridRowStart: 'auto',
+            gridRowEnd: 'auto',
+          },
+  };
+  assert.deepEqual(shownPlace(el, win), { col: 2, span: 2, row: 2, rows: 1 });
+});
+
 test('the preview tag starts with the Auto toggle: off, on (`64×auto`), a fixed box', () => {
   const p = { col: 1, span: 64, row: 4, rows: 29 };
   const off = tagHtml(p);

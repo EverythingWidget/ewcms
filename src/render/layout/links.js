@@ -28,9 +28,9 @@ export function linkOf(widget, phone = false, widgets) {
 }
 
 export function settledAreas(widgets, phone = false, stacked = true, flow) {
-  if (!phone) return settledDesktop(widgets, flow);
+  if (!phone) return settledDesktop(widgets);
   const list = (Array.isArray(widgets) ? widgets : []).filter((widget) => widget?.id);
-  const stack = stacked ? phoneStack(list) : undefined;
+  const stack = stacked ? phoneStack(list, flow) : undefined;
   return settleAreas(
     list.map((widget) => ({
       id: widget.id,

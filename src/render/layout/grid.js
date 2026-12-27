@@ -1,5 +1,5 @@
 import { isObject } from '../is.js';
-import { resolveRows, stackedRows } from './flow.js';
+import { resolveRows } from './flow.js';
 export const COLS = 120;
 export const MCOLS = 60;
 export const PHONE_MAX = 760;
@@ -38,20 +38,13 @@ export function settleAreas(areas, cols = COLS) {
   return new Map(areas.map((a) => [a.id, { ...placeOf(a, cols), ...at[a.id] }]));
 }
 
-export const settledDesktop = (widgets, flow) => {
+export const settledDesktop = (widgets) => {
   const list = (Array.isArray(widgets) ? widgets : []).filter((widget) => widget?.id);
   const areas = list.map((widget) => ({
     id: widget.id,
     ...placeOf(baseOf(widget)),
     link: linkShape(baseOf(widget).link),
   }));
-  if (flow === 'stacked') {
-    const at = stackedRows(areas);
-    for (const area of areas) {
-      const row = at[area.id]?.row;
-      if (row) area.row = row;
-    }
-  }
   return settleAreas(areas);
 };
 
@@ -72,7 +65,7 @@ const ownPhone = (widget) => {
   return hasPhoneArea(m) || isObject(m?.link);
 };
 
-export function phoneStack(widgets) {
+export function phoneStack(widgets, flow) {
   const list = (Array.isArray(widgets) ? widgets : []).filter(
     (widget) =>
       widget?.id &&
@@ -80,7 +73,7 @@ export function phoneStack(widgets) {
       widget.config?.enabled !== false &&
       !ownPhone(widget),
   );
-  const order = readingOrder(list, widgets);
+  const order = readingOrder(list, widgets, flow);
   const out = new Map();
   let prev = null;
   for (const widget of order) {
@@ -106,8 +99,9 @@ export function phoneStack(widgets) {
 
 export function readingOrder(list, widgets = list, flow) {
   list = (Array.isArray(list) ? list : []).filter((widget) => widget?.id);
+  if (flow === 'stacked') return list;
   const byId = new Map(list.map((widget) => [widget.id, widget]));
-  const desk = settledDesktop(widgets, flow);
+  const desk = settledDesktop(widgets);
   const tops = new Map();
   const topOf = (widget, seen = new Set()) => {
     if (tops.has(widget.id)) return tops.get(widget.id);
