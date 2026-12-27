@@ -27,7 +27,10 @@
     return Array.isArray(list) ? list : [];
   });
   const at = $derived(ui.selSection ? sections.findIndex((s) => s?.id === ui.selSection) : -1);
-  const s = $derived(at < 0 ? null : shownSection(live.store, file, at) || sections[at]);
+  const s = $derived.by(() => {
+    live.current(file);
+    return at < 0 ? null : shownSection(live.store, file, at) || sections[at];
+  });
   const title = $derived(
     s?.synced
       ? `Synced · ${live.get(syncedFile(s.synced), '/name') || s.synced}`
@@ -61,8 +64,11 @@
   const group = $derived.by(() => {
     const ids = ui.multi.length > 1 ? ui.multi : ui.widget ? [ui.widget] : [];
     if (!ids.length) return null;
-    for (const [k, sec] of sections.entries()) {
-      const widgets = (sec?.widgets || []).filter((widget) => ids.includes(widget?.id));
+    live.current(file);
+    for (const [k] of sections.entries()) {
+      const widgets = (shownSection(live.store, file, k)?.widgets || []).filter((widget) =>
+        ids.includes(widget?.id),
+      );
       if (widgets.length) return { at: k, ids: widgets.map((widget) => widget.id), widgets };
     }
     return null;
@@ -71,7 +77,7 @@
   const run = (fn, ...rest) => group && fn(live.store, file, group.at, group.ids, ...rest);
   async function removeGroup() {
     const what = one ? `${oneLabel} deleted` : `${group?.ids.length} widgets deleted`;
-    const ids = sections[group.at]?.widgets?.map((w) => w?.id) || [];
+    const ids = shownSection(live.store, file, group.at)?.widgets?.map((w) => w?.id) || [];
     const shown = await shownRowsBoth(bridge?.doc, ids);
     if (!run(removeWidgets, shown)) return;
     selectWidgets([]);
@@ -84,7 +90,7 @@
   const them = $derived(one ? 'it' : 'them');
   async function duplicateGroup() {
     if (!group) return;
-    const ids = sections[group.at]?.widgets?.map((w) => w?.id) || [];
+    const ids = shownSection(live.store, file, group.at)?.widgets?.map((w) => w?.id) || [];
     const shown = await shownRowsBoth(bridge?.doc, ids);
     const copies = run(duplicateWidgets, shown);
     if (copies?.length) selectWidgets(copies);

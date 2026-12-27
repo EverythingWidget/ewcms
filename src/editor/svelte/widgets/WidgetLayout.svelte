@@ -34,6 +34,7 @@
   const link = $derived(linkOf(widget, ui.viewport === 'phone'));
   const leader = $derived.by(() => {
     if (!link) return '';
+    live.current(file);
     const widget = (shownSection(live.store, file, at)?.widgets || []).find(
       (w) => w?.id === link.to,
     );

@@ -5,7 +5,7 @@
   import SectionCard from './SectionCard.svelte';
   import { motionSections } from '../content/page-motion.js';
   import { ANIMATIONS, docKindOf, isFromRef, syncedFile } from '../../../render/content/files.js';
-  import { fromLabel, shownSection } from '../../lib/item-section.js';
+  import { fromLabel, shownSections } from '../../lib/item-section.js';
   import { ui, selectSection, selectSections, peekSection } from '../state/ui.svelte.js';
   import { addSection, addSyncedSection, detachSynced } from '../../overlay/layout-ops.js';
   import { openWidgets } from '../dialogs/dialogs.svelte.js';
@@ -18,6 +18,10 @@
   const sections = $derived.by(() => {
     const list = live.current(file)?.sections;
     return Array.isArray(list) ? list : [];
+  });
+  const shown = $derived.by(() => {
+    live.current(file);
+    return shownSections(live.store, file, ui.path);
   });
 
   const cfg = $derived(motion ? live.current(ANIMATIONS) : null);
@@ -197,7 +201,7 @@
       {live}
       {file}
       {at}
-      section={shownSection(live.store, file, at)}
+      section={shown[at]}
       peek={ui.peek?.from === 'preview' && ui.peek.id === s.id}
       selected={ui.selSections.length ? ui.selSections.includes(s.id) : ui.selSection === s.id}
       onselect={(e) => pick(e, s.id)}

@@ -20,7 +20,10 @@
 
   let { live, bridge, gsap, cfg, file, at, j, el = null, onlibrary } = $props();
 
-  const host = $derived(fromHost(live.store, file, at));
+  const host = $derived.by(() => {
+    live.current(file);
+    return fromHost(live.store, file, at);
+  });
   const base = $derived(host ? `${host.ptr}/widgets/${j}` : `/sections/${at}/widgets/${j}`);
   const formFile = $derived(host ? host.file : file);
   const ptr = $derived(`${base}/motion`);

@@ -16,6 +16,7 @@
   });
   const at = $derived(sections.findIndex((s) => s?.id === id));
   const title = $derived.by(() => {
+    live.current(file);
     const n = shownSection(live.store, file, at)?.name;
     return (typeof n === 'string' && n.trim()) || `Section ${at + 1}`;
   });
@@ -32,7 +33,10 @@
       secRows: ui.secRows,
     }),
   );
-  const divider = $derived(dividerOf(shownSection(live.store, file, at)));
+  const divider = $derived.by(() => {
+    live.current(file);
+    return dividerOf(shownSection(live.store, file, at));
+  });
 
   const card = () => document.querySelector(`.card[data-section="${CSS.escape(id)}"]`);
 </script>

@@ -5,6 +5,7 @@ import { createStore } from '../../src/editor/store.js';
 import { readContentDir } from '../../src/cli/content.mjs';
 import { SITE_A } from '../fixtures/index.mjs';
 import { setItemEdit } from '../../src/editor/lib/item-section.js';
+import { removeWidgets } from '../../src/editor/overlay/layout-ops.js';
 
 const FILE = 'pages/pag-gk6t.json';
 const SCHEMA = 'sources/people.schema.json';
@@ -92,6 +93,23 @@ test('a linked section on an item page is a card titled Item · Label with From 
     assert.ok(card.querySelector('.fa-id-card'));
     assert.ok(card.querySelector('[aria-label="Edit Artikel"]'));
     assert.equal(card.querySelector('[data-widget-item]'), null);
+  } finally {
+    w.done();
+  }
+});
+
+test('the sections list drops a widget card after that widget is deleted', () => {
+  const w = mountList();
+  try {
+    const card = w.target.querySelector('[data-widget-card]');
+    assert.ok(card, 'a widget card is drawn');
+    const id = card.dataset.widgetCard;
+    const sections = w.store.get(FILE, '/sections');
+    const at = sections.findIndex((s) => s.widgets?.some((widget) => widget.id === id));
+    assert.ok(at >= 0);
+    assert.equal(removeWidgets(w.store, FILE, at, [id]), true);
+    flushSync();
+    assert.equal(w.target.querySelector(`[data-widget-card="${id}"]`), null);
   } finally {
     w.done();
   }
