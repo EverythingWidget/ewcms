@@ -112,7 +112,7 @@
 .sec--stacked {
   grid-template-rows: none;
   grid-auto-rows: auto;
-  grid-auto-flow: row dense;
+  grid-auto-flow: row;
   row-gap: var(--gap);
   place-content: start;
   align-items: start;
@@ -191,16 +191,9 @@
       grid-row: var(--fr, var(--mr, 1)) / span var(--frs, var(--mrs, 1));
     }
   }
-  .sec--stacked {
-    grid-template-rows: none;
-    grid-auto-rows: auto;
-    grid-auto-flow: row dense;
-    row-gap: var(--gap);
-
-    > .wgt {
-      grid-column: var(--mc, var(--c, 1)) / span var(--ms, var(--s, var(--mcols)));
-      grid-row: auto;
-    }
+  .sec--stacked > .wgt {
+    grid-column: var(--mc, var(--c, 1)) / span var(--ms, var(--s, var(--mcols)));
+    grid-row: auto;
   }
   .sec--full {
     --cell: calc(100vw / var(--mcols));

@@ -38,7 +38,7 @@ import {
   walkJson,
   writeFileAtomic,
 } from '../../node/content.mjs';
-import { checkContent, routeChecks } from '../../render/check/validate.js';
+import { checkContent, routeChecks, sourceSectionProblems } from '../../render/check/validate.js';
 import { omitDefaults } from '../../render/theme/defaults.js';
 import { customCssPath, isCustomCss, readCustomCss, writeCustomCss } from '../../node/custom-css.mjs';
 import { bindingProblems } from '../../render/layout/bindings.js';
@@ -216,6 +216,7 @@ export function save(root, files, onWrite = () => {}, lang) {
     problems = [
       ...routeErrors(root, files, disk, lang),
       ...sourceProblems(root, files, disk, lang),
+      ...sourceSectionProblems(content),
       ...bindingErrors(root, files, content),
       ...motionErrors(root, files, content),
     ];

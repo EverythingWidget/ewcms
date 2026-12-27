@@ -7,11 +7,7 @@ import { writeFileAtomic } from './content.mjs';
 export function customCssPath(root) {
   const site = loadSiteConfig(root);
   const dir = path.resolve(site.root, site.config.themeDir);
-  const file = path.resolve(dir, 'custom.css');
-  const rel = path.relative(dir, file);
-  if (rel.startsWith('..') || path.isAbsolute(rel) || rel.includes(`..${path.sep}`))
-    throw new Error('Not writable: theme/custom.css');
-  return file;
+  return path.resolve(dir, 'custom.css');
 }
 
 export function readCustomCss(root) {

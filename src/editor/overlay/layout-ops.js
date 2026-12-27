@@ -45,7 +45,7 @@ import {
   syncedFile,
   templateIdOf,
 } from '../../render/content/files.js';
-import { fromHost, itemEdit } from '../lib/item-section.js';
+import { fromHost, itemEdit, mergeFromSection } from '../lib/item-section.js';
 
 const pageList = (store, file) => {
   const list = store.get(file, '/sections');
@@ -54,11 +54,7 @@ const pageList = (store, file) => {
 const listOf = (store, file) =>
   pageList(store, file).map((s, at) => {
     const host = fromHost(store, file, at);
-    if (!host) return s;
-    const own = host.section;
-    return own
-      ? { ...structuredClone(own), id: s.id, from: s.from, ...(s.enabled === false ? { enabled: false } : {}) }
-      : { id: s.id, from: s.from, widgets: [], ...(s.enabled === false ? { enabled: false } : {}) };
+    return host ? structuredClone(mergeFromSection(s, host.section)) : s;
   });
 const write = (store, file, list, structure = true) => {
   const page = pageList(store, file);
@@ -524,12 +520,12 @@ function writeDropMain(store, file, list, gone) {
   return done;
 }
 
-function areasOf(section, flow = {}, phone = false, override = {}) {
+function areasOf(section, places = {}, phone = false, override = {}) {
   const settled = settledAreas(section.widgets, phone, true, phone ? undefined : section.flow);
   return (section.widgets || []).map((widget) => {
     const a =
       override[widget.id] ||
-      flow[widget.id] ||
+      places[widget.id] ||
       settled.get(widget.id) ||
       (phone ? phoneAreaOf(widget, section.widgets) : placeOf(baseOf(widget)));
     const p = placeOf(a, phone ? MCOLS : COLS);
@@ -551,10 +547,10 @@ function applyAutoFollow(
   section,
   widget,
   pos,
-  { phone = false, flow = {}, prevLink, prevBottom, movedIds = [] } = {},
+  { phone = false, places = {}, prevLink, prevBottom, movedIds = [] } = {},
 ) {
   const group = new Set(movedIds);
-  const areas = areasOf(section, flow, phone, { [widget.id]: pos });
+  const areas = areasOf(section, places, phone, { [widget.id]: pos });
   const inGroup = prevLink && group.has(prevLink.to);
   let next;
   if (inGroup) {
@@ -567,7 +563,7 @@ function applyAutoFollow(
     next = autoFollowLink(prevLink, widget.id, pos, outside, section.widgets, phone);
   }
   setWidgetLink(widget, phone, next);
-  const after = areasOf(section, flow, phone, { [widget.id]: { ...pos, link: next } });
+  const after = areasOf(section, places, phone, { [widget.id]: { ...pos, link: next } });
   for (const { id, link } of autoFollowUnder(
     widget.id,
     pos,
@@ -582,9 +578,9 @@ function applyAutoFollow(
   }
 }
 
-function storeFlow(section, j, flow = {}, phone = false) {
+function storePlaces(section, j, places = {}, phone = false) {
   section.widgets.forEach((widget, k) => {
-    const a = k !== j && flow[widget.id];
+    const a = k !== j && places[widget.id];
     if (!a) return;
     if (phone) {
       if (hasPhoneArea(phoneOf(widget))) setPhone(widget, { row: a.row, rows: a.rows });
@@ -592,17 +588,17 @@ function storeFlow(section, j, flow = {}, phone = false) {
   });
 }
 
-export function placeWidget(store, file, at, j, pos, key, { flow, rows = 0, size } = {}) {
+export function placeWidget(store, file, at, j, pos, key, { places, rows = 0, size } = {}) {
   const section = listOf(store, file)[at];
-  storeFlow(section, j, flow);
+  storePlaces(section, j, places);
   const widget = section.widgets[j];
   const prevLink = linkOf(widget);
-  const from = flow?.[widget.id] || settledAreas(section.widgets, false, true, section.flow).get(widget.id);
+  const from = places?.[widget.id] || settledAreas(section.widgets, false, true, section.flow).get(widget.id);
   const prevBottom = from.row + from.rows;
   if (size === 'rows') widget.size = 'rows';
   const p = placeOf(pos);
   setBase(widget, p);
-  applyAutoFollow(section, widget, p, { flow, prevLink, prevBottom });
+  applyAutoFollow(section, widget, p, { places, prevLink, prevBottom });
   grow(section, Math.max(rows, rowsOf(section)));
   return writeSection(store, file, at, section, key);
 }
@@ -613,7 +609,7 @@ export function placeAt(
   at,
   j,
   { col, row, span: width } = {},
-  { phone = false, flow = {}, rows = 0, key } = {},
+  { phone = false, places = {}, rows = 0, key } = {},
 ) {
   const list = listOf(store, file);
   const section = list[at];
@@ -625,7 +621,7 @@ export function placeAt(
     if (!hasPhoneArea(phoneOf(widget))) setPhone(widget, phoneAreaOf(widget, section.widgets));
   }
   const now =
-    flow[widget.id] ||
+    places[widget.id] ||
     settledAreas(section.widgets, phone, true, phone ? undefined : section.flow).get(widget.id) ||
     (phone ? phoneAreaOf(widget, section.widgets) : placeOf(baseOf(widget)));
   const span = Number.isFinite(width)
@@ -640,7 +636,7 @@ export function placeAt(
   const linked = !!linkOf(widget, phone, section.widgets);
   const pos = { col: nextCol, span, row: nextRow, rows: now.rows };
   if (linked && typedRow) {
-    storeFlow(section, j, flow, phone);
+    storePlaces(section, j, places, phone);
     if (phone) setPhone(widget, { ...placeOf(pos, MCOLS), link: undefined });
     else setBase(widget, { ...placeOf(pos), link: undefined });
     if (phone) grow(section, Math.max(rows, phoneRowsOf(section)), true, file);
@@ -656,8 +652,8 @@ export function placeAt(
   }
   if (nextCol === now.col && nextRow === now.row && span === now.span) return false;
   return phone
-    ? placePhone(store, file, at, j, pos, { key, flow, rows })
-    : placeWidget(store, file, at, j, pos, key, { flow, rows });
+    ? placePhone(store, file, at, j, pos, { key, places, rows })
+    : placeWidget(store, file, at, j, pos, key, { places, rows });
 }
 
 export function linkWidget(store, file, at, j, to, gap = 0, { phone = false, row } = {}) {
@@ -716,17 +712,17 @@ export function setWidget(store, file, at, j, patch, key) {
   return writeSection(store, file, at, section, key);
 }
 
-export function placePhone(store, file, at, j, area, { key, flow, rows = 0 } = {}) {
+export function placePhone(store, file, at, j, area, { key, places, rows = 0 } = {}) {
   const section = listOf(store, file)[at];
   ownPhoneLayout(section, file);
-  storeFlow(section, j, flow, true);
+  storePlaces(section, j, places, true);
   const widget = section.widgets[j];
   const prevLink = linkOf(widget, true, section.widgets);
-  const from = flow?.[widget.id] || settledAreas(section.widgets, true).get(widget.id);
+  const from = places?.[widget.id] || settledAreas(section.widgets, true).get(widget.id);
   const prevBottom = from.row + from.rows;
   const p = placeOf(area, MCOLS);
   setPhone(widget, p);
-  applyAutoFollow(section, widget, p, { phone: true, flow, prevLink, prevBottom });
+  applyAutoFollow(section, widget, p, { phone: true, places, prevLink, prevBottom });
   grow(section, Math.max(rows, phoneRowsOf(section)), true, file);
   return writeSection(store, file, at, section, key);
 }
@@ -741,14 +737,14 @@ export function moveWidgets(
   ids,
   dc,
   dr,
-  { phone = false, flow = {}, rows = 0 } = {},
+  { phone = false, places = {}, rows = 0 } = {},
 ) {
   const section = listOf(store, file)[at];
   const js = indexesOf(section, ids);
   if (!js.length || (!dc && !dr)) return false;
   if (phone) ownPhoneLayout(section, file);
   section.widgets.forEach((widget) => {
-    const a = !ids.includes(widget.id) && flow[widget.id];
+    const a = !ids.includes(widget.id) && places[widget.id];
     if (!a) return;
     if (phone) {
       if (hasPhoneArea(phoneOf(widget))) setPhone(widget, { row: a.row, rows: a.rows });
@@ -757,7 +753,7 @@ export function moveWidgets(
   const settled = settledAreas(section.widgets, phone, true, phone ? undefined : section.flow);
   for (const j of js) {
     const widget = section.widgets[j];
-    const from = flow[widget.id] || settled.get(widget.id);
+    const from = places[widget.id] || settled.get(widget.id);
     const p = { col: from.col + dc, span: from.span, row: from.row + dr, rows: from.rows };
     const prevLink = linkOf(widget, phone, section.widgets);
     const prevBottom = from.row + from.rows;
@@ -765,7 +761,7 @@ export function moveWidgets(
     else setBase(widget, placeOf(p));
     applyAutoFollow(section, widget, placeOf(p, phone ? MCOLS : COLS), {
       phone,
-      flow,
+      places,
       prevLink,
       prevBottom,
       movedIds: ids,

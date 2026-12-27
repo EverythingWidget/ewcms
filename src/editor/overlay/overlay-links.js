@@ -21,7 +21,7 @@ export function createOverlayLinks(ctx) {
     secOf,
     isPhone,
     widgetOf,
-    flowOf,
+    placesOf,
     linkOfEl,
     place,
     noSelect,
@@ -278,9 +278,9 @@ export function createOverlayLinks(ctx) {
     const was = linkOfEl(el);
     stopLink();
     if (near) {
-      const flow = flowOf(sec, phone);
-      const a = flow[near.id];
-      const b = flow[id];
+      const places = placesOf(sec, phone);
+      const a = places[near.id];
+      const b = places[id];
       if (a && b && (was?.to !== near.id || was.gap !== b.row - (a.row + a.rows)))
         onlink(id, near.id, b.row - (a.row + a.rows), { phone });
     } else if (was) onlink(id, null, 0, { phone, row: shownRow(el) });

@@ -13,7 +13,7 @@ export function createOverlayDrag(ctx) {
     secOf,
     isPhone,
     widgetsIn,
-    flowOf,
+    placesOf,
     linkOfEl,
     boundedRows,
     minOf,
@@ -35,16 +35,16 @@ export function createOverlayDrag(ctx) {
     const sec = secOf(el);
     const phone = isPhone();
     const saved = new Map([sec, ...widgetsIn(sec)].map((n) => [n, n.style.cssText]));
-    const flow = flowOf(sec, phone);
+    const places = placesOf(sec, phone);
     const rows = Number(sec.style.getPropertyValue('--frows')) || 0;
     S.doc.documentElement.setAttribute('data-flow-hold', h ? 'resize' : 'move');
-    const from = flow[id];
+    const from = places[id];
     const items = widgetsIn(sec)
-      .filter((n) => flow[idOf(n)])
+      .filter((n) => places[idOf(n)])
       .map((n) => ({
         id: idOf(n),
         el: n,
-        ...flow[idOf(n)],
+        ...places[idOf(n)],
         link: n === el ? null : linkOfEl(n),
       }));
     S.drag = {
@@ -64,7 +64,7 @@ export function createOverlayDrag(ctx) {
       saved,
       cols: phone ? MCOLS : COLS,
       lines: linesOf(sec, S.win),
-      flow,
+      places,
       items,
       link: linkOfEl(el),
       gap: null,
@@ -197,7 +197,7 @@ export function createOverlayDrag(ctx) {
   }
 
   function end() {
-    const { id, from, pos, phone, flow } = S.drag;
+    const { id, from, pos, phone, places } = S.drag;
     const rows = S.drag.content || 0;
     const auto = !phone && sizeOf(widgetOf(id)) !== 'rows';
     const stray =
@@ -212,7 +212,7 @@ export function createOverlayDrag(ctx) {
     const click = S.drag.click;
     stop();
     S.drag = null;
-    if (moved) onplace(id, pos, { phone, flow, rows, size });
+    if (moved) onplace(id, pos, { phone, places, rows, size });
     else if (click) (setAnchor(click), onpick(click));
   }
 

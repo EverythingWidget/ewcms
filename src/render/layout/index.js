@@ -193,14 +193,14 @@ export function widgetClass(widget) {
   );
 }
 
-export function widgetVars(widget, widgets, stacked = true, flow) {
+export function widgetVars(widget, widgets, stackPhones = true, flow) {
   const stackedFlow = flow === 'stacked';
   const p = stackedFlow
     ? placeOf(baseOf(widget))
     : (settledAreas(widgets, false, true, flow).get(widget?.id) ?? placeOf(baseOf(widget)));
   const m =
-    settledAreas(widgets, true, stacked).get(widget?.id) ??
-    phoneAreaOf(widget, stacked ? widgets : undefined);
+    settledAreas(widgets, true, stackPhones).get(widget?.id) ??
+    phoneAreaOf(widget, stackPhones ? widgets : undefined);
   const ratio = sizeOf(widget) === 'aspect' ? ratioOf(widget?.aspect) : null;
   return (
     `--c:${p.col};--s:${p.span};--r:${p.row};--rs:${p.rows}` +

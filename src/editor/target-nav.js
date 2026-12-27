@@ -22,7 +22,7 @@ import { pageMenu } from './lib/page-entries.js';
 import { pageShowing } from './lib/pages.js';
 import { pathOfId } from '../render/content/routes.js';
 import { pageFileOf, isPattern, slugOfPage, sourceFile, templateFile } from '../render/content/files.js';
-import { blankItemSection, itemPageOf, setItemEdit } from './lib/item-section.js';
+import { blankItemSection, itemEdit, itemPageOf, setItemEdit } from './lib/item-section.js';
 import { isObject } from '../render/is.js';
 import { closeDialog } from './svelte/dialogs/dialogs.svelte.js';
 import { fits } from '../render/content/redirects.js';
@@ -96,16 +96,13 @@ export function createTargetNav({
     if (ui.panel !== EDIT_PANEL) setPanel(EDIT_PANEL);
     setMode('edit');
     ui.editFrom = property;
-    setItemEdit({ path: route.path, editFrom: property });
+    setItemEdit({ path: route.path });
     pickTarget(entry, route.path);
-    ui.editFrom = property;
-    setItemEdit({ path: route.path, editFrom: property });
     bridge.reload();
   };
 
   ui.doneFrom = () => {
     ui.editFrom = '';
-    setItemEdit({ editFrom: '' });
     bridge.reload();
   };
 
@@ -233,8 +230,8 @@ export function createTargetNav({
     landing?.done(false);
     if (!item) return;
     ui.originStack = [];
-    if (!ui.editFrom) setItemEdit({ editFrom: '' });
     if (item.kind !== 'page') {
+      ui.editFrom = '';
       ui.target = item;
       applyPart();
       if (item.kind === 'item-template' || item.kind === 'synced') bridge.navigate(item.path);
@@ -245,6 +242,7 @@ export function createTargetNav({
     const to = !items
       ? item.path
       : [path, ui.previewAt[item.template], ui.path].find(has) || items[0]?.path;
+    if (ui.editFrom && to !== itemEdit().path) ui.editFrom = '';
     const route = to && live.routeOf(to);
     ui.target = route ? { ...item, file: pageFileOf(route.pid) } : item;
     applyPart();

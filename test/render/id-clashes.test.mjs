@@ -68,6 +68,25 @@ test('#176: the same ids in another language folder are no clash; unique ids are
   assert.deepEqual(idClashes(nl), []);
 });
 
+test('a widget id in a source item section that a page also uses is a clash', () => {
+  const files = {
+    'pages/pag-aaaa.json': page('pag-aaaa', [section('sec-a1', ['wdg-same'])]),
+    'sources/posts.json': {
+      version: 1,
+      items: [
+        {
+          id: 'brush',
+          title: 'Brush',
+          body: { id: 'sec-post', widgets: [{ id: 'wdg-same', type: 'text' }] },
+        },
+      ],
+    },
+  };
+  const problems = idClashes(files);
+  assert.equal(problems.length, 1);
+  assert.match(problems[0], /"wdg-same"/);
+});
+
 test('#176: a clash inside one document is told once, not twice', () => {
   const files = {
     'pages/pag-aaaa.json': page('pag-aaaa', [section('sec-a1', ['wdg-dup'])]),
