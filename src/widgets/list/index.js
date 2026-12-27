@@ -30,7 +30,7 @@ import {
   templateOf,
 } from './presets.js';
 import { isTemplateId } from '../../render/content/files.js';
-import { hrefOf } from '../../render/hrefs.js';
+import { hrefOf, newTabAttrs } from '../../render/hrefs.js';
 import { hasLinkProperty } from './item-link.js';
 import { showOnlyItems, showOnlyOf, showOnlyProblem } from './show-only.js';
 import { presetStyle, styleMarkup } from './item-style.js';
@@ -505,7 +505,7 @@ const list = {
       if (linked) {
         body = linkOnTitleOrCover(
           body,
-          ` href="${esc(url)}"`,
+          ` href="${esc(url)}"${ownLink ? newTabAttrs(ownLink, url) : ''}`,
           nameOf(dw?.config?.screenReaderName, numbered) || '',
         );
       }

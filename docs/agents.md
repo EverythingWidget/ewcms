@@ -120,9 +120,8 @@ Run the check after each step.
 - **Links** are objects that say what they point at: `{ "page": "pag-peop" }`,
   `{ "item": { "source": "people", "id": "noor-vermeer" } }` (optionally with `"sub": "pag-…"` to open a fixed sub-page under that item's `[param]` route) or
   `{ "href": "https://…" }` (also `mailto:`, a path or `#anchor`). Never a bare string.
-  A Button's link, a menu item and the CTA may add `"newTab": true`
-  (always a new tab) or `false` (never); left out, only an external (`http(s)://`) link opens
-  in one. The check refuses `newTab` on any other link.
+  Any link may add `"newTab": true` (always a new tab) or `false` (never); left out, only an
+  external (`http(s)://`) link opens in one.
 - **Space below a section** is its `spaceBelow`: rows, 0 to 999, default 0, the same count on
   phones. Use it, never a spacer widget (an empty or
   non-breaking-space Text); `ewcms check` warns about a spacer Text. The space above stays the site's `layout.sectionSpace`.
@@ -1141,7 +1140,6 @@ check error. Custom code is not per page.
 | `"x" is not a theme setting (...)`                                   | remove the key, or rename it to one of the listed keys        |
 | `"enabled" is the default (true): leave it out`                      | delete that key                                               |
 | `"config.link" must be a link: { "page" }, { "item" } or { "href" }` | write the link as an object                                   |
-| `"newTab" works only on a Button's link, a menu item and the CTA`    | remove `newTab` from that link                                |
 | `"spaceBelow" must be a whole number of rows from 0 to 999 (...)`    | write a whole number, like `"spaceBelow": 6`                  |
 | `"logoSize" must be one of small, medium, large or a pixel number (...)` | use one of the three steps or a pixel number above 0       |
 | `"id" must be a widget id like "wdg-7qpa": it is too short (3, needs 4 to 12)` | give it an id: `wdg-` and 4 to 12 lowercase letters or digits; after the colon the message says why: missing, wrong prefix, too short, too long or bad characters |

@@ -66,7 +66,13 @@ function readRuns(node, marks = [], link = null, self = false) {
     let nl = l;
     if (tag === 'A') {
       const href = (n.getAttribute('href') || '').trim();
-      nl = ownLink(n) || (href && isSafeHref(href) && !isDraftHref(href) ? { href } : null);
+      nl =
+        ownLink(n) ||
+        (href && isSafeHref(href) && !isDraftHref(href)
+          ? n.getAttribute('target') === '_blank'
+            ? { href, newTab: true }
+            : { href }
+          : null);
     }
     for (const c of n.childNodes) walk(c, next, nl);
   };

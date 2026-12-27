@@ -68,7 +68,7 @@ export function siteConfig({ root = process.cwd(), devtools = true } = {}) {
         input: { main: posixPath(path.join(root, 'index.html')) },
       },
     },
-    preview: { port: 4173 },
+    preview: { port: 4173, host: '127.0.0.1' },
   };
 }
 

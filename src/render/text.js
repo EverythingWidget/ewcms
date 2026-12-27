@@ -2,7 +2,7 @@ import { esc } from './helpers.js';
 import { isObject } from './is.js';
 import { unknownKeyProblems } from './check/unknown-keys.js';
 import { NAME, TOKEN } from './layout/segments.js';
-import { linkProblem } from './hrefs.js';
+import { linkProblem, newTabAttrs } from './hrefs.js';
 
 export const LINE_STYLES = [
   ['title', 'Title', 'h1'],
@@ -258,10 +258,12 @@ function renderRun(r, { value, href, editing, known }) {
     if (marks.includes('s')) out = `<s>${out}</s>`;
     if (marks.includes('i')) out = `<em>${out}</em>`;
     if (marks.includes('b')) out = `<strong>${out}</strong>`;
-    if (r.link)
+    if (r.link) {
+      const to = href(r.link);
       out = editing
         ? `<a href="#" data-ts-link="${esc(JSON.stringify(r.link))}">${out}</a>`
-        : `<a href="${esc(href(r.link))}">${out}</a>`;
+        : `<a href="${esc(to)}"${newTabAttrs(r.link, to)}>${out}</a>`;
+    }
     return out;
   }
   const ce = editing ? ' contenteditable="false"' : '';
@@ -767,7 +769,13 @@ export function htmlLines(root, safe) {
     let nl = link;
     if (tag === 'A') {
       const href = (n.getAttribute?.('href') || '').trim();
-      nl = ownLink(n) || (href && safe(href) ? { href } : null);
+      nl =
+        ownLink(n) ||
+        (href && safe(href)
+          ? n.getAttribute?.('target') === '_blank'
+            ? { href, newTab: true }
+            : { href }
+          : null);
     }
     const keeps =
       tag === 'PRE' || /^(pre|pre-wrap|pre-line|break-spaces)$/.test(style.whiteSpace || '');

@@ -11,6 +11,7 @@
   import { editorName } from '../../lib/editor-name.js';
   import { sourceFile } from '../../../render/content/files.js';
   import { isSafeHref, linkKind, UNSAFE_HREF } from '../../../render/hrefs.js';
+  import { isExternal } from '../../../render/is.js';
   import {
     isBlank,
     keepNewTab,
@@ -119,6 +120,16 @@
   const help = $derived([ownHelp, modeHint].filter(Boolean).join(' '));
   const store = (link) => onvalue(keepNewTab(link, value));
   const typed = (v) => store(linkOfText(mode, v, !!empty));
+  const newTabOn = $derived(
+    value?.newTab === true ||
+      (value?.newTab !== false && kind === 'href' && isExternal(String(value.href ?? ''))),
+  );
+  const showNewTab = $derived(showPicker && !blank && !bound);
+  function setNewTab(on) {
+    onfocus?.();
+    if (!linkKind(value)) return;
+    onvalue?.({ ...value, newTab: on });
+  }
 
   const pages = $derived(
     ui.pages.filter((p) => p.kind === 'page' && !p.items && p.pid && p.path !== '/404/'),
@@ -220,6 +231,12 @@
         <Button variant="ghost" type="submit" disabled={!!error}>{apply}</Button>
       {/if}
     </svelte:element>
+    {#if showNewTab}
+      <label class="link-field__new-tab">
+        <span>Open in new tab</span>
+        <Switch label="Open in new tab" checked={newTabOn} {onfocus} onchange={setNewTab} />
+      </label>
+    {/if}
   </div>
 {/snippet}
 
@@ -252,5 +269,10 @@
   .link-field__row > :global(.select) {
     flex: 1;
     min-width: 0;
+  }
+
+  .link-field__new-tab {
+    @include row(var(--space-2));
+    justify-content: space-between;
   }
 </style>

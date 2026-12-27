@@ -127,29 +127,28 @@ test('check: newTab must be true or false', () => {
   );
 });
 
-test("check: newTab anywhere else is refused, since that link's <a> does not read it", () => {
-  const problems = checkContent('pages/pag-test.json', {
-    version: 1,
-    id: 'pag-test',
-    kind: 'page',
-    sections: [
-      {
-        id: 'sec-aaaa',
-        widgets: [
-          {
-            id: 'wdg-aaaa',
-            type: 'text',
-            body: [{ style: 'body', text: [{ t: 'Hi', link: { page: ABOUT, newTab: true } }] }],
-            config: {},
-          },
-        ],
-      },
-    ],
-  });
-  assert.match(
-    problems.join('\n'),
-    /"newTab" works only on a Button's link, a menu item and the CTA/,
-  );
+test('check: a Text inline link may set newTab true or false', () => {
+  const page = (link) =>
+    checkContent('pages/pag-test.json', {
+      version: 1,
+      id: 'pag-test',
+      kind: 'page',
+      sections: [
+        {
+          id: 'sec-aaaa',
+          widgets: [
+            {
+              id: 'wdg-aaaa',
+              type: 'text',
+              body: [{ style: 'paragraph', text: [{ t: 'Hi', link }] }],
+              config: {},
+            },
+          ],
+        },
+      ],
+    });
+  assert.deepEqual(page({ page: ABOUT, newTab: true }), []);
+  assert.deepEqual(page({ href: EXTERNAL, newTab: false }), []);
 });
 
 test("a site's own widget renders newTab with #widget-api's newTabAttrs", () => {
