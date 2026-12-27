@@ -31,7 +31,7 @@ html.__ed-arrange [data-footer]:not(:has([data-sec])) { min-height: 96px; }
 /* a press on a widget's link or button only picks the widget: the press misses it (no :active, :hover or focus look), the widget gets it; Alt+click still clicks through (__ed-alt); a clickable template item's widgets: overlay.js finds them by position */
 /* a link saved as the editor's own preview address: marked, a click asks for it again */
 html.__ed-arrange a:is([href*="?draft="], [href*="&draft="], [data-ts-link*="draft="]) { text-decoration: underline wavy ${T.error} !important; text-decoration-thickness: 1.5px !important; text-underline-offset: 3px; }
-html.__ed-arrange:not(.__ed-alt) [data-widget] :is(a, button, [role="button"], summary, label):not([data-anim], :has([data-anim], [contenteditable]), [contenteditable] *) { pointer-events: none; }
+html.__ed-arrange:not(.__ed-alt) [data-widget] :is(a, button, [role="button"], summary, label):not([data-anim], [data-table-add], [data-table-row], [data-table-col], :has([data-anim], [contenteditable]), [contenteditable] *) { pointer-events: none; }
 .__ed-box { position: fixed; z-index: ${T.zOverlayBox}; pointer-events: none; border-radius: ${T.radiusSm}; opacity: 0; transition: opacity ${T.durFast}; left: 0; top: 0; }
 .__ed-box.is-on { opacity: 1; }
 .__ed-box--hover { border: 1px dashed rgb(255 255 255 / .6); }
@@ -60,6 +60,11 @@ html.__ed-arrange [contenteditable] .ts__chip[data-unknown] { color: rgb(${T.war
 }
 html.__ed-arrange [data-edit-inline][data-edit-type="rich"][contenteditable] { outline-offset: 6px; }
 html.__ed-arrange [data-edit-inline][data-edit-type="rich"][contenteditable] a { cursor: text !important; }
+html.__ed-arrange [data-widget] .table__chrome { display: grid; gap: 4px; margin-bottom: 8px; }
+html.__ed-arrange [data-widget] .table__cols, html.__ed-arrange [data-widget] .table__rows { display: flex; gap: 4px; align-items: center; }
+html.__ed-arrange [data-widget] .table__grip, html.__ed-arrange [data-widget] .table__add { pointer-events: auto !important; cursor: grab !important; border: 0; background: rgb(255 255 255 / .12); color: inherit; }
+html.__ed-arrange [data-widget] .table__grip span { display: block; width: 10px; height: 16px; background: radial-gradient(circle, currentcolor 1.2px, transparent 1.3px) 0 0 / 5px 5px; }
+html.__ed-arrange [data-widget] .table__add { cursor: pointer !important; padding: 2px 8px; }
 html.__ed-arrange :is([data-widget], ${HEADER_MENU}) :is([data-edit], [data-bound]):not(.__ed-invalid) { outline: none !important; }
 `;
 

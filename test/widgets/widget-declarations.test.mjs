@@ -21,8 +21,8 @@ test("a page's title: its first widget whose type gives one (a Text's first titl
 
 test('the editor: a hint, the item-template rows and a drawing, each declared', () => {
   assert.match(widgetType('text').hint, /^Type the text in the preview/);
-  for (const t of ['map', 'video', 'embed']) assert.equal(typeof widgetType(t).hint, 'string', t);
-  for (const t of NAMES.filter((n) => !['text', 'map', 'video', 'embed'].includes(n)))
+  for (const t of ['map', 'video', 'embed', 'table']) assert.equal(typeof widgetType(t).hint, 'string', t);
+  for (const t of NAMES.filter((n) => !['text', 'map', 'video', 'embed', 'table'].includes(n)))
     assert.equal(widgetType(t).hint, undefined, t);
   const offers = Object.fromEntries(
     NAMES.map((n) => {
@@ -56,6 +56,7 @@ test('the editor: a hint, the item-template rows and a drawing, each declared', 
       join: false,
       fields: ['label', 'config/icon', 'config/size', 'config/color'],
     },
+    table: null,
     list: {
       missing: false,
       join: false,

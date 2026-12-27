@@ -55,6 +55,7 @@ const pointer = createPointer({
   overlay,
   clicks: previewClicks,
   widget: () => ui.widget,
+  store,
 });
 for (const t of ['pointerdown', 'pointermove', 'pointerup', 'keydown', 'keyup', 'input', 'wheel'])
   document.addEventListener(t, () => overlay.kick(), { capture: true, passive: true });

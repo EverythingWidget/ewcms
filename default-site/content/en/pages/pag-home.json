@@ -837,6 +837,44 @@
           }
         }
       ]
+    },
+    {
+      "id": "sec-sh55",
+      "widgets": [
+        {
+          "id": "wdg-sh54",
+          "type": "text",
+          "body": [
+            {
+              "style": "label",
+              "text": [{ "t": "Widget" }]
+            },
+            {
+              "style": "subheading",
+              "text": [{ "t": "Table" }]
+            }
+          ],
+          "layout": {
+            "base": { "col": 1, "span": 64, "row": 1 },
+            "phone": { "col": 1, "span": 60, "row": 1 }
+          }
+        },
+        {
+          "id": "wdg-sh53",
+          "type": "table",
+          "look": "lines",
+          "header": true,
+          "rows": [
+            [[{ "t": "Day" }], [{ "t": "Hours" }]],
+            [[{ "t": "Monday", "marks": ["b"] }], [{ "t": "09:00 - 17:00" }]],
+            [[{ "t": "Tuesday", "marks": ["b"] }], [{ "t": "09:00 - 17:00" }]]
+          ],
+          "layout": {
+            "base": { "col": 1, "span": 80, "row": 6 },
+            "phone": { "col": 1, "span": 60, "row": 6 }
+          }
+        }
+      ]
     }
   ]
 }

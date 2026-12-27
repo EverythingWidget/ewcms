@@ -16,5 +16,6 @@
 @use '../../widgets/image/style' as image-widget;
 @use '../../widgets/form/style' as form-widget;
 @use '../../widgets/embed/style' as embed-widget;
+@use '../../widgets/table/style' as table-widget;
 @use 'consent';
 @use 'site-layer/overrides' as site-overrides;

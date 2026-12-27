@@ -64,7 +64,7 @@ export function registryFields(file, base, s, t) {
       textual: TEXT_TYPES.includes(def.type || 'text'),
     };
   };
-  return (t.settings || []).map((f) => {
+  return (t.settings || []).filter((f) => !f.hidden).map((f) => {
     if (!f.list) {
       const row = field([f.key], f, f.label, true);
       if (typeof f.errorHint === 'function') row.errorHint = f.errorHint;

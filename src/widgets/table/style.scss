@@ -1,0 +1,140 @@
+@use '../../client/styles/tokens' as *;
+
+.table {
+  min-width: 0;
+  color: var(--color-text);
+}
+
+.table a {
+  color: var(--color-link);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.table table {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--color-text);
+}
+
+.table th,
+.table td {
+  color: var(--color-text);
+  text-align: left;
+  vertical-align: top;
+  font-weight: inherit;
+}
+
+.table--header th {
+  font-weight: 700;
+}
+
+.table--lines th,
+.table--lines td {
+  padding: 12px 0;
+  border: 0;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.table--lines.table--header th {
+  border-bottom: 2px solid var(--color-line);
+}
+
+.table--grid table {
+  border: 1px solid var(--color-line);
+}
+
+.table--grid th,
+.table--grid td {
+  padding: 8px 12px;
+  border: 1px solid var(--color-line);
+}
+
+.table--grid.table--header th {
+  background: color-mix(in srgb, var(--color-line) 18%, transparent);
+}
+
+.table--stripes th,
+.table--stripes td {
+  padding: 12px;
+  border: 0;
+}
+
+.table--stripes.table--header th {
+  border-bottom: 2px solid var(--color-line);
+}
+
+.table--stripes tbody tr:nth-child(even) td {
+  background: color-mix(in srgb, var(--color-line) 16%, transparent);
+}
+
+.table__scroll {
+  min-width: 0;
+}
+
+.table__chrome {
+  display: none;
+}
+
+@media (width <= $bp-sm) {
+  .table--lines .table__scroll,
+  .table--grid .table__scroll {
+    overflow-x: auto;
+  }
+
+  .table--lines .table__scroll {
+    mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 24px), transparent 100%);
+  }
+
+  .table--lines table,
+  .table--grid table {
+    width: max-content;
+    min-width: 100%;
+  }
+
+  .table--stripes table,
+  .table--stripes thead,
+  .table--stripes tbody,
+  .table--stripes tr,
+  .table--stripes th,
+  .table--stripes td {
+    display: block;
+    width: 100%;
+  }
+
+  .table--stripes thead {
+    display: none;
+  }
+
+  .table--stripes tbody tr {
+    margin: 0 0 12px;
+    padding: 12px;
+    background: color-mix(in srgb, var(--color-line) 16%, transparent);
+  }
+
+  .table--stripes td {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 4px 0;
+    background: none;
+    text-align: right;
+  }
+
+  .table--stripes td:first-child {
+    display: block;
+    font-weight: 700;
+    text-align: left;
+  }
+
+  .table--stripes.table--header td:not(:first-child)::before {
+    content: attr(data-label);
+    flex: none;
+    color: var(--color-text);
+    font-size: 0.75em;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-align: left;
+    text-transform: uppercase;
+  }
+}

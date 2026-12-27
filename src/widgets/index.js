@@ -9,6 +9,7 @@ import list from './list/index.js';
 import divider from './divider/index.js';
 import socialIcons from './social-icons/index.js';
 import icon from './icon/index.js';
+import table from './table/index.js';
 import { details } from './list/details.js';
 import { isSegments } from '../render/layout/segments.js';
 
@@ -30,6 +31,7 @@ export const BUILTIN_WIDGETS = Object.freeze([
   divider,
   socialIcons,
   icon,
+  table,
 ]);
 
 export const WIDGET_TYPES = {};

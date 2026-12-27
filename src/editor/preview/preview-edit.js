@@ -22,12 +22,14 @@ import {
   plainLines,
   splitLine,
   oneLineBody,
+  tidyRuns,
   toggleMark,
   unlist,
   autoList,
   typedProperty,
   typeOver,
 } from '../../render/text.js';
+import { bodyCell, cellBody } from '../../widgets/table/ops.js';
 import { isDraftHref, isSafeHref } from '../../render/hrefs.js';
 import { contentFromFiles } from '../../render/content/files.js';
 import { getRoutes } from '../../render/content/routes.js';
@@ -108,10 +110,15 @@ export function createEdit({ store, emit, clicks, reveal, markApplied, beforeEdi
     rich.hold = false;
     if (!(target && rich.el.contains(target))) endRich();
   }
+  const asBody = (file, ptr, cell) => {
+    const raw = store.get(file, ptr);
+    return cell ? (Array.isArray(raw) ? cellBody(raw) : raw) : raw;
+  };
   function richApply(fn, fallback = null) {
     const target = rich || fallback;
     if (!target) return;
-    const body = structuredClone(store.get(target.file, target.ptr) || []);
+    const cell = !!(rich?.cell || fallback?.cell);
+    const body = structuredClone(asBody(target.file, target.ptr, cell));
     const sel = rich ? selectionOf(rich.el, win) || richSel : null;
     const out = fn(body, sel);
     if (!out?.body) return;
@@ -123,12 +130,16 @@ export function createEdit({ store, emit, clicks, reveal, markApplied, beforeEdi
       if (next) selectAt(rich.el, win, next);
       richSel = next;
       emit('rich', richState());
-    } else store.set(target.file, target.ptr, out.body, { source: 'panel', structure: true });
+    } else
+      store.set(target.file, target.ptr, cell ? tidyRuns(bodyCell(out.body)) : out.body, {
+        source: 'panel',
+        structure: true,
+      });
   }
   function selectLink() {
     if (!rich) return false;
     const sel = selectionOf(rich.el, win) || richSel;
-    const r = sel && linkRangeAt(store.get(rich.file, rich.ptr) || [], sel.to);
+    const r = sel && linkRangeAt(asBody(rich.file, rich.ptr, rich.cell), sel.to);
     if (!r) return false;
     selectAt(rich.el, win, r);
     richSel = r;
@@ -189,13 +200,18 @@ export function createEdit({ store, emit, clicks, reveal, markApplied, beforeEdi
 
   function richState() {
     if (!rich) return null;
-    const body = store.get(rich.file, rich.ptr) || [];
+    const body = asBody(rich.file, rich.ptr, rich.cell);
     const sel = (doc && selectionOf(rich.el, win)) || richSel;
     const caret = sel?.to || { line: 0, at: 0 };
     const range = sel && !isCaret(sel);
     return {
       widget: rich.widget,
       edit: rich.edit,
+      file: rich.file,
+      ptr: rich.ptr,
+      cell: !!rich.cell,
+      row: rich.row,
+      col: rich.col,
       style: body[caret.line]?.style || 'paragraph',
       list: body[caret.line]?.list || '',
       fit: body[caret.line]?.fit === true,
@@ -217,8 +233,12 @@ export function createEdit({ store, emit, clicks, reveal, markApplied, beforeEdi
   }
 
   function writeRich(body) {
-    const next = templateIdOf(rich.file) ? oneLineBody(body) : body;
-    if (next !== body) renderLines(next);
+    const next = rich.cell
+      ? tidyRuns(bodyCell(body))
+      : templateIdOf(rich.file)
+        ? oneLineBody(body)
+        : body;
+    if (next !== body && !rich.cell) renderLines(next);
     store.set(rich.file, rich.ptr, next, {
       key: `text:${rich.edit}`,
       source: rich.el,
@@ -232,7 +252,7 @@ export function createEdit({ store, emit, clicks, reveal, markApplied, beforeEdi
     linkBoxTimer = setTimeout(() => {
       if (!rich) return;
       const s = selectionOf(rich.el, win);
-      if (!s || !isCaret(s) || !linkRangeAt(store.get(rich.file, rich.ptr), s.to)) return;
+      if (!s || !isCaret(s) || !linkRangeAt(asBody(rich.file, rich.ptr, rich.cell), s.to)) return;
       richSel = s;
       emit('rich', richState());
       emit('richLink');
@@ -254,7 +274,8 @@ export function createEdit({ store, emit, clicks, reveal, markApplied, beforeEdi
     if (rich) finishRich();
     const edit = el.dataset.edit;
     const { file, ptr } = splitEdit(edit);
-    const body = store.get(file, ptr);
+    const cell = el.hasAttribute('data-table-cell');
+    const body = asBody(file, ptr, cell);
     if (!Array.isArray(body)) return;
     const range = x === undefined ? null : doc.caretRangeFromPoint?.(x, y);
     const at =
@@ -268,6 +289,9 @@ export function createEdit({ store, emit, clicks, reveal, markApplied, beforeEdi
       ptr,
       widget:
         el.closest('[data-tw]')?.dataset.tw || el.closest('[data-widget]')?.dataset.widget || '',
+      cell,
+      row: cell ? Number(el.dataset.row) : null,
+      col: cell ? Number(el.dataset.col) : null,
       hold: false,
       tokens: tokenScopeOf(store.current, win?.location?.pathname, el),
     };
@@ -314,6 +338,7 @@ export function createEdit({ store, emit, clicks, reveal, markApplied, beforeEdi
     }
     if (e.key === 'Enter') {
       e.preventDefault();
+      if (rich.cell) return true;
       if (templateIdOf(rich.file)) {
         const sel = selectionOf(rich.el, win);
         const body = store.get(rich.file, rich.ptr) || [];
@@ -336,7 +361,7 @@ export function createEdit({ store, emit, clicks, reveal, markApplied, beforeEdi
     }
     if (e.key === 'Backspace' && !mod && !e.altKey) {
       const sel = selectionOf(rich.el, win);
-      const body = store.get(rich.file, rich.ptr) || [];
+      const body = asBody(rich.file, rich.ptr, rich.cell);
       if (sel && isCaret(sel) && sel.to.at === 0 && body[sel.to.line]?.list) {
         e.preventDefault();
         richApply((b) => ({ body: unlist(b, sel.to.line), sel }));
@@ -363,7 +388,9 @@ export function createEdit({ store, emit, clicks, reveal, markApplied, beforeEdi
       e.preventDefault();
       e.stopPropagation();
       const inLink =
-        richSel && isCaret(richSel) && linkRangeAt(store.get(rich.file, rich.ptr), richSel.to);
+        richSel &&
+        isCaret(richSel) &&
+        linkRangeAt(asBody(rich.file, rich.ptr, rich.cell), richSel.to);
       if (richSel && (!isCaret(richSel) || inLink)) emit('richLink');
       return true;
     }
@@ -435,7 +462,7 @@ export function createEdit({ store, emit, clicks, reveal, markApplied, beforeEdi
         const body = readBody(rich.el);
         const sel = selectionOf(rich.el, win);
         const auto =
-          sel && isCaret(sel)
+          !rich.cell && sel && isCaret(sel)
             ? autoList(body, sel.to) || (e.data === '}' && typedProperty(body, sel.to)) || null
             : null;
         writeRich(body);
@@ -538,7 +565,10 @@ export function createEdit({ store, emit, clicks, reveal, markApplied, beforeEdi
         if (s && s.from.line !== s.to.line) rich.mouseSel = true;
       }
       if (!rich || e.detail !== 3 || !rich.el.contains(e.target)) return;
-      const one = oneLineSelection(selectionOf(rich.el, win), store.get(rich.file, rich.ptr));
+      const one = oneLineSelection(
+        selectionOf(rich.el, win),
+        asBody(rich.file, rich.ptr, rich.cell),
+      );
       if (!one) return;
       selectAt(rich.el, win, one);
       richSel = one;
