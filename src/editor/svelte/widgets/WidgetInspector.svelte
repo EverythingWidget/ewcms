@@ -16,6 +16,7 @@
   import { NEW_ROWS } from '../../overlay/layout-ops.js';
   import TemplateWidgetFields from '../templates/TemplateWidgetFields.svelte';
   import Hint from '../controls/Hint.svelte';
+  import TableSettings from './TableSettings.svelte';
   import { layoutFlow } from './WidgetLayout.svelte';
 
   let {
@@ -107,7 +108,7 @@
         type.list ||
         type.item ||
         type.listLead ||
-        g.fields.some((f) => f.propertyType) ||
+        (!type.tableSettings && g.fields.some((f) => f.propertyType)) ||
         widget.source
       ),
   );
@@ -189,6 +190,7 @@
     }}
     slots={{
       ...(showLead || type.hint ? { lead } : {}),
+      ...(type.tableSettings ? { table: tableSlot } : {}),
       link: linkSlot,
       layer: layerSlot,
     }}
@@ -209,6 +211,10 @@
 
 {#snippet layerSlot()}
   <WidgetLayout {live} {bridge} file={g.file} {at} {j} id={g.id} {widget} part="layer" />
+{/snippet}
+
+{#snippet tableSlot()}
+  <TableSettings {live} file={formFile} {base} {widget} />
 {/snippet}
 
 {#snippet lead()}

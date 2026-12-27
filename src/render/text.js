@@ -74,41 +74,43 @@ export function checkBody(body, key = 'body') {
     if (line.align !== undefined && !ALIGNS.includes(line.align))
       out.push(`"${at}.align" must be one of ${ALIGNS.join(', ')} (or left out: left)`);
     if (!Array.isArray(line.text)) return void out.push(`"${at}.text" must be a list of runs`);
-    line.text.forEach((r, j) => {
-      const rat = `${at}.text.${j}`;
-      if (isText(r) || isProperty(r))
-        out.push(
-          ...unknownKeyProblems(
-            r,
-            isText(r) ? TEXT_RUN_KEYS : PROPERTY_RUN_KEYS,
-            'text run key',
-          ).map((p) => `"${rat}": ${p}`),
-        );
-      if (isText(r)) {
-        if (
-          r.marks !== undefined &&
-          !(Array.isArray(r.marks) && r.marks.every((m) => MARKS.includes(m)))
-        )
-          out.push(`"${rat}.marks" must be a list of ${MARKS.join(', ')}`);
-        if (r.link !== undefined) {
-          const bad = linkProblem(r.link);
-          if (bad) out.push(`"${rat}.link": ${bad}`);
-        }
-      } else if (isProperty(r)) {
-        if (!NAME.test(r.property)) out.push(`"${rat}.property" must be a property name`);
-        if (
-          r.format !== undefined &&
-          !(typeof r.format === 'string' && r.format.includes('{value}'))
-        )
-          out.push(`"${rat}.format" must be a text with {value} in it`);
-      } else if (isObject(r) && isObject(r.count))
-        out.push(
-          `"${rat}": a count is a property now: { "property": "<source>" } shows its length`,
-        );
-      else if (isObject(r) && typeof r.field === 'string')
-        out.push(`"${rat}": write "property" now: { "property": "${r.field}" } (not { "field" })`);
-      else out.push(`"${rat}" must be { t } or { property }`);
-    });
+    out.push(...checkRuns(line.text, `${at}.text`));
+  });
+  return out;
+}
+
+export function checkRuns(runs, key = 'text', { properties = true } = {}) {
+  if (!Array.isArray(runs)) return [`"${key}" must be a list of runs`];
+  const out = [];
+  runs.forEach((r, j) => {
+    const rat = `${key}.${j}`;
+    if (isText(r) || (properties && isProperty(r)))
+      out.push(
+        ...unknownKeyProblems(
+          r,
+          isText(r) ? TEXT_RUN_KEYS : PROPERTY_RUN_KEYS,
+          'text run key',
+        ).map((p) => `"${rat}": ${p}`),
+      );
+    if (isText(r)) {
+      if (
+        r.marks !== undefined &&
+        !(Array.isArray(r.marks) && r.marks.every((m) => MARKS.includes(m)))
+      )
+        out.push(`"${rat}.marks" must be a list of ${MARKS.join(', ')}`);
+      if (r.link !== undefined) {
+        const bad = linkProblem(r.link);
+        if (bad) out.push(`"${rat}.link": ${bad}`);
+      }
+    } else if (properties && isProperty(r)) {
+      if (!NAME.test(r.property)) out.push(`"${rat}.property" must be a property name`);
+      if (r.format !== undefined && !(typeof r.format === 'string' && r.format.includes('{value}')))
+        out.push(`"${rat}.format" must be a text with {value} in it`);
+    } else if (properties && isObject(r) && isObject(r.count))
+      out.push(`"${rat}": a count is a property now: { "property": "<source>" } shows its length`);
+    else if (properties && isObject(r) && typeof r.field === 'string')
+      out.push(`"${rat}": write "property" now: { "property": "${r.field}" } (not { "field" })`);
+    else out.push(properties ? `"${rat}" must be { t } or { property }` : `"${rat}" must be { t }`);
   });
   return out;
 }
@@ -193,9 +195,7 @@ export function renderBody(
     const list = listOf(line);
     const indent = indentOf(line);
     const quote = quoteOf(line);
-    const runs = (line?.text || [])
-      .map((r) => renderRun(r, { value, href, editing, known }))
-      .join('');
+    const runs = renderRuns(line?.text, { value, href, editing, known });
     const hint =
       i === 0 && placeholder && isBlankBody(body) ? ` data-placeholder="${esc(placeholder)}"` : '';
     const align = alignOf(line);
@@ -245,6 +245,10 @@ export function renderBody(
   closeListsTo(0);
   closeQuote();
   return out;
+}
+
+export function renderRuns(runs, opts = {}) {
+  return (Array.isArray(runs) ? runs : []).map((r) => renderRun(r, opts)).join('');
 }
 
 function renderRun(r, { value, href, editing, known }) {

@@ -37,6 +37,7 @@ test('each type: what its Layout tab shows (its definition)', () => {
     divider: ['size', 'position', 'link', 'layer'],
     'social-icons': ['size', 'position', 'link', 'box', 'placement', 'layer'],
     icon: ['size', 'position', 'link', 'box', 'placement', 'layer'],
+    table: ['size', 'position', 'link', 'layer'],
     list: ['size', 'position', 'link', 'options', 'layer'],
   };
   assert.deepEqual(Object.keys(WIDGET_TYPES).sort(), Object.keys(want).sort());

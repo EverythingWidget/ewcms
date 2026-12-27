@@ -226,6 +226,7 @@ export function widgetFormSchema(widget, base = ['sections', 0, 'widgets', 0], f
         ...registryFields(file, base, widget, def).map((f) =>
           f.list ? listField(f, root) : schemaField(f, root),
         ),
+        ...(def.tableSettings ? [{ slot: 'table' }] : []),
       ]
     : [];
   const layout = widgetLayoutFields(widget, def, root, base);

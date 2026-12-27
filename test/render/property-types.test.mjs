@@ -48,7 +48,7 @@ test('property types: one list; schemas and widget settings use its names', () =
     assert.match(checkSchema({ title: 'a', properties: [{ key: 'a', type: old }] })[0], /"type"/);
   for (const list of Object.values(PROPERTY_FITS))
     for (const t of list) assert.ok(SOURCE_PROPERTY_TYPES.includes(t), t);
-  const kinds = new Set(['rich', 'select', 'seg', 'spot', 'source']);
+  const kinds = new Set(['rich', 'select', 'seg', 'spot', 'source', 'boolean']);
   for (const w of Object.values(WIDGET_TYPES))
     for (const f of w.settings || [])
       if (!kinds.has(f.type) && f.type) assert.ok(SETTING_TYPES.includes(f.type), f.type);

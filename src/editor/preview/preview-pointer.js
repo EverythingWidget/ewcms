@@ -1,13 +1,15 @@
 import { HEADER_MENU } from '../overlay/header-menu.js';
+import { attachTableEdit } from './table-edit.js';
 
 const ACTIVE = 'a, button, [role="button"], label, summary, input, select, textarea';
 const IN_WIDGET = `[data-widget], [data-tw], ${HEADER_MENU}`;
 
-export function createPointer({ bridge, overlay, clicks, widget = () => null }) {
+export function createPointer({ bridge, overlay, clicks, widget = () => null, store = null }) {
   const { emit, edit } = bridge;
   let doc = null;
   let win = null;
   let down = null;
+  let tableEdit = null;
 
   function pickedLinkAt(x, y) {
     const hit = doc.elementFromPoint?.(x, y);
@@ -32,6 +34,14 @@ export function createPointer({ bridge, overlay, clicks, widget = () => null }) 
   function attach(siteWin) {
     win = siteWin;
     doc = siteWin.document;
+    tableEdit = store
+      ? attachTableEdit({
+          doc,
+          store,
+          clicks,
+          startRich: (el, x, y) => edit.startRich(el, x, y),
+        })
+      : null;
     const ov = overlay.pointer;
     doc.documentElement.addEventListener('pointerleave', () => {
       emit('hover', null);
@@ -54,6 +64,7 @@ export function createPointer({ bridge, overlay, clicks, widget = () => null }) 
           if (edit.richEditing && e.detail === 1 && t.closest('a')) edit.linkBoxSoon();
           return;
         }
+        if (tableEdit?.onClick(e)) return;
         const link = e.detail === 1 ? pickedLinkAt(e.clientX, e.clientY) : null;
         if (link) {
           e.preventDefault();

@@ -15,6 +15,7 @@
   import { itemTitle, schemaOf } from '../../../render/content/schemas.js';
   import { tick, untrack } from 'svelte';
   import { NEW_ROWS, setWidget } from '../../overlay/layout-ops.js';
+  import { addCol, addRow, removeCol, removeRow } from '../../../widgets/table/ops.js';
   import { DRAFT_HREF, isDraftHref } from '../../../render/hrefs.js';
   import {
     LINE_STYLES,
@@ -63,9 +64,10 @@
   });
   const widget = $derived(where ? live.copy(where.formFile || where.file, where.base) || {} : null);
   const type = $derived(WIDGET_TYPES[widget?.type] || {});
-  const hasText = $derived(!!type.settings?.some((f) => f.type === 'rich'));
+  const hasText = $derived(!!type.settings?.some((f) => f.type === 'rich' && !f.hidden));
   const rich = $derived(ui.rich && ui.rich.widget === where?.id ? ui.rich : null);
   const editing = $derived(!!rich);
+  const cellEdit = $derived(!!rich?.cell);
   const style = $derived(rich ? rich.style : widget?.body?.[0]?.style || 'paragraph');
   const canFit = $derived(hasFitWidth(widget?.type));
   const isFit = $derived(!!rich && widget?.body?.[rich.line]?.fit === true);
@@ -76,8 +78,21 @@
     ['right', 'Align right'],
   ];
   const bodyRef = $derived(
-    where ? { file: where.formFile || where.file, ptr: `${where.base}/body` } : null,
+    rich?.cell && rich.file && rich.ptr
+      ? { file: rich.file, ptr: rich.ptr, cell: true }
+      : where
+        ? { file: where.formFile || where.file, ptr: `${where.base}/body` }
+        : null,
   );
+  const rowsRef = $derived(
+    where && type.tableSettings
+      ? { file: where.formFile || where.file, ptr: `${where.base}/rows` }
+      : null,
+  );
+  const writeRows = (next) => {
+    if (!rowsRef) return;
+    live.store.set(rowsRef.file, rowsRef.ptr, next, { source: 'panel', structure: true });
+  };
 
   const track = trackWidget(
     () => bridge,
@@ -478,7 +493,7 @@
             onclick={() => bridge.editWidget(where.id)}><span>Edit text</span></Button
           >
         {/if}
-        {#if editing}
+        {#if editing && !cellEdit}
           <span class="widget-toolbar__anchor" bind:this={styleBtn}>
             <Button
               variant="ghost"
@@ -497,7 +512,7 @@
           </span>
         {/if}
         <div class="widget-toolbar__rest">
-          {#if editing}
+          {#if editing && !cellEdit}
             {#if canFit}
               <Button
                 variant="ghost"
@@ -524,10 +539,60 @@
             {/each}
             {@render marksText()}
           {/if}
+          {#if cellEdit}
+            <Button
+              variant="ghost"
+              icon="bold"
+              disabled={!rich?.selected}
+              aria-label="Bold"
+              aria-pressed={!!rich?.bold}
+              title="Bold: the selected text"
+              onclick={() => mark('b')}
+            />
+            <Button
+              variant="ghost"
+              icon="italic"
+              disabled={!rich?.selected}
+              aria-label="Italic"
+              aria-pressed={!!rich?.italic}
+              title="Italic: the selected text"
+              onclick={() => mark('i')}
+            />
+            <span class="widget-toolbar__anchor" bind:this={linkBtn}>
+              <Button
+                variant="ghost"
+                icon="link"
+                disabled={!rich?.selected && !rich?.link}
+                aria-label="Link"
+                title="Link: the selected text, or the link the caret is in"
+                onclick={openLink}
+              />
+            </span>
+            <Button
+              variant="ghost"
+              title="Add a row"
+              onclick={() => writeRows(addRow(widget.rows, (rich.row ?? 0) + 1))}>+ Row</Button
+            >
+            <Button
+              variant="ghost"
+              title="Add a column"
+              onclick={() => writeRows(addCol(widget.rows, (rich.col ?? 0) + 1))}>+ Col</Button
+            >
+            <Button
+              variant="ghost"
+              title="Delete this row"
+              onclick={() => writeRows(removeRow(widget.rows, rich.row ?? 0))}>× Row</Button
+            >
+            <Button
+              variant="ghost"
+              title="Delete this column"
+              onclick={() => writeRows(removeCol(widget.rows, rich.col ?? 0))}>× Col</Button
+            >
+          {/if}
         </div>
       </div>
       <div class="widget-toolbar__row">
-        {#if editing}{@render marksProperty()}{/if}
+        {#if editing && !cellEdit}{@render marksProperty()}{/if}
         <div class="widget-toolbar__rest">
           {#if hasText && level === 0}<span class="widget-toolbar__div" aria-hidden="true"
             ></span>{/if}

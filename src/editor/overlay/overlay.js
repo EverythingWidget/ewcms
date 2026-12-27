@@ -589,9 +589,17 @@ export function createOverlay({
     if (e.target.id === '__ed-layout') return;
     if (!arranging() || e.button !== 0 || e.altKey || editing(e.target)) return;
     selectLink(null);
+    const hit = hitOf(e);
+    if (hit?.closest?.('[data-table-row], [data-table-col], [data-table-add]')) {
+      const id = idOf(widgetAt(hit));
+      if (id) {
+        setAnchor(id);
+        onpick(id);
+      }
+      return;
+    }
     const mod = e.ctrlKey || e.metaKey;
     const ids = selectedIds(ui);
-    const hit = hitOf(e);
     const top = widgetAt(hit);
     const el = selectedUnder(e, mod) || top;
     if (!el) {

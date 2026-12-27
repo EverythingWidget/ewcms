@@ -482,6 +482,7 @@ One of each common widget, each as a whole page file:
 | Map | `address` is an address or a Google Maps link | [Map](#map) |
 | Form | field types: `text`, `email`, `tel`, `textarea`, `select`, `date`, `number`, `checkbox`, `radio`; optional `config.thankYouPage` | [Form](#form) |
 | Image | `src` is a path inside `media/` | [Image](#image) |
+| Table | `rows` of cells; `look` is `lines`, `grid` or `stripes`; `header` uses `<th>` on the first row | [Table](#table) |
 | List, some items only | `config.showOnly` on a List with `"source": { "mode": "all", "from": "people" }` | [List, some items only](#list-some-items-only) |
 
 #### Map
@@ -566,6 +567,41 @@ refused). Without it the `success` message shows. An email-link form ignores it.
             {"name": "consent", "type": "checkbox", "label": "Consent line (placeholder)", "required": true}
           ],
           "submit": "Book"
+        }
+      ]
+    }
+  ]
+}
+```
+
+#### Table
+
+A table of rich-text cells. `look` is `lines` (default), `grid` or `stripes`. `"header": true` renders the first row with `<th>`. Each cell is a list of runs with `t`, `marks` and `link`, the same as a rich text line. The column count comes from the cells in each row.
+
+`content/en/pages/pag-home.json`:
+
+```json
+{
+  "version": 1,
+  "kind": "page",
+  "id": "pag-home",
+  "sections": [
+    {
+      "id": "sec-hero",
+      "widgets": [
+        {
+          "id": "wdg-table",
+          "type": "table",
+          "look": "lines",
+          "header": true,
+          "rows": [
+            [[{ "t": "Dag" }], [{ "t": "Tijd" }]],
+            [[{ "t": "Maandag", "marks": ["b"] }], [{ "t": "08:15 - 17:00" }]],
+            [
+              [{ "t": "Dinsdag", "marks": ["b"] }],
+              [{ "t": "08:15 - 17:00", "link": { "href": "https://example.com" } }]
+            ]
+          ]
         }
       ]
     }
