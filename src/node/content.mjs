@@ -16,6 +16,7 @@ import { setContentDir } from '../render/content/files.js';
 import { pathsOf } from '../render/content/redirects.js';
 import { getRoutes } from '../render/content/routes.js';
 import { contentDirOf, loadSiteConfig, prefixOf } from './site-config.mjs';
+import { filesCatalog } from './files.mjs';
 import { listDir } from './list-dir.mjs';
 
 const read = (file, fallback) =>
@@ -189,6 +190,7 @@ function languageContent(root, lang, drafts) {
     languages: site.languages,
     ...(prefix && { prefix }),
     media: read(site.manifest, {}),
+    files: filesCatalog(root),
     fonts: site.themeMeta?.fonts,
   };
 }

@@ -20,6 +20,7 @@ import {
 } from './local-data-layer.mjs';
 import { pagesOp } from './pages-ops.mjs';
 import { templatesOp, syncedOp, sourcesOp } from './library-ops.mjs';
+import { deleteFile, listFiles, uploadFile } from './file-ops.mjs';
 
 export { pagesOp, templatesOp, syncedOp, sourcesOp };
 
@@ -206,6 +207,11 @@ export function editorMiddleware({
 
       if (route === 'GET /content') return sendJSON(res, 200, data.load(langOf(req)));
 
+      if (route === 'GET /files') {
+        const { status, body } = await listFiles(root, env);
+        return sendJSON(res, status, body);
+      }
+
       if (route === 'POST /save') {
         const bodyIn = await readJSON(req);
         const lang = langOf(req, bodyIn);
@@ -271,6 +277,30 @@ export function editorMiddleware({
         const body = await readJSON(req);
         const { status, body: out } = await mediaOp(root, env, body, onWrite);
         if (out.ok) log(`editor media: ${body.op} ${body.key}`);
+        return sendJSON(res, status, out);
+      }
+
+      if (route === 'POST /files/upload') {
+        const type = String(req.headers['content-type'] || '')
+          .split(';')[0]
+          .trim();
+        const name = decodeURIComponent(String(req.headers['x-filename'] || ''));
+        const body = await readRaw(req, MAX_UPLOAD);
+        const { status, body: out } = await uploadFile(root, env, { name, type, body }, onWrite);
+        if (out.ok)
+          log(
+            out.existing
+              ? `editor file: ${out.name} is already there`
+              : `editor saved ${name} as files/${out.name}`,
+          );
+        return sendJSON(res, status, out);
+      }
+
+      if (route === 'POST /files') {
+        const body = await readJSON(req);
+        if (body.op !== 'delete') return sendJSON(res, 400, { error: `Unknown files op "${body.op ?? ''}"` });
+        const { status, body: out } = await deleteFile(root, env, body.name, onWrite);
+        if (out.ok) log(`editor files: delete ${body.name}`);
         return sendJSON(res, status, out);
       }
 

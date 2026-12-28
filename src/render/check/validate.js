@@ -6,6 +6,7 @@ import {
   LANG_ROUTES,
   LANG_SITE,
   IMAGES,
+  FILES,
   ROUTES,
   SITE,
   STRINGS,
@@ -73,6 +74,7 @@ import {
   languageFolderWarnings,
   checkAnimations,
   checkImages,
+  checkFiles,
 } from './check-files.js';
 import { checkItemTemplate } from '../../widgets/index.js';
 import {
@@ -733,6 +735,7 @@ function checkRest(file, d) {
   }
   if (file === IMAGES)
     return isObject(d.images) ? checkImages(d.images) : ['"images" must be an object'];
+  if (file === FILES) return isObject(d.files) ? checkFiles(d.files) : ['"files" must be an object'];
   if (docKindOf(file)) return checkDoc(file, d);
   if (templateIdOf(file)) return checkItemTemplate(d);
   return [];

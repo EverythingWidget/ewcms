@@ -7,6 +7,7 @@ export const CONFIG_FILE = 'ewcms.config.mjs';
 export const DEFAULTS = Object.freeze({
   contentDir: 'content/en',
   mediaDir: 'media',
+  filesDir: 'files',
   publicDir: 'public',
   publicMediaDir: 'public/media',
   generatedDir: '.generated',
@@ -102,6 +103,7 @@ export function loadSiteConfig(root = process.cwd()) {
     contentRootDir: path.dirname(abs(config.contentDir)),
     templatesDir: path.join(path.dirname(abs(config.contentDir)), 'templates'),
     mediaDir: abs(config.mediaDir),
+    filesDir: abs(config.filesDir),
     publicDir: abs(config.publicDir),
     publicMediaDir: abs(config.publicMediaDir),
     generatedDir: abs(config.generatedDir),

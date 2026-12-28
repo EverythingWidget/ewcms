@@ -47,7 +47,7 @@ function checkWidgetLayout(widget, stacked = false) {
     if (widget[k] !== undefined)
       out.push(
         k === 'link' && isLinkLike(widget.link)
-          ? '"link" is not where a widget\'s link goes: write "config.link": { "page" }, { "item" } or { "href" }'
+          ? '"link" is not where a widget\'s link goes: write "config.link": { "page" }, { "item" }, { "href" } or { "file" }'
           : `"${k}" must be left out: it is in "layout" ({ base, phone })`,
       );
   const l = widget.layout;

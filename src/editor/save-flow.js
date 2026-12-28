@@ -36,6 +36,7 @@ export function createSaveFlow({
     const loaded = await data.load(lang || undefined);
     media.manifest = loaded.media || {};
     media.images = loaded.images || {};
+    media.downloads = loaded.downloads || {};
     media.r2 = !!loaded.r2;
     ui.otherPaths = Array.isArray(loaded.otherPaths) ? loaded.otherPaths : [];
     return loaded;

@@ -3,10 +3,12 @@
   import { isWhole } from '../../../render/layout/segments.js';
   import Button from '../controls/Button.svelte';
   import Field from './Field.svelte';
+  import FileField from './FileField.svelte';
   import SegmentedControl from '../controls/SegmentedControl.svelte';
   import Select from '../controls/Select.svelte';
   import Switch from '../controls/Switch.svelte';
   import { ui } from '../state/ui.svelte.js';
+  import { openMedia } from '../state/media.svelte.js';
   import { itemName } from '../sources/source-items.js';
   import { editorName } from '../../lib/editor-name.js';
   import { sourceFile } from '../../../render/content/files.js';
@@ -113,7 +115,9 @@
         ? 'Only the address is typed. It is stored as mailto:…'
         : mode === 'url'
           ? 'A path, an #anchor, or a full URL.'
-          : apply && kind === 'page'
+          : mode === 'file'
+            ? 'A downloadable file from Media › Files.'
+            : apply && kind === 'page'
             ? 'Stored as the page’s id, so a rename does not break the link.'
             : '',
   );
@@ -182,6 +186,16 @@
     else if (k === 'property') onvalue([{ property: a }]);
   }
 
+  const fileName = $derived(kind === 'file' ? String(value.file ?? '') : '');
+  function pickFile() {
+    onfocus?.();
+    openMedia({ key: fileName, pick: edit || '', tab: 'files' });
+  }
+  function clearFile() {
+    onfocus?.();
+    onvalue?.(undefined);
+  }
+
   function submit(e) {
     e.preventDefault();
     if (!error) onapply?.();
@@ -217,6 +231,10 @@
           search={SEARCH}
           onchange={pick}
         />
+      {:else if mode === 'file'}
+        <div class="link-field__file">
+          <FileField label="File" own={fileName} onchange={pickFile} onclear={clearFile} />
+        </div>
       {:else}
         <Field
           bare
@@ -267,6 +285,11 @@
 
   .link-field__row > :global(.field),
   .link-field__row > :global(.select) {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .link-field__file {
     flex: 1;
     min-width: 0;
   }

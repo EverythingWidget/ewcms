@@ -62,7 +62,7 @@ const mistakes = [
     'bad link',
     HOME,
     (d) => (d.sections[0].widgets[1].config.link = '/people/'),
-    /^content\/en\/pages\/pag-home\.json: section 1, widget 2 \(Button\): "config\.link" must be a link: \{ "page" \}, \{ "item" \} or \{ "href" \}$/,
+    /^content\/en\/pages\/pag-home\.json: section 1, widget 2 \(Button\): "config\.link" must be a link: \{ "page" \}, \{ "item" \}, \{ "href" \} or \{ "file" \}$/,
   ],
   [
     'missing id',

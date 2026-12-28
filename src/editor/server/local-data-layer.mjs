@@ -5,6 +5,7 @@ import { loadSiteConfig } from '../../node/site-config.mjs';
 import {
   ANIMATIONS,
   IMAGES,
+  FILES,
   isContentFile,
   LANG_FILES,
   HEADER,
@@ -27,6 +28,7 @@ import {
 } from '../../render/content/files.js';
 import { checkItems, imageChecker, schemaOf } from '../../render/content/schemas.js';
 import { r2Config } from '../../node/r2.mjs';
+import { filesCatalog } from '../../node/files.mjs';
 import {
   assertNoSettingsFolder,
   contentFilePath,
@@ -70,14 +72,18 @@ export function editableFiles(root, lang) {
   for (const folder of FOLDERS) {
     for (const name of walkJson(path.join(dir, folder))) {
       const file = `${folder}/${name}`;
-      if (isContentFile(file) && file !== IMAGES) files.push(file);
+      if (isContentFile(file) && file !== IMAGES && file !== FILES) files.push(file);
     }
   }
   for (const file of LANG_FILES)
     if (CREATABLE.includes(file) || fs.existsSync(path.join(dir, langFileName(file))))
       files.push(file);
   for (const file of ROOT_FILES)
-    if (file !== IMAGES && (CREATABLE.includes(file) || fs.existsSync(contentFilePath(root, file))))
+    if (
+      file !== IMAGES &&
+      file !== FILES &&
+      (CREATABLE.includes(file) || fs.existsSync(contentFilePath(root, file)))
+    )
       files.push(file);
   files.push(...templateFiles(root));
   files.push(CUSTOM_CSS);
@@ -313,6 +319,7 @@ export function createLocalDataLayer(root, { env = {}, onWrite = () => {} } = {}
       files: readContentFiles(root, lang),
       media: readMediaManifest(root),
       images: readImages(root),
+      downloads: filesCatalog(root),
       otherPaths: otherLanguagePaths(root, lang),
       r2: !r2Config(env).missing,
     }),

@@ -261,6 +261,7 @@ test('every <Switch> has a name: a label or labelledby', () => {
       'swatches, custom well, opacity stepper, field reset, fold header — colour wells / inner field chrome',
     'fields/ColorSlot.svelte': 'the colour well / picker thumb',
     'fields/ImageField.svelte': 'the image thumb — inner Field chrome',
+    'fields/FileField.svelte': 'the file thumb — inner Field chrome',
     'fields/NumberStepper.svelte': 'the number steppers — inner Field chrome',
     'fields/RichField.svelte':
       'compact 28x28 rich-text toolbar icon buttons and inline link bar Apply button',

@@ -68,6 +68,7 @@ export const SITE = rootFile('site');
 export const HEADER = rootFile('header');
 export const ANIMATIONS = rootFile('animations');
 export const IMAGES = rootFile('images');
+export const FILES = rootFile('files');
 export const THEME = rootFile('theme');
 export const CUSTOM_CSS = 'theme/custom.css';
 
@@ -95,7 +96,7 @@ export const SITE_TEXT_KEYS = Object.freeze([
 export const siteFileOf = (key) =>
   SITE_TEXT_KEYS.includes(String(key).split('/')[0]) ? LANG_SITE : SITE;
 
-export const ROOT_FILES = [SITE, THEME, HEADER, ANIMATIONS, IMAGES, ROUTES];
+export const ROOT_FILES = [SITE, THEME, HEADER, ANIMATIONS, IMAGES, FILES, ROUTES];
 export const isRootFile = (file) => ROOT_FILES.includes(file);
 
 export const pageFileOf = (pid) => `pages/${pid}.json`;
@@ -124,7 +125,7 @@ export function pageIdOf(file, at) {
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export const isSlug = (s) => SLUG.test(String(s ?? ''));
 
-const RESERVED = ['home', '404', 'edit', 'assets', 'media', 'sandbox'];
+const RESERVED = ['home', '404', 'edit', 'assets', 'media', 'files', 'sandbox'];
 export const isReserved = (parent, name) => !parent && RESERVED.includes(name);
 
 const PARAM_NAME = '[a-z][a-z0-9-]*';

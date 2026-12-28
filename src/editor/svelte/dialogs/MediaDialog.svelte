@@ -23,13 +23,16 @@
     imageLine,
     sizeLater,
     thumbUrl,
+    fileLine,
   } from '../state/media.svelte.js';
   import { editorWhere, imageKeys, imageName, imageNameParts } from '../../lib/editor-name.js';
   import { splitEdit } from '../../../render/helpers.js';
   import { imageUses } from '../../lib/image-uses.js';
+  import { fileUses } from '../../lib/file-uses.js';
+  import { fileIcon } from '../../../render/files.js';
   import { appendImages } from '../fields/image-list.js';
   import { parse } from '../../lib/pointer.js';
-  import { mediaOp, sizes, upload } from '../../lib/source.js';
+  import { filesOp, listDownloads, mediaOp, sizes, upload, uploadDownload } from '../../lib/source.js';
   import { toast } from '../state/toasts.svelte.js';
   import {
     FOOTER,
@@ -55,11 +58,20 @@
     ['r2', 'R2'],
     ['local', 'Local'],
   ];
+  const TABS = [
+    ['images', 'Images'],
+    ['files', 'Files'],
+  ];
   const HINTS = {
     all: 'Every image the site can use. Pick one to see where it is used and to edit its alt text. Drop images on this window to upload them.',
     local:
       'Local images are saved with your site and resized to WebP (480, 960, 1600 px) with their size and color. Pick one to see where it is used and to edit its alt text.',
     r2: 'Images uploaded to Cloudflare R2 show here once it is set up. Local images are under Local.',
+  };
+  const FILE_HINTS = {
+    all: 'Every downloadable file the site can use. Pick one to see where it is used. Drop files on this window to upload them.',
+    local: 'Local files are saved with your site. Pick one to see where it is used.',
+    r2: 'Files uploaded to Cloudflare R2 show here once it is set up. Local files are under Local.',
   };
   const R2_HELP = 'https://github.com/EverythingWidget/ewcms#images-on-cloudflare-r2';
   let dialog = $state();
@@ -70,6 +82,7 @@
   let credit = $state({ name: '', source: '' });
   let busyUploads = $state([]);
 
+  const filesTab = $derived(ui.media.tab === 'files');
   const key = $derived(ui.media.key);
   const keys = $derived(
     [
@@ -80,13 +93,32 @@
     ),
   );
   const setUpR2 = $derived(!media.r2 && ui.media.filter === 'r2');
-  const known = $derived(!!key && (isR2(key) || !!media.manifest[key] || !!media.busy[key]));
+  const fileKeys = $derived(
+    Object.keys(media.downloads)
+      .sort()
+      .filter((k) =>
+        ui.media.filter === 'r2'
+          ? media.downloads[k]?.source === 'r2'
+          : ui.media.filter === 'local'
+            ? media.downloads[k]?.source === 'local'
+            : true,
+      ),
+  );
+  const known = $derived(
+    filesTab
+      ? !!key && !!media.downloads[key]
+      : !!key && (isR2(key) || !!media.manifest[key] || !!media.busy[key]),
+  );
   const imageBusy = $derived(!!key && media.busy[key] !== undefined);
   const uses = $derived.by(() => {
-    return known ? imageUses(live.files, key) : [];
+    if (!known) return [];
+    return filesTab ? fileUses(live.files, key) : imageUses(live.files, key);
   });
   const pick = $derived(ui.media.pick ? splitEdit(ui.media.pick) : null);
   const current = $derived(pick ? live.get(pick.file, pick.ptr) : undefined);
+  const currentFile = $derived(
+    current && typeof current === 'object' ? current.file : typeof current === 'string' ? current : '',
+  );
   const multi = $derived(ui.media.multi?.list ? ui.media.multi : null);
   let picked = $state([]);
   const n = $derived(picked.length);
@@ -114,11 +146,20 @@
 
   async function onopen() {
     picked = [];
+    if (ui.media.tab === 'files') {
+      try {
+        await listDownloads();
+      } catch {
+        /* the catalog from /content is enough to pick */
+      }
+    }
     select(ui.media.key);
     await tick();
     const tile =
       dialog.querySelector('.media-dialog__tile.is-selected') ||
-      dialog.querySelector('.media-dialog__tile');
+      dialog.querySelector('.media-dialog__file.is-selected') ||
+      dialog.querySelector('.media-dialog__tile') ||
+      dialog.querySelector('.media-dialog__file');
     tile?.focus({ preventScroll: true });
     tile?.scrollIntoView({ block: 'nearest' });
   }
@@ -133,7 +174,11 @@
   async function openDetail() {
     detailOpen = true;
     await tick();
-    dialog?.querySelector('.explorer-split__detail [aria-label="Back to images"]')?.focus();
+    dialog
+      ?.querySelector(
+        `.explorer-split__detail [aria-label="${filesTab ? 'Back to downloads' : 'Back to images'}"]`,
+      )
+      ?.focus();
   }
 
   function closeDetail() {
@@ -142,7 +187,7 @@
     tick().then(() =>
       dialog
         ?.querySelector(
-          '.media-dialog__list .media-dialog__tile.is-selected, .media-dialog__list .media-dialog__tile',
+          '.media-dialog__list .media-dialog__tile.is-selected, .media-dialog__list .media-dialog__file.is-selected, .media-dialog__list .media-dialog__tile, .media-dialog__list .media-dialog__file',
         )
         ?.focus(),
     );
@@ -158,7 +203,7 @@
   function pickFiles() {
     const input = document.createElement('input');
     input.type = 'file';
-    input.accept = ACCEPT;
+    if (!filesTab) input.accept = ACCEPT;
     input.multiple = true;
     input.onchange = () => add([...input.files]);
     input.click();
@@ -166,6 +211,7 @@
 
   let nextId = 0;
   function add(files) {
+    if (filesTab) return addDownloads(files);
     const imageFiles = files.filter((f) => ACCEPT.split(',').includes(f.type));
     if (imageFiles.length < files.length)
       toast(
@@ -384,12 +430,59 @@
   }
 
   function use() {
+    if (filesTab) return useFile();
     if (!media.images[key]?.alt)
       toast('This image has no alt text yet', {
         note: 'Add it in Media (Alt text): what the image shows, for screen readers',
       });
     live.store.set(pick.file, pick.ptr, key, { source: 'panel', structure: true });
     close();
+  }
+
+  function useFile() {
+    const prev = live.get(pick.file, pick.ptr);
+    const next = { file: key };
+    if (prev && typeof prev === 'object' && typeof prev.newTab === 'boolean') next.newTab = prev.newTab;
+    live.store.set(pick.file, pick.ptr, next, { source: 'panel', structure: true });
+    close();
+  }
+
+  async function addDownloads(files) {
+    for (const file of files) {
+      try {
+        const res = await uploadDownload(file);
+        if (ui.media.filter === 'r2' && res.local) ui.media.filter = 'local';
+        if (ui.media.filter === 'local' && !res.local) ui.media.filter = 'all';
+        select(res.name);
+        toast(res.existing ? `${file.name} is already there` : `Uploaded ${file.name}`, {
+          kind: 'ok',
+          note: res.name !== file.name ? res.name : '',
+        });
+        if (pick && !multi) return useFile();
+      } catch (err) {
+        toast(`${file.name}: ${err.message}`, { kind: 'error', timeout: 0 });
+      }
+    }
+  }
+
+  async function removeFile() {
+    busy = true;
+    try {
+      await filesOp({ op: 'delete', name: key });
+      toast(`Deleted ${key}`, { kind: 'ok' });
+      select('');
+    } catch (err) {
+      toast(err.message, { kind: 'error', timeout: 0 });
+    } finally {
+      busy = false;
+    }
+  }
+
+  function setTab(tab) {
+    ui.media.tab = tab;
+    confirming = false;
+    select('');
+    if (tab === 'files') listDownloads().catch(() => {});
   }
 
   const where = (u) => editorWhere(u.file, u.ptr, live.files);
@@ -433,7 +526,7 @@
     title="Media"
     icon="fa-images"
     sep="/"
-    crumbs={key ? [{ label: imageLabel(key) }] : []}
+    crumbs={key ? [{ label: filesTab ? key : imageLabel(key) }] : []}
     {back}
     onback={closeDetail}
     onclose={close}
@@ -473,9 +566,18 @@
   <ExplorerSplit columns="minmax(320px, 1fr) minmax(320px, 400px)" bind:narrow open={detailOpen}>
     {#snippet head()}{@render mediaHead()}{/snippet}
     {#snippet listHead()}{@render mediaHead()}{/snippet}
-    {#snippet detailHead()}{@render mediaHead('Back to images')}{/snippet}
+    {#snippet detailHead()}{@render mediaHead(filesTab ? 'Back to downloads' : 'Back to images')}{/snippet}
     {#snippet listPane()}
-      <nav class="media-dialog__list" aria-label="Images">
+      <nav class="media-dialog__list" aria-label={filesTab ? 'Files' : 'Images'}>
+        <div class="row media-dialog__list-head">
+          <Tabs
+            class="media-kind"
+            label="Media"
+            tabs={TABS}
+            value={ui.media.tab || 'images'}
+            onpick={setTab}
+          />
+        </div>
         <div class="row media-dialog__list-head">
           <Tabs
             class="media-filter"
@@ -488,8 +590,12 @@
           <Button
             icon="upload"
             title={media.r2
-              ? 'Upload images to R2 (or drop them here)'
-              : 'Upload images (or drop them here)'}
+              ? filesTab
+                ? 'Upload files to R2 (or drop them here)'
+                : 'Upload images to R2 (or drop them here)'
+              : filesTab
+                ? 'Upload files (or drop them here)'
+                : 'Upload images (or drop them here)'}
             onclick={pickFiles}
           >
             Upload
@@ -500,19 +606,50 @@
             <i class="fa-solid fa-cloud media-dialog__setup-icon" aria-hidden="true"></i>
             <b class="media-dialog__setup-title">R2 isn’t set up yet</b>
             <span>
-              Images on Cloudflare R2 load from your own image domain. Add these keys to
+              {filesTab ? 'Files' : 'Images'} on Cloudflare R2 load from your own image domain. Add these keys to
               <code>.env.local</code> in your site, then restart <code>bun run dev</code>:
             </span>
             <span class="media-dialog__setup-keys">
               <code>R2_ACCOUNT_ID</code> <code>R2_ACCESS_KEY_ID</code>
               <code>R2_SECRET_ACCESS_KEY</code> <code>R2_BUCKET</code>
             </span>
-            <span>Until then, Upload saves the images locally (Local).</span>
+            <span>Until then, Upload saves the {filesTab ? 'files' : 'images'} locally (Local).</span>
             <a class="media-dialog__setup-link" href={R2_HELP} target="_blank" rel="noopener">
               How to set up R2 ›
             </a>
           </div>
         {/if}
+        {#if filesTab}
+          <ul class="media-dialog__files">
+            {#each fileKeys as name (name)}
+              <li>
+                <button
+                  type="button"
+                  class={[
+                    'media-dialog__file',
+                    name === key && 'is-selected',
+                    name === currentFile && 'is-current',
+                  ]}
+                  title="{name} · {fileLine(name)}"
+                  aria-label={name}
+                  aria-current={name === key}
+                  onclick={() => {
+                    select(name);
+                    if (pick) return useFile();
+                    if (narrow) openDetail();
+                  }}
+                >
+                  <i class="fa-solid fa-{fileIcon(name)}" aria-hidden="true"></i>
+                  <span class="media-dialog__file-name">{name}</span>
+                  <span class="media-dialog__file-meta">{fileLine(name)}</span>
+                </button>
+              </li>
+            {/each}
+          </ul>
+          {#if !fileKeys.length && !setUpR2}
+            <Hint>No files here yet: upload some, or drop them on this window.</Hint>
+          {/if}
+        {:else}
         <ul class="media-dialog__grid">
           {#each busyUploads as job (job.id)}
             <li class="media-dialog__tile media-dialog__tile--busy">
@@ -559,11 +696,56 @@
         {#if !keys.length && !busyUploads.length && !setUpR2}
           <Hint>No images here yet: upload some, or drop them on this window.</Hint>
         {/if}
+        {/if}
       </nav>
     {/snippet}
     {#snippet detailPane()}
       <section class="media-dialog__detail">
-        {#if key && known}
+        {#if filesTab && key && known}
+          <header class="media-dialog__detail-head">
+            <h4 class="media-dialog__detail-title">{key}</h4>
+            {#if pick}
+              <Button variant="primary" icon="check" disabled={key === currentFile} onclick={useFile}>
+                Use this file
+              </Button>
+            {/if}
+          </header>
+          <div class="media-dialog__file-preview">
+            <i class="fa-solid fa-{fileIcon(key)}" aria-hidden="true"></i>
+          </div>
+          <Hint flush>{fileLine(key)}</Hint>
+
+          <Field label={uses.length ? `Used in ${plural(uses.length, 'place')}` : 'Not used'}>
+            <ul class="list">
+              {#each uses as u (`${u.file}#${u.ptr}`)}
+                <ListItem
+                  as="li"
+                  tone="dialog"
+                  icon="file-lines"
+                  go
+                  name={where(u)}
+                  onclick={() => go(u)}
+                />
+              {/each}
+            </ul>
+          </Field>
+
+          {#if !uses.length}
+            {#if confirming}
+              <ConfirmRow
+                class="media-dialog__confirm"
+                message={`Delete ${key}?`}
+                disabled={busy}
+                oncancel={() => (confirming = false)}
+                onconfirm={removeFile}
+              />
+            {:else}
+              <div class="row">
+                <Button variant="danger" icon="trash" onclick={askDelete}>Delete</Button>
+              </div>
+            {/if}
+          {/if}
+        {:else if key && known}
           {@const info = imageInfo(key)}
           <header class="media-dialog__detail-head">
             <h4 class="media-dialog__detail-title">{imageLabel(key)}</h4>
@@ -629,16 +811,20 @@
             {/if}
           {/if}
         {:else if key}
-          <Hint flush>{imageLabel(key)} is not available any more.</Hint>
+          <Hint flush>{filesTab ? key : imageLabel(key)} is not available any more.</Hint>
         {:else}
           <Hint flush>
-            {multi
-              ? 'Pick the images to add, in order: each one you click gets its number. Click it again to leave it out.'
-              : pick
-                ? 'Pick an image on the left, or upload one, then Use this image.'
-                : media.r2
-                  ? 'Every image the site can use: uploaded to R2, or local. Pick one to see where it is used and to edit its alt text. Drop images on this window to upload them.'
-                  : HINTS[ui.media.filter] || HINTS.all}
+            {filesTab
+              ? pick
+                ? 'Pick a file on the left, or upload one, then Use this file.'
+                : FILE_HINTS[ui.media.filter] || FILE_HINTS.all
+              : multi
+                ? 'Pick the images to add, in order: each one you click gets its number. Click it again to leave it out.'
+                : pick
+                  ? 'Pick an image on the left, or upload one, then Use this image.'
+                  : media.r2
+                    ? 'Every image the site can use: uploaded to R2, or local. Pick one to see where it is used and to edit its alt text. Drop images on this window to upload them.'
+                    : HINTS[ui.media.filter] || HINTS.all}
           </Hint>
         {/if}
       </section>
@@ -662,6 +848,69 @@
   .media-dialog__list-head {
     justify-content: space-between;
     padding: 0 0 var(--space-3);
+  }
+
+  .media-dialog__files {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .media-dialog__file {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    column-gap: var(--space-3);
+    width: 100%;
+    padding: var(--space-2) var(--space-3);
+    border: 0;
+    border-radius: var(--radius-md);
+    text-align: start;
+    cursor: pointer;
+    color: var(--c-text);
+    background: transparent;
+
+    i {
+      grid-row: 1 / span 2;
+      align-self: center;
+      color: var(--c-text-quiet);
+    }
+
+    &:hover {
+      background: var(--c-control-hover);
+    }
+
+    &.is-selected,
+    &:focus-visible {
+      outline: none;
+      box-shadow:
+        0 0 0 2px var(--c-accent),
+        0 0 0 4px color-mix(in srgb, var(--c-accent) 24%, transparent);
+    }
+  }
+
+  .media-dialog__file-name {
+    @include ellipsis;
+    font-weight: var(--fw-medium);
+  }
+
+  .media-dialog__file-meta {
+    @include ellipsis;
+    @include muted;
+    color: var(--c-text-quiet);
+    font-size: var(--fs-sm);
+  }
+
+  .media-dialog__file-preview {
+    display: grid;
+    place-items: center;
+    min-height: 160px;
+    border-radius: var(--radius-md);
+    font-size: var(--fs-3xl);
+    color: var(--c-text-quiet);
+    background: var(--c-surface);
   }
 
   .media-dialog__setup {

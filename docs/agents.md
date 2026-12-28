@@ -23,14 +23,14 @@ but read them too.
 ## Start a site
 
 A new site needs the default `content/` (including `content/animations.json`), `theme/`,
-`media/`, and `public/`, or its build fails on missing animations, its pages use fallback
+`media/`, `files/`, and `public/`, or its build fails on missing animations, its pages use fallback
 fonts, and the check prints the missing tokens:
 
 1. Run `ewcms dev` once in the site folder: an empty folder becomes a new site with all
    default-site files, including `content/`, `theme/` (tokens, fonts, `meta.json`),
-   `media/`, and `public/` (favicon, fonts).
-2. Or copy `default-site/content/`, `default-site/theme/`, `default-site/media/`, and
-   `default-site/public/` from the ewcms package into the site.
+   `media/`, `files/`, and `public/` (favicon, fonts).
+2. Or copy `default-site/content/`, `default-site/theme/`, `default-site/media/`,
+   `default-site/files/`, and `default-site/public/` from the ewcms package into the site.
 
 Optional `theme/custom.css` is plain CSS (not Sass). A missing or empty file is valid.
 `ewcms build` bundles it into the site CSS after the engine, layout and widget styles.
@@ -70,6 +70,7 @@ A site is its own folder. Only these parts are yours to edit:
 | `content/routes.json`                            | every URL and the page it shows, plus redirects                     |
 | `content/<lang>/routes.json`                     | a non-default language's own slugs: `{ "version": 1, "slugs": { "pag-…": "about-us" } }` |
 | `content/animations.json`, `content/images.json` | animations; the image library (the editor's Media window writes it) |
+| `content/files.json`                             | R2 downloadable files (the editor's Media › Files tab writes it) |
 | `content/en/pages/pag-<id>.json`                 | one page per file, named by its id                                  |
 | `content/en/sources/<name>.json`                 | a list of items (people, projects, ...)                             |
 | `content/en/sources/<name>.schema.json`          | what an item of that source has                                     |
@@ -77,6 +78,7 @@ A site is its own folder. Only these parts are yours to edit:
 | `content/en/strings.json`                        | UI text of the templates: `header.menu`, `header.close`             |
 | `content/templates/tpl-<id>.json`                | item templates of the List                                          |
 | `media/`                                         | source images                                                       |
+| `files/`                                         | downloadable files (PDFs and the like), served at `/files/<name>`    |
 | `theme/`                                         | the site's SCSS and fonts                                           |
 | `theme/custom.css`                               | optional plain CSS, loaded last after engine, layout and widget styles |
 
@@ -118,8 +120,11 @@ Run the check after each step.
 - **Property, not field.** An item's property is written `{ "property": "name" }`, never
   `{ "field": ... }` or `{ "bind": ... }`.
 - **Links** are objects that say what they point at: `{ "page": "pag-peop" }`,
-  `{ "item": { "source": "people", "id": "noor-vermeer" } }` (optionally with `"sub": "pag-…"` to open a fixed sub-page under that item's `[param]` route) or
-  `{ "href": "https://…" }` (also `mailto:`, a path or `#anchor`). Never a bare string.
+  `{ "item": { "source": "people", "id": "noor-vermeer" } }` (optionally with `"sub": "pag-…"` to open a fixed sub-page under that item's `[param]` route),
+  `{ "href": "https://…" }` (also `mailto:`, a path or `#anchor`), or `{ "file": "brochure.pdf" }`.
+  Never a bare string. A `"file"` is a name inside `files/` (letters, digits, dots, dashes; no
+  folders or `..`). It resolves to `/files/<name>`, or to `mediaUrl` + `/files/<name>` when that
+  file is in R2. A missing file is a problem in `ewcms check` and in `ewcms check --links`.
   Any link may add `"newTab": true` (always a new tab) or `false` (never); left out, only an
   external (`http(s)://`) link opens in one.
 - **Space below a section** is its `spaceBelow`: rows, 0 to 999, default 0, the same count on
@@ -150,6 +155,11 @@ Run the check after each step.
   An image that isn't in `media/` is a problem. Put a new photo in `media/`; `ewcms images`
   (also run by `dev` and `build`) makes its sizes. Its alt text and credit are one entry in
   `content/images.json`, keyed by that path.
+- **Files** are downloadable non-image files (PDFs, documents, archives). Put them in `files/`.
+  `ewcms build` copies `files/` to `/files/` in the built site; `ewcms dev` and `ewcms preview`
+  serve the same path. With R2 configured, the editor's Media › Files tab uploads there under
+  `files/<name>` and records the name in `content/files.json`. Link to a file with
+  `{ "file": "brochure.pdf" }`. Images stay in `media/` and are not stored in `files/`.
 
 ## Examples
 
@@ -1111,7 +1121,7 @@ same Worker handler only logs the message.
 
 ## Images on Cloudflare R2
 
-Local images live in `media/`. With R2 configured, the editor's Media window uploads there.
+Local images live in `media/`. Local downloadable files live in `files/`. With R2 configured, the editor's Media window uploads images and files there.
 Keys live in `.env.local` (git-ignored; template `.env.example`): `R2_ACCOUNT_ID`,
 `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`. Only the dev server reads them.
 Then set Site settings › Images `mediaUrl` to the bucket's public custom domain. Leave the
@@ -1139,7 +1149,7 @@ check error. Custom code is not per page.
 | -------------------------------------------------------------------- | ------------------------------------------------------------- |
 | `"x" is not a theme setting (...)`                                   | remove the key, or rename it to one of the listed keys        |
 | `"enabled" is the default (true): leave it out`                      | delete that key                                               |
-| `"config.link" must be a link: { "page" }, { "item" } or { "href" }` | write the link as an object                                   |
+| `"config.link" must be a link: { "page" }, { "item" }, { "href" } or { "file" }` | write the link as an object                                   |
 | `"spaceBelow" must be a whole number of rows from 0 to 999 (...)`    | write a whole number, like `"spaceBelow": 6`                  |
 | `"logoSize" must be one of small, medium, large or a pixel number (...)` | use one of the three steps or a pixel number above 0       |
 | `"id" must be a widget id like "wdg-7qpa": it is too short (3, needs 4 to 12)` | give it an id: `wdg-` and 4 to 12 lowercase letters or digits; after the colon the message says why: missing, wrong prefix, too short, too long or bad characters |

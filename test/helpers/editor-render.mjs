@@ -7,7 +7,11 @@ export function editorRender(root, { files = {}, ...req }) {
   const edited = { ...loaded.files, ...files };
   if (req.data !== undefined && typeof req.file === 'string') edited[req.file] = req.data;
   return previewSections(
-    previewContent(edited, { manifest: loaded.media, images: loaded.images }),
+    previewContent(edited, {
+      manifest: loaded.media,
+      images: loaded.images,
+      downloads: loaded.downloads,
+    }),
     req,
   );
 }
