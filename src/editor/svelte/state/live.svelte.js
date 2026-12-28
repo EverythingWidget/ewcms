@@ -1,6 +1,7 @@
 import { contentFromFiles, sourceIds } from '../../../render/content/files.js';
 import { schemaFor } from '../sources/source-items.js';
 import { getRoutes } from '../../../render/content/routes.js';
+import { media } from './media.svelte.js';
 
 const copy = (value) => (value === undefined ? undefined : JSON.parse(JSON.stringify(value)));
 
@@ -29,8 +30,15 @@ export function createLive(store) {
   let ctxAt = -1;
   let ctx = {};
   const ctxNow = () => {
-    if (ctxAt !== version) {
-      ctx = { ...contentNow(), routes: routesNow() };
+    const downloads = media.downloads;
+    if (ctxAt !== version || ctx.files !== downloads) {
+      ctx = {
+        ...contentNow(),
+        routes: routesNow(),
+        media: media.manifest,
+        images: media.images,
+        files: downloads,
+      };
       ctxAt = version;
     }
     return ctx;

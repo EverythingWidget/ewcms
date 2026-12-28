@@ -15,7 +15,7 @@ function preview() {
   const loaded = createLocalDataLayer(SITE_A).load();
   const store = createStore();
   store.load(loaded.files);
-  const media = { manifest: loaded.media, images: loaded.images, busy: {} };
+  const media = { manifest: loaded.media, images: loaded.images, downloads: loaded.downloads, busy: {} };
   const ids = store.current[F].sections.map((s) => s.id);
   const { html } = previewHtml(store, media, { path: '/', file: F, ids });
   const { document } = parseHTML(

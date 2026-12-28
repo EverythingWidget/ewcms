@@ -178,6 +178,7 @@ const NOT_CODE = new Set([
   'dist',
   'node_modules',
   'media',
+  'files',
   '.generated',
   '.git',
   '.wrangler',

@@ -15,6 +15,7 @@ test('the kind is read off the stored link, never stored', () => {
   assert.equal(modeOf({ href: 'https://instagram.com/eeliya' }), 'url');
   assert.equal(modeOf({ href: '/old-booking/#dates' }), 'url');
   assert.equal(modeOf({ href: '#top' }), 'url');
+  assert.equal(modeOf({ file: 'brochure.pdf' }), 'file');
   assert.equal(modeOf({ href: '' }), 'page');
   assert.equal(modeOf({ href: '  ' }), 'page');
   assert.equal(modeOf(null), 'page');
@@ -50,6 +51,8 @@ test('the input shows the stored address without its prefix, and only on its own
   assert.equal(isBlank({ href: 'tel:' }), true);
   assert.equal(isBlank({ page: 'pag-k3x9' }), false);
   assert.equal(isBlank({ href: '#top' }), false);
+  assert.equal(isBlank({ file: 'brochure.pdf' }), false);
+  assert.equal(isBlank({ file: '' }), true);
 });
 
 let mount;
@@ -103,11 +106,11 @@ function setup(value, props = {}) {
   return { target, calls, tab, picked, input, type, click, app };
 }
 
-test('four tabs, over the one input: Page | Phone | Email | URL', () => {
+test('five tabs, over the one input: Page | Phone | Email | URL | File', () => {
   const f = setup(undefined);
   assert.deepEqual(
     [...f.target.querySelectorAll('[role="radio"]')].map((b) => b.textContent.trim()),
-    ['Page', 'Phone', 'Email', 'URL'],
+    ['Page', 'Phone', 'Email', 'URL', 'File'],
   );
   assert.deepEqual(f.picked(), ['Page']);
   assert.ok(f.target.querySelector('button.select'), 'Page: the searchable list');

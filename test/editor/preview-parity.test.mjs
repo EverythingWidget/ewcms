@@ -21,7 +21,11 @@ function both(root, edits = {}) {
   const files = { ...loaded.files, ...edits };
   return {
     files,
-    editor: previewContent(files, { manifest: loaded.media, images: loaded.images }),
+    editor: previewContent(files, {
+      manifest: loaded.media,
+      images: loaded.images,
+      downloads: loaded.downloads,
+    }),
     server: loadContent(root, edits),
   };
 }
@@ -80,6 +84,7 @@ test('an image with sizes renders with its srcset in the editor too (the full me
       {
         manifest: editor.media,
         images: editor.images,
+        downloads: editor.files,
       },
     ),
     { path: '/', file: F, data, ids: [s.id] },

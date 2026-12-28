@@ -6,6 +6,7 @@ export const LINK_MODES = [
   { value: 'phone', text: 'Phone' },
   { value: 'email', text: 'Email' },
   { value: 'url', text: 'URL' },
+  { value: 'file', text: 'File' },
 ];
 
 const PREFIX = { phone: /^tel:/i, email: /^mailto:/i };
@@ -14,6 +15,7 @@ const SCHEME = { phone: 'tel:', email: 'mailto:' };
 export function modeOf(value, empty = 'page') {
   if (isWhole(value)) return 'page';
   const kind = linkKind(value);
+  if (kind === 'file') return 'file';
   if (kind !== 'href') return kind ? 'page' : empty;
   const href = String(value.href ?? '').trim();
   if (!href) return empty;
@@ -24,6 +26,7 @@ export function isBlank(value) {
   if (isWhole(value)) return false;
   const kind = linkKind(value);
   if (!kind) return true;
+  if (kind === 'file') return !String(value.file ?? '').trim();
   if (kind !== 'href') return false;
   return !typedText(modeOf(value), value);
 }

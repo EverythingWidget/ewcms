@@ -45,7 +45,7 @@ export const ui = $state({
   sections: {},
   dialogs: [],
   sources: { file: '', index: 0, property: '', edit: null },
-  media: { key: '', filter: 'all', pick: '', multi: null },
+  media: { key: '', filter: 'all', pick: '', multi: null, tab: 'images' },
   library: { name: '' },
   themeElement: '',
   colorFormat: 'hex',

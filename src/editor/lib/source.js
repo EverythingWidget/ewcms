@@ -65,6 +65,48 @@ export async function mediaOp(body) {
   return res;
 }
 
+export async function listDownloads() {
+  const res = await json('/__editor/files');
+  media.downloads = res.files || {};
+  media.r2 = !!res.r2;
+  return res;
+}
+
+export async function filesOp(body) {
+  const res = await json('/__editor/files', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  media.downloads = res.files || media.downloads;
+  return res;
+}
+
+export function uploadDownload(file, onprogress) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', '/__editor/files/upload');
+    xhr.setRequestHeader('Content-Type', file.type || 'application/octet-stream');
+    xhr.setRequestHeader('X-Filename', encodeURIComponent(file.name));
+    xhr.upload.onprogress = (e) => e.lengthComputable && onprogress?.(e.loaded / e.total);
+    xhr.upload.onload = () => onprogress?.(1);
+    xhr.onload = () => {
+      let data = null;
+      try {
+        data = JSON.parse(xhr.responseText);
+      } catch {
+        /* not JSON */
+      }
+      if (xhr.status === 200 && data?.name) {
+        media.downloads = data.files || media.downloads;
+        resolve(data);
+      } else reject(new Error(data?.error || `Upload failed (${xhr.status})`));
+    };
+    xhr.onerror = () => reject(new Error('Upload failed: the dev server did not answer'));
+    xhr.send(file);
+  });
+}
+
 export function upload(file, onprogress) {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();

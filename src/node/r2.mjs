@@ -63,7 +63,7 @@ async function check(res, what) {
 }
 
 // signed content hash: R2 rejects a body that changed on the way
-async function putObject(cfg, { key, body, type }) {
+async function putObject(cfg, { key, body, type, download = '' }) {
   const res = await client(cfg).fetch(objectUrl(cfg, key), {
     method: 'PUT',
     body,
@@ -71,9 +71,32 @@ async function putObject(cfg, { key, body, type }) {
       'Content-Type': type,
       'Cache-Control': 'public, max-age=31536000, immutable',
       'X-Amz-Content-Sha256': sha256(body),
+      ...(download ? { 'Content-Disposition': `attachment; filename="${download}"` } : {}),
     },
   });
   await check(res, 'upload');
+}
+
+async function listObjects(cfg, prefix) {
+  const out = [];
+  let token = '';
+  do {
+    const q = new URLSearchParams({ 'list-type': '2', prefix });
+    if (token) q.set('continuation-token', token);
+    const res = await client(cfg).fetch(`${cfg.endpoint}/${encodeURIComponent(cfg.bucket)}?${q}`, {
+      method: 'GET',
+      headers: { 'X-Amz-Content-Sha256': sha256('') },
+    });
+    await check(res, 'list');
+    const xml = await res.text();
+    for (const block of xml.matchAll(/<Contents>([\s\S]*?)<\/Contents>/g)) {
+      const key = /<Key>([^<]+)<\/Key>/.exec(block[1])?.[1];
+      const size = Number(/<Size>([^<]+)<\/Size>/.exec(block[1])?.[1] || 0);
+      if (key) out.push({ key, size });
+    }
+    token = /<NextContinuationToken>([^<]+)<\/NextContinuationToken>/.exec(xml)?.[1] || '';
+  } while (token);
+  return out;
 }
 
 async function deleteObject(cfg, key) {
@@ -152,4 +175,29 @@ export async function deleteImage(env, key, { imagesFile, onWrite = () => {} }) 
   delete now[key];
   writeImages(imagesFile, now, onWrite);
   return { status: 200, body: { ok: true, key, deleted: image.srcset.map((s) => s.key) } };
+}
+
+export async function uploadDownload(env, { name, type, body }) {
+  const cfg = r2Config(env);
+  if (cfg.missing) return { status: 503, body: { error: NOT_CONFIGURED, missing: cfg.missing } };
+  if (!body.length) return { status: 400, body: { error: 'Empty file' } };
+  const key = `files/${name}`;
+  await putObject(cfg, { key, body, type, download: name });
+  return { status: 200, body: { ok: true, name, size: body.length, source: 'r2' } };
+}
+
+export async function deleteDownload(env, name) {
+  const cfg = r2Config(env);
+  if (cfg.missing) return { status: 503, body: { error: NOT_CONFIGURED, missing: cfg.missing } };
+  await deleteObject(cfg, `files/${name}`);
+  return { status: 200, body: { ok: true, name } };
+}
+
+export async function listDownloads(env) {
+  const cfg = r2Config(env);
+  if (cfg.missing) return [];
+  const listed = await listObjects(cfg, 'files/');
+  return listed
+    .map(({ key, size }) => ({ name: key.slice('files/'.length), size }))
+    .filter((f) => f.name && !f.name.includes('/'));
 }

@@ -33,6 +33,7 @@ Settled decisions by Eeliya: don't re-propose one without a new reason. When a t
 
 - 2026-11-28: Inherited colour pickers say "The site's"; palette-override swatches keep their true colours. Why: show where a colour comes from.
 - 2026-12-03: Every link input is one shared LinkField: Page | Phone | Email | URL. Why: one link picker, and links can pick a page from the list. (#5)
+- 2026-12-27: LinkField adds a File segment after URL. File mode uses the same 64px picker row as ImageField and opens Media on a Files tab. Downloadable files live in `files/` (R2 under `files/` when configured), not in `media/`. Links store `{ "file": "<name>" }`. Why: PDFs and other downloads are first-class, picked like images. (#393)
 - 2026-12-03: Fonts are assigned per role (headers, body, nav menu), like Squarespace. Why: one place sets each role's font. (#21)
 - 2026-12-09: One cookie banner, always with Google Consent Mode. No simple mode and no separate GA ID field; Custom code is the one place for scripts. Why: one code path. (#1, #24)
 - 2026-12-09: A synced section is one section shown on many pages (linked), with Detach to make a local copy. Only its place and Hide/Show differ per page. Why: edit once, every page changes. (#2)

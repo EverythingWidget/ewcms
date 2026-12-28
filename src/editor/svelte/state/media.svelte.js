@@ -3,7 +3,14 @@ import { SITE } from '../../../render/content/files.js';
 import { ui } from './ui.svelte.js';
 import { openDialog } from '../dialogs/dialogs.svelte.js';
 
-export const media = $state({ manifest: {}, images: {}, blobs: {}, busy: {}, r2: false });
+export const media = $state({
+  manifest: {},
+  images: {},
+  blobs: {},
+  busy: {},
+  r2: false,
+  downloads: {},
+});
 let live = null;
 
 export const connectMedia = (l) => (live = l);
@@ -65,6 +72,26 @@ export const fallback = (key) => (img) => {
   };
 };
 
-export function openMedia({ key = '', pick = '', multi = null } = {}) {
-  openDialog('media', { ...ui.media, key, pick: multi ? '' : pick, multi });
+export function fileLine(name) {
+  const f = media.downloads[name];
+  if (!f) return name ? 'not available' : '';
+  return [f.type, formatSize(f.size), f.source].filter(Boolean).join(' · ');
+}
+
+export function formatSize(n) {
+  const size = Number(n) || 0;
+  if (size < 1024) return `${size} B`;
+  if (size < 1024 * 1024) return `${Math.round(size / 1024)} KB`;
+  const mb = size / (1024 * 1024);
+  return `${mb >= 10 ? Math.round(mb) : mb.toFixed(1)} MB`;
+}
+
+export function openMedia({ key = '', pick = '', multi = null, tab = 'images' } = {}) {
+  openDialog('media', {
+    ...ui.media,
+    key,
+    pick: multi ? '' : pick,
+    multi,
+    tab: multi ? 'images' : tab || 'images',
+  });
 }

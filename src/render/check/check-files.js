@@ -29,6 +29,7 @@ import { roleColorsProblems } from '../theme/colors.js';
 import { BANNER_LOOK } from '../consent.js';
 import { SITE_SLOTS, unbalancedProblems } from '../custom-code.js';
 import { UNSAFE_HREF, isSafeHref, linkProblem } from '../hrefs.js';
+import { isSafeFileName } from '../files.js';
 import { defaultsProblems } from '../layout/motion.js';
 import { idWant, isId } from '../layout/ids.js';
 import { keyOfPath, routeOf, tableOf } from '../content/route-table.js';
@@ -594,6 +595,15 @@ function checkImages(d) {
   });
 }
 
+function checkFiles(d) {
+  return Object.entries(d).flatMap(([k, v]) => {
+    if (!isSafeFileName(k))
+      return [`file "${k}" must be a file name inside files/, with no folders, .. or odd characters`];
+    if (!isObject(v)) return [`file "${k}" must be an object`];
+    return optional(v, { size: 'number', type: 'string' }).map((p) => `file "${k}": ${p}`);
+  });
+}
+
 export function labelIdProblems(files) {
   const ids = new Set();
   const walk = (item) => {
@@ -738,4 +748,5 @@ export {
   checkRoutes,
   checkAnimations,
   checkImages,
+  checkFiles,
 };

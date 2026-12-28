@@ -4,6 +4,8 @@ import { pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
 import { loadEnv, searchForWorkspaceRoot } from 'vite';
 import { loadContent, otherPageIds, readContentDir } from './content.mjs';
+import { copySiteFiles, localFilePath, sendDownload } from '../node/files.mjs';
+import { isSafeFileName } from '../render/files.js';
 import { routeChecks } from '../render/check/validate.js';
 import { DRAFT_PARAM, draftsFor, editorMiddleware } from '../editor/server/editor-server.mjs';
 import { contactMiddleware } from '../functions/contact-dev.mjs';
@@ -256,6 +258,22 @@ export default function staticSite() {
       await syncSiteFonts(loadSiteConfig(config.root));
     },
 
+    configurePreviewServer(server) {
+      const root = config.root;
+      server.middlewares.use((req, res, next) => {
+        if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+        const url = requestUrl(req);
+        if (!url?.pathname.startsWith('/files/')) return next();
+        const name = decodeURIComponent(url.pathname.slice('/files/'.length));
+        if (!isSafeFileName(name)) return next();
+        const built = path.join(loadSiteConfig(root).outDir, 'files', name);
+        const file =
+          fs.existsSync(built) && fs.statSync(built).isFile() ? built : localFilePath(root, url.pathname);
+        if (!file) return next();
+        sendDownload(res, file, path.basename(file));
+      });
+    },
+
     configureServer(server) {
       const root = config.root;
       const fontsReady = syncSiteFonts(loadSiteConfig(root), { strict: false }).then(({ failed }) => {
@@ -360,6 +378,18 @@ export default function staticSite() {
       if (process.env.EWCMS_KIT_PHOTOS === '1') server.middlewares.use(kitPhotosMiddleware(site));
 
       server.middlewares.use('/api/contact', contactMiddleware(config.logger));
+
+      server.middlewares.use((req, res, next) => {
+        if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+        const url = requestUrl(req);
+        const file = url && localFilePath(root, url.pathname);
+        if (!file) return next();
+        if (req.method === 'HEAD') {
+          res.setHeader('Content-Type', 'application/octet-stream');
+          return res.end();
+        }
+        sendDownload(res, file, path.basename(file));
+      });
 
       server.middlewares.use(async (req, res, next) => {
         if (req.method !== 'GET') return next();
@@ -595,6 +625,7 @@ export default function staticSite() {
       fs.writeFileSync(path.join(outDir, '_redirects'), text && `${text}\n`);
 
       copySiteFonts(loadSiteConfig(root), outDir);
+      copySiteFiles(loadSiteConfig(root), outDir);
 
       for (const devOnly of ['edit', '404'])
         fs.rmSync(path.join(outDir, devOnly), { recursive: true, force: true });
