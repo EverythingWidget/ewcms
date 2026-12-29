@@ -246,7 +246,7 @@ test('#353: motion defaults Form writes duration delay and ease and removes empt
   done();
 });
 
-test('#353: curtain and step timing Forms keep curtain writes and the timeline slot', () => {
+test('#353: curtain and step timing Forms keep curtain writes and the timeline field', () => {
   const live = liveOf({
     [ANIMATIONS]: {
       version: 1,
@@ -258,10 +258,9 @@ test('#353: curtain and step timing Forms keep curtain writes and the timeline s
   const edit = curtainEdits(live.store, ANIMATIONS, CURTAIN);
   const schema = curtainFormSchema(ANIMATIONS, CURTAIN, { total: 1.1, ease: 'expo.inOut' });
   assert.deepEqual(formSchemaProblems(schema), []);
-  assert.ok(schema.fields.some((f) => f.slot === 'timeline'));
+  assert.ok(schema.fields.some((f) => f.type === 'timeline' && f.pointer === '/'));
   const { done } = mountForm(schema, live, {
-    context: { edit, gsap },
-    slots: { timeline: undefined },
+    context: { edit, gsap, plan: edit.plan() },
   });
   writeFormField(
     live,
@@ -402,7 +401,6 @@ test('#353: page curtain Form writes mode and curtain text', () => {
     text,
   );
   const { target, done } = mountForm(schema, live, {
-    slots: { entranceSettings: undefined, curtainTextActions: undefined },
   });
   assert.ok(labelsOf(target).some((l) => l.startsWith('On this page')));
   writeFormField(

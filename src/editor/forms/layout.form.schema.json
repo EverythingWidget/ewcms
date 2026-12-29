@@ -48,7 +48,7 @@
       "empty": true,
       "write": "theme-layout"
     },
-    { "slot": "widths" },
+    { "info": "layout-widths" },
     { "type": "heading", "label": "Button shape" },
     {
       "pointer": "/layout/buttons/radius",

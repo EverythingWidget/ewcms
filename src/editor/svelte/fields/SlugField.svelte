@@ -7,8 +7,8 @@
   import { editorName } from '../../lib/editor-name.js';
 
   let {
-    files,
-    value,
+    files: filesProp,
+    value: valueProp,
     onvalue,
     source = '',
     onsource,
@@ -16,7 +16,13 @@
     note = '',
     disabled = false,
     children,
+    f,
+    live,
+    setValue,
   } = $props();
+  const files = $derived(filesProp || live?.files);
+  const value = $derived(valueProp !== undefined ? valueProp : live.get(f.file, f.ptr));
+  const put = (v) => (onvalue ? onvalue(v) : setValue?.(f, v));
 
   const uid = $props.id();
   const sources = $derived(sourceIds(files));
@@ -37,7 +43,7 @@
       placeholder="my-page"
       {value}
       {disabled}
-      oninput={(e) => onvalue(e.currentTarget.value)}
+      oninput={(e) => put(e.currentTarget.value)}
     />
     {@render children?.()}
   </div>

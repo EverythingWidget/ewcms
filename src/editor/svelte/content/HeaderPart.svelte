@@ -8,14 +8,13 @@
   import { listDrag, itemsOf } from '../controls/list-drag.svelte.js';
   import { toast, undoToast } from '../state/toasts.svelte.js';
   import { ui, openMenuItem, closeMenuItem } from '../state/ui.svelte.js';
-  import { HEADER, LANG_HEADER, SITE, THEME } from '../../../render/content/files.js';
+  import { HEADER, LANG_HEADER, THEME } from '../../../render/content/files.js';
   import { newId } from '../../../render/layout/ids.js';
   import { menuIds } from '../../lib/pages.js';
   import { editorName } from '../../lib/editor-name.js';
   import { headerRows } from '../../../render/shell/header-rows.js';
   import { containedOf, gridRowPx } from '../../../render/layout/contain.js';
   import Hint from '../controls/Hint.svelte';
-  import { openSiteSettings } from '../dialogs/dialogs.svelte.js';
 
   let { live, actions, tab = 'menu' } = $props();
 
@@ -167,25 +166,7 @@
       });
   }
 
-  const socialLinks = $derived.by(() => {
-    const list = live.get(SITE, '/social');
-    return Array.isArray(list) ? list : [];
-  });
 </script>
-
-{#snippet setHomeSlot()}
-  {#if openEntry?.page && routeOfEntry(openEntry)?.path !== '/'}
-    {@const why = homeBlock(openEntry)}
-    <div class="header-part__sethome">
-      <Button
-        icon="house"
-        disabled={!!why || homing}
-        title={why || 'Make its page the home page: its URL redirects to /'}
-        onclick={() => setHome(openEntry)}>Set as home page</Button
-      >
-    </div>
-  {/if}
-{/snippet}
 
 {#snippet card(entry, path)}
   <PageCard
@@ -227,19 +208,6 @@
       onclick={() => removeLink(path)}
     />
   </PageCard>
-{/snippet}
-
-{#snippet socialList()}
-  {#if socialLinks.length}
-    <ul class="header-part__social">
-      {#each socialLinks as s, i (s?.id ?? i)}
-        <li>{s?.label ?? s?.url}</li>
-      {/each}
-    </ul>
-  {:else}
-    <Hint>No social links yet. Add them in Site settings › Social links.</Hint>
-    <Button variant="ghost" onclick={() => openSiteSettings('social')}>Open Social links</Button>
-  {/if}
 {/snippet}
 
 {#if tab === 'menu'}
@@ -288,8 +256,14 @@
       onclose={closeMenuItem}
       card={cardEl}
       focus={() => cardEl()?.querySelector('.page-card__open')}
-      context={{ path: openPath }}
-      slots={{ setHome: setHomeSlot }}
+      context={{
+        path: openPath,
+        openEntry,
+        routeOfEntry,
+        homeBlock,
+        homing,
+        setHome,
+      }}
     />
   {/if}
 {:else if tab === 'style'}
@@ -305,12 +279,7 @@
   </ul>
 {:else}
   <Hint>The site name, logo, a button and social icons. Each can be moved in the preview.</Hint>
-  <Form
-    schema={headerFormSchema(live, { tab: 'elements', phone: phoneView })}
-    {live}
-    transient
-    slots={{ socialList: socialList }}
-  />
+  <Form schema={headerFormSchema(live, { tab: 'elements', phone: phoneView })} {live} transient />
 {/if}
 
 <style lang="scss">
@@ -384,8 +353,7 @@
     }
   }
 
-  .header-part__add,
-  .header-part__sethome {
+  .header-part__add {
     display: flex;
   }
 </style>

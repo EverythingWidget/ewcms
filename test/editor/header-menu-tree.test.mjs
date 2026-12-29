@@ -136,16 +136,16 @@ test("double-clicking a card opens that link's settings, in the page tone", () =
 test('Set as home page: the "home" pages op for its page; not offered on the home link', async () => {
   const f = setup();
   f.fire(f.cardOf('Home').querySelector('.page-card__open'), 'dblclick');
-  assert.equal(document.querySelector('.settings-popup .header-part__sethome'), null);
+  assert.equal(document.querySelector('.settings-popup .set-home'), null);
   f.fire(f.cardOf('About').querySelector('.page-card__open'), 'dblclick');
-  const btn = document.querySelector('.settings-popup .header-part__sethome button');
+  const btn = document.querySelector('.settings-popup .set-home button');
   assert.equal(btn.disabled, false);
   f.fire(btn, 'click');
   await new Promise((r) => setTimeout(r, 0));
   assert.deepEqual(f.ops, [{ op: 'home', id: 'pag-abou' }]);
   f.fire(f.cardOf('Photography').querySelector('.page-card__open'), 'dblclick');
   assert.equal(
-    document.querySelector('.settings-popup .header-part__sethome button').disabled,
+    document.querySelector('.settings-popup .set-home button').disabled,
     false,
   );
   unmount(f.app);

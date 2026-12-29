@@ -1,5 +1,6 @@
 {
   "id": "custom-code",
+  "live": "custom-code",
   "title": "Custom code",
   "save": "site.json",
   "surface": "inline",

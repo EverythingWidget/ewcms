@@ -211,7 +211,7 @@
     gap: var(--space-2);
     margin-bottom: var(--space-4);
 
-    &-id {
+    .anim-editor__scope-id {
       text-transform: none;
     }
   }

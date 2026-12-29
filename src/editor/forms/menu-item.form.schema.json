@@ -32,6 +32,6 @@
       "write": "menu-label",
       "omitEmpty": true
     },
-    { "slot": "setHome" }
+    { "action": "set-home" }
   ]
 }

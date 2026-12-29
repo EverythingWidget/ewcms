@@ -91,7 +91,8 @@
               "type": "boolean",
               "unset": false
             },
-            { "slot": "socialList" }
+            { "info": "header-social-links" },
+            { "action": "open-social-links" }
           ]
         },
         {

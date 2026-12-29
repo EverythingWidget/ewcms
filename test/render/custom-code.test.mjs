@@ -6,9 +6,9 @@ import { buildRoutes } from '../../src/render/content/routes.js';
 import { contentFromFiles } from '../../src/render/content/files.js';
 import { checkContent } from '../../src/render/check/validate.js';
 import {
-  slotValue,
-  slotStored,
-  slotRecord,
+  codeLocationValue,
+  codeLocationStored,
+  codeLocationRecord,
   customCodeMeta,
 } from '../../src/render/custom-code.js';
 
@@ -40,26 +40,26 @@ const GA4 = `<!-- Google tag (gtag.js) -->
   gtag('config', 'G-XXXXXXXX');
 </script>`;
 
-test('slotStored always writes { html, needsConsent }; empty is omitted', () => {
-  assert.deepEqual(slotStored('<x></x>', false), { html: '<x></x>', needsConsent: false });
-  assert.deepEqual(slotStored('<x></x>', true), { html: '<x></x>', needsConsent: true });
-  assert.equal(slotStored('  \n  ', true), undefined);
-  assert.equal(slotStored(''), undefined);
-  assert.equal(slotRecord(slotStored(GA4, true)).needsConsent, true);
+test('codeLocationStored always writes { html, needsConsent }; empty is omitted', () => {
+  assert.deepEqual(codeLocationStored('<x></x>', false), { html: '<x></x>', needsConsent: false });
+  assert.deepEqual(codeLocationStored('<x></x>', true), { html: '<x></x>', needsConsent: true });
+  assert.equal(codeLocationStored('  \n  ', true), undefined);
+  assert.equal(codeLocationStored(''), undefined);
+  assert.equal(codeLocationRecord(codeLocationStored(GA4, true)).needsConsent, true);
 });
 
-test('slotValue is the site snippet for that slot, skipped when empty or editable', () => {
-  const s = { customCode: { headEnd: slotStored('<site></site>'), bodyEnd: slotStored('<s-end></s-end>') } };
-  assert.equal(slotValue(s, 'headEnd'), '<site></site>');
-  assert.equal(slotValue(s, 'bodyEnd'), '<s-end></s-end>');
-  assert.equal(slotValue(s, 'headEnd', { editable: true }), '');
+test('codeLocationValue is the site snippet for that code location, skipped when empty or editable', () => {
+  const s = { customCode: { headEnd: codeLocationStored('<site></site>'), bodyEnd: codeLocationStored('<s-end></s-end>') } };
+  assert.equal(codeLocationValue(s, 'headEnd'), '<site></site>');
+  assert.equal(codeLocationValue(s, 'bodyEnd'), '<s-end></s-end>');
+  assert.equal(codeLocationValue(s, 'headEnd', { editable: true }), '');
 });
 
 test('customCodeMeta is always one line: Empty, or a label and a line count', () => {
   assert.equal(customCodeMeta(''), 'Empty');
   assert.equal(customCodeMeta('  \n  '), 'Empty');
-  assert.equal(customCodeMeta(slotStored(GA4)), 'GA4 · 8 lines');
-  assert.equal(customCodeMeta(slotStored(GA4, true)), 'GA4 · 8 lines · Needs consent');
+  assert.equal(customCodeMeta(codeLocationStored(GA4)), 'GA4 · 8 lines');
+  assert.equal(customCodeMeta(codeLocationStored(GA4, true)), 'GA4 · 8 lines · Needs consent');
   assert.equal(
     customCodeMeta({ html: '<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-XXXX"></iframe></noscript>', needsConsent: false }),
     'GTM · 1 line',
@@ -67,14 +67,14 @@ test('customCodeMeta is always one line: Empty, or a label and a line count', ()
   assert.equal(customCodeMeta({ html: "fbq('init', '123');\nfbq('track', 'PageView');", needsConsent: false }), 'Meta pixel · 2 lines');
   assert.equal(customCodeMeta({ html: '<div></div>\n<span></span>', needsConsent: false }), 'HTML · 2 lines');
   assert.equal(customCodeMeta(GA4), 'Empty');
-  assert.equal(slotRecord({ html: GA4, needsConsent: true }).needsConsent, true);
-  assert.equal(slotRecord(GA4).html, '');
+  assert.equal(codeLocationRecord({ html: GA4, needsConsent: true }).needsConsent, true);
+  assert.equal(codeLocationRecord(GA4).html, '');
 });
 
-test('a site headEnd / bodyEnd appears unescaped in the right slot, only there', () => {
+test('a site headEnd / bodyEnd appears unescaped in the right code location, only there', () => {
   const raw = '<script>if (a < b) {}</script>';
   const c = content({
-    customCode: { headEnd: slotStored(raw), bodyEnd: slotStored('<e>end</e>') },
+    customCode: { headEnd: codeLocationStored(raw), bodyEnd: codeLocationStored('<e>end</e>') },
   });
   const out = renderRoute(routeOf(c, '/about/'), c);
   const html = shellOf(out);
@@ -94,29 +94,29 @@ test('missing or empty keys emit nothing (no empty comments or wrappers)', () =>
   assert.doesNotMatch(html, /<!--custom-body-end-->/);
 });
 
-test('editable: true omits every custom-code slot', () => {
-  const c = content({ customCode: { headEnd: slotStored('<s></s>'), bodyEnd: slotStored('<e></e>') } });
+test('editable: true omits every custom-code location', () => {
+  const c = content({ customCode: { headEnd: codeLocationStored('<s></s>'), bodyEnd: codeLocationStored('<e></e>') } });
   const out = renderRoute(routeOf(c, '/about/'), c, { editable: true });
   assert.doesNotMatch(out.head, /<s><\/s>/);
   assert.equal(out.customCode.bodyEnd, '');
 });
 
-test('checkContent accepts { html, needsConsent } on known slots and rejects strings, empties, unknown slots, and page customCode', () => {
+test('checkContent accepts { html, needsConsent } on known code locations and rejects strings, empties, unknown locations, and page customCode', () => {
   const siteOk = (more) =>
     checkContent('site.json', { version: 1, name: 'S', url: 'https://x.com', ...more });
   assert.deepEqual(siteOk({}), []);
-  assert.deepEqual(siteOk({ customCode: { headEnd: slotStored('<x></x>') } }), []);
-  assert.deepEqual(siteOk({ customCode: { headEnd: slotStored('<x></x>', true) } }), []);
+  assert.deepEqual(siteOk({ customCode: { headEnd: codeLocationStored('<x></x>') } }), []);
+  assert.deepEqual(siteOk({ customCode: { headEnd: codeLocationStored('<x></x>', true) } }), []);
   assert.ok(siteOk({ customCode: { headEnd: '<x></x>' } }).some((m) => /must be \{ html, needsConsent \}, not a string/.test(m)));
   assert.ok(siteOk({ customCode: { headEnd: { html: '', needsConsent: false } } }).some((m) => /left out when empty/.test(m)));
   assert.ok(siteOk({ customCode: 'nope' }).some((m) => /must be an object/.test(m)));
-  assert.ok(siteOk({ customCode: { foo: slotStored('x') } }).some((m) => /not a custom-code slot/.test(m)));
-  assert.ok(siteOk({ customCode: { bodyStart: slotStored('<x></x>') } }).some((m) => /not a custom-code slot/.test(m)));
+  assert.ok(siteOk({ customCode: { foo: codeLocationStored('x') } }).some((m) => /not a custom-code location/.test(m)));
+  assert.ok(siteOk({ customCode: { bodyStart: codeLocationStored('<x></x>') } }).some((m) => /not a custom-code location/.test(m)));
 
   const pageOk = (more) =>
     checkContent('pages/pag-about.json', { version: 1, kind: 'page', id: 'pag-cc01', ...more });
   assert.deepEqual(pageOk({}), []);
-  const pageHits = pageOk({ customCode: { headEnd: slotStored('<x></x>') } });
+  const pageHits = pageOk({ customCode: { headEnd: codeLocationStored('<x></x>') } });
   assert.ok(pageHits.some((m) => /must be left out: Custom code is site-wide/.test(m)));
 });
 
@@ -125,13 +125,13 @@ test('index.html has the raw markers', () => {
   assert.match(shell, /<body>\s*<!--ssr-body-->\s*<!--custom-body-end-->\s*<\/body>/);
 });
 
-test('Custom code with an open comment, script, style or noscript fails the check with the slot name; balanced code passes (#150)', () => {
-  const check = (slot, html) =>
+test('Custom code with an open comment, script, style or noscript fails the check with the code location name; balanced code passes (#150)', () => {
+  const check = (codeLocation, html) =>
     checkContent('site.json', {
       version: 1,
       name: 'S',
       url: 'https://x.com',
-      customCode: { [slot]: slotStored(html) },
+      customCode: { [codeLocation]: codeLocationStored(html) },
     }).join('\n');
   assert.equal(check('headEnd', GA4), '');
   assert.equal(check('bodyEnd', '<noscript><img src="a.gif"></noscript><style>a{}</style><!-- ok -->'), '');

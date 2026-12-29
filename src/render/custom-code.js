@@ -1,12 +1,11 @@
-export const SITE_SLOTS = ['headEnd', 'bodyEnd'];
+export const SITE_CODE_LOCATIONS = ['headEnd', 'bodyEnd'];
 
-export const SLOT_LABELS = {
+export const CODE_LOCATION_LABELS = {
   headEnd: 'End of <head>',
   bodyEnd: 'End of <body>',
 };
 
-// A leftover string is not HTML. The check rejects it; rendering it would run it.
-export function slotRecord(value) {
+export function codeLocationRecord(value) {
   if (
     value &&
     typeof value === 'object' &&
@@ -18,7 +17,7 @@ export function slotRecord(value) {
   return { html: '', needsConsent: false };
 }
 
-export function slotStored(html, needsConsent = false) {
+export function codeLocationStored(html, needsConsent = false) {
   const text = typeof html === 'string' && html.trim() ? html : '';
   if (!text) return undefined;
   return { html: text, needsConsent: needsConsent === true };
@@ -87,37 +86,39 @@ export function splitGoogle(html) {
 }
 
 export const hasGoogleTag = (site) =>
-  SITE_SLOTS.some((slot) => isGoogleTag(slotRecord(site?.customCode?.[slot]).html));
+  SITE_CODE_LOCATIONS.some((codeLocation) =>
+    isGoogleTag(codeLocationRecord(site?.customCode?.[codeLocation]).html),
+  );
 
 const bannerOn = (site) => site?.cookieBanner === true;
 
-export function slotValue(site, slot, { editable = false } = {}) {
+export function codeLocationValue(site, codeLocation, { editable = false } = {}) {
   if (editable) return '';
-  const r = slotRecord(site?.customCode?.[slot]);
-  if (!r.needsConsent || !bannerOn(site)) return r.html; // pasted HTML, not escaped
+  const r = codeLocationRecord(site?.customCode?.[codeLocation]);
+  if (!r.needsConsent || !bannerOn(site)) return r.html;
   return splitGoogle(r.html).google;
 }
 
 export function consentCode(site) {
   if (!bannerOn(site)) return null;
   const out = {};
-  for (const slot of SITE_SLOTS) {
-    const r = slotRecord(site?.customCode?.[slot]);
+  for (const codeLocation of SITE_CODE_LOCATIONS) {
+    const r = codeLocationRecord(site?.customCode?.[codeLocation]);
     if (!r.needsConsent) continue;
     const { other } = splitGoogle(r.html);
-    if (other) out[slot] = other;
+    if (other) out[codeLocation] = other;
   }
   return Object.keys(out).length ? out : null;
 }
 
 export const needsConsentCode = (site) =>
-  SITE_SLOTS.some((slot) => {
-    const r = slotRecord(site?.customCode?.[slot]);
+  SITE_CODE_LOCATIONS.some((codeLocation) => {
+    const r = codeLocationRecord(site?.customCode?.[codeLocation]);
     return r.html.trim() && (r.needsConsent || isGoogleTag(r.html));
   });
 
 export function customCodeMeta(value) {
-  const rec = slotRecord(value);
+  const rec = codeLocationRecord(value);
   const text = rec.html;
   if (!text.trim()) return 'Empty';
   const lines = text.replace(/\n$/, '').split('\n').length;

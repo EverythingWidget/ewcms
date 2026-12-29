@@ -1,5 +1,6 @@
 {
   "id": "redirects",
+  "live": "redirects",
   "title": "Redirects",
   "save": "routes.json",
   "surface": "inline",

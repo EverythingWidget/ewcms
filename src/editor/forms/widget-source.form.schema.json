@@ -1,5 +1,7 @@
 {
   "id": "widget-source",
+  "live": "widget-source",
+  "widgetPointer": "/source",
   "title": "Source",
   "surface": "inline",
   "fields": [
@@ -9,7 +11,11 @@
       "type": "seg",
       "write": "widget-source-mode"
     },
-    { "slot": "rest" },
+    {
+      "pointer": "/source",
+      "label": "Source item",
+      "type": "source-item"
+    },
     {
       "pointer": "/main",
       "label": "Main widget",

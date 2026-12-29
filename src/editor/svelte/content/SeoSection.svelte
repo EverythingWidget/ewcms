@@ -6,7 +6,10 @@
   import { contentFromFiles, pidOfFile } from '../../../render/content/files.js';
   import Hint from '../controls/Hint.svelte';
 
-  let { live, file, actions, part = 'all' } = $props();
+  let { live, file: fileProp, actions: actionsProp, part: partProp = 'all', f, context = {} } = $props();
+  const file = $derived(fileProp || f?.file || context.file || '');
+  const actions = $derived(actionsProp || context.actions);
+  const part = $derived(f?.info === 'seo-previews' ? 'previews' : partProp);
 
   const uid = $props.id();
 

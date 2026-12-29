@@ -20,7 +20,7 @@
     if (!id) return null;
     const own = document.querySelector(`[data-popup-source="${CSS.escape(id)}"]`);
     if (own) return own;
-    const custom = document.querySelector(`[data-custom-code-slot="${CSS.escape(id)}"]`);
+    const custom = document.querySelector(`[data-custom-code-location="${CSS.escape(id)}"]`);
     if (custom) return custom.querySelector('.list-item') || custom;
     if (kind === 'section') {
       return document.querySelector(`.card[data-section="${CSS.escape(id)}"]`);

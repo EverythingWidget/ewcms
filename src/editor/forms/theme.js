@@ -4,6 +4,8 @@ import typographySchema from './typography.form.schema.json';
 import colorSchema from './color.form.schema.json';
 import { THEME } from '../../render/content/files.js';
 import { containedOf } from '../../render/layout/contain.js';
+import { roleColorsLabel } from '../lib/role-colors.js';
+import { DEFAULT_ROLE_COLORS } from '../../render/theme/colors.js';
 
 const LAYOUT = readFormSchema(layoutSchema);
 const TYPOGRAPHY = readFormSchema(typographySchema);
@@ -23,7 +25,14 @@ export function layoutFormSchema(live) {
 }
 
 export function colorFormSchema() {
-  return COLOR;
+  return {
+    ...COLOR,
+    fields: COLOR.fields.map((f) =>
+      f.pointer === '/roleColorsName'
+        ? { ...f, help: 'roleColors', helpVars: { default: roleColorsLabel(DEFAULT_ROLE_COLORS) } }
+        : f,
+    ),
+  };
 }
 
 export function typographyFormSchema(live, look) {
@@ -31,8 +40,9 @@ export function typographyFormSchema(live, look) {
   return {
     ...TYPOGRAPHY,
     fields: TYPOGRAPHY.fields.map((f) => {
-      if (f.slot || f.type === 'heading' || f.type === 'hint') return f;
-      const next = { ...f, file: THEME, ptr: f.pointer };
+      const next = f.pointer ? { ...f, file: THEME, ptr: f.pointer } : f;
+      if (f.info || f.action || f.type === 'heading' || f.type === 'hint') return next;
+      if (f.type === 'google-fonts') return next;
       const parts = f.pointer.replace(/^\/typography\//, '').split('/');
       if (parts[0] === 'fonts') {
         const role = parts[1];

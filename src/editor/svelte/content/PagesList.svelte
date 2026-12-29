@@ -105,7 +105,7 @@
         root.getBoundingClientRect().top,
     });
   const drag = $derived(ld.drag);
-  const slotBefore = $derived.by(() => {
+  const insertionBefore = $derived.by(() => {
     if (!drag?.moving) return undefined;
     const rest = cards.filter((_, i) => i !== drag.j);
     return drag.over ? (rest[drag.over.to]?.id ?? null) : (cards[drag.j + 1]?.id ?? null);
@@ -368,8 +368,8 @@
   </li>
 {/snippet}
 
-{#snippet slot()}
-  <li class="pages-list__slot" aria-hidden="true"></li>
+{#snippet insertion()}
+  <li class="pages-list__insertion" aria-hidden="true"></li>
 {/snippet}
 
 {#snippet head(title, n)}
@@ -403,10 +403,10 @@
   {:else}
     <ul class="pages-list__cards" bind:this={list} data-pages>
       {#each cards as r, j (r.id)}
-        {#if slotBefore === r.id}{@render slot()}{/if}
+        {#if insertionBefore === r.id}{@render insertion()}{/if}
         {@render card(r, j)}
       {/each}
-      {#if slotBefore === null}{@render slot()}{/if}
+      {#if insertionBefore === null}{@render insertion()}{/if}
     </ul>
 
     {@render head('Synced sections', synced.length)}
@@ -461,7 +461,7 @@
     inset-inline: 0;
   }
 
-  .pages-list__slot {
+  .pages-list__insertion {
     @include row(var(--space-2));
     min-height: var(--size-row);
     padding: 0 var(--space-3);

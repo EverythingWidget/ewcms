@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { parseHTML } from 'linkedom';
-import { slotStored } from '../../src/render/custom-code.js';
+import { codeLocationStored } from '../../src/render/custom-code.js';
 import { CONSENT_CODE_ID } from '../../src/render/consent.js';
 import { initConsent, resetConsent } from '../../src/client/consent.js';
 import { tempDir } from '../helpers/temp-dir.mjs';
@@ -25,7 +25,7 @@ test("a real build leaves $', $& and $$ in Custom code as written", { timeout: 2
     });
     const siteFile = path.join(dir, 'content/site.json');
     const siteJson = JSON.parse(readFileSync(siteFile, 'utf8'));
-    siteJson.customCode = { headEnd: slotStored(head), bodyEnd: slotStored(bodyEnd) };
+    siteJson.customCode = { headEnd: codeLocationStored(head), bodyEnd: codeLocationStored(bodyEnd) };
     writeFileSync(siteFile, `${JSON.stringify(siteJson, null, 2)}\n`);
     execFileSync(
       process.execPath,
@@ -47,7 +47,7 @@ test("a real build leaves $', $& and $$ in Custom code as written", { timeout: 2
 
 test('the editor write path stores { html, needsConsent }; a build keeps a gated snippet in the blob until Accept', { timeout: 20000 }, () => {
   const snippet = '<meta name="ew-gated" content="1">';
-  const stored = slotStored(snippet, true);
+  const stored = codeLocationStored(snippet, true);
   assert.deepEqual(stored, { html: snippet, needsConsent: true });
 
   const dir = tempDir('ewcms-cc-consent-');

@@ -137,6 +137,16 @@ export const FORM_FIELD_TYPES = Object.freeze([
   'divider-shape',
   'ease',
   'code',
+  'social-links',
+  'google-fonts',
+  'languages',
+  'palette',
+  'color-element',
+  'timeline',
+  'page-slug',
+  'source-item',
+  'form',
+  'custom-code',
 ]);
 
 export const storedAs = (type) => PROPERTY_TYPES[type]?.value ?? 'string';

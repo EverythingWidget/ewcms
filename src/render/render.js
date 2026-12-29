@@ -2,7 +2,7 @@ import { previewSite } from './preview-build.js';
 import { accentOf, withEditable, warnOnce } from './helpers.js';
 import { schemeOf, themeColorOf } from './theme/theme.js';
 import { head, body } from './shell/layout.js';
-import { slotValue } from './custom-code.js';
+import { codeLocationValue } from './custom-code.js';
 import { renderSections, sectionAnchor } from './layout/index.js';
 import { contextOf } from './preview-sections.js';
 import { contentPath, isTemplate, pageFile } from './content/files.js';
@@ -105,7 +105,7 @@ export function renderRoute(
       themeColor: themeColorOf(shown.theme),
       scheme: schemeOf(shown.theme),
       customCode: {
-        bodyEnd: slotValue(site, 'bodyEnd', { editable }),
+        bodyEnd: codeLocationValue(site, 'bodyEnd', { editable }),
       },
     };
   });

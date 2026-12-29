@@ -332,7 +332,15 @@
         .replace(/\//g, '~1'),
     surface: 'inline',
     fields: [
-      { slot: 'lead' },
+      ...(!media.images[key]?.alt
+        ? [
+            {
+              type: 'hint',
+              text: 'No alt text yet: add one',
+              hintColor: 'var(--c-warning)',
+            },
+          ]
+        : []),
       {
         pointer: '/alt',
         key: 'alt',
@@ -759,9 +767,6 @@
           <Hint flush>{imageLine(key)}</Hint>
 
           <div class="media-dialog__image-form">
-            {#snippet imageLead()}{#if !media.images[key]?.alt}<b class="media-dialog__alt-missing"
-                  >No alt text yet: add one</b
-                >{/if}{/snippet}
             <Form
               schema={imageForm}
               live={imageLive}
@@ -770,7 +775,6 @@
               halves
               transient={!!(pick || multi)}
               onsave={(f) => (f.key === 'alt' ? saveAlt() : saveCredit())}
-              slots={media.images[key]?.alt ? {} : { lead: imageLead }}
             />
           </div>
 
@@ -1006,11 +1010,6 @@
       color: var(--c-on-light);
       background: var(--c-text);
     }
-  }
-
-  .media-dialog__alt-missing {
-    font-weight: var(--fw-regular);
-    color: var(--c-warning);
   }
 
   .media-dialog__tile-name {

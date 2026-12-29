@@ -35,7 +35,9 @@ test('Table settings offer Look, Header row, row count and add buttons', () => {
   );
   assert.equal(header?.label, 'Header row');
   assert.equal(header?.type, 'boolean');
-  assert.ok(fields.some((f) => f.slot === 'table'));
+  assert.ok(fields.some((f) => f.info === 'table-size'));
+  assert.ok(fields.some((f) => f.action === 'add-table-row'));
+  assert.ok(fields.some((f) => f.action === 'add-table-column'));
   assert.ok(!fields.some((f) => f.pointer === '/rows'));
 });
 

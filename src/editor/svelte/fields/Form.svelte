@@ -35,7 +35,6 @@
     halves = false,
     transient = false,
     size = 'm',
-    slots = {},
     context = {},
   } = $props();
 
@@ -70,15 +69,21 @@
     const fieldFile = f.file || file;
     const root = f.file && f.file !== file ? '' : base;
     const primitive = f.type === 'heading' || f.type === 'hint' || f.type === 'collapsible';
+    const named = f.info || f.action;
     const ptr =
-      f.ptr || (f.slot || primitive ? root : root + (f.pointer === '/' ? '' : f.pointer || ''));
+      f.ptr || (named || primitive ? root : root + (f.pointer === '/' ? '' : f.pointer || ''));
     const edit =
       f.edit ||
-      (f.slot
-        ? fieldFile + '#slot:' + f.slot
-        : primitive
-          ? fieldFile + '#' + f.type + ':' + (f.label || f.text || '')
-          : fieldFile + '#' + ptr);
+      (f.info
+        ? fieldFile + '#info:' + f.info
+        : f.action
+          ? fieldFile + '#action:' + f.action
+          : primitive
+            ? fieldFile + '#' + f.type + ':' + (f.label || f.text || '')
+            : fieldFile +
+            '#' +
+            ptr +
+            (f.type === 'source-item' || f.type === 'form' ? ':' + f.type : ''));
     const at = { ...f, file: fieldFile, ptr, edit };
     if (f.list) return { ...at, items: (f.items || []).map((subs) => subs.map(loopField)) };
     if (f.type === 'collapsible') return { ...at, fields: (f.fields || []).map(loopField) };
@@ -125,7 +130,6 @@
       {sourceIds}
       {onsource}
       {bindings}
-      {slots}
       {context}
       oncommit={onsave}
     />{/if}

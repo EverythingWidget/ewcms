@@ -69,17 +69,17 @@ test('area list entries open their area on click and move focus with the arrow k
   assert.equal(document.activeElement, second);
 });
 
-test('custom code slots open on click inside their data-custom-code-slot item', async () => {
+test('custom code locations open on click inside their data-custom-code-location item', async () => {
   const live = await liveSite();
   const { ui } = await loadModule('state/ui.svelte.js');
-  const slots = await load('site-settings/CustomCodeSlots.svelte');
-  const target = mounted(slots, { live, hint: 'Custom' });
-  const items = [...target.querySelectorAll('[data-custom-code-slot]')];
+  const custom = await load('site-settings/CustomCode.svelte');
+  const target = mounted(custom, { live, hint: 'Custom' });
+  const items = [...target.querySelectorAll('[data-custom-code-location]')];
   assert.ok(items.length > 1);
   const button = items[0].querySelector('button');
   button.click();
-  slots.flushSync();
-  assert.ok(ui.customCode?.slot);
+  custom.flushSync();
+  assert.ok(ui.customCode?.codeLocation);
   const next = items[1].querySelector('button');
   button.focus();
   pressDown(button);

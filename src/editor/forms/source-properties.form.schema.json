@@ -3,7 +3,8 @@
   "title": "Properties",
   "surface": "inline",
   "fields": [
-    { "slot": "head" },
+    { "info": "source-property" },
+    { "action": "remove-source-property" },
     {
       "pointer": "/label",
       "label": "Label",

@@ -7,7 +7,7 @@ import { headerRowsCss } from './header-rows.js';
 import { footer } from './footer.js';
 import { t } from '../content/strings.js';
 import { consentMarkup, consentModeScript } from '../consent.js';
-import { slotValue } from '../custom-code.js';
+import { codeLocationValue } from '../custom-code.js';
 
 export function head(ctx, route, accent, page) {
   const { site } = ctx;
@@ -108,7 +108,7 @@ export function head(ctx, route, accent, page) {
     ${ld}` +
     // Consent defaults run before custom code, so a Google tag sees them.
     consentModeScript(ctx.site, { editable }) +
-    slotValue(ctx.site, 'headEnd', { editable })
+    codeLocationValue(ctx.site, 'headEnd', { editable })
   );
 }
 

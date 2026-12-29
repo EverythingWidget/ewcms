@@ -5,6 +5,7 @@ import {
   HEADER as HEADER_FILE,
   LANG_HEADER,
   LANG_SITE,
+  SITE,
   THEME,
 } from '../../render/content/files.js';
 import { editorName } from '../lib/editor-name.js';
@@ -77,6 +78,8 @@ export function headerFormSchema(live, { tab = 'style', phone = false } = {}) {
       return { ...t, fields };
     }
     if (t.id === 'elements') {
+      const social = live.get(SITE, '/social');
+      const hasSocial = Array.isArray(social) && social.length > 0;
       const mapElements = (list) =>
         (list || [])
           .filter(
@@ -85,6 +88,7 @@ export function headerFormSchema(live, { tab = 'style', phone = false } = {}) {
               (f.pointer !== '/phoneToggle/icon' && f.pointer !== '/phoneToggle/style') ||
               phoneToggle.mode === 'icon',
           )
+          .filter((f) => f.action !== 'open-social-links' || !hasSocial)
           .map((f) => {
             if (f.type === 'collapsible') return { ...f, fields: mapElements(f.fields) };
             if (f.pointer === '/name') return { ...f, file: LANG_SITE, ptr: '/name' };
@@ -127,7 +131,7 @@ export function menuItemFormSchema(live, { path, entry, sources }) {
       return true;
     })
     .map((f) => {
-      if (f.slot) return f;
+      if (f.info || f.action) return f;
       if (f.pointer === '/label' || f.pointer === '/all') {
         const all = f.pointer === '/all';
         const key = labelKey(all);

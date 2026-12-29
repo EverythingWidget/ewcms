@@ -19,10 +19,10 @@ import layoutSchema from '../../src/editor/forms/layout.form.schema.json' with {
 import headerSchema from '../../src/editor/forms/header.form.schema.json' with { type: 'json' };
 import pageSettingsSchema from '../../src/editor/forms/page-settings.form.schema.json' with { type: 'json' };
 
-const slotsOf = (schema) =>
+const infosOf = (schema) =>
   formFields(schema)
-    .filter((f) => f.slot)
-    .map((f) => f.slot);
+    .filter((f) => f.info)
+    .map((f) => f.info);
 
 let Form;
 let mount;
@@ -134,10 +134,11 @@ test('#351: Form renders heading, hint, and collapsible nested fields, and when 
   done();
 });
 
-test('#351: layout, header, and page-settings keep their remaining slots and pointers', () => {
-  assert.deepEqual(slotsOf(layoutSchema), ['widths']);
-  assert.deepEqual(slotsOf(headerSchema), ['socialList']);
-  assert.deepEqual(slotsOf(pageSettingsSchema), ['slug', 'previews']);
+test('#351: layout, header, and page-settings keep their remaining typed entries and pointers', () => {
+  assert.deepEqual(infosOf(layoutSchema), ['layout-widths']);
+  assert.deepEqual(infosOf(headerSchema), ['header-social-links']);
+  assert.ok(formFields(pageSettingsSchema).some((f) => f.type === 'page-slug'));
+  assert.deepEqual(infosOf(pageSettingsSchema), ['seo-previews']);
   for (const schema of [layoutSchema, headerSchema, pageSettingsSchema]) {
     assert.deepEqual(formSchemaProblems(schema), []);
   }
@@ -189,11 +190,11 @@ test('#351: migrated layout, header, and page-settings still read and write the 
   writeFormField(live, { file: page, ptr: '/meta/noindex', omitEmpty: true }, true);
   assert.equal(live.get(page, '/meta/noindex'), true);
   assert.equal(
-    layout.fields.some((f) => f.slot === 'widths'),
+    layout.fields.some((f) => f.info === 'layout-widths'),
     true,
   );
   assert.equal(
-    settings.fields.some((f) => f.slot === 'previews'),
+    settings.fields.some((f) => f.info === 'seo-previews'),
     true,
   );
 });

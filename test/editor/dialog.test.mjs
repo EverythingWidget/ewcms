@@ -329,6 +329,8 @@ test('Page settings opens as a full-height medium dialog without tabs', async ()
     changed: () => false,
     store: { set() {} },
     files: { 'pages/home.json': {} },
+    routes: [],
+    routeOf: () => undefined,
   };
   const app = mount(Component, { target, props: { live, actions: {} } });
   flushSync();

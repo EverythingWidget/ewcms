@@ -114,7 +114,6 @@ async function build(name) {
   const { js } = compile(source, { filename: name, generate: 'client', runes: true });
   const file = join(dir, `${base}.mjs`);
   await writeFile(file, await relink(js.code, resolve(abs, '..')));
-  // Cache only after the compiled copy is written, so a failed build is not kept.
   built.set(name, file);
   return file;
 }
@@ -129,6 +128,11 @@ async function relink(code, from) {
     let target = pathToFileURL(abs).href;
     if (abs.endsWith('.svelte')) target = pathToFileURL(await build(abs)).href;
     else if (abs.endsWith('.svelte.js')) target = pathToFileURL(await buildModule(abs)).href;
+    else if (
+      abs.endsWith('.js') &&
+      /from\s+['"][^'"]+\.svelte['"]/.test(await readFile(abs, 'utf8'))
+    )
+      target = pathToFileURL(await buildJs(abs)).href;
     out.push(code.slice(last, m.index), `${kw}'${target}'`);
     last = m.index + whole.length;
   }
@@ -141,6 +145,14 @@ async function buildModule(abs) {
   built.set(abs, file);
   const { js } = compileModule(await readFile(abs, 'utf8'), { filename: abs, generate: 'client' });
   await writeFile(file, await relink(js.code, resolve(abs, '..')));
+  return file;
+}
+
+async function buildJs(abs) {
+  if (built.has(abs)) return built.get(abs);
+  const file = join(dir, `${basename(abs)}-${built.size}.mjs`);
+  built.set(abs, file);
+  await writeFile(file, await relink(await readFile(abs, 'utf8'), resolve(abs, '..')));
   return file;
 }
 

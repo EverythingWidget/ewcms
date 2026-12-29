@@ -16,7 +16,9 @@
     setTemplate,
     source = '',
     withFile = 'page',
-    note = $bindable(''),
+    note = '',
+    onnote = undefined,
+    part = 'all',
   } = $props();
 
   const isOwnTemplate = $derived(typeof templateId === 'string' && templateId.startsWith('tpl-'));
@@ -42,10 +44,11 @@
       setTemplate(res.id);
       live.store.seal();
       if (pending)
-        note =
+        onnote?.(
           withFile === 'template'
             ? `Saved as template ${res.id}: the switch is saved with the template`
-            : `Saved as template ${res.id}: the List’s switch is saved with the page`;
+            : `Saved as template ${res.id}: the List’s switch is saved with the page`,
+        );
       else {
         const sent = { [file]: structuredClone(live.store.current[file]) };
         await dataLayer.save(sent);
@@ -62,31 +65,37 @@
 
 <div class="template-actions">
   <div class="template-actions__actions">
-    <Button
-      icon="copy"
-      title="Copy this template into a new one of the site’s"
-      disabled={duplicating || !canDuplicate}
-      onclick={duplicate}
-      data-duplicate
-      ><span class="template-actions__dup"
-        ><span class={[isOwnTemplate && 'is-hidden']}>Duplicate</span><span
-          class={[!isOwnTemplate && 'is-hidden']}>Duplicate template</span
-        ></span
-      ></Button
-    >
-    <span class={['template-actions__edit', !isOwnTemplate && 'is-hidden']} aria-hidden={!isOwnTemplate}>
+    {#if part !== 'edit'}
       <Button
-        icon="pen"
-        title="Open this template in the template editor (Templates)"
-        disabled={!isOwnTemplate}
-        onclick={() => ui.openTemplate?.(templateId, { back: true })}
-        data-edit-template>Edit template</Button
+        icon="copy"
+        title="Copy this template into a new one of the site’s"
+        disabled={duplicating || !canDuplicate}
+        onclick={duplicate}
+        data-duplicate
+        ><span class="template-actions__dup"
+          ><span class={[isOwnTemplate && 'is-hidden']}>Duplicate</span><span
+            class={[!isOwnTemplate && 'is-hidden']}>Duplicate template</span
+          ></span
+        ></Button
       >
-    </span>
+    {/if}
+    {#if part !== 'duplicate'}
+      <span class={['template-actions__edit', !isOwnTemplate && 'is-hidden']} aria-hidden={!isOwnTemplate}>
+        <Button
+          icon="pen"
+          title="Open this template in the template editor (Templates)"
+          disabled={!isOwnTemplate}
+          onclick={() => ui.openTemplate?.(templateId, { back: true })}
+          data-edit-template>Edit template</Button
+        >
+      </span>
+    {/if}
   </div>
-  <p class={['template-actions__note', !note && 'is-hidden']} data-template-note aria-live="polite">
-    {note || ' '}
-  </p>
+  {#if part !== 'edit'}
+    <p class={['template-actions__note', !note && 'is-hidden']} data-template-note aria-live="polite">
+      {note || ' '}
+    </p>
+  {/if}
 </div>
 
 <style lang="scss">

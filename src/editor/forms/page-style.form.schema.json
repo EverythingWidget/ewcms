@@ -3,6 +3,11 @@
   "title": "Style",
   "surface": "inline",
   "fields": [
-    { "slot": "palette" }
+    {
+      "pointer": "/palette",
+      "label": "Palette",
+      "type": "palette",
+      "page": true
+    }
   ]
 }

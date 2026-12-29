@@ -21,7 +21,7 @@
       "type": "hint",
       "text": "The site’s curtain; its timing is one setting for every page."
     },
-    { "slot": "entranceSettings" },
+    { "action": "entrance-settings" },
     {
       "pointer": "/curtain",
       "label": "Curtain text",
@@ -29,6 +29,7 @@
       "write": "page-curtain-text",
       "omitEmpty": true
     },
-    { "slot": "curtainTextActions" }
+    { "action": "clear-curtain-text" },
+    { "action": "restore-curtain-text" }
   ]
 }

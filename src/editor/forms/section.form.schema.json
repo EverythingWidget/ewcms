@@ -184,9 +184,8 @@
           "pointer": "/divider/shape",
           "label": "Divider",
           "labelId": "divider-shape",
-          "type": "boolean",
-          "write": "divider",
-          "nest": "dividerShape"
+          "type": "divider-shape",
+          "write": "divider"
         },
         {
           "pointer": "/divider/height",

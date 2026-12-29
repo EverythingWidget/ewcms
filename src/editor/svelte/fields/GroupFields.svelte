@@ -4,31 +4,28 @@
   import Collapsible from '../controls/Collapsible.svelte';
   import Switch from '../controls/Switch.svelte';
   import Button from '../controls/Button.svelte';
-  import LinkField from './LinkField.svelte';
   import ListField from './ListField.svelte';
-  import AspectField from './AspectField.svelte';
-  import GridPositionField from './GridPositionField.svelte';
-  import RoleColorsPicker from './RoleColorsPicker.svelte';
-  import SlugField from './SlugField.svelte';
   import { writeFormField } from '../../forms/write.js';
   import { ui } from '../state/ui.svelte.js';
   import { undoToast } from '../state/toasts.svelte.js';
   import MissingField from './MissingField.svelte';
   import MatchRow from '../controls/MatchRow.svelte';
   import ImageList from './ImageList.svelte';
-  import { runsOf, isSource, contentSettings } from './content-groups.js';
+  import { runsOf, isSource } from './content-groups.js';
   import { parse } from '../../lib/pointer.js';
   import { openMedia } from '../state/media.svelte.js';
   import { pairedHalves } from '../sources/source-items.js';
-  import SourceField from '../sources/SourceField.svelte';
-  import SectionProperty from '../sources/SectionProperty.svelte';
-  import { sourceFile, THEME } from '../../../render/content/files.js';
+  import { THEME } from '../../../render/content/files.js';
   import { siteRoleColorsOf } from '../../../render/theme/colors.js';
   import { roleColorsShown, roleSwatch } from '../../lib/role-colors.js';
   import { isSegments } from '../../../render/layout/segments.js';
   import { presetOf } from '../../../widgets/list/presets.js';
-  import { asLink } from '../../../render/hrefs.js';
   import { HELP_TEXTS } from '../../lib/help-texts.js';
+  import FormEntry from './FormEntry.svelte';
+  import { formEntry, registryProblems } from './registry.js';
+
+  const missingRegistry = registryProblems();
+  if (missingRegistry.length) throw new Error(missingRegistry.join(', '));
 
   let {
     g,
@@ -38,17 +35,8 @@
     onsource,
     bindings = null,
     oncommit = undefined,
-    slots = {},
     context = {},
   } = $props();
-
-  function setConfig(c, value) {
-    live.store.set(g.file, c.ptr, value, {
-      key: `config:${g.file}${c.ptr}`,
-      source: 'panel',
-      structure: true,
-    });
-  }
 
   const listOf = (f) => [...(live.get(f.file, f.ptr) || [])];
   const setList = (f, list) =>
@@ -68,12 +56,12 @@
   }
 
   function addItem(f) {
-    if (f.image !== null)
+    if (f.image != null)
       return openMedia({ multi: { list: f.edit, item: f.item, image: f.image || '' } });
     setList(f, [...listOf(f), structuredClone(f.item)]);
   }
 
-  const imageList = (f) => f.image !== null && f.items.every((fs) => fs.some(isImage));
+  const imageList = (f) => f.image != null && f.items.every((fs) => fs.some(isImage));
   const isImage = (sub) => sub.type === 'image';
 
   function itemName(f, fields, i) {
@@ -91,7 +79,12 @@
       f.unset !== undefined ||
       f.omitEmpty
     )
-      return writeFormField(live, f, value, { ...context, bridge, phone: ui.viewport === 'phone' });
+      return writeFormField(live, f, value, {
+        ...context,
+        bridge,
+        phone: ui.viewport === 'phone',
+        sourceIds,
+      });
     const structure =
       f.structure !== false &&
       (f.type === 'image' ||
@@ -122,10 +115,6 @@
     }
   }
 
-  const itemsOf = (id) => {
-    const list = live.get(sourceFile(id), '/items');
-    return Array.isArray(list) ? list : [];
-  };
   const itemOf = (f) => Number(parse(f.ptr)[0]) || 0;
   const whenMatch = (f, w) => {
     if (w.viewport && ui.viewport !== w.viewport) return false;
@@ -144,16 +133,8 @@
     if (!w) return true;
     return Array.isArray(w) ? w.every((c) => whenMatch(f, c)) : whenMatch(f, w);
   };
-  const leadSlots = $derived(g.fields.filter((f) => f.slot === 'lead' && slots[f.slot]));
   const fields = $derived(
-    g.fields.filter(
-      (f) => f.slot !== 'lead' && (f.type !== 'rich' || g.sourceItem) && !f.setting && whenOk(f),
-    ),
-  );
-  const settings = $derived(
-    (g.config ? contentSettings(g.config) : (g.fields || []).filter((f) => f.setting)).filter(
-      whenOk,
-    ),
+    g.fields.filter((f) => (f.type !== 'rich' || g.sourceItem) && whenOk(f)),
   );
   const theme = $derived(live.get(THEME, '') || {});
   const page = $derived(live.current(g.file));
@@ -165,8 +146,8 @@
       siteRoleColorsOf(theme),
     ),
   );
-  const optionList = (c) =>
-    (c.options ?? []).map((opt) =>
+  const fieldOptions = (opts) =>
+    (opts ?? []).map((opt) =>
       Array.isArray(opt) && opt[2]?.role
         ? [
             opt[0],
@@ -188,17 +169,29 @@
 </script>
 
 {#snippet field(f, half, extra = {})}
-  {#if f.slot}
-    {@render slots[f.slot]?.()}
+  {#if formEntry(f)}
+    <FormEntry
+      {f}
+      {live}
+      {context}
+      {half}
+      {bridge}
+      {sourceIds}
+      {onsource}
+      {bindings}
+      {setValue}
+      {extra}
+      {g}
+    />
   {:else if f.type === 'heading'}
     <p class="group-fields__heading">{f.label}</p>
   {:else if f.type === 'hint'}
-    <Hint class={f.class} --hint-margin={f.hintMargin}>{f.text}</Hint>
+    <Hint class={f.class} tone={f.tone} --hint-margin={f.hintMargin} --hint-color={f.hintColor}>{f.text}</Hint>
   {:else if f.write === 'template-missing'}
     <MissingField
       edit={f.edit}
       value={f.value !== undefined ? f.value : live.get(f.file, f.ptr) || ''}
-      options={f.options || []}
+      options={fieldOptions(f.options)}
       unsaved={live.changed(f.file, f.ptr)}
       inherit
       onvalue={(v) => setValue(f, v)}
@@ -219,77 +212,6 @@
         {@render field(child, nestedHalves.has(child.edit))}
       {/each}
     </Collapsible>
-  {:else if f.type === 'boolean' && f.nest && slots[f.nest]}
-    <Field
-      {...f}
-      {live}
-      hint={helpKey(f) ? f.hint || '' : f.help || f.hint}
-      help={helpKey(f)}
-      {half}
-      value={f.value !== undefined ? f.value : live.get(f.file, f.ptr)}
-      unsaved={live.changed(f.file, f.ptr)}
-      onfocus={() => bridge?.focusEdit?.(f.edit)}
-      onvalue={(value) => setValue(f, value)}
-    >
-      {@render slots[f.nest]()}
-    </Field>
-  {:else if f.type === 'aspect'}
-    <AspectField
-      widget={context.widget || {}}
-      shownRows={context.shownRows ?? 1}
-      label={f.label}
-      onvalue={(value) => setValue(f, value)}
-    />
-  {:else if f.type === 'grid-position'}
-    <GridPositionField shown={context.shown} onvalue={(value) => setValue(f, value)} />
-  {:else if f.type === 'role-colors'}
-    <RoleColorsPicker
-      {live}
-      file={f.file}
-      ptr={f.ptr}
-      fallback={f.fallback ?? context.roleFallback}
-      follow={f.follow || ''}
-      label={f.label}
-      hint={f.hint || ''}
-      oldValue={f.oldValue}
-      clearOld={f.clearOld}
-    />
-  {:else if f.type === 'slug'}
-    <SlugField
-      files={context.files || live.files}
-      value={live.get(f.file, f.ptr)}
-      onvalue={(value) => setValue(f, value)}
-    />
-  {:else if f.type === 'section'}
-    <SectionProperty {live} {f} />
-  {:else if f.type === 'source'}
-    <SourceField
-      store={live.store}
-      mode="source"
-      value={live.get(f.file, f.ptr)}
-      unsaved={live.changed(f.file, f.ptr)}
-      none={null}
-      {sourceIds}
-      {itemsOf}
-      {onsource}
-      onpick={(v) => live.store.set(f.file, f.ptr, v, { source: 'panel', structure: true })}
-      onclear={() => live.store.remove(f.file, f.ptr, { source: 'panel', structure: true })}
-    />
-  {:else if f.type === 'link'}
-    <LinkField
-      {live}
-      edit={f.edit}
-      label={f.label}
-      value={asLink(f.value !== undefined ? f.value : live.get(f.file, f.ptr))}
-      unsaved={f.unsaved ?? live.changed(f.file, f.ptr)}
-      empty="No link"
-      optional={!!f.optional}
-      help={f.help}
-      inline={!!extra.inline}
-      properties={bindings ? bindings.properties('link') : null}
-      onfocus={() => bridge?.focusEdit?.(f.edit)}
-      onvalue={(value) => setValue(f, value)}
-    />
   {:else}
     <Field
       {...f}
@@ -318,6 +240,7 @@
       listItems={bindings?.listItems ?? null}
       names={f.names ?? bindings?.names ?? null}
       error={f.errorHint ? f.errorHint(live.get(f.file, f.ptr)) : ''}
+      options={fieldOptions(f.options)}
       {...extra}
     >
       {#snippet actions()}
@@ -341,9 +264,6 @@
         {/if}
       {/snippet}
     </Field>
-    {#if f.nest && slots[f.nest]}
-      {@render slots[f.nest]()}
-    {/if}
   {/if}
 {/snippet}
 
@@ -365,7 +285,7 @@
     hideLabel={!!side.hideLabel}
     type={side.type || 'select'}
     value={side.value !== undefined ? side.value : live.get(side.file, side.ptr)}
-    options={side.options || []}
+    options={fieldOptions(side.options)}
     disabled={!!side.disabled}
     placeholder={side.placeholder || ''}
     unsaved={live.changed(side.file, side.ptr)}
@@ -384,51 +304,7 @@
   </div>
 {/snippet}
 
-{#snippet option(c)}
-  {@const value = live.get(g.file, c.ptr)}
-  {#if c.type === 'source'}
-    <SourceField
-      store={live.store}
-      mode="source"
-      label={c.label}
-      {value}
-      unsaved={live.changed(g.file, c.ptr)}
-      none={c.empty ?? null}
-      {sourceIds}
-      {itemsOf}
-      {onsource}
-      onpick={(v) => setConfig(c, v ?? '')}
-      onclear={() => setConfig(c, undefined)}
-    />
-  {:else if c.type === 'link'}
-    <LinkField
-      {live}
-      edit="{g.file}#{c.ptr}"
-      label={c.label}
-      {value}
-      unsaved={live.changed(g.file, c.ptr)}
-      empty="No link"
-      help={c.help}
-      properties={bindings ? bindings.properties('link') : null}
-      onvalue={(v) => setConfig(c, v)}
-    />
-  {:else}
-    <Field
-      edit="{g.file}#{c.ptr}"
-      label={c.label}
-      type={c.type === 'boolean' ? 'boolean' : c.type === 'seg' ? 'seg' : 'select'}
-      unset={c.default}
-      value={c.type === 'boolean' ? !!value : (value ?? '')}
-      options={optionList(c)}
-      unsaved={live.changed(g.file, c.ptr)}
-      onvalue={(v) => setConfig(c, v)}
-    />
-  {/if}
-{/snippet}
-
 <div class="group-fields">
-  {#each leadSlots as c (c.edit)}{@render slots[c.slot]?.()}{/each}
-  {#each settings as c (c.ptr)}{@render option(c)}{/each}
   {#each runsOf(fields) as run (run.list?.edit ?? run.fields[0].edit)}
     {#if run.fields}
       {@const halves = pairedHalves(run.fields)}
@@ -457,7 +333,7 @@
           label={f.label}
           items={f.items}
           name={(fields, i) => itemName(f, fields, i)}
-          addLabel={f.image === null ? 'Add' : 'Add image'}
+          addLabel={f.image == null ? 'Add' : 'Add image'}
           onmove={(from, to) => moveItem(f, from, to)}
           onremove={(i) => removeItem(f, i)}
           onadd={() => addItem(f)}

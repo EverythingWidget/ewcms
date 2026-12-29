@@ -1,12 +1,9 @@
 <script>
   import Form from '../fields/Form.svelte';
-  import DividerShapePicker from './DividerShapePicker.svelte';
   import { ui, setForm } from '../state/ui.svelte.js';
   import { sectionTabOf } from '../../lib/section-style.js';
   import { sectionFormSchema } from '../../forms/panels.js';
-  import { dividerOf } from '../../../render/layout/divider.js';
   import { shownSection } from '../../lib/item-section.js';
-  import { writeFormField } from '../../forms/write.js';
 
   let { live, bridge, file, id, popup, onclose } = $props();
 
@@ -33,11 +30,6 @@
       secRows: ui.secRows,
     }),
   );
-  const divider = $derived.by(() => {
-    live.current(file);
-    return dividerOf(shownSection(live.store, file, at));
-  });
-
   const card = () => document.querySelector(`.card[data-section="${CSS.escape(id)}"]`);
 </script>
 
@@ -54,30 +46,8 @@
     {popup}
     {onclose}
     {card}
-    context={{ at, file }}
-    slots={divider ? { dividerShape } : {}}
   />
 {/if}
-
-{#snippet dividerShape()}
-  <DividerShapePicker
-    labelledby="divider-shape"
-    value={divider.shape}
-    onpick={(shape) =>
-      writeFormField(
-        live,
-        {
-          file,
-          ptr: `/sections/${at}/divider/shape`,
-          pointer: '/divider/shape',
-          type: 'divider-shape',
-          write: 'divider',
-        },
-        shape,
-        { at, file },
-      )}
-  />
-{/snippet}
 
 <style lang="scss">
   :global(.settings-popup--section :is(.settings-popup__body, .settings-popup__panel) > .group-fields) {

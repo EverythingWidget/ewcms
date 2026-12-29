@@ -128,29 +128,26 @@ test('#352: migrated form schemas declare fields and pass the schema check', () 
     assert.deepEqual(formSchemaProblems(schema), [], name);
     assert.ok(formFields(schema).length > 0, name);
   }
-  assert.deepEqual(
-    formFields(siteSettingsSchema)
-      .filter((f) => f.slot)
-      .map((f) => f.slot),
-    ['languages', 'social', 'redirects', 'cookieStyle', 'customCode'],
-  );
+  assert.ok(formFields(siteSettingsSchema).some((f) => f.type === 'languages' && f.pointer === '/languages'));
+  assert.ok(formFields(siteSettingsSchema).some((f) => f.type === 'social-links' && f.pointer === '/social'));
+  assert.ok(formFields(siteSettingsSchema).some((f) => f.type === 'form' && f.form === 'redirects'));
+  assert.ok(formFields(siteSettingsSchema).some((f) => f.pointer === '/cookieBannerStyle' && f.type === 'seg'));
+  assert.ok(formFields(siteSettingsSchema).some((f) => f.type === 'form' && f.form === 'custom-code'));
   assert.deepEqual(
     formFields(menuItemSchema)
-      .filter((f) => f.slot)
-      .map((f) => f.slot),
-    ['setHome'],
+      .filter((f) => f.action)
+      .map((f) => f.action),
+    ['set-home'],
   );
+  assert.ok(formFields(typographySchema).some((f) => f.action === 'typography-preview'));
+  assert.ok(formFields(typographySchema).some((f) => f.type === 'google-fonts'));
   assert.deepEqual(
-    formFields(typographySchema)
-      .filter((f) => f.slot)
-      .map((f) => f.slot),
-    ['preview', 'googleFonts'],
-  );
-  assert.deepEqual(
-    formFields(colorSchema)
-      .filter((f) => f.slot)
-      .map((f) => f.slot),
-    ['colorElement'],
+    formFields(colorSchema).map((f) => [f.pointer, f.type]),
+    [
+      ['/palette', 'palette'],
+      ['/roleColors', 'color-element'],
+      ['/roleColorsName', 'role-colors'],
+    ],
   );
   assert.ok(
     formFields(siteSettingsSchema).some((f) => f.pointer === '/name' && f.label === 'Site name'),
@@ -203,7 +200,6 @@ test('#352: menu item Form renders schema fields and writes the same JSON pointe
   const schema = menuItemFormSchema(live, { path: [0], entry, sources: ['people'] });
   const { done } = mountForm(schema, live, {
     context: { path: [0] },
-    slots: { setHome: undefined },
   });
   const root = document.body;
   assert.ok(labelsOf(root).some((l) => l.startsWith('Label')));
@@ -387,6 +383,13 @@ test('#352: AnimLibrary renders without an empty Form wrapper', async () => {
   target.remove();
 });
 
-test('#352: color Form keeps ColorElement as its custom slot', () => {
-  assert.deepEqual(colorFormSchema().fields, [{ slot: 'colorElement' }]);
+test('#352: color Form keeps palette, role colors and the role-colors name', () => {
+  assert.deepEqual(
+    colorFormSchema().fields.map((f) => [f.pointer, f.type]),
+    [
+      ['/palette', 'palette'],
+      ['/roleColors', 'color-element'],
+      ['/roleColorsName', 'role-colors'],
+    ],
+  );
 });

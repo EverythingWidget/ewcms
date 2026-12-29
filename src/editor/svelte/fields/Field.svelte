@@ -277,7 +277,7 @@
           {help}
           {helpPart}
           vars={helpVars}
-          >{#if helpContent}{@render helpContent()}{/if}</InfoHelp
+          >{#if typeof helpContent === 'function'}{@render helpContent()}{:else if helpContent}{helpContent}{/if}</InfoHelp
         >{/if}
       {#if reset}
         <ResetArrow

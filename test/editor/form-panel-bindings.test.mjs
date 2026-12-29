@@ -55,7 +55,7 @@ function liveOf(files) {
 
 function pointersOf(schema) {
   return formFields(schema)
-    .map((f) => f.pointer || f.slot || f.type)
+    .map((f) => f.pointer || f.info || f.action || f.form || f.type)
     .filter(Boolean);
 }
 
@@ -186,7 +186,7 @@ test('#371: site, menu, source, and theme forms keep visibility, options, and bi
     toOptions: () => [['https://ex.com', 'External URL']],
   });
   assert.deepEqual(formSchemaProblems(redirects), []);
-  const item = redirects.fields[0].items[0];
+  const item = redirects.fields.find((f) => f.ptr === '/redirects').items[0];
   assert.equal(
     item.find((f) => f.pointer === '/redirects/0/from').label,
     'From (a path on this site)',
@@ -265,7 +265,14 @@ test('#371: site, menu, source, and theme forms keep visibility, options, and bi
   assert.equal(display.file, THEME);
   assert.equal(display.ptr, '/typography/fonts/display');
   assert.deepEqual(display.options, [['Inter', 'Inter']]);
-  assert.deepEqual(colorFormSchema().fields, [{ slot: 'colorElement' }]);
+  assert.deepEqual(
+    colorFormSchema().fields.map((f) => [f.pointer, f.type]),
+    [
+      ['/palette', 'palette'],
+      ['/roleColors', 'color-element'],
+      ['/roleColorsName', 'role-colors'],
+    ],
+  );
   assert.deepEqual(
     formSchemaProblems(customCodeFormSchema('headEnd', { html: '', needsConsent: false }, 'Head')),
     [],
@@ -356,7 +363,7 @@ test('#371: backdrop, template, and motion forms keep visibility and bindings', 
 
   const curtain = curtainFormSchema(ANIMATIONS, CURTAIN, { total: 1.1, ease: 'expo.inOut' });
   assert.deepEqual(
-    curtain.fields.map((f) => f.slot || f.pointer),
+    curtain.fields.map((f) => f.type === 'timeline' ? 'timeline' : f.pointer),
     ['/total', 'timeline', '/ease'],
   );
   assert.equal(curtain.fields[0].value, 1.1);

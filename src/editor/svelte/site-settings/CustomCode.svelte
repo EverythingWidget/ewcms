@@ -7,65 +7,67 @@
   import { createPopup } from '../../lib/widget-popup.js';
   import { ui, openCustomCode, closeCustomCode } from '../state/ui.svelte.js';
   import {
-    SITE_SLOTS,
-    SLOT_LABELS,
+    SITE_CODE_LOCATIONS,
+    CODE_LOCATION_LABELS,
     customCodeMeta,
-    slotRecord,
-    slotStored,
+    codeLocationRecord,
+    codeLocationStored,
   } from '../../../render/custom-code.js';
   import { bannerOffWarning } from '../../../render/consent.js';
   import { SITE } from '../../../render/content/files.js';
 
-  let { live, hint } = $props();
+  let { live, hint = '' } = $props();
 
   const popup = createPopup();
-  const open = $derived(ui.customCode ? ui.customCode.slot : null);
+  const open = $derived(ui.customCode ? ui.customCode.codeLocation : null);
   const bannerOn = $derived(live.get(SITE, '/cookieBanner') === true);
   const offWarning = $derived(bannerOffWarning(live.get(SITE, '')));
 
-  function record(slot) {
-    return slotRecord(live.get(SITE, `/customCode/${slot}`));
+  function record(codeLocation) {
+    return codeLocationRecord(live.get(SITE, `/customCode/${codeLocation}`));
   }
 
   let needsDraft = $state(false);
 
-  function openSlot(slot) {
-    if (open === slot) {
+  function openCodeLocation(codeLocation) {
+    if (open === codeLocation) {
       closeCustomCode();
       return;
     }
-    needsDraft = record(slot).needsConsent;
-    openCustomCode(slot);
+    needsDraft = record(codeLocation).needsConsent;
+    openCustomCode(codeLocation);
   }
 
-  function slotId(slot) {
-    return `custom-code:${SITE}:${slot}`;
+  function codeLocationId(codeLocation) {
+    return `custom-code:${SITE}:${codeLocation}`;
   }
 
   function card() {
     if (!open) return null;
-    const wrap = document.querySelector(`[data-custom-code-slot="${CSS.escape(slotId(open))}"]`);
+    const wrap = document.querySelector(
+      `[data-custom-code-location="${CSS.escape(codeLocationId(open))}"]`,
+    );
     return wrap?.querySelector('.list-item') || wrap;
   }
 
-  const title = $derived(open ? SLOT_LABELS[open] : '');
+  const title = $derived(open ? CODE_LOCATION_LABELS[open] : '');
 </script>
 
-<Hint>{hint}</Hint>
+{#if hint}<Hint>{hint}</Hint>{/if}
 {#if offWarning}
   <Hint tone="warn">{offWarning}</Hint>
 {/if}
-<ul class="custom-code-slots">
-  {#each SITE_SLOTS as slot (slot)}
-    <li data-custom-code-slot={slotId(slot)}>
+<ul class="custom-code">
+  {#each SITE_CODE_LOCATIONS as codeLocation (codeLocation)}
+    <li data-custom-code-location={codeLocationId(codeLocation)}>
       <ListItem
         icon="code"
-        name={SLOT_LABELS[slot]}
-        meta={customCodeMeta(live.get(SITE, `/customCode/${slot}`))}
+        name={CODE_LOCATION_LABELS[codeLocation]}
+        meta={customCodeMeta(live.get(SITE, `/customCode/${codeLocation}`))}
         go
-        unsaved={live.changed(SITE, `/customCode/${slot}`)}
-        selected={open === slot}
-        onclick={() => openSlot(slot)}
+        unsaved={live.changed(SITE, `/customCode/${codeLocation}`)}
+        selected={open === codeLocation}
+        onclick={() => openCodeLocation(codeLocation)}
       />
     </li>
   {/each}
@@ -74,7 +76,7 @@
 {#if open}
   <SettingsPopup
     tone="section"
-    id={slotId(open)}
+    id={codeLocationId(open)}
     {title}
     icon="code"
     iconTitle="Custom code"
@@ -92,10 +94,10 @@
       {live}
       transient
       context={{
-        slot: open,
+        codeLocation: open,
         html: record(open).html,
         needsConsent: needsDraft,
-        slotStored,
+        codeLocationStored,
       }}
       onsave={() => {
         needsDraft = record(open).needsConsent;
@@ -113,18 +115,18 @@
 <style lang="scss">
   @use '../../styles/mixins' as *;
 
-  .custom-code-slots {
+  .custom-code {
     @include stack(var(--space-1));
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .custom-code-slots :global(.list-item) {
+  .custom-code :global(.list-item) {
     background: var(--c-code-card);
   }
 
-  .custom-code-slots :global(.list-item.is-selected) {
+  .custom-code :global(.list-item.is-selected) {
     background: var(--c-list-item-sel);
     box-shadow: none;
   }

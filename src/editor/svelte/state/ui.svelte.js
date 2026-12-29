@@ -155,10 +155,10 @@ export function closeMenuItem() {
   ui.menuItem = null;
 }
 
-export function openCustomCode(slot) {
+export function openCustomCode(codeLocation) {
   closeSectionPopup();
   closePopup();
-  ui.customCode = { slot };
+  ui.customCode = { codeLocation };
 }
 
 export function closeCustomCode() {

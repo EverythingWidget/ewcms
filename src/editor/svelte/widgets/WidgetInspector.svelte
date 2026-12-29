@@ -1,7 +1,5 @@
 <script>
   import Form from '../fields/Form.svelte';
-  import WidgetSource from './WidgetSource.svelte';
-  import ListLead from './ListLead.svelte';
   import { hasParam, isTemplate, pageIdOf, sourceFile, templateIdOf } from '../../../render/content/files.js';
   import { resolve } from '../../../render/layout/bindings.js';
   import { PROPERTY_FITS } from '../../../render/content/property-types.js';
@@ -15,8 +13,6 @@
   import { shownPlace, shownRows as rowsShown } from '../../lib/widget-layout.js';
   import { NEW_ROWS } from '../../overlay/layout-ops.js';
   import TemplateWidgetFields from '../templates/TemplateWidgetFields.svelte';
-  import Hint from '../controls/Hint.svelte';
-  import TableSettings from './TableSettings.svelte';
   import { layoutFlow } from './WidgetLayout.svelte';
 
   let {
@@ -102,16 +98,6 @@
     item,
     items: shown.items?.length ?? 0,
   });
-  const showLead = $derived(
-    !type.pageItem &&
-      !!(
-        type.list ||
-        type.item ||
-        type.listLead ||
-        (!type.tableSettings && g.fields.some((f) => f.propertyType)) ||
-        widget.source
-      ),
-  );
   const formSchema = $derived({
     ...widgetFormSchema(widget, g.formParts || ['sections', section, 'widgets', g.id], formFile),
     title: g.name || g.title,
@@ -180,19 +166,8 @@
     group={{ id: g.id, type: g.type, widget: g.widget }}
     bindings={sourced ? bindings : null}
     context={{
-      widget,
       shown: placeShown,
       shownRows: placeRows,
-      at,
-      j,
-      id: g.id,
-      file: g.file,
-    }}
-    slots={{
-      ...(showLead || type.hint ? { lead } : {}),
-      ...(type.tableSettings ? { table: tableSlot } : {}),
-      link: linkSlot,
-      layer: layerSlot,
     }}
   >
     {#snippet children(open)}
@@ -204,31 +179,6 @@
     {/snippet}
   </Form>
 </div>
-
-{#snippet linkSlot()}
-  <WidgetLayout {live} {bridge} file={g.file} {at} {j} id={g.id} {widget} part="link" />
-{/snippet}
-
-{#snippet layerSlot()}
-  <WidgetLayout {live} {bridge} file={g.file} {at} {j} id={g.id} {widget} part="layer" />
-{/snippet}
-
-{#snippet tableSlot()}
-  <TableSettings {live} file={formFile} {base} {widget} />
-{/snippet}
-
-{#snippet lead()}
-  {#if type.hint}
-    <Hint data-text-hint>{type.hint}</Hint>
-  {/if}
-  {#if showLead}
-    {#if type.listLead}
-      <ListLead {g} {live} {base} list={!!type.list} {shown} {sourceIds} {onsource} />
-    {:else}
-      <WidgetSource {g} {live} {base} list={!!type.list} {shown} {sourceIds} {onsource} />
-    {/if}
-  {/if}
-{/snippet}
 
 <style lang="scss">
   @use '../../styles/mixins' as *;

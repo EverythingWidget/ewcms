@@ -1,5 +1,4 @@
 <script>
-  import Button from '../controls/Button.svelte';
   import Form from '../fields/Form.svelte';
   import { newSourceFormSchema } from '../../forms/panels.js';
   import { createStore } from '../../store.js';
@@ -41,14 +40,7 @@
 </script>
 
 <form class="new-source-form" aria-label="New source" onsubmit={submit} {@attach focus} {@attach keys}>
-  <Form schema={FORM} {live} transient slots={{ actions }}>
-    {#snippet actions()}
-      <div class="new-source-form__actions">
-        <Button onclick={oncancel}>Cancel</Button>
-        <Button type="submit" variant="primary" disabled={!clean || busy}>Create source</Button>
-      </div>
-    {/snippet}
-  </Form>
+  <Form schema={FORM} {live} transient halves context={{ oncancel, clean, busy }} />
 </form>
 
 <style lang="scss">
@@ -59,9 +51,5 @@
     padding: var(--space-3);
     border-radius: var(--radius-lg);
     background: var(--c-surface-2);
-  }
-  .new-source-form__actions {
-    @include row(var(--space-2));
-    justify-content: flex-end;
   }
 </style>

@@ -35,7 +35,12 @@
           "type": "select",
           "write": "site-setting"
         },
-        { "slot": "languages" }
+        {
+          "file": "site.json",
+          "pointer": "/languages",
+          "label": "Languages",
+          "type": "languages"
+        }
       ]
     },
     {
@@ -127,12 +132,26 @@
     {
       "id": "social",
       "label": "Social links",
-      "fields": [{ "slot": "social" }]
+      "fields": [
+        {
+          "file": "site.json",
+          "pointer": "/social",
+          "label": "Social links",
+          "type": "social-links"
+        }
+      ]
     },
     {
       "id": "redirects",
       "label": "Redirects",
-      "fields": [{ "slot": "redirects" }]
+      "fields": [
+        {
+          "type": "form",
+          "form": "redirects",
+          "file": "routes.json",
+          "pointer": "/redirects"
+        }
+      ]
     },
     {
       "id": "images",
@@ -172,7 +191,17 @@
           "type": "multiline",
           "write": "site-setting"
         },
-        { "slot": "cookieStyle" },
+        {
+          "pointer": "/cookieBannerStyle",
+          "label": "Style",
+          "type": "seg",
+          "unset": "bar",
+          "write": "site-setting",
+          "options": [
+            ["bar", "Bar", { "drawn": "cookie-bar" }],
+            ["pill", "Pill", { "drawn": "cookie-pill" }]
+          ]
+        },
         {
           "pointer": "/cookieBannerPlace",
           "label": "Place",
@@ -200,7 +229,14 @@
     {
       "id": "custom-code",
       "label": "Custom code",
-      "fields": [{ "slot": "customCode" }]
+      "fields": [
+        {
+          "type": "form",
+          "form": "custom-code",
+          "file": "site.json",
+          "pointer": "/customCode"
+        }
+      ]
     }
   ]
 }

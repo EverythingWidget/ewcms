@@ -1,14 +1,10 @@
 <script>
   import { untrack } from 'svelte';
-  import Field from '../fields/Field.svelte';
   import Form from '../fields/Form.svelte';
   import { layoutFormSchema, typographyFormSchema, colorFormSchema } from '../../forms/panels.js';
-  import Button from '../controls/Button.svelte';
   import AreaHead from '../shell/AreaHead.svelte';
-  import ColorElement from '../fields/ColorElement.svelte';
   import { ui } from '../state/ui.svelte.js';
   import { THEME } from '../../../render/content/files.js';
-  import { googleFontError, normalizeGoogleFont } from '../../../render/layout/type.js';
   import {
     TYPE_FONT_OF,
     TYPE_KEYS,
@@ -20,10 +16,8 @@
     typeOf,
   } from '../../../render/layout/type.js';
   import editorConfig from 'virtual:editor-config';
-  import { isTypeSpecimen } from '../../../render/layout/type-specimen.js';
   import { LINE_STYLES } from '../../../render/text.js';
   import { isObject } from '../../../render/is.js';
-  import { containedOf, containedWidth } from '../../../render/layout/contain.js';
   import InfoHelp from '../controls/InfoHelp.svelte';
   import { areaOf } from '../../areas.js';
 
@@ -51,7 +45,6 @@
       }
     themeType = next;
   });
-  const specimen = $derived(isTypeSpecimen(ui.path));
 
   const addedFamilies = $derived(
     fontsOf(live.get(THEME, '/typography/families')).filter(
@@ -61,67 +54,6 @@
   const fontOptions = $derived(
     [...(editorConfig.fonts || []), ...addedFamilies].map((f) => [f.family, f.family]),
   );
-  const families = $derived(
-    Array.isArray(live.get(THEME, '/typography/families'))
-      ? live.get(THEME, '/typography/families')
-      : [],
-  );
-  let newFamily = $state('');
-  let newFamilyError = $state('');
-  let newWeights = $state('');
-
-  function saveFamilies(next) {
-    const stored = live.get(THEME, '/typography');
-    const type = isObject(stored) ? structuredClone($state.snapshot(stored)) : {};
-    if (next.length) type.families = next;
-    else delete type.families;
-    live.store.set(THEME, '/typography', Object.keys(type).length ? type : undefined, {
-      key: `text:${THEME}#/typography/families`,
-      source: 'panel',
-    });
-  }
-  function setFamilyWeights(index, weights) {
-    const next = structuredClone($state.snapshot(families));
-    if (!weights.length) return;
-    next[index] = { ...next[index], weights };
-    saveFamilies(next);
-  }
-  function removeFamily(index) {
-    const next = structuredClone($state.snapshot(families));
-    next.splice(index, 1);
-    saveFamilies(next);
-  }
-  const parseWeights = (text) =>
-    [
-      ...new Set(
-        String(text ?? '')
-          .split(/[\s,]+/)
-          .map(Number)
-          .filter((w) => TYPE_WEIGHTS.includes(w)),
-      ),
-    ].sort((a, b) => a - b);
-  function addFamily() {
-    const typed = newFamily.trim();
-    const weights = parseWeights(newWeights);
-    if (!typed || !weights.length) return;
-    const family = normalizeGoogleFont(typed);
-    if (!family) {
-      newFamilyError = googleFontError(typed);
-      return;
-    }
-    newFamilyError = '';
-    const next = structuredClone($state.snapshot(families));
-    const at = next.findIndex((f) => f.family === family);
-    if (at >= 0)
-      next[at] = {
-        ...next[at],
-        weights: [...new Set([...(next[at].weights || []), ...weights])].sort((a, b) => a - b),
-      };
-    else next.push({ family, weights });
-    saveFamilies(next);
-    newFamily = '';
-    newWeights = '';
-  }
 
   const FONT_ROLE_LABEL = { display: 'Display font', body: 'Body font', nav: 'Navigation font' };
   const firstFamily = (stack) =>
@@ -334,11 +266,6 @@
     },
     clear: (group) => setType(group, 'font', undefined),
   });
-
-  const contained = $derived.by(() => {
-    return containedOf(theme());
-  });
-  const WINDOWS = [1280, 1366, 1440, 1536, 1920];
 </script>
 
 <section class="app__body" aria-label="Theme">
@@ -366,88 +293,12 @@
       at="theme"
       transient
       halves={element === 'typography'}
-      slots={element === 'layout'
-        ? { widths: layoutWidths }
-        : element === 'color'
-          ? { colorElement }
-          : { preview, googleFonts }}
+      context={{ actions }}
     />
   {/if}
 </section>
 
-{#snippet preview()}
-  <div class="theme-panel__preview">
-    <Button
-      label={specimen ? 'Close preview' : 'Preview'}
-      title={specimen ? 'Back to the page you were on' : 'Every text style on a page of its own'}
-      aria-pressed={specimen}
-      onclick={() => actions.showSpecimen(!specimen)}
-    />
-  </div>
-{/snippet}
-
-{#snippet googleFonts()}
-  <div class="theme-panel__buttons">
-    <p class="theme-panel__style-name">Google Fonts</p>
-    {#each families as item, i (item.family)}
-      <div class="fields">
-        <Field label={item.family} type="none">
-          {#snippet actions()}
-            <Button
-              variant="ghost"
-              icon="trash"
-              aria-label="Remove {item.family}"
-              onclick={() => removeFamily(i)}
-            />
-          {/snippet}
-          <Field
-            label="Weights"
-            placeholder="400, 700"
-            value={(item.weights || []).join(', ')}
-            onvalue={(value) => setFamilyWeights(i, parseWeights(value))}
-          />
-        </Field>
-      </div>
-    {/each}
-    <div class="fields">
-      <Field
-        label="Family"
-        placeholder="Montserrat"
-        value={newFamily}
-        error={newFamilyError}
-        onvalue={(value) => {
-          newFamily = typeof value === 'string' ? value : '';
-          newFamilyError = '';
-        }}
-      />
-      <Field
-        label="Weights"
-        placeholder="400, 700"
-        value={newWeights}
-        onvalue={(value) => (newWeights = typeof value === 'string' ? value : '')}
-      />
-      <Button label="Add font" onclick={addFamily} />
-    </div>
-  </div>
-{/snippet}
-
-{#snippet colorElement()}
-  <ColorElement {live} {bridge} />
-{/snippet}
-
-{#snippet layoutWidths()}
-  <ul class="theme-panel__widths" aria-label="Contained width at common window sizes">
-    {#each WINDOWS as w (w)}
-      <li>
-        <span>{w}</span><strong>{Math.round(containedWidth(w, contained))} px</strong>
-      </li>
-    {/each}
-  </ul>
-{/snippet}
-
 <style lang="scss">
-  @use '../../styles/mixins' as *;
-
   .theme-panel__head {
     position: sticky;
     top: calc(-1 * var(--space-3));
@@ -455,38 +306,5 @@
     margin: calc(-1 * var(--space-3)) 0 var(--space-1);
     padding: var(--space-3) 0 var(--space-1);
     background: var(--c-surface);
-  }
-
-  .theme-panel__preview :global(.button) {
-    width: 100%;
-  }
-
-  .theme-panel__style-name {
-    @include row(var(--space-2));
-    margin: 0 0 var(--space-2);
-    min-height: var(--size-label);
-    color: var(--c-text-strong);
-    font-family: var(--f-mono);
-    font-size: var(--fs-md);
-    font-weight: var(--fw-medium);
-    line-height: var(--lh-16);
-  }
-
-  .theme-panel__widths {
-    @include stack(var(--space-1));
-    margin: 0;
-    padding: 0;
-    @include muted;
-    list-style: none;
-
-    li {
-      display: flex;
-      justify-content: space-between;
-    }
-
-    strong {
-      color: var(--c-text);
-      font-weight: var(--fw-regular);
-    }
   }
 </style>

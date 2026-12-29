@@ -16,7 +16,9 @@
   import { pathOfId } from '../../../render/content/routes.js';
   import { FIXED, pageIds, pageSlugProblem } from '../../lib/pages.js';
 
-  let { live, file, actions } = $props();
+  let { live, file: file_ = '', actions: actions_ = undefined, f = null, context = {} } = $props();
+  const file = $derived(file_ || context.file || f?.file || '');
+  const actions = $derived(actions_ || context.actions);
 
   const files = $derived(live.files);
   const pid = $derived(pidOfFile(file));

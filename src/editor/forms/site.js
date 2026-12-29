@@ -6,15 +6,29 @@ import { LANG_SITE, ROUTES, SITE } from '../../render/content/files.js';
 import { languageLabel, languageOptions, langHint } from '../lib/languages.js';
 import { DEFAULT_BANNER_TEXT, bannerLook } from '../../render/consent.js';
 import { isExternal } from '../../render/helpers.js';
+import { buildRedirects, sitePaths } from '../../render/content/redirects.js';
+import { ui } from '../svelte/state/ui.svelte.js';
 
 const SITE_SETTINGS = readFormSchema(siteSettingsSchema);
 const REDIRECTS = readFormSchema(redirectsSchema);
 const CUSTOM_CODE = readFormSchema(customCodeSchema);
 
-export function redirectsFormSchema(live, { toOf, toOptions }) {
+const EXTERNAL = '(external)';
+
+export function redirectsFormSchema(live, look = {}) {
+  const raw = live.get(ROUTES, '/redirects');
+  const list = Array.isArray(raw) ? raw : [];
+  const paths = sitePaths(live.files, look.otherPaths ?? ui.otherPaths);
+  const toOf = look.toOf || ((r) => (isExternal(r.to) ? EXTERNAL : r.to));
+  const toOptions =
+    look.toOptions ||
+    ((r) => [
+      ...[...paths].sort().map((p) => [p, p]),
+      ...(!isExternal(r.to) && !paths.has(r.to) ? [[r.to, `${r.to} (no page)`]] : []),
+      [EXTERNAL, 'External URL'],
+    ]);
   const listField = REDIRECTS.fields[0];
   const templates = Object.fromEntries((listField.list || []).map((f) => [f.pointer, f]));
-  const list = live.get(ROUTES, '/redirects');
   const items = (Array.isArray(list) ? list : []).map((r, i) => {
     const fields = [
       {
@@ -50,10 +64,15 @@ export function redirectsFormSchema(live, { toOf, toOptions }) {
     });
     return fields;
   });
+  const warnings = buildRedirects(list, paths).warnings;
   return {
     ...REDIRECTS,
     save: ROUTES,
     fields: [
+      {
+        type: 'hint',
+        text: 'Old URLs that send visitors on (dist/_redirects, for Cloudflare Pages). Changing a page’s slug, deleting a page and changing an item’s slug add them by themselves. /old/[slug]/ stands for every item page there.',
+      },
       {
         ...listField,
         file: ROUTES,
@@ -61,11 +80,28 @@ export function redirectsFormSchema(live, { toOf, toOptions }) {
         items,
         item: { from: '/old/', to: '/' },
       },
+      ...warnings.map((text) => ({ type: 'hint', text, tone: 'warn' })),
     ],
   };
 }
 
-export function customCodeFormSchema(slot, record, title) {
+export function customCodeEmbedSchema() {
+  return {
+    id: 'custom-code',
+    title: 'Custom code',
+    save: SITE,
+    surface: 'inline',
+    fields: [
+      {
+        type: 'hint',
+        text: 'Runs on the published site, not in the editor preview. Once per visit, not when the visitor opens another page.',
+      },
+      { type: 'custom-code', file: SITE, pointer: '/customCode', ptr: '/customCode' },
+    ],
+  };
+}
+
+export function customCodeFormSchema(codeLocation, record, title) {
   return {
     ...CUSTOM_CODE,
     title,
@@ -74,7 +110,7 @@ export function customCodeFormSchema(slot, record, title) {
       value: f.pointer === '/html' ? record.html : record.needsConsent,
       label: f.pointer === '/html' ? title : f.label,
     })),
-    slot,
+    codeLocation,
   };
 }
 
@@ -88,15 +124,18 @@ export function siteSettingsFormSchema(live, { help = {} } = {}) {
     f.pointer === '/cookieBannerText' ||
     f.pointer === '/cookieBannerPlace' ||
     f.pointer === '/cookieBannerSide' ||
-    f.slot === 'cookieStyle';
+    f.pointer === '/cookieBannerStyle';
   const mapField = (f) => {
     if (f.type === 'hint' && String(f.text || '').startsWith('Email link:'))
       return {
         ...f,
         text: `Email link: the visitor’s mail app, to the site email (${email}).`,
       };
-    if (f.slot || f.type === 'heading' || f.type === 'hint' || f.type === 'collapsible') return f;
     const file = f.file === 'lang/site.json' ? LANG_SITE : f.file || SITE;
+    if (f.info || f.action || f.type === 'heading' || f.type === 'hint' || f.type === 'collapsible')
+      return f;
+    if (f.type === 'form' || f.type === 'languages' || f.type === 'social-links')
+      return { ...f, file, ptr: f.pointer || f.ptr };
     const next = { ...f, file, ptr: f.pointer };
     if (f.pointer === '/name') return { ...next, helpContent: help.name };
     if (f.pointer === '/title')
@@ -125,7 +164,11 @@ export function siteSettingsFormSchema(live, { help = {} } = {}) {
         view: bannerOn ? 'edit' : 'dim',
         value: live.get(LANG_SITE, '/cookieBannerText') || '',
       };
-    if (f.pointer === '/cookieBannerPlace' || f.pointer === '/cookieBannerSide')
+    if (
+      f.pointer === '/cookieBannerPlace' ||
+      f.pointer === '/cookieBannerSide' ||
+      f.pointer === '/cookieBannerStyle'
+    )
       return {
         ...next,
         value: bannerLook(site, f.pointer.slice(1)),
