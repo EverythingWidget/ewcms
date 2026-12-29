@@ -2,7 +2,7 @@
   import ResetArrow from '../controls/ResetArrow.svelte';
   import AnimEditor from './AnimEditor.svelte';
   import { ui, openElement, hoverElement } from '../state/ui.svelte.js';
-  import { animationOf, elementOf, keepFor, layerPtr } from './motion.js';
+  import { animationOf, elementOf, keepFor, layerPtr } from '../../lib/motion-model.js';
 
   let {
     live,

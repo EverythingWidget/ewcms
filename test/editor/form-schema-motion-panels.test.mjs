@@ -15,11 +15,11 @@ import {
   scrollBackdropFormSchema,
   widgetMotionFormSchema,
 } from '../../src/editor/forms/panels.js';
-import { writeFormField } from '../../src/editor/forms/write.js';
+import { writeFormField } from '../../src/editor/forms/write/index.js';
 import { createStore } from '../../src/editor/store.js';
 import { ANIMATIONS } from '../../src/render/content/files.js';
 import { curtainEdits, CURTAIN } from '../../src/editor/svelte/animations/entrance-curtain.js';
-import { animationModel, widgetModel } from '../../src/editor/svelte/animations/motion.js';
+import { animationModel, widgetModel } from '../../src/editor/lib/motion-model.js';
 import scrollBackdropSchema from '../../src/editor/forms/scroll-backdrop.form.schema.json' with { type: 'json' };
 import entranceFadeSchema from '../../src/editor/forms/entrance-fade.form.schema.json' with { type: 'json' };
 import entrancePageCurtainSchema from '../../src/editor/forms/entrance-page-curtain.form.schema.json' with { type: 'json' };

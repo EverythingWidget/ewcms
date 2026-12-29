@@ -5,7 +5,7 @@
   import Switch from '../controls/Switch.svelte';
   import Button from '../controls/Button.svelte';
   import ListField from './ListField.svelte';
-  import { writeFormField } from '../../forms/write.js';
+  import { writeFormField } from '../../forms/write/index.js';
   import { ui } from '../state/ui.svelte.js';
   import { undoToast } from '../state/toasts.svelte.js';
   import MissingField from './MissingField.svelte';

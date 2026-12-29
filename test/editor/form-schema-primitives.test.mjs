@@ -12,7 +12,7 @@ import {
   layoutFormSchema,
   pageSettingsFormSchema,
 } from '../../src/editor/forms/panels.js';
-import { writeFormField } from '../../src/editor/forms/write.js';
+import { writeFormField } from '../../src/editor/forms/write/index.js';
 import { createStore } from '../../src/editor/store.js';
 import { HEADER, LANG_SITE, STRINGS, THEME } from '../../src/render/content/files.js';
 import layoutSchema from '../../src/editor/forms/layout.form.schema.json' with { type: 'json' };

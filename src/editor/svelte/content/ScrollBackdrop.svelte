@@ -2,7 +2,7 @@
   import { plural } from '../../lib/format.js';
   import Form from '../fields/Form.svelte';
   import { scrollBackdropFormSchema } from '../../forms/panels.js';
-  import { writeFormField } from '../../forms/write.js';
+  import { writeFormField } from '../../forms/write/index.js';
   import { BACKDROP_DEFAULTS, EFFECTS } from '../../../render/backdrop.js';
   import { isObject } from '../../../render/is.js';
   import Switch from '../controls/Switch.svelte';

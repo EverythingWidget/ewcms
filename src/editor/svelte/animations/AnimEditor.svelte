@@ -4,7 +4,7 @@
   import Form from '../fields/Form.svelte';
   import { animEditorFormSchema, motionGroupsFormSchema } from '../../forms/panels.js';
   import { ui, clearAnim } from '../state/ui.svelte.js';
-  import { GENERIC_TYPES, animModel, keepFor, layerPtr } from './motion.js';
+  import { GENERIC_TYPES, animModel, keepFor, layerPtr } from '../../lib/motion-model.js';
   import { ANIMATIONS } from '../../../render/content/files.js';
   import SegmentedControl from '../controls/SegmentedControl.svelte';
   import Hint from '../controls/Hint.svelte';

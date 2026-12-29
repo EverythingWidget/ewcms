@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { cleanup, document, load, loadModule, window } from '../helpers/dom.mjs';
 import { widgetAt } from '../../src/editor/lib/widget-at.js';
 import { setItemEdit } from '../../src/editor/lib/item-section.js';
-import { writeFormField } from '../../src/editor/forms/write.js';
+import { writeFormField } from '../../src/editor/forms/write/index.js';
 import { layerWidget } from '../../src/editor/overlay/layout-ops.js';
 import { redirectsFormSchema } from '../../src/editor/forms/site.js';
 import { widgetSourceFormSchema, widgetSourceLiveSchema } from '../../src/editor/forms/source.js';
