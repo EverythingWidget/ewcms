@@ -1,12 +1,12 @@
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cleanup, document, load, loadModule } from '../helpers/dom.mjs';
+import { cleanup, document, load, loadModule, window } from '../helpers/dom.mjs';
 import { widgetAt } from '../../src/editor/lib/widget-at.js';
 import { setItemEdit } from '../../src/editor/lib/item-section.js';
 import { writeFormField } from '../../src/editor/forms/write.js';
 import { layerWidget } from '../../src/editor/overlay/layout-ops.js';
 import { redirectsFormSchema } from '../../src/editor/forms/site.js';
-import { widgetSourceFormSchema } from '../../src/editor/forms/source.js';
+import { widgetSourceFormSchema, widgetSourceLiveSchema } from '../../src/editor/forms/source.js';
 import {
   widgetTemplateSource,
   templateWithFile,
@@ -21,6 +21,7 @@ let mount;
 let unmount;
 let flushSync;
 let createLive;
+let uiState;
 
 before(async () => {
   globalThis.matchMedia = () => ({
@@ -37,11 +38,13 @@ before(async () => {
   globalThis.CSS ??= { escape: (s) => String(s) };
   ({ Component: Form, mount, unmount, flushSync } = await load('fields/Form.svelte'));
   ({ createLive } = await loadModule('state/live.svelte.js'));
+  ({ ui: uiState } = await loadModule('state/ui.svelte.js'));
 });
 
 after(() => {
   ui.editFrom = '';
   ui.otherPaths = [];
+  if (uiState) uiState.focusParam = null;
   setItemEdit({ path: '/' });
   cleanup();
 });
@@ -345,10 +348,155 @@ test('Main widget unsaved indicator points at /main', () => {
   });
   const main = schema.fields.find((f) => f.pointer === '/main');
   assert.equal(main.ptr, '/main');
+  assert.equal(main.widgetPtr, '/sections/0/widgets/0');
   const live = liveOf({
     'pages/pag-team.json': { version: 1, kind: 'page', id: 'pag-team', main: 'wid-team' },
   });
   live.store.set('pages/pag-team.json', '/main', undefined, { source: 'panel', structure: true });
   assert.equal(live.changed('pages/pag-team.json', main.ptr), true);
   assert.equal(live.changed('pages/pag-team.json', '/sections/0/widgets/0'), false);
+});
+
+test('turning Main on for widget B keeps the previous main widget', () => {
+  const F = 'pages/pag-peop.json';
+  const live = liveOf({
+    'site.json': { version: 1, lang: 'en' },
+    'routes.json': {
+      version: 1,
+      routes: { '/people/[person]/': { page: 'pag-peop', source: 'people' } },
+    },
+    [F]: {
+      version: 1,
+      kind: 'page',
+      id: 'pag-peop',
+      main: 'wdg-a',
+      sections: [
+        {
+          id: 'sec-main',
+          widgets: [
+            {
+              id: 'wdg-a',
+              type: 'text',
+              title: 'A',
+              source: {
+                mode: 'url',
+                where: { op: 'and', rules: [{ param: 'person', property: 'id' }] },
+              },
+            },
+            { id: 'wdg-b', type: 'text', title: 'B' },
+          ],
+        },
+      ],
+    },
+    'sources/people.json': {
+      version: 1,
+      items: [{ id: 'itm-ada1', name: 'Ada' }],
+    },
+    'sources/people.schema.json': {
+      version: 1,
+      title: 'name',
+      properties: [{ key: 'name', type: 'text', label: 'Name' }],
+    },
+  });
+  const schema = widgetSourceLiveSchema(live, F, '/sections/0/widgets/1', ['people']);
+  const main = schema.fields.find((f) => f.pointer === '/main');
+  assert.equal(main.ptr, '/main');
+  assert.equal(main.widgetPtr, '/sections/0/widgets/1');
+  writeFormField(live, main, true);
+  assert.equal(live.get(F, '/main'), 'wdg-b');
+  assert.deepEqual(live.get(F, '/sections/0/widgets/0'), {
+    id: 'wdg-a',
+    type: 'text',
+    title: 'A',
+    source: {
+      mode: 'url',
+      where: { op: 'and', rules: [{ param: 'person', property: 'id' }] },
+    },
+  });
+  assert.equal(live.get(F, '/sections/0/widgets/1/id'), 'wdg-b');
+  assert.equal(live.get(F, '/sections/0/widgets/1/title'), 'B');
+  assert.equal(live.get(F, '/sections/0/widgets/1/source/mode'), 'url');
+  writeFormField(live, main, false);
+  assert.equal(live.get(F, '/main'), undefined);
+  assert.equal(live.get(F, '/sections/0/widgets/0/id'), 'wdg-a');
+  assert.equal(live.get(F, '/sections/0/widgets/1/id'), 'wdg-b');
+  assert.equal(live.get(F, '/sections/0/widgets').length, 2);
+});
+
+test('SourceItem focus fallback scrolls the match row, not the display:contents root', async () => {
+  const F = 'pages/pag-peop.json';
+  const live = liveOf({
+    'site.json': { version: 1, lang: 'en' },
+    'routes.json': {
+      version: 1,
+      routes: { '/people/[person]/': { page: 'pag-peop', source: 'people' } },
+    },
+    [F]: {
+      version: 1,
+      kind: 'page',
+      id: 'pag-peop',
+      main: 'wdg-b',
+      sections: [
+        {
+          id: 'sec-main',
+          widgets: [
+            {
+              id: 'wdg-b',
+              type: 'text',
+              title: 'B',
+              source: {
+                mode: 'url',
+                where: { op: 'and', rules: [{ param: 'person', property: 'id' }] },
+              },
+            },
+          ],
+        },
+      ],
+    },
+    'sources/people.json': {
+      version: 1,
+      items: [{ id: 'itm-ada1', name: 'Ada' }],
+    },
+    'sources/people.schema.json': {
+      version: 1,
+      title: 'name',
+      properties: [{ key: 'name', type: 'text', label: 'Name' }],
+    },
+    'animations.json': { version: 1, animations: {}, targets: {} },
+  });
+  const schema = widgetSourceLiveSchema(live, F, '/sections/0/widgets/0', ['people']);
+  const target = document.createElement('div');
+  target.className = 'embedded-form';
+  document.body.append(target);
+  const scrolled = [];
+  const proto = window.Element.prototype;
+  const was = proto.scrollIntoView;
+  proto.scrollIntoView = function scrollIntoView() {
+    scrolled.push(this);
+  };
+  const app = mount(Form, {
+    target,
+    props: { schema, live, sourceIds: ['people'], transient: true },
+  });
+  flushSync();
+  try {
+    uiState.focusParam = { widget: 'wdg-b', param: 'person' };
+    flushSync();
+    await new Promise((r) => setTimeout(r, 20));
+    flushSync();
+    const root = target.querySelector('.source-item');
+    const row = target.querySelector('[data-param="person"]');
+    assert.ok(root);
+    assert.ok(row);
+    assert.equal(scrolled.includes(root), false);
+    assert.ok(
+      scrolled.includes(row) || scrolled.includes(row.querySelector('.select')),
+      JSON.stringify(scrolled.map((el) => el.className || el.getAttribute?.('data-param'))),
+    );
+  } finally {
+    proto.scrollIntoView = was;
+    uiState.focusParam = null;
+    unmount(app);
+    target.remove();
+  }
 });

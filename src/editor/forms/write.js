@@ -37,7 +37,7 @@ import { keepFor } from '../svelte/animations/motion.js';
 import { innerSourceFor } from '../lib/item-template.js';
 import { ITEM_LINK } from '../../widgets/list/item-link.js';
 import { fromHost, shownSection } from '../lib/item-section.js';
-import { widgetAt as locateWidget } from '../lib/widget-at.js';
+import { widgetAt } from '../lib/widget-at.js';
 import { pickWidgetSourceMode, setWidgetMain } from './source.js';
 
 const omit = (value, unset) => (unset !== undefined && value === unset ? undefined : value);
@@ -51,11 +51,11 @@ export function writeFormField(live, f, value, ctx = {}) {
   if (ptr?.endsWith('/showOn') || f.pointer === '/showOn') return writeShowOn(live, f, value);
   if (ptr?.endsWith('/box') || f.pointer === '/box') return writeBox(live, f, value);
   if (ptr?.endsWith('/place') && type === 'placement') return writePlace(live, f, value);
-  if (f.write === 'section') return writeSectionField(live, f, value, ctx);
+  if (f.write === 'section') return writeSectionField(live, f, value);
   if (f.write === 'section-height') return writeSectionHeight(live, f, value, ctx);
   if (f.write === 'section-rows') return writeSectionRows(live, f, value, ctx);
-  if (f.write === 'background') return writeBackground(live, f, value, ctx);
-  if (f.write === 'divider') return writeDivider(live, f, value, ctx);
+  if (f.write === 'background') return writeBackground(live, f, value);
+  if (f.write === 'divider') return writeDivider(live, f, value);
   if (f.write === 'header-look') return writeHeaderLook(live, f, value, ctx);
   if (f.write === 'header-rows') return writeHeaderRows(live, f, value);
   if (f.write === 'phone-toggle') return writePhoneToggle(live, f, value);
@@ -112,10 +112,6 @@ export function writeFormField(live, f, value, ctx = {}) {
       ? { key: `text:${f.edit}` }
       : {}),
   });
-}
-
-function widgetAt(live, f) {
-  return locateWidget(live, f);
 }
 
 function widgetOf(live, loc) {
@@ -182,7 +178,7 @@ function writePlace(live, f, value) {
   setWidget(live.store, loc.file, loc.at, loc.j, { place: value });
 }
 
-function sectionIndex(live, f, ctx) {
+function sectionIndex(live, f) {
   const parts = String(f.ptr || '').split('/');
   const i = parts.indexOf('sections');
   if (i >= 0) {
@@ -192,11 +188,11 @@ function sectionIndex(live, f, ctx) {
     const at = sections.findIndex((s) => s?.id === key);
     if (at >= 0) return at;
   }
-  return Number.isInteger(ctx.at) ? ctx.at : -1;
+  return -1;
 }
 
-function writeSectionField(live, f, value, ctx) {
-  const at = sectionIndex(live, f, ctx);
+function writeSectionField(live, f, value) {
+  const at = sectionIndex(live, f);
   if (at < 0) return;
   const key = String(f.pointer || f.ptr)
     .split('/')
@@ -206,7 +202,7 @@ function writeSectionField(live, f, value, ctx) {
 }
 
 function writeSectionHeight(live, f, value, ctx) {
-  const at = sectionIndex(live, f, ctx);
+  const at = sectionIndex(live, f);
   if (at < 0) return;
   const phone = f.pointer === '/phone/height' || !!ctx.phone;
   const s = shownSection(live.store, f.file, at);
@@ -224,7 +220,7 @@ function writeSectionHeight(live, f, value, ctx) {
 }
 
 function writeSectionRows(live, f, value, ctx) {
-  const at = sectionIndex(live, f, ctx);
+  const at = sectionIndex(live, f);
   if (at < 0 || typeof value !== 'number' || !Number.isFinite(value)) return;
   const phone = f.pointer === '/phone/rows/min' || !!ctx.phone;
   setSectionRows(live.store, f.file, at, value, {
@@ -233,8 +229,8 @@ function writeSectionRows(live, f, value, ctx) {
   });
 }
 
-function writeBackground(live, f, value, ctx) {
-  const at = sectionIndex(live, f, ctx);
+function writeBackground(live, f, value) {
+  const at = sectionIndex(live, f);
   if (at < 0) return;
   const key = String(f.pointer || '')
     .split('/')
@@ -248,8 +244,8 @@ function writeBackground(live, f, value, ctx) {
   setSectionBackground(live.store, f.file, at, { [key]: next }, f.key);
 }
 
-function writeDivider(live, f, value, ctx) {
-  const at = sectionIndex(live, f, ctx);
+function writeDivider(live, f, value) {
+  const at = sectionIndex(live, f);
   if (at < 0) return;
   const key = String(f.pointer || '')
     .split('/')

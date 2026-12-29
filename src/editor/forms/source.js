@@ -56,7 +56,7 @@ export function widgetSourceFormSchema({
       continue;
     }
     if (f.pointer === '/main') {
-      if (showMain) fields.push({ ...next, ptr: '/main', value: main });
+      if (showMain) fields.push({ ...next, ptr: '/main', widgetPtr: base, value: main });
       continue;
     }
     if (f.type === 'hint') {
@@ -319,7 +319,7 @@ function toNone(live, file, base, shown) {
 
 export function setWidgetMain(live, f, on) {
   const file = f.file;
-  const at = sourceBase(f);
+  const at = f.widgetPtr;
   const widget = live.get(file, at) || {};
   const pageId = pageIdOf(file, live.files) || '';
   const params = hasParam(pageId) ? paramsOf(pageId) : [];
