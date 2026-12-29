@@ -6,7 +6,8 @@
     {
       "pointer": "/palette",
       "label": "Palette",
-      "type": "palette"
+      "type": "palette",
+      "page": true
     }
   ]
 }

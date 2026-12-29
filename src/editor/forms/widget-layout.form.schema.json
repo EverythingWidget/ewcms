@@ -38,8 +38,7 @@
       "type": "placement",
       "half": true
     },
-    { "action": "bring-forward", "half": true },
-    { "action": "send-backward", "half": true },
+    { "action": "layer", "half": true },
     {
       "pointer": "/showOn",
       "label": "Show on",

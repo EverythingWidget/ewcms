@@ -13,16 +13,14 @@
     paletteShown,
   } from '../../lib/role-colors.js';
 
-  let { f, live, context = {} } = $props();
+  let { f, live } = $props();
 
-  const SLOTS = $derived(context.SLOTS || Array.from({ length: PALETTE_SIZE }, (_, i) => i + 1));
-  const pageOwn = $derived(f.file !== THEME);
+  const SLOTS = Array.from({ length: PALETTE_SIZE }, (_, i) => i + 1);
+  const pageOwn = $derived(!!f.page);
   const theme = () => live.get(THEME, '') || {};
   const page = () => live.get(f.file, '') || {};
-  const palette = $derived(
-    pageOwn ? context.slots || pagePaletteShown(theme(), page()) : paletteShown(theme()),
-  );
-  const site = $derived(context.site || paletteShown(theme()));
+  const palette = $derived(pageOwn ? pagePaletteShown(theme(), page()) : paletteShown(theme()));
+  const site = $derived(paletteShown(theme()));
   const defaults = $derived(defaultPaletteOf(theme()));
   const ptr = (i) => `${f.ptr}/${i}`;
   const unsaved = (i) =>

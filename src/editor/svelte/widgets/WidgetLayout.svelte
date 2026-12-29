@@ -15,15 +15,25 @@
   import { widgetTabOf } from '../../forms/widget-tabs.js';
   import Hint from '../controls/Hint.svelte';
 
+  import { widgetAt, widgetOf } from '../../lib/widget-at.js';
+
   let {
     live,
     bridge,
-    file,
-    at,
-    id,
-    widget,
-    part = 'measure',
+    file: fileProp,
+    at: atProp,
+    id: idProp,
+    widget: widgetProp,
+    part: partProp = 'measure',
+    f,
   } = $props();
+
+  const loc = $derived(f ? widgetAt(live, f) : null);
+  const file = $derived(fileProp || f?.file || loc?.file || '');
+  const at = $derived(atProp ?? loc?.at);
+  const id = $derived(idProp || loc?.id || '');
+  const widget = $derived(widgetProp || (f ? widgetOf(live, f) : {}));
+  const part = $derived(f?.info === 'widget-link' ? 'link' : partProp);
 
   const link = $derived(linkOf(widget, ui.viewport === 'phone'));
   const leader = $derived.by(() => {

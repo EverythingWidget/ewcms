@@ -67,7 +67,11 @@
 </script>
 
 <script>
-  let { plan, edit } = $props();
+  import { curtainEdits } from './entrance-curtain.js';
+
+  let { plan: planProp, edit: editProp, f, live } = $props();
+  const edit = $derived(editProp || (live && f ? curtainEdits(live.store, f.file, f.ptr) : null));
+  const plan = $derived(planProp || edit?.plan() || { total: 1 });
 
   let width = $state(0);
   let drag = $state.raw(null);

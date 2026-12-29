@@ -1,3 +1,5 @@
+import { FORM_CATALOG } from './catalog.js';
+
 export const FORM_INFO = Object.freeze([
   'seo-previews',
   'layout-widths',
@@ -11,8 +13,7 @@ export const FORM_ACTIONS = Object.freeze([
   'typography-preview',
   'open-social-links',
   'detach-widget',
-  'bring-forward',
-  'send-backward',
+  'layer',
   'add-table-row',
   'add-table-column',
   'remove-source-property',
@@ -32,35 +33,4 @@ export const FORM_ACTIONS = Object.freeze([
 
 export const FORM_GENERATED = Object.freeze(['widget-layout-options']);
 
-export const FORM_IDS = Object.freeze([
-  'anim-editor',
-  'color',
-  'custom-code',
-  'entrance-curtain',
-  'entrance-curtain-steps',
-  'entrance-fade',
-  'entrance-page-curtain',
-  'header',
-  'layout',
-  'list-lead',
-  'menu-item',
-  'motion',
-  'motion-defaults',
-  'new-source',
-  'page-settings',
-  'page-slug',
-  'page-style',
-  'redirects',
-  'scroll-backdrop',
-  'section',
-  'site-settings',
-  'source-properties',
-  'template-cols',
-  'template-settings',
-  'template-widget',
-  'typography',
-  'widget-layout',
-  'widget-motion',
-  'widget-source',
-  ...FORM_GENERATED,
-]);
+export const FORM_IDS = Object.freeze([...Object.keys(FORM_CATALOG), ...FORM_GENERATED]);

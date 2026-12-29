@@ -113,8 +113,8 @@ async function build(name) {
   );
   const { js } = compile(source, { filename: name, generate: 'client', runes: true });
   const file = join(dir, `${base}.mjs`);
-  built.set(name, file);
   await writeFile(file, await relink(js.code, resolve(abs, '..')));
+  built.set(name, file);
   return file;
 }
 

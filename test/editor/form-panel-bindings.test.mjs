@@ -186,7 +186,7 @@ test('#371: site, menu, source, and theme forms keep visibility, options, and bi
     toOptions: () => [['https://ex.com', 'External URL']],
   });
   assert.deepEqual(formSchemaProblems(redirects), []);
-  const item = redirects.fields[0].items[0];
+  const item = redirects.fields.find((f) => f.ptr === '/redirects').items[0];
   assert.equal(
     item.find((f) => f.pointer === '/redirects/0/from').label,
     'From (a path on this site)',

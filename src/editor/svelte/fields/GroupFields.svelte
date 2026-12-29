@@ -11,13 +11,11 @@
   import MissingField from './MissingField.svelte';
   import MatchRow from '../controls/MatchRow.svelte';
   import ImageList from './ImageList.svelte';
-  import { runsOf, isSource, contentSettings } from './content-groups.js';
+  import { runsOf, isSource } from './content-groups.js';
   import { parse } from '../../lib/pointer.js';
   import { openMedia } from '../state/media.svelte.js';
   import { pairedHalves } from '../sources/source-items.js';
-  import SourceField from '../sources/SourceField.svelte';
-  import LinkField from './LinkField.svelte';
-  import { sourceFile, THEME } from '../../../render/content/files.js';
+  import { THEME } from '../../../render/content/files.js';
   import { siteRoleColorsOf } from '../../../render/theme/colors.js';
   import { roleColorsShown, roleSwatch } from '../../lib/role-colors.js';
   import { isSegments } from '../../../render/layout/segments.js';
@@ -39,14 +37,6 @@
     oncommit = undefined,
     context = {},
   } = $props();
-
-  function setConfig(c, value) {
-    live.store.set(g.file, c.ptr, value, {
-      key: `config:${g.file}${c.ptr}`,
-      source: 'panel',
-      structure: true,
-    });
-  }
 
   const listOf = (f) => [...(live.get(f.file, f.ptr) || [])];
   const setList = (f, list) =>
@@ -89,7 +79,12 @@
       f.unset !== undefined ||
       f.omitEmpty
     )
-      return writeFormField(live, f, value, { ...context, bridge, phone: ui.viewport === 'phone' });
+      return writeFormField(live, f, value, {
+        ...context,
+        bridge,
+        phone: ui.viewport === 'phone',
+        sourceIds,
+      });
     const structure =
       f.structure !== false &&
       (f.type === 'image' ||
@@ -120,10 +115,6 @@
     }
   }
 
-  const itemsOf = (id) => {
-    const list = live.get(sourceFile(id), '/items');
-    return Array.isArray(list) ? list : [];
-  };
   const itemOf = (f) => Number(parse(f.ptr)[0]) || 0;
   const whenMatch = (f, w) => {
     if (w.viewport && ui.viewport !== w.viewport) return false;
@@ -143,11 +134,8 @@
     return Array.isArray(w) ? w.every((c) => whenMatch(f, c)) : whenMatch(f, w);
   };
   const fields = $derived(
-    g.fields.filter(
-      (f) => (f.type !== 'rich' || g.sourceItem) && (g.config ? !f.setting : true) && whenOk(f),
-    ),
+    g.fields.filter((f) => (f.type !== 'rich' || g.sourceItem) && whenOk(f)),
   );
-  const settings = $derived((g.config ? contentSettings(g.config) : []).filter(whenOk));
   const theme = $derived(live.get(THEME, '') || {});
   const page = $derived(live.current(g.file));
   const sectionRoleColors = $derived(
@@ -158,8 +146,8 @@
       siteRoleColorsOf(theme),
     ),
   );
-  const optionList = (c) =>
-    (c.options ?? []).map((opt) =>
+  const fieldOptions = (opts) =>
+    (opts ?? []).map((opt) =>
       Array.isArray(opt) && opt[2]?.role
         ? [
             opt[0],
@@ -198,12 +186,12 @@
   {:else if f.type === 'heading'}
     <p class="group-fields__heading">{f.label}</p>
   {:else if f.type === 'hint'}
-    <Hint class={f.class} --hint-margin={f.hintMargin} --hint-color={f.hintColor}>{f.text}</Hint>
+    <Hint class={f.class} tone={f.tone} --hint-margin={f.hintMargin} --hint-color={f.hintColor}>{f.text}</Hint>
   {:else if f.write === 'template-missing'}
     <MissingField
       edit={f.edit}
       value={f.value !== undefined ? f.value : live.get(f.file, f.ptr) || ''}
-      options={f.options || []}
+      options={fieldOptions(f.options)}
       unsaved={live.changed(f.file, f.ptr)}
       inherit
       onvalue={(v) => setValue(f, v)}
@@ -252,6 +240,7 @@
       listItems={bindings?.listItems ?? null}
       names={f.names ?? bindings?.names ?? null}
       error={f.errorHint ? f.errorHint(live.get(f.file, f.ptr)) : ''}
+      options={fieldOptions(f.options)}
       {...extra}
     >
       {#snippet actions()}
@@ -296,7 +285,7 @@
     hideLabel={!!side.hideLabel}
     type={side.type || 'select'}
     value={side.value !== undefined ? side.value : live.get(side.file, side.ptr)}
-    options={side.options || []}
+    options={fieldOptions(side.options)}
     disabled={!!side.disabled}
     placeholder={side.placeholder || ''}
     unsaved={live.changed(side.file, side.ptr)}
@@ -315,50 +304,7 @@
   </div>
 {/snippet}
 
-{#snippet option(c)}
-  {@const value = live.get(g.file, c.ptr)}
-  {#if c.type === 'source'}
-    <SourceField
-      store={live.store}
-      mode="source"
-      label={c.label}
-      {value}
-      unsaved={live.changed(g.file, c.ptr)}
-      none={c.empty ?? null}
-      {sourceIds}
-      {itemsOf}
-      {onsource}
-      onpick={(v) => setConfig(c, v ?? '')}
-      onclear={() => setConfig(c, undefined)}
-    />
-  {:else if c.type === 'link'}
-    <LinkField
-      {live}
-      edit="{g.file}#{c.ptr}"
-      label={c.label}
-      {value}
-      unsaved={live.changed(g.file, c.ptr)}
-      empty="No link"
-      help={c.help}
-      properties={bindings ? bindings.properties('link') : null}
-      onvalue={(v) => setConfig(c, v)}
-    />
-  {:else}
-    <Field
-      edit="{g.file}#{c.ptr}"
-      label={c.label}
-      type={c.type === 'boolean' ? 'boolean' : c.type === 'seg' ? 'seg' : 'select'}
-      unset={c.default}
-      value={c.type === 'boolean' ? !!value : (value ?? '')}
-      options={optionList(c)}
-      unsaved={live.changed(g.file, c.ptr)}
-      onvalue={(v) => setConfig(c, v)}
-    />
-  {/if}
-{/snippet}
-
 <div class="group-fields">
-  {#each settings as c (c.ptr)}{@render option(c)}{/each}
   {#each runsOf(fields) as run (run.list?.edit ?? run.fields[0].edit)}
     {#if run.fields}
       {@const halves = pairedHalves(run.fields)}

@@ -40,9 +40,9 @@ export function typographyFormSchema(live, look) {
   return {
     ...TYPOGRAPHY,
     fields: TYPOGRAPHY.fields.map((f) => {
-      if (f.info || f.action || f.type === 'heading' || f.type === 'hint') return f;
-      if (f.type === 'google-fonts') return { ...f, file: THEME, ptr: f.pointer };
-      const next = { ...f, file: THEME, ptr: f.pointer };
+      const next = f.pointer ? { ...f, file: THEME, ptr: f.pointer } : f;
+      if (f.info || f.action || f.type === 'heading' || f.type === 'hint') return next;
+      if (f.type === 'google-fonts') return next;
       const parts = f.pointer.replace(/^\/typography\//, '').split('/');
       if (parts[0] === 'fonts') {
         const role = parts[1];

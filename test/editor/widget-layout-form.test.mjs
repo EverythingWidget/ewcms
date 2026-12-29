@@ -93,8 +93,7 @@ test('widget-layout.form.schema.json lists the shared Layout fields in order and
       'widget-layout-options',
       '/box',
       '/place',
-      'bring-forward',
-      'send-backward',
+      'layer',
       '/showOn',
     ],
   );
@@ -118,8 +117,7 @@ test('widgetFormSchema Layout tab keeps the same fields, labels and order for ev
       ...layoutOptions(def).map((c) => ['/config/' + c.key, c.label ?? labelOf(c.key)]),
       ...(p?.box ? [['/box', 'Content box']] : []),
       ...(p ? [['/place', 'Placement']] : []),
-      ['bring-forward', undefined],
-      ['send-backward', undefined],
+      ['layer', undefined],
       ['/showOn', 'Show on'],
     ];
     assert.deepEqual(
@@ -138,7 +136,7 @@ test('widgetFormSchema leaves out Size and Position when a widget type has size:
     const layout = schema.tabs.find((t) => t.id === 'layout').fields;
     assert.deepEqual(
       layout.map((f) => f.info || f.action || f.pointer),
-      ['widget-link', 'detach-widget', 'bring-forward', 'send-backward', '/showOn'],
+      ['widget-link', 'detach-widget', 'layer', '/showOn'],
     );
   } finally {
     delete WIDGET_TYPES[type];

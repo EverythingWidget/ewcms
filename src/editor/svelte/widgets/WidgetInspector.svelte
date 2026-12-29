@@ -166,17 +166,8 @@
     group={{ id: g.id, type: g.type, widget: g.widget }}
     bindings={sourced ? bindings : null}
     context={{
-      widget,
       shown: placeShown,
       shownRows: placeRows,
-      at,
-      j,
-      id: g.id,
-      file: formFile,
-      base,
-      g,
-      list: !!type.list,
-      shownItems: shown,
     }}
   >
     {#snippet children(open)}

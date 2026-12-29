@@ -2,7 +2,9 @@
   import Field from './Field.svelte';
   import { grow } from '../../lib/grow.js';
 
-  let { shown = { col: 1, span: 1, row: 1, cols: 120 }, onvalue } = $props();
+  let { shown: shownProp, onvalue, context = {}, f, setValue } = $props();
+  const shown = $derived(shownProp || context.shown || { col: 1, span: 1, row: 1, cols: 120 });
+  const put = (value) => (onvalue ? onvalue(value) : setValue?.(f, value));
 
   const HINT_MS = 4000;
   let snapHint = $state('');
@@ -25,7 +27,7 @@
     if (!Number.isFinite(v)) return;
     const max = shown.cols - shown.span + 1;
     const n = Math.round(v);
-    onvalue?.({ col: v });
+    put({ col: v });
     if (n > max) showHint(`Too wide to start at ${n}`, 'col');
     else if (n < 1) showHint('Columns start at 1', 'col');
     else snapHint = '';
@@ -33,13 +35,13 @@
   function typeRow(v) {
     if (!Number.isFinite(v)) return;
     const n = Math.round(v);
-    onvalue?.({ row: v });
+    put({ row: v });
     if (n < 1) showHint('Rows start at 1', 'row');
     else snapHint = '';
   }
   function typeWidth(v) {
     if (!Number.isFinite(v)) return;
-    onvalue?.({ span: v });
+    put({ span: v });
   }
 </script>
 

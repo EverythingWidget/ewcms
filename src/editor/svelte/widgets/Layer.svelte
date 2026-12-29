@@ -2,10 +2,14 @@
   import Field from '../fields/Field.svelte';
   import SegmentedControl from '../controls/SegmentedControl.svelte';
   import { layerWidget } from '../../overlay/layout-ops.js';
+  import { widgetAt } from '../../lib/widget-at.js';
 
-  let { live, context = {}, half = false } = $props();
+  let { live, f, half = false } = $props();
 
-  const layer = (dir) => layerWidget(live.store, context.file, context.at, context.j, dir);
+  const layer = (dir) => {
+    const loc = widgetAt(live, f);
+    if (loc) layerWidget(live.store, loc.file, loc.at, loc.j, dir);
+  };
 </script>
 
 {#snippet layerIcon(front)}
@@ -41,7 +45,7 @@
 {/snippet}
 
 <Field label="Layer" {half}>
-  <div class="bring-forward__row">
+  <div class="layer__row">
     <SegmentedControl
       mode="buttons"
       variant="hset"
@@ -68,7 +72,7 @@
 </Field>
 
 <style lang="scss">
-  .bring-forward__row {
+  .layer__row {
     display: flex;
     grid-column: 1 / -1;
     align-items: center;

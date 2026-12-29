@@ -1,33 +1,32 @@
-import AspectEntry from './AspectEntry.svelte';
-import GridPositionEntry from './GridPositionEntry.svelte';
+import AspectField from './AspectField.svelte';
+import GridPositionField from './GridPositionField.svelte';
 import RoleColorsEntry from './RoleColorsEntry.svelte';
-import SlugEntry from './SlugEntry.svelte';
+import SlugField from './SlugField.svelte';
 import LinkEntry from './LinkEntry.svelte';
 import SourceEntry from './SourceEntry.svelte';
-import SectionEntry from './SectionEntry.svelte';
+import SectionProperty from '../sources/SectionProperty.svelte';
 import SocialLinks from '../site-settings/SocialLinks.svelte';
 import GoogleFonts from '../theme/GoogleFonts.svelte';
 import Languages from '../site-settings/Languages.svelte';
 import PaletteField from './PaletteField.svelte';
 import ColorElement from './ColorElement.svelte';
-import TimelineField from '../animations/TimelineField.svelte';
+import EntranceCurtainTimeline from '../animations/EntranceCurtainTimeline.svelte';
 import PageSlug from '../content/PageSlug.svelte';
 import SourceItem from '../widgets/SourceItem.svelte';
 import EmbeddedForm from './EmbeddedForm.svelte';
 import DividerShapeField from '../sections/DividerShapeField.svelte';
-import SeoPreviews from '../content/SeoPreviews.svelte';
+import CustomCode from '../site-settings/CustomCode.svelte';
+import SeoSection from '../content/SeoSection.svelte';
 import LayoutWidths from '../theme/LayoutWidths.svelte';
 import HeaderSocialLinks from '../content/HeaderSocialLinks.svelte';
-import WidgetLink from '../widgets/WidgetLink.svelte';
+import WidgetLayout from '../widgets/WidgetLayout.svelte';
 import TableSize from '../widgets/TableSize.svelte';
 import SourcePropertyInfo from '../sources/SourcePropertyInfo.svelte';
 import TypographyPreview from '../theme/TypographyPreview.svelte';
 import OpenSocialLinks from '../content/OpenSocialLinks.svelte';
 import DetachWidget from '../widgets/DetachWidget.svelte';
-import BringForward from '../widgets/BringForward.svelte';
-import SendBackward from '../widgets/SendBackward.svelte';
-import AddTableRow from '../widgets/AddTableRow.svelte';
-import AddTableColumn from '../widgets/AddTableColumn.svelte';
+import Layer from '../widgets/Layer.svelte';
+import AddTablePart from '../widgets/AddTablePart.svelte';
 import RemoveSourceProperty from '../sources/RemoveSourceProperty.svelte';
 import SetHome from '../content/SetHome.svelte';
 import EntranceSettings from '../animations/EntranceSettings.svelte';
@@ -35,21 +34,19 @@ import ClearCurtainText from '../animations/ClearCurtainText.svelte';
 import RestoreCurtainText from '../animations/RestoreCurtainText.svelte';
 import DuplicateTemplate from '../templates/DuplicateTemplate.svelte';
 import EditTemplate from '../templates/EditTemplate.svelte';
-import CancelNewSource from '../sources/CancelNewSource.svelte';
+import CancelAction from '../sources/CancelAction.svelte';
 import CreateSource from '../sources/CreateSource.svelte';
-import CancelSourceProperty from '../sources/CancelSourceProperty.svelte';
 import AddSourceProperty from '../sources/AddSourceProperty.svelte';
-import AddMotionFrom from '../animations/AddMotionFrom.svelte';
-import AddMotionTo from '../animations/AddMotionTo.svelte';
+import AddMotionProp from '../animations/AddMotionProp.svelte';
 import { FORM_ACTIONS, FORM_INFO } from '../../forms/entries.js';
 import { FORM_FIELD_TYPES } from '../../../render/content/property-types.js';
 
 const FORM_TYPE_COMPONENTS = Object.freeze({
-  aspect: AspectEntry,
-  'grid-position': GridPositionEntry,
+  aspect: AspectField,
+  'grid-position': GridPositionField,
   'role-colors': RoleColorsEntry,
-  slug: SlugEntry,
-  section: SectionEntry,
+  slug: SlugField,
+  section: SectionProperty,
   source: SourceEntry,
   link: LinkEntry,
   'social-links': SocialLinks,
@@ -57,18 +54,19 @@ const FORM_TYPE_COMPONENTS = Object.freeze({
   languages: Languages,
   palette: PaletteField,
   'color-element': ColorElement,
-  timeline: TimelineField,
+  timeline: EntranceCurtainTimeline,
   'page-slug': PageSlug,
   'source-item': SourceItem,
   form: EmbeddedForm,
   'divider-shape': DividerShapeField,
+  'custom-code': CustomCode,
 });
 
 const FORM_INFO_COMPONENTS = Object.freeze({
-  'seo-previews': SeoPreviews,
+  'seo-previews': SeoSection,
   'layout-widths': LayoutWidths,
   'header-social-links': HeaderSocialLinks,
-  'widget-link': WidgetLink,
+  'widget-link': WidgetLayout,
   'table-size': TableSize,
   'source-property': SourcePropertyInfo,
 });
@@ -77,10 +75,9 @@ const FORM_ACTION_COMPONENTS = Object.freeze({
   'typography-preview': TypographyPreview,
   'open-social-links': OpenSocialLinks,
   'detach-widget': DetachWidget,
-  'bring-forward': BringForward,
-  'send-backward': SendBackward,
-  'add-table-row': AddTableRow,
-  'add-table-column': AddTableColumn,
+  layer: Layer,
+  'add-table-row': AddTablePart,
+  'add-table-column': AddTablePart,
   'remove-source-property': RemoveSourceProperty,
   'set-home': SetHome,
   'entrance-settings': EntranceSettings,
@@ -88,12 +85,12 @@ const FORM_ACTION_COMPONENTS = Object.freeze({
   'restore-curtain-text': RestoreCurtainText,
   'duplicate-template': DuplicateTemplate,
   'edit-template': EditTemplate,
-  'cancel-new-source': CancelNewSource,
+  'cancel-new-source': CancelAction,
   'create-source': CreateSource,
-  'cancel-source-property': CancelSourceProperty,
+  'cancel-source-property': CancelAction,
   'add-source-property': AddSourceProperty,
-  'add-motion-from': AddMotionFrom,
-  'add-motion-to': AddMotionTo,
+  'add-motion-from': AddMotionProp,
+  'add-motion-to': AddMotionProp,
 });
 
 export function formEntry(f) {

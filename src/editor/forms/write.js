@@ -1,10 +1,11 @@
-import { HEADER, LANG_HEADER, THEME, siteFileOf } from '../../render/content/files.js';
+import { HEADER, LANG_HEADER, THEME, siteFileOf, sourceIds } from '../../render/content/files.js';
 import { newId } from '../../render/layout/ids.js';
 import { menuIds } from '../lib/pages.js';
 import { TYPE_WEIGHTS } from '../../render/layout/type.js';
 import { DEFAULT_BANNER_TEXT, BANNER_LOOK } from '../../render/consent.js';
 import { MAX_HEADER_ROWS } from '../../render/shell/header-rows.js';
-import { previewWithColumns } from '../../widgets/list/template-preview.js';
+import { previewWithColumns, sampleSource } from '../../widgets/list/template-preview.js';
+import { schemaOf } from '../../render/content/schemas.js';
 import { fillOf } from '../../render/layout/place.js';
 import {
   COLS,
@@ -35,8 +36,9 @@ import { setCurtainMode } from '../svelte/animations/entrance-curtain.js';
 import { keepFor } from '../svelte/animations/motion.js';
 import { innerSourceFor } from '../lib/item-template.js';
 import { ITEM_LINK } from '../../widgets/list/item-link.js';
-import { fromHost, pageOfItemWidget, shownSection } from '../lib/item-section.js';
-import { sourceIdOf } from '../../render/content/files.js';
+import { fromHost, shownSection } from '../lib/item-section.js';
+import { widgetAt as locateWidget } from '../lib/widget-at.js';
+import { pickWidgetSourceMode, setWidgetMain } from './source.js';
 
 const omit = (value, unset) => (unset !== undefined && value === unset ? undefined : value);
 
@@ -89,7 +91,7 @@ export function writeFormField(live, f, value, ctx = {}) {
   if (f.write === 'template-sub') return writeTemplateSub(live, f, value);
   if (f.write === 'template-value') return writeTemplateValue(live, f, value);
   if (f.write === 'template-item-link') return writeTemplateItemLink(live, f, value);
-  if (f.write === 'template-inner-source') return writeTemplateInnerSource(live, f, value, ctx);
+  if (f.write === 'template-inner-source') return writeTemplateInnerSource(live, f, value);
   if (f.write === 'template-match') return writeTemplateMatch(live, f, value);
   if (f.write === 'list-show-only-property') return writeListShowOnlyProperty(live, f, value);
   if (f.write === 'list-show-only-value') return writeListShowOnlyValue(live, f, value);
@@ -113,28 +115,11 @@ export function writeFormField(live, f, value, ctx = {}) {
 }
 
 function widgetAt(live, f, ctx) {
-  const page = ctx.file || f.file;
-  const at = ctx.at;
-  const j = ctx.j;
-  if (Number.isInteger(at) && Number.isInteger(j)) return { file: page, at, j };
-  const parts = String(f.ptr || '').split('/');
-  if (sourceIdOf(f.file) && parts[0] === 'items' && parts[3] === 'widgets') {
-    const widget = parts[4];
-    return pageOfItemWidget(live.store, ctx.file || page, widget);
-  }
-  const file = f.file || ctx.file;
-  const si = parts.indexOf('sections');
-  const wi = parts.indexOf('widgets');
-  if (si < 0 || wi < 0) return null;
-  const sections = live.get(file, '/sections') || [];
-  const section = parts[si + 1];
-  const widget = parts[wi + 1];
-  const atN = /^\d+$/.test(section)
-    ? Number(section)
-    : sections.findIndex((s) => s?.id === section);
-  const widgets = shownSection(live.store, file, atN)?.widgets || sections[atN]?.widgets || [];
-  const jN = /^\d+$/.test(widget) ? Number(widget) : widgets.findIndex((w) => w?.id === widget);
-  return atN >= 0 && jN >= 0 ? { file, at: atN, j: jN } : null;
+  const loc = locateWidget(live, f);
+  if (loc) return loc;
+  if (Number.isInteger(ctx.at) && Number.isInteger(ctx.j))
+    return { file: ctx.file || f.file, at: ctx.at, j: ctx.j, id: ctx.id };
+  return null;
 }
 
 function widgetOf(live, loc) {
@@ -172,7 +157,7 @@ function writeGrid(live, f, value, ctx) {
   if (!loc || !value || typeof value !== 'object') return;
   placeAt(live.store, loc.file, loc.at, loc.j, value, {
     phone: !!ctx.phone,
-    key: `position:${loc.file}#${ctx.id || ''}`,
+    key: `position:${loc.file}#${loc.id || ''}`,
   });
 }
 
@@ -202,14 +187,16 @@ function writePlace(live, f, value, ctx) {
 }
 
 function sectionIndex(live, f, ctx) {
-  if (Number.isInteger(ctx.at)) return ctx.at;
   const parts = String(f.ptr || '').split('/');
   const i = parts.indexOf('sections');
-  if (i < 0) return -1;
-  const key = parts[i + 1];
-  if (/^\d+$/.test(key)) return Number(key);
-  const sections = live.get(f.file, '/sections') || [];
-  return sections.findIndex((s) => s?.id === key);
+  if (i >= 0) {
+    const key = parts[i + 1];
+    if (/^\d+$/.test(key)) return Number(key);
+    const sections = live.get(f.file, '/sections') || [];
+    const at = sections.findIndex((s) => s?.id === key);
+    if (at >= 0) return at;
+  }
+  return Number.isInteger(ctx.at) ? ctx.at : -1;
 }
 
 function writeSectionField(live, f, value, ctx) {
@@ -226,7 +213,7 @@ function writeSectionHeight(live, f, value, ctx) {
   const at = sectionIndex(live, f, ctx);
   if (at < 0) return;
   const phone = f.pointer === '/phone/height' || !!ctx.phone;
-  const s = shownSection(live.store, ctx.file || f.file, at);
+  const s = shownSection(live.store, f.file, at);
   if (!s) return;
   const now = phone ? phoneHeightOf(s) : heightOf(s);
   if (value === now) return;
@@ -420,15 +407,14 @@ function writeCustomCode(live, f, value, ctx) {
 }
 
 function writeWidgetSourceMode(live, f, value, ctx) {
-  ctx.pickMode?.(value);
+  pickWidgetSourceMode(live, f, value, ctx.sourceIds || []);
 }
 
-function writeWidgetMain(live, f, value, ctx) {
-  ctx.setMain?.(!!value);
+function writeWidgetMain(live, f, value) {
+  setWidgetMain(live, f, !!value);
 }
 
-function writeListTemplate(live, f, value, ctx) {
-  ctx.onTemplate?.();
+function writeListTemplate(live, f, value) {
   live.store.set(f.file, f.ptr, value, {
     key: `config:${f.file}${f.ptr}`,
     source: 'panel',
@@ -670,15 +656,23 @@ function writeTemplateItemLink(live, f, value) {
   );
 }
 
-function writeTemplateInnerSource(live, f, value, ctx) {
+function writeTemplateInnerSource(live, f, value) {
   const base = String(f.ptr || '').replace(/\/source\/mode$/, '');
   const prev = live.get(f.file, `${base}/source`) || {};
+  const from = sampleSource(live.content, live.current(f.file));
+  const schema = from ? schemaOf(live.content, from) : null;
+  const listProperty =
+    (schema?.properties || []).find(
+      (p) =>
+        p.type === 'images' || (from && Array.isArray(live.content.sources[from]?.[0]?.[p.key])),
+    )?.key || 'images';
+  const ids = sourceIds(live.store.current);
   live.store.set(
     f.file,
     `${base}/source`,
     innerSourceFor(value, prev, {
-      listProperty: ctx.listProperty || 'images',
-      source: ctx.innerFrom || '',
+      listProperty,
+      source: from || ids[0] || '',
       own: 'id',
     }),
     { source: 'panel', structure: true },

@@ -46,7 +46,6 @@
     {popup}
     {onclose}
     {card}
-    context={{ at, file }}
   />
 {/if}
 

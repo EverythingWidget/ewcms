@@ -95,7 +95,6 @@ for (const def of [...BUILTIN_WIDGETS, ...TEMPLATE_WIDGETS]) {
       const store = { current: { [file]: data } };
       const bridge = { doc: null, editFields: () => [] };
       const [group] = contentGroups(store, bridge, { kind: 'page', file });
-      const shownConfig = contentSettings(group?.config).map((c) => [c.ptr, c.label ?? null]);
       const shownFields = group ? allFields(group).filter((f) => f.type !== 'rich') : [];
 
       const schema = widgetFormSchema(
@@ -119,7 +118,7 @@ for (const def of [...BUILTIN_WIDGETS, ...TEMPLATE_WIDGETS]) {
       const root = `/sections/${data.sections[0].id}/widgets/${widget.id}`;
       assert.deepEqual(
         gotConfig,
-        shownConfig.map(([ptr]) => ptr.slice(root.length)),
+        contentSettings(def.config).map((c) => '/config/' + c.key),
       );
       const gotFields = flat.filter((f) => !String(f.pointer || '').startsWith('/config/'));
       const wantFields = shownFields.filter((f) => f.type !== 'rich');

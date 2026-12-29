@@ -4,14 +4,18 @@
   import { linkOf } from '../../../render/layout/index.js';
   import { ui } from '../state/ui.svelte.js';
   import { shownRows as shownRowsIn } from '../../overlay/shown-rows.js';
+  import { widgetAt, widgetOf } from '../../lib/widget-at.js';
 
-  let { live, bridge = null, context = {} } = $props();
+  let { live, f, bridge = null } = $props();
 
   const phoneView = $derived(ui.viewport === 'phone');
-  const link = $derived(linkOf(context.widget, phoneView));
-  const shownStart = () => shownRowsIn(bridge?.doc, context.id)?.start;
+  const loc = $derived(widgetAt(live, f));
+  const widget = $derived(widgetOf(live, f));
+  const link = $derived(linkOf(widget, phoneView));
+  const shownStart = () => shownRowsIn(bridge?.doc, [loc?.id])[loc?.id]?.row;
   const detach = () =>
-    linkWidget(live.store, context.file, context.at, context.j, null, 0, {
+    loc &&
+    linkWidget(live.store, loc.file, loc.at, loc.j, null, 0, {
       phone: phoneView,
       row: shownStart(),
     });

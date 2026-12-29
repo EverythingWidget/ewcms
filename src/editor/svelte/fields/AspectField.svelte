@@ -6,8 +6,24 @@
   import { ASPECT_PRESETS, ASPECTS, ratioOf, sizeOf } from '../../../render/layout/index.js';
   import { SHAPE_BOX, ratioShape } from '../../lib/ratio-shape.js';
 
-  let { widget = {}, shownRows = 1, onvalue, label = 'Size' } = $props();
+  import { widgetBase } from '../../lib/widget-at.js';
 
+  let {
+    widget: widgetProp,
+    shownRows: shownRowsProp,
+    onvalue,
+    label = 'Size',
+    f,
+    live,
+    context = {},
+    setValue,
+  } = $props();
+
+  const widget = $derived(
+    widgetProp || (f && live ? live.get(f.file, widgetBase(f)) || {} : {}),
+  );
+  const shownRows = $derived(shownRowsProp ?? context.shownRows ?? 1);
+  const put = (value) => (onvalue ? onvalue(value) : setValue?.(f, value));
   const size = $derived(sizeOf(widget));
   const ratio = $derived(widget.aspect || '4:5');
   let open = $state(false);
@@ -25,11 +41,11 @@
     if (next === 'aspect') open = !open || size !== 'aspect';
     else open = false;
     if (next === size) return;
-    onvalue?.({ size: next, rows: shownRows, aspect: ratio });
+    put({ size: next, rows: shownRows, aspect: ratio });
   }
   function typeRatio(v) {
     ratioText = v;
-    if (ratioOf(v)) onvalue?.({ aspect: v.trim() });
+    if (ratioOf(v)) put({ aspect: v.trim() });
   }
 </script>
 
@@ -80,7 +96,7 @@
         options={RATIO_OPTIONS}
         value={ratio}
         content={shapeTile}
-        onchange={(r) => onvalue?.({ aspect: r })}
+        onchange={(r) => put({ aspect: r })}
       />
       <label class="aspect-field__line">
         <span class="aspect-field__hint">Custom</span>
@@ -117,7 +133,7 @@
       half
       min={1}
       value={shownRows}
-      onvalue={(v) => Number.isInteger(v) && v > 0 && onvalue?.({ rows: v })}
+      onvalue={(v) => Number.isInteger(v) && v > 0 && put({ rows: v })}
     />
   {/if}
 {/if}

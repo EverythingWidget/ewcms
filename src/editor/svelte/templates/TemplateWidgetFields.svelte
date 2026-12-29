@@ -1,9 +1,6 @@
 <script>
   import Form from '../fields/Form.svelte';
   import { templateWidgetFormSchema } from '../../forms/panels.js';
-  import { sourceIds as sourceIdsOf } from '../../../render/content/files.js';
-  import { sampleSource } from '../../../widgets/list/template-preview.js';
-  import { schemaOf } from '../../../render/content/schemas.js';
   import { ITEM_WIDGETS, itemSection } from '../../../widgets/list/item-grid.js';
   import { widgetType } from '../../../widgets/index.js';
   import { MIN_TEXT_PX, sizeLine, textSizes } from '../../lib/small-text.js';
@@ -24,25 +21,12 @@
   const widgets = $derived(Array.isArray(section?.widgets) ? section.widgets : []);
   const w = $derived(widgets[j] || {});
   const b = $derived(`${ITEM_WIDGETS}/${j}`);
-  const from = $derived(sampleSource(live.content, tpl));
-  const schema = $derived(from ? schemaOf(live.content, from) : null);
-  const listProps = $derived(
-    (schema?.properties || [])
-      .filter(
-        (p) =>
-          p.type === 'images' || (from && Array.isArray(live.content.sources[from]?.[0]?.[p.key])),
-      )
-      .map((p) => [p.key, p.label || p.key]),
-  );
-  const sourceIds = $derived(sourceIdsOf(live.store.current));
   const roleSchema = $derived(
     templateWidgetFormSchema(file, b, w, {
       join: !!widgetType(w.type)?.inTemplate?.join && w.join !== undefined,
       live,
     }),
   );
-  let note = $state('');
-  const templateId = $derived(w.config?.template || (w.type === 'list' ? 'preset:card' : ''));
 </script>
 
 <div class="template-widget-fields">
@@ -58,24 +42,7 @@
   >
     {sizeLine(sizes[w.id]) || 'No text in the preview'}
   </Hint>
-  <Form
-    schema={roleSchema}
-    {live}
-    transient
-    context={{
-      listProperty: listProps[0]?.[0] || 'images',
-      innerFrom: from || sourceIds[0] || '',
-      onTemplate: () => (note = ''),
-      file,
-      templateId,
-      setTemplate: (next) =>
-        live.store.set(file, `${b}/config/template`, next, { source: 'panel', structure: true }),
-      source: from || '',
-      withFile: 'template',
-      note,
-      setNote: (v) => (note = v),
-    }}
-  />
+  <Form schema={roleSchema} {live} transient />
 </div>
 
 <style lang="scss">

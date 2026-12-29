@@ -238,6 +238,7 @@ test('#399: every validated custom type, info and action renders through the reg
     'page-slug',
     'source-item',
     'form',
+    'custom-code',
     'divider-shape',
     'aspect',
     'grid-position',

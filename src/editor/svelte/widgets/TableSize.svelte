@@ -1,9 +1,11 @@
 <script>
   import { tableSize } from '../../../widgets/table/ops.js';
 
-  let { context = {} } = $props();
+  import { widgetOf } from '../../lib/widget-at.js';
 
-  const size = $derived(tableSize(context.widget?.rows));
+  let { live, f } = $props();
+
+  const size = $derived(tableSize(widgetOf(live, f)?.rows));
 </script>
 
 <p class="table-size__count">Rows {size.rows} · {size.cols} columns</p>

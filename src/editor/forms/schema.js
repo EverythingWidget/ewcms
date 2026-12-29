@@ -226,7 +226,7 @@ function widgetLayoutFields(widget, def, root, base) {
       fields.push(...options);
       continue;
     }
-    if (f.action === 'bring-forward' || f.action === 'send-backward') {
+    if (f.action === 'layer') {
       fields.push({ ...f, half: !!p });
       continue;
     }

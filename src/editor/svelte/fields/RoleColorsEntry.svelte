@@ -1,14 +1,14 @@
 <script>
   import RoleColorsPicker from './RoleColorsPicker.svelte';
 
-  let { f, live, context = {} } = $props();
+  let { f, live } = $props();
 </script>
 
 <RoleColorsPicker
   {live}
   file={f.file}
   ptr={f.ptr}
-  fallback={f.fallback ?? context.roleFallback}
+  fallback={f.fallback}
   follow={f.follow || ''}
   label={f.label}
   hint={f.hint || ''}

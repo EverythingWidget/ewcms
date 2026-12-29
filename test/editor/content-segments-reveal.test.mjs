@@ -2,14 +2,14 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { cleanup, document, load, loadModule } from '../helpers/dom.mjs';
 import { createStore } from '../../src/editor/store.js';
+import { widgetFormSchema } from '../../src/editor/forms/schema.js';
 
 let mount;
 let unmount;
 let flushSync;
-let GroupFields;
+let Form;
 let ContentPanel;
 let createLive;
-let contentGroups;
 let uiModule;
 
 before(async () => {
@@ -21,11 +21,10 @@ before(async () => {
   };
   Object.assign(globalThis, { innerWidth: 1440, innerHeight: 900 });
   globalThis.CSS ??= { escape: (v) => String(v) };
-  ({ mount, unmount, flushSync } = await load('fields/GroupFields.svelte'));
-  ({ Component: GroupFields } = await load('fields/GroupFields.svelte'));
+  ({ mount, unmount, flushSync } = await load('fields/Form.svelte'));
+  ({ Component: Form } = await load('fields/Form.svelte'));
   ({ Component: ContentPanel } = await load('content/ContentPanel.svelte'));
   ({ createLive } = await loadModule('state/live.svelte.js'));
-  ({ contentGroups } = await loadModule('fields/content-groups.js'));
   uiModule = await loadModule('ui.svelte.js');
 });
 after(cleanup);
@@ -45,10 +44,14 @@ const bridge = { doc: null, editFields: () => [] };
 
 function mountGroup(store, id) {
   const live = createLive(store);
-  const g = contentGroups(store, bridge, { kind: 'page', file: F }).find((x) => x.id === id);
+  const widget = store.current[F].sections[0].widgets.find((w) => w.id === id);
+  const schema = widgetFormSchema(widget, ['sections', 'sec-t224', 'widgets', id], F);
   const target = document.createElement('div');
   document.body.append(target);
-  const app = mount(GroupFields, { target, props: { g, live, bridge, sourceIds: [] } });
+  const app = mount(Form, {
+    target,
+    props: { schema, live, bridge, sourceIds: [], tab: 'content', transient: true },
+  });
   flushSync();
   return {
     target,

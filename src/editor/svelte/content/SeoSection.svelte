@@ -6,13 +6,16 @@
   import { contentFromFiles, pidOfFile } from '../../../render/content/files.js';
   import Hint from '../controls/Hint.svelte';
 
-  let { live, file, actions, part = 'all' } = $props();
+  let { live, file: fileProp, actions: actionsProp, part: partProp = 'all', f, context = {} } = $props();
+  const file = $derived(fileProp || f?.file || context.file || '');
+  const actions = $derived(actionsProp || context.actions);
+  const part = $derived(f?.info === 'seo-previews' ? 'previews' : partProp);
 
   const uid = $props.id();
 
   const seo = $derived.by(() => {
     const pid = pidOfFile(file);
-    const route = (pid && live.routes?.find((r) => r.pid === pid)) || live.routeOf?.(ui.path);
+    const route = (pid && live.routes.find((r) => r.pid === pid)) || live.routeOf(ui.path);
     if (!route) return null;
     const content = contentFromFiles(live.files);
     const ctx = { ...content, media: media.manifest, images: media.images };

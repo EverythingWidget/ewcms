@@ -1,5 +1,5 @@
 import { parse } from '../../lib/pointer.js';
-import { sourceIdOf, sourceIds } from '../../../render/content/files.js';
+import { sourceIdOf } from '../../../render/content/files.js';
 import { editorName, editorWhere } from '../../lib/editor-name.js';
 import { pointer } from '../../../render/helpers.js';
 import { labelOf } from '../../../render/content/schemas.js';
@@ -125,7 +125,6 @@ function widgetGroup(store, file, at, j) {
   const section = sectionsOf(store, file)[at];
   const s = section.widgets[j];
   const t = widgetType(s?.type);
-  const sources = sourceIds(store.current);
   const host = fromHost(store, file, at);
   const formFile = host ? host.file : file;
   const formParts = host
@@ -144,19 +143,6 @@ function widgetGroup(store, file, at, j) {
     title: t?.label || `Unknown type "${s?.type}"`,
     name: nameOf(s) || (typeof s?.role === 'string' && s.role.trim()) || '',
     toggle: { file: formFile, ptr: `${base}/config/enabled` },
-    config: (t?.config || []).map((c) => ({
-      ...c,
-      ptr: `${base}/config/${c.key}`,
-      options:
-        c.type === 'source'
-          ? [
-              ...(c.empty ? [['', c.empty]] : []),
-              ...[...new Set([s.config?.[c.key], ...sources])]
-                .filter(Boolean)
-                .map((id) => [id, `${editorName(id)}${sources.includes(id) ? '' : ' (missing)'}`]),
-            ]
-          : c.options,
-    })),
     fields: t ? registryFields(formFile, formParts, s, t) : [],
   };
 }

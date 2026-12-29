@@ -65,10 +65,10 @@ export function curtainFormSchema(file, base, { total, ease }) {
     ...CURTAIN,
     save: file + '#' + base,
     fields: CURTAIN.fields.map((f) => {
-      if (f.info || f.action || f.type === 'timeline') return f;
-      if (f.pointer === '/total') return { ...f, file, ptr: base + '/total', value: total };
-      if (f.pointer === '/ease') return { ...f, file, ptr: base + '/ease', value: ease };
-      return f;
+      const next = { ...f, file, ptr: f.pointer ? base + (f.pointer === '/' ? '' : f.pointer) : base };
+      if (f.pointer === '/total') return { ...next, value: total };
+      if (f.pointer === '/ease') return { ...next, value: ease };
+      return next;
     }),
   };
 }

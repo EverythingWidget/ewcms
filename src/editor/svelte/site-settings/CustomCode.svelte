@@ -16,7 +16,7 @@
   import { bannerOffWarning } from '../../../render/consent.js';
   import { SITE } from '../../../render/content/files.js';
 
-  let { live, hint } = $props();
+  let { live, hint = '' } = $props();
 
   const popup = createPopup();
   const open = $derived(ui.customCode ? ui.customCode.codeLocation : null);
@@ -53,7 +53,7 @@
   const title = $derived(open ? CODE_LOCATION_LABELS[open] : '');
 </script>
 
-<Hint>{hint}</Hint>
+{#if hint}<Hint>{hint}</Hint>{/if}
 {#if offWarning}
   <Hint tone="warn">{offWarning}</Hint>
 {/if}
