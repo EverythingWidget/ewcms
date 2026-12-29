@@ -6,7 +6,7 @@ import { LANG_SITE, ROUTES, SITE } from '../../render/content/files.js';
 import { languageLabel, languageOptions, langHint } from '../lib/languages.js';
 import { DEFAULT_BANNER_TEXT, bannerLook } from '../../render/consent.js';
 import { isExternal } from '../../render/helpers.js';
-import { buildRedirects, redirectsOf, sitePaths } from '../../render/content/redirects.js';
+import { buildRedirects, sitePaths } from '../../render/content/redirects.js';
 
 const SITE_SETTINGS = readFormSchema(siteSettingsSchema);
 const REDIRECTS = readFormSchema(redirectsSchema);
@@ -15,7 +15,8 @@ const CUSTOM_CODE = readFormSchema(customCodeSchema);
 const EXTERNAL = '(external)';
 
 export function redirectsFormSchema(live, look = {}) {
-  const list = structuredClone(redirectsOf(live.files));
+  const raw = live.get(ROUTES, '/redirects');
+  const list = Array.isArray(raw) ? raw : [];
   const paths = sitePaths(live.files);
   const toOf = look.toOf || ((r) => (isExternal(r.to) ? EXTERNAL : r.to));
   const toOptions =

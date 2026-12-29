@@ -453,6 +453,7 @@ test('#399: embedded redirects, custom code and widget source read and save thei
   add.click();
   flushSync();
   assert.equal(live.current(ROUTES).redirects.length, 2);
+  assert.equal(redirects.target.querySelectorAll('[data-list-field-item]').length, 2);
   redirects.done();
 
   const custom = mountForm(siteSettingsFormSchema(live), live, {
