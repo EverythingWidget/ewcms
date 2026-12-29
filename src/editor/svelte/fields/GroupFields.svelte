@@ -56,12 +56,12 @@
   }
 
   function addItem(f) {
-    if (f.image !== null)
+    if (f.image != null)
       return openMedia({ multi: { list: f.edit, item: f.item, image: f.image || '' } });
     setList(f, [...listOf(f), structuredClone(f.item)]);
   }
 
-  const imageList = (f) => f.image !== null && f.items.every((fs) => fs.some(isImage));
+  const imageList = (f) => f.image != null && f.items.every((fs) => fs.some(isImage));
   const isImage = (sub) => sub.type === 'image';
 
   function itemName(f, fields, i) {
@@ -333,7 +333,7 @@
           label={f.label}
           items={f.items}
           name={(fields, i) => itemName(f, fields, i)}
-          addLabel={f.image === null ? 'Add' : 'Add image'}
+          addLabel={f.image == null ? 'Add' : 'Add image'}
           onmove={(from, to) => moveItem(f, from, to)}
           onremove={(i) => removeItem(f, i)}
           onadd={() => addItem(f)}

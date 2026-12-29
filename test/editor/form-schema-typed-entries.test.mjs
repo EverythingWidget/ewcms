@@ -446,6 +446,13 @@ test('#399: embedded redirects, custom code and widget source read and save thei
     size: 'l',
   });
   assert.match(redirects.target.textContent, /Redirects|Old URLs/);
+  const add = [...redirects.target.querySelectorAll('button')].find((b) =>
+    /^add$/i.test(b.textContent.trim()),
+  );
+  assert.ok(add, 'Redirects list adds a redirect');
+  add.click();
+  flushSync();
+  assert.equal(live.current(ROUTES).redirects.length, 2);
   redirects.done();
 
   const custom = mountForm(siteSettingsFormSchema(live), live, {
