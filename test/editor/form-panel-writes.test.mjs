@@ -60,7 +60,7 @@ test('#255: widget layout writes keep aspect, place and layout.base/phone shapes
   assert.equal(live.get(file, '/sections/0/widgets/0/aspect'), '4:5');
   writeFormField(
     live,
-    { file, ptr: '/sections/0/widgets/0/layout', type: 'grid-position' },
+    { file, ptr: '/sections/0/widgets/0/layout', type: 'grid-position', write: 'grid-position' },
     { col: 3, span: 20, row: 2, rows: 2 },
     at,
   );
@@ -72,16 +72,16 @@ test('#255: widget layout writes keep aspect, place and layout.base/phone shapes
   });
   writeFormField(
     live,
-    { file, ptr: '/sections/0/widgets/0/layout', type: 'grid-position' },
+    { file, ptr: '/sections/0/widgets/0/layout', type: 'grid-position', write: 'grid-position' },
     { col: 2, span: 10, row: 1, rows: 1 },
     { ...at, phone: true },
   );
   assert.equal(live.get(file, '/sections/0/widgets/0/layout/phone/col'), 2);
-  writeFormField(live, { file, ptr: '/sections/0/widgets/0/showOn', pointer: '/showOn' }, 'all', at);
+  writeFormField(live, { file, ptr: '/sections/0/widgets/0/showOn', pointer: '/showOn', write: 'show-on' }, 'all', at);
   assert.equal(live.get(file, '/sections/0/widgets/0/showOn'), undefined);
   writeFormField(
     live,
-    { file, ptr: '/sections/0/widgets/0/place', pointer: '/place', type: 'placement' },
+    { file, ptr: '/sections/0/widgets/0/place', pointer: '/place', type: 'placement', write: 'place' },
     'center',
     at,
   );
