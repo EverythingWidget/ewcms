@@ -571,7 +571,12 @@ test('bug 7: a one-language site in the new layout renders the pages, menu, foot
   const before = JSON.parse(
     fs.readFileSync(new URL('../fixtures/default-site-render.json', import.meta.url), 'utf8'),
   );
-  const root = fileURLToPath(new URL('../../default-site', import.meta.url));
+  const src = fileURLToPath(new URL('../../default-site', import.meta.url));
+  const root = tempDir('default-site-render-');
+  fs.cpSync(src, root, {
+    recursive: true,
+    filter: (p) => !/[\\/](dist|node_modules|\.generated)([\\/]|$)/.test(p),
+  });
   const content = loadContent(root);
   const now = {};
   quietly(() => {

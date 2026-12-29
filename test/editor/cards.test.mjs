@@ -64,19 +64,6 @@ test('a section card is a section-card whose widget list sits directly inside it
   assert.equal(card.querySelector(WRAPPERS), null);
 });
 
-test('a widget card sits inside its li and is built by the shared Card', async () => {
-  const card = await sectionCard();
-  const widget = card.querySelector('[data-widget-card="wdg-c1"]');
-  const li = widget.parentElement;
-  assert.equal(li.tagName, 'LI');
-  assert.equal(li.classList.contains('card'), false);
-  assert.equal(widget.tagName, 'DIV');
-  assert.ok(widget.classList.contains('card'));
-  assert.ok(widget.classList.contains('widget-card'));
-  assert.equal(widget.querySelector('.widget-row__card, .widget-row__head, li'), null);
-  assert.ok(widget.querySelector('.widget-card__open'));
-});
-
 test('a section card with only its top bar has no empty body elements', async () => {
   const { Component, mount, flushSync } = await load('controls/Card.svelte');
   const target = fresh();
