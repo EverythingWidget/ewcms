@@ -130,7 +130,7 @@ test('item-section widgets are located from their source pointer', () => {
   };
   const loc = widgetAt(live, f);
   assert.deepEqual(loc, { file: 'pages/pag-peop.json', at: 1, j: 0, id: 'wdg-one1' });
-  writeFormField(live, { ...f, type: 'aspect', pointer: '/size' }, 'aspect');
+  writeFormField(live, { ...f, type: 'aspect', pointer: '/size', write: 'aspect' }, 'aspect');
   assert.equal(live.get('sources/people.json', '/items/0/article/widgets/wdg-one1/aspect'), '4:5');
   layerWidget(live.store, loc.file, loc.at, loc.j, 1);
   assert.equal(live.get('sources/people.json', '/items/0/article/widgets/wdg-one1/layer'), 1);
@@ -148,7 +148,7 @@ test('redirects include other-language paths and skip a missing-page warning', (
     'pages/pag-home.json': { version: 1, kind: 'page', id: 'pag-home' },
     'pages/pag-abou.json': { version: 1, kind: 'page', id: 'pag-abou' },
   });
-  const schema = redirectsFormSchema(live);
+  const schema = redirectsFormSchema(live, { otherPaths: ui.otherPaths });
   const item = schema.fields.find((f) => f.ptr === '/redirects').items[0];
   const to = item.find((f) => f.pointer === '/redirects/0/to');
   assert.ok(
@@ -160,7 +160,7 @@ test('redirects include other-language paths and skip a missing-page warning', (
     false,
   );
   ui.otherPaths = [];
-  const missing = redirectsFormSchema(live);
+  const missing = redirectsFormSchema(live, { otherPaths: ui.otherPaths });
   const missingTo = missing.fields
     .find((f) => f.ptr === '/redirects')
     .items[0].find((f) => f.pointer === '/redirects/0/to');

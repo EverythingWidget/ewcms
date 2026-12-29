@@ -5,12 +5,14 @@
     {
       "pointer": "/size",
       "label": "Size",
-      "type": "aspect"
+      "type": "aspect",
+      "write": "aspect"
     },
     {
       "pointer": "/layout",
       "label": "Position",
       "type": "grid-position",
+      "write": "grid-position",
       "keys": ["width", "col", "row", "span", "layout"]
     },
     { "info": "widget-link" },
@@ -25,12 +27,14 @@
       "pointer": "/box",
       "label": "Content box",
       "type": "seg",
+      "write": "box",
       "half": true
     },
     {
       "pointer": "/place",
       "label": "Placement",
       "type": "placement",
+      "write": "place",
       "half": true
     },
     { "action": "layer", "half": true },
@@ -38,6 +42,7 @@
       "pointer": "/showOn",
       "label": "Show on",
       "type": "seg",
+      "write": "show-on",
       "options": [
         ["all", "All"],
         ["desktop", "Desktop"],

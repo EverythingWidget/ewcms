@@ -12,7 +12,7 @@ const widgetBaseOf = (f, schema) => {
 
 const LIVE_BUILDERS = Object.freeze({
   'custom-code': () => customCodeEmbedSchema(),
-  redirects: (_f, live) => redirectsFormSchema(live),
+  redirects: (_f, live, { otherPaths = [] } = {}) => redirectsFormSchema(live, { otherPaths }),
   'widget-source': (f, live, { sourceIds = [] } = {}) =>
     widgetSourceLiveSchema(live, f.file || '', widgetBaseOf(f, FORM_CATALOG[f.form]), sourceIds),
   'list-lead': (f, live) =>
