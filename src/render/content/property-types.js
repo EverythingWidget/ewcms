@@ -149,6 +149,20 @@ export const FORM_FIELD_TYPES = Object.freeze([
   'custom-code',
 ]);
 
+const FORM_TYPE_FLAGS = Object.freeze({
+  boolean: Object.freeze({ structure: true, textKey: false }),
+  select: Object.freeze({ structure: true, textKey: false }),
+  seg: Object.freeze({ structure: true, textKey: false }),
+  spot: Object.freeze({ structure: true, textKey: false }),
+  image: Object.freeze({ structure: true, textKey: false }),
+  placement: Object.freeze({ structure: true, textKey: true }),
+  'role-colors': Object.freeze({ structure: true, textKey: true }),
+  link: Object.freeze({ structure: true, textKey: true }),
+});
+
+export const formTypeFlags = (type) =>
+  FORM_TYPE_FLAGS[type] || Object.freeze({ structure: false, textKey: true });
+
 export const storedAs = (type) => PROPERTY_TYPES[type]?.value ?? 'string';
 
 export const controlOf = (type) => PROPERTY_TYPES[type]?.control ?? 'text';

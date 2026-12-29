@@ -1,10 +1,11 @@
 <script>
   import Form from './Form.svelte';
   import { embeddedFormSchema } from '../../forms/embed.js';
+  import { ui } from '../state/ui.svelte.js';
 
   let { f, live, context = {}, sourceIds = [], onsource = undefined } = $props();
 
-  const schema = $derived(embeddedFormSchema(f, live, { sourceIds }));
+  const schema = $derived(embeddedFormSchema(f, live, { sourceIds, otherPaths: ui.otherPaths }));
 </script>
 
 {#if schema}

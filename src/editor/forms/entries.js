@@ -1,5 +1,6 @@
 import { FORM_FIELD_TYPES } from '../../render/content/property-types.js';
 import { FORM_CATALOG } from './catalog.js';
+import { WRITE_NAMES } from './write/table.js';
 
 export const FORM_INFO = Object.freeze([
   'seo-previews',
@@ -121,6 +122,8 @@ export function checkFormEntry(f, at, where, out, ctx) {
   FORM_ENTRY_CHECKS[kind]?.(f, at, where, out, ctx);
   if (!FORM_FIELD_TYPES.includes(kind))
     out.push(where + ': ' + at + ' has an unknown field type "' + kind + '"');
+  if (f.write !== undefined && !WRITE_NAMES.includes(f.write))
+    out.push(where + ': ' + at + ' has an unknown write "' + f.write + '"');
   if (f.hints !== undefined && !isObj(f.hints))
     out.push(where + ': ' + at + ' "hints" must be an object { min, max }');
   if (Array.isArray(f.options))
