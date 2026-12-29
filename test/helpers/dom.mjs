@@ -1,8 +1,9 @@
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { basename, isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseHTML } from 'linkedom';
-import { compile, compileModule } from 'svelte/compiler';
+import { compileCached, compileModuleCached } from './svelte-compile-cache.mjs';
 import { sveltePath } from './svelte-files.mjs';
 
 export const { window, document } = parseHTML('<!doctype html><html><body></body></html>');
@@ -97,25 +98,61 @@ async function boot() {
 }
 
 const built = new Map();
+const inflight = new Map();
+const reserved = new Map();
+const building = new AsyncLocalStorage();
+let seq = 0;
+
+async function share(key, fileFor, run) {
+  if (built.has(key)) return built.get(key);
+  const stack = building.getStore() ?? [];
+  if (inflight.has(key)) {
+    if (stack.includes(key)) return reserved.get(key);
+    const pending = inflight.get(key);
+    await pending;
+    if (built.has(key)) return built.get(key);
+    return share(key, fileFor, run);
+  }
+  const file = fileFor();
+  reserved.set(key, file);
+  let done;
+  inflight.set(
+    key,
+    new Promise((resolve) => {
+      done = resolve;
+    }),
+  );
+  try {
+    const out = await building.run([...stack, key], () => run(file));
+    built.set(key, out);
+    return out;
+  } finally {
+    inflight.delete(key);
+    reserved.delete(key);
+    done();
+  }
+}
 
 async function build(name) {
-  if (built.has(name)) return built.get(name);
   const path = isAbsolute(name) || /^src\//.test(name)
     ? name
     : name.includes('/')
       ? `src/editor/svelte/${name}`
       : sveltePath(name);
-  const base = basename(path);
-  const abs = inRepo(path);
-  const source = (await readFile(abs, 'utf8')).replace(
-    /<style[\s\S]*<\/style>/,
-    '',
+  return share(
+    name,
+    () => join(dir, `${basename(path)}.mjs`),
+    async (file) => {
+      const abs = inRepo(path);
+      const source = (await readFile(abs, 'utf8')).replace(
+        /<style[\s\S]*<\/style>/,
+        '',
+      );
+      const { js } = compileCached(source, { filename: name, generate: 'client', runes: true });
+      await writeFile(file, await relink(js.code, resolve(abs, '..')));
+      return file;
+    },
   );
-  const { js } = compile(source, { filename: name, generate: 'client', runes: true });
-  const file = join(dir, `${base}.mjs`);
-  await writeFile(file, await relink(js.code, resolve(abs, '..')));
-  built.set(name, file);
-  return file;
 }
 
 async function relink(code, from) {
@@ -140,20 +177,26 @@ async function relink(code, from) {
 }
 
 async function buildModule(abs) {
-  if (built.has(abs)) return built.get(abs);
-  const file = join(dir, `${basename(abs)}-${built.size}.mjs`);
-  built.set(abs, file);
-  const { js } = compileModule(await readFile(abs, 'utf8'), { filename: abs, generate: 'client' });
-  await writeFile(file, await relink(js.code, resolve(abs, '..')));
-  return file;
+  return share(
+    abs,
+    () => join(dir, `${basename(abs)}-${seq++}.mjs`),
+    async (file) => {
+      const { js } = compileModuleCached(await readFile(abs, 'utf8'), { filename: abs, generate: 'client' });
+      await writeFile(file, await relink(js.code, resolve(abs, '..')));
+      return file;
+    },
+  );
 }
 
 async function buildJs(abs) {
-  if (built.has(abs)) return built.get(abs);
-  const file = join(dir, `${basename(abs)}-${built.size}.mjs`);
-  built.set(abs, file);
-  await writeFile(file, await relink(await readFile(abs, 'utf8'), resolve(abs, '..')));
-  return file;
+  return share(
+    abs,
+    () => join(dir, `${basename(abs)}-${seq++}.mjs`),
+    async (file) => {
+      await writeFile(file, await relink(await readFile(abs, 'utf8'), resolve(abs, '..')));
+      return file;
+    },
+  );
 }
 
 export async function load(name) {
@@ -180,4 +223,6 @@ export async function cleanup() {
   dir = undefined;
   svelte = undefined;
   built.clear();
+  inflight.clear();
+  reserved.clear();
 }

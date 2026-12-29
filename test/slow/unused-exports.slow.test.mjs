@@ -1,10 +1,11 @@
+// covers: src/, test/helpers/unused-exports.mjs, test/fixtures/unused-exports/
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
-import { analyze } from './helpers/unused-exports.mjs';
+import { analyze } from '../helpers/unused-exports.mjs';
 
-const root = fileURLToPath(new URL('..', import.meta.url));
-const fixture = fileURLToPath(new URL('./fixtures/unused-exports', import.meta.url));
+const root = fileURLToPath(new URL('../..', import.meta.url));
+const fixture = fileURLToPath(new URL('../fixtures/unused-exports', import.meta.url));
 
 test('src named exports are imported elsewhere or are public entrypoints', { timeout: 20000 }, () => {
   const { unused, parseErrors } = analyze(root);

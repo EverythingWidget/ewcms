@@ -1,14 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { plugin } from 'bun';
-import { compileModule } from 'svelte/compiler';
+import { compileModuleCached } from './svelte-compile-cache.mjs';
 
 plugin({
   name: 'ewcms-test-loaders',
   setup(build) {
     build.onLoad({ filter: /\.svelte\.js$/, namespace: 'file' }, ({ path }) => {
       if (path.includes('/node_modules/')) return undefined;
-      const { js } = compileModule(readFileSync(path, 'utf8'), {
+      const { js } = compileModuleCached(readFileSync(path, 'utf8'), {
         filename: path,
         generate: 'client',
       });

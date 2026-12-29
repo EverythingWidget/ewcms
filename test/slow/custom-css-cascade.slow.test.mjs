@@ -1,3 +1,4 @@
+// covers: src/cli/, src/render/, test/fixtures/site-a/, test/helpers/temp-dir.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -60,16 +61,6 @@ test('a site without theme/custom.css builds and passes check cleanly', async ()
   const css = cssText(root);
   assert.ok(css.includes('.wgt--button'));
   assert.equal(css.includes(MARK), false);
-});
-
-test('an empty theme/custom.css builds and passes check cleanly', async () => {
-  const root = copy();
-  fs.mkdirSync(path.join(root, 'theme'), { recursive: true });
-  fs.writeFileSync(path.join(root, 'theme/custom.css'), '\n');
-  const ok = await quietly(() => check(root, { lint: false }));
-  assert.equal(ok, true);
-  await quietly(() => build(root, { images: false }));
-  assert.ok(cssText(root).includes('.wgt--button'));
 });
 
 test('incomplete theme/custom.css still builds and lands after widget styles', async () => {

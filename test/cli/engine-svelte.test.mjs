@@ -51,10 +51,17 @@ test('a site with its own svelte still runs the engine svelte in dev', async () 
   try {
     await server.listen();
     await server.transformRequest('/main.js');
-    await new Promise((r) => setTimeout(r, 500));
-    const meta = JSON.parse(
-      fs.readFileSync(path.join(root, 'node_modules/.vite/deps/_metadata.json'), 'utf8'),
-    );
+    const metaFile = path.join(root, 'node_modules/.vite/deps/_metadata.json');
+    const started = Date.now();
+    let meta;
+    while (!meta) {
+      try {
+        meta = JSON.parse(fs.readFileSync(metaFile, 'utf8'));
+      } catch {
+        if (Date.now() - started > 10000) throw new Error(`timed out waiting for ${metaFile}`);
+        await new Promise((r) => setTimeout(r, 20));
+      }
+    }
     const deps = path.join(root, 'node_modules/.vite/deps');
     const sources = Object.values(meta.optimized).map((d) =>
       fs.realpathSync(path.resolve(deps, d.src)),
