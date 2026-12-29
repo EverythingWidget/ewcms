@@ -1,21 +1,20 @@
 <script>
   import TemplateActions from './TemplateActions.svelte';
-
-  import { widgetBase } from '../../lib/widget-at.js';
-  import { PRESETS } from '../../../widgets/list/presets.js';
+  import {
+    setWidgetTemplate,
+    templateWithFile,
+    widgetTemplateId,
+    widgetTemplateSource,
+  } from './template-pick.js';
 
   let { live, f, half = false } = $props();
 
-  const base = $derived(widgetBase(f));
-  const templateId = $derived(live.get(f.file, `${base}/config/template`) || PRESETS[0].id);
-  const source = $derived(live.get(f.file, `${base}/source`)?.from || '');
-  const setTemplate = (id) =>
-    live.store.set(f.file, `${base}/config/template`, id, {
-      key: `config:${f.file}${base}/config/template`,
-      source: 'panel',
-      structure: true,
-    });
+  const templateId = $derived(widgetTemplateId(live, f));
+  const source = $derived(widgetTemplateSource(live, f));
+  const setTemplate = (id) => setWidgetTemplate(live, f, id);
   let note = $state('');
+  let noteAt = $state('');
+  const shownNote = $derived(noteAt === templateId ? note : '');
 </script>
 
 <div class={['template-action', half && 'is-half']} data-template-picker>
@@ -25,8 +24,12 @@
     {templateId}
     {setTemplate}
     {source}
-    {note}
-    onnote={(v) => (note = v)}
+    withFile={templateWithFile(f.file)}
+    note={shownNote}
+    onnote={(v) => {
+      note = v;
+      noteAt = widgetTemplateId(live, f);
+    }}
     part="duplicate"
   />
 </div>

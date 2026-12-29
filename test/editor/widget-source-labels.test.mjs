@@ -2,17 +2,20 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { cleanup, document, load, loadModule } from '../helpers/dom.mjs';
 import { createStore } from '../../src/editor/store.js';
+import { listLeadLiveSchema, widgetSourceLiveSchema } from '../../src/editor/forms/source.js';
 
 let mount;
 let unmount;
 let flushSync;
-let WidgetSource;
-let ListLead;
+let Form;
 let createLive;
-let contentGroups;
 
 before(async () => {
-  globalThis.matchMedia = () => ({ matches: true, addEventListener() {}, removeEventListener() {} });
+  globalThis.matchMedia = () => ({
+    matches: true,
+    addEventListener() {},
+    removeEventListener() {},
+  });
   globalThis.ResizeObserver = class {
     observe() {}
     unobserve() {}
@@ -20,19 +23,16 @@ before(async () => {
   };
   Object.assign(globalThis, { innerWidth: 1440, innerHeight: 900 });
   globalThis.CSS ??= { escape: (v) => String(v) };
-  ({ Component: WidgetSource, mount, unmount, flushSync } = await load('widgets/WidgetSource.svelte'));
-  ({ Component: ListLead } = await load('widgets/ListLead.svelte'));
+  ({ Component: Form, mount, unmount, flushSync } = await load('fields/Form.svelte'));
   ({ createLive } = await loadModule('state/live.svelte.js'));
-  ({ contentGroups } = await loadModule('fields/content-groups.js'));
   await loadModule('ui.svelte.js');
 });
 after(cleanup);
 
 const F = 'pages/pag-home.json';
 const BASE = '/sections/0/widgets/0';
-const bridge = { doc: null, editFields: () => [] };
 
-function mountSource(Component, type, list) {
+function mountSource(type) {
   const store = createStore();
   store.load({
     [F]: {
@@ -44,12 +44,13 @@ function mountSource(Component, type, list) {
     'animations.json': { version: 1, animations: {}, targets: {} },
   });
   const live = createLive(store);
-  const g = contentGroups(store, bridge, { kind: 'page', file: F }).find((x) => x.id === 'wid-t283');
+  const schema =
+    type === 'list' ? listLeadLiveSchema(live, F, BASE) : widgetSourceLiveSchema(live, F, BASE, []);
   const target = document.createElement('div');
   document.body.append(target);
-  const app = mount(Component, {
+  const app = mount(Form, {
     target,
-    props: { g, live, base: BASE, list, shown: null, sourceIds: [], onsource() {} },
+    props: { schema, live, sourceIds: [], onsource() {}, transient: true },
   });
   flushSync();
   return {
@@ -62,12 +63,10 @@ function mountSource(Component, type, list) {
 }
 
 const labels = (target) =>
-  [...target.querySelectorAll('.widget-source .segmented-control__btn')].map((b) => b.textContent.trim());
+  [...target.querySelectorAll('.segmented-control__btn')].map((b) => b.textContent.trim());
 
 function sourceInfo(target) {
-  const field = [...target.querySelectorAll('.widget-source .field')].find((f) =>
-    f.querySelector('.info-help'),
-  );
+  const field = [...target.querySelectorAll('.field')].find((f) => f.querySelector('.info-help'));
   assert.ok(field, 'Source field has an info button');
   const button = field.querySelector('.info-help');
   assert.equal(button.getAttribute('aria-label'), 'About Source');
@@ -82,7 +81,7 @@ function sourceInfo(target) {
 }
 
 test('single widget shows From URL, Item and Manual with the explanation inside the info button', () => {
-  const { target, done } = mountSource(WidgetSource, 'text', false);
+  const { target, done } = mountSource('text');
   assert.deepEqual(labels(target), ['From URL', 'Item', 'Manual']);
   const info = sourceInfo(target);
   assert.match(info, /Manual/);
@@ -90,8 +89,8 @@ test('single widget shows From URL, Item and Manual with the explanation inside 
   done();
 });
 
-test('list widget keeps None and ListLead puts its tip inside the info button', () => {
-  const { target, done } = mountSource(ListLead, 'list', true);
+test('list widget keeps None and list-lead puts its tip inside the info button', () => {
+  const { target, done } = mountSource('list');
   assert.deepEqual(labels(target), ['From URL', 'A source', 'None']);
   assert.match(sourceInfo(target), /None/);
   done();

@@ -125,10 +125,11 @@
     if (!at || at.widget !== widget.id || !el) return;
     ui.focusParam = null;
     tick().then(() => {
-      const row = at.param && el.querySelector(`[data-param="${CSS.escape(at.param)}"]`);
+      const root = el.closest('.embedded-form') || el.parentElement || el;
+      const row = at.param && root.querySelector(`[data-param="${CSS.escape(at.param)}"]`);
       const target =
-        row?.querySelector('.select') || el.querySelector('.segmented-control__btn.is-selected');
-      (row || el).scrollIntoView({ block: 'center', behavior: 'smooth' });
+        row?.querySelector('.select') || root.querySelector('.segmented-control__btn.is-selected');
+      (row || target)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
       target?.focus({ preventScroll: true });
     });
   });

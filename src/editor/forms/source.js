@@ -3,7 +3,13 @@ import sourcePropertiesSchema from './source-properties.form.schema.json';
 import newSourceSchema from './new-source.form.schema.json';
 import widgetSourceSchema from './widget-source.form.schema.json';
 import listLeadSchema from './list-lead.form.schema.json';
-import { hasParam, pageIdOf, paramsOf, schemaFile, sourceFile } from '../../render/content/files.js';
+import {
+  hasParam,
+  pageIdOf,
+  paramsOf,
+  schemaFile,
+  sourceFile,
+} from '../../render/content/files.js';
 import {
   mainProblem,
   pageSourceOf,
@@ -15,7 +21,7 @@ import {
 import { isPropertySegment, isSegments, segmentText } from '../../render/layout/segments.js';
 import { openItemDialog } from '../svelte/dialogs/dialogs.svelte.js';
 import { schemaFor, itemName } from '../svelte/sources/source-items.js';
-import { ui } from '../svelte/state/ui.svelte.js';
+import { itemEdit } from '../lib/item-section.js';
 import { showOnlyFields, showOnlyItems, showOnlyValues } from '../../widgets/list/show-only.js';
 import { PROPERTY_TYPE_NAMES } from '../lib/source-edit.js';
 import { PRESETS, templatePickerGroups } from '../../widgets/list/presets.js';
@@ -50,7 +56,7 @@ export function widgetSourceFormSchema({
       continue;
     }
     if (f.pointer === '/main') {
-      if (showMain) fields.push({ ...next, ptr: base, value: main });
+      if (showMain) fields.push({ ...next, ptr: '/main', value: main });
       continue;
     }
     if (f.type === 'hint') {
@@ -120,16 +126,17 @@ export function widgetSourceLiveSchema(live, file, base, sourceIds = []) {
   const problem = isMain ? mainProblem(live.content, pageId) : null;
   const built =
     isMain && !problem ? live.routes.filter((r) => r.id === pageId && !r.unbuilt).length : 0;
-  const hint = isMain && problem
-    ? { text: problem.message, warn: true }
-    : isMain
-      ? {
-          text: `${list || params.length > 1 ? 'A page if at least one item matches' : 'A page per item'} · ${plural(built, 'page')} built`,
-          warn: false,
-        }
-      : mainId
-        ? { text: 'Off: the page’s main widget is another one', warn: false }
-        : { text: 'Off: no widget is the main widget, so no pages are built', warn: true };
+  const hint =
+    isMain && problem
+      ? { text: problem.message, warn: true }
+      : isMain
+        ? {
+            text: `${list || params.length > 1 ? 'A page if at least one item matches' : 'A page per item'} · ${plural(built, 'page')} built`,
+            warn: false,
+          }
+        : mainId
+          ? { text: 'Off: the page’s main widget is another one', warn: false }
+          : { text: 'Off: no widget is the main widget, so no pages are built', warn: true };
   const options = [
     ['url', 'From URL'],
     list ? ['all', 'A source'] : ['item', 'Item'],
@@ -244,16 +251,18 @@ export function pickWidgetSourceMode(live, f, m, sourceIds = []) {
   const mode = source?.mode ?? 'none';
   if (m === mode) return;
   const from = widgetFromOf(live.content, file, { source });
-  const firstFrom = () => from || sourceIds.find((id) => itemsOf(live, id).length) || sourceIds[0] || '';
+  const firstFrom = () =>
+    from || sourceIds.find((id) => itemsOf(live, id).length) || sourceIds[0] || '';
   const set = (next) =>
     live.store.set(file, `${base}/source`, next ?? undefined, { source: 'panel', structure: true });
   const widget = live.get(file, base) || {};
-  const route = live.routeOf(ui.path) || { params: {} };
+  const route = live.routeOf(itemEdit().path) || { params: {} };
   const shown = widgetItems(live.ctx, route, widget, widgetType(widget.type));
   const apply = (picked = firstFrom()) => {
     if (m === 'none') return toNone(live, file, base, shown);
     if (m === 'all') return set({ mode: 'all', from: picked });
-    if (m === 'url') return set(urlSource(live.content, pageSourceOf(live.content, pageId), params));
+    if (m === 'url')
+      return set(urlSource(live.content, pageSourceOf(live.content, pageId), params));
     const it = shown?.item ?? itemsOf(live, picked).find((i) => typeof i?.id === 'string');
     if (it) set({ mode: 'item', from: picked, id: it.id });
   };

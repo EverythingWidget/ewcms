@@ -11,20 +11,15 @@
       "pointer": "/layout",
       "label": "Position",
       "type": "grid-position",
-      "keys": [
-        "width",
-        "col",
-        "row",
-        "span",
-        "layout"
-      ]
+      "keys": ["width", "col", "row", "span", "layout"]
     },
     { "info": "widget-link" },
     { "action": "detach-widget" },
     {
       "type": "form",
       "form": "widget-layout-options",
-      "pointer": "/config"
+      "pointer": "/config",
+      "generated": true
     },
     {
       "pointer": "/box",
@@ -44,18 +39,9 @@
       "label": "Show on",
       "type": "seg",
       "options": [
-        [
-          "all",
-          "All"
-        ],
-        [
-          "desktop",
-          "Desktop"
-        ],
-        [
-          "phone",
-          "Phone"
-        ]
+        ["all", "All"],
+        ["desktop", "Desktop"],
+        ["phone", "Phone"]
       ],
       "unset": "all",
       "hint": "Hide on phones or on desktop; hidden widgets take no rows"

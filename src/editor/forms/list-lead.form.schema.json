@@ -1,5 +1,7 @@
 {
   "id": "list-lead",
+  "live": "list-lead",
+  "widgetPointer": "/",
   "title": "List",
   "surface": "inline",
   "fields": [

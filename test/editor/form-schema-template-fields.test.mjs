@@ -10,6 +10,7 @@ import {
   templateWidgetFormSchema,
   widgetSourceFormSchema,
 } from '../../src/editor/forms/panels.js';
+import { listLeadLiveSchema, widgetSourceLiveSchema } from '../../src/editor/forms/source.js';
 import { writeFormField } from '../../src/editor/forms/write.js';
 import { createStore } from '../../src/editor/store.js';
 import { cloneTemplate } from '../../src/widgets/list/presets.js';
@@ -28,10 +29,8 @@ let mount;
 let unmount;
 let flushSync;
 let createLive;
+let Form;
 let TemplateWidgetFields;
-let ListLead;
-let WidgetSource;
-let contentGroups;
 
 before(async () => {
   if (!existsSync(virtualConfig)) mkdirSync(virtualConfig);
@@ -42,7 +41,11 @@ before(async () => {
     );
     writeFileSync(join(virtualConfig, 'index.js'), 'export default { fonts: [] };');
   }
-  globalThis.matchMedia = () => ({ matches: true, addEventListener() {}, removeEventListener() {} });
+  globalThis.matchMedia = () => ({
+    matches: true,
+    addEventListener() {},
+    removeEventListener() {},
+  });
   globalThis.ResizeObserver = class {
     observe() {}
     unobserve() {}
@@ -52,12 +55,9 @@ before(async () => {
   globalThis.CSS ??= { escape: (s) => String(s) };
   window.Element.prototype.scrollIntoView ??= () => {};
   window.HTMLElement.prototype.scrollIntoView ??= () => {};
-  ({ mount, unmount, flushSync } = await load('fields/Form.svelte'));
+  ({ Component: Form, mount, unmount, flushSync } = await load('fields/Form.svelte'));
   ({ Component: TemplateWidgetFields } = await load('templates/TemplateWidgetFields.svelte'));
-  ({ Component: ListLead } = await load('widgets/ListLead.svelte'));
-  ({ Component: WidgetSource } = await load('widgets/WidgetSource.svelte'));
   ({ createLive } = await loadModule('state/live.svelte.js'));
-  ({ contentGroups } = await loadModule('fields/content-groups.js'));
   await loadModule('ui.svelte.js');
 });
 
@@ -88,7 +88,9 @@ test('#354: hybrid form schemas declare missing, sub, showOnly, rest, and hint',
   }
   assert.ok(formFields(templateWidgetSchema).some((f) => f.pointer === '/config/missing'));
   assert.ok(formFields(templateWidgetSchema).some((f) => f.pointer === '/sub'));
-  assert.ok(formFields(listLeadSchema).some((f) => f.pointer === '/config/showOnly' && f.type === 'match'));
+  assert.ok(
+    formFields(listLeadSchema).some((f) => f.pointer === '/config/showOnly' && f.type === 'match'),
+  );
   assert.ok(formFields(listLeadSchema).some((f) => f.action === 'duplicate-template'));
   assert.ok(formFields(listLeadSchema).some((f) => f.action === 'edit-template'));
   assert.ok(formFields(widgetSourceSchema).some((f) => f.type === 'source-item'));
@@ -123,16 +125,27 @@ test('#354: TemplateWidgetFields renders missing, fields, and Sub-page from the 
     props: { live, bridge: null, file, j: buttonIndex },
   });
   flushSync();
-  const schema = templateWidgetFormSchema(file, `/sections/0/widgets/${buttonIndex}`, widgets[buttonIndex], {
-    live,
-  });
+  const schema = templateWidgetFormSchema(
+    file,
+    `/sections/0/widgets/${buttonIndex}`,
+    widgets[buttonIndex],
+    {
+      live,
+    },
+  );
   assert.deepEqual(formSchemaProblems(schema), []);
   assert.ok(schema.fields.some((f) => f.pointer === '/config/missing'));
   assert.ok(schema.fields.some((f) => f.pointer === '/sub'));
   assert.ok(schema.fields.some((f) => f.pointer === '/config/link'));
   const labels = labelsOf(target);
-  assert.ok(labels.some((l) => l.includes('When a value is missing')), labels.join(' | '));
-  assert.ok(labels.some((l) => l.includes('Sub-page')), labels.join(' | '));
+  assert.ok(
+    labels.some((l) => l.includes('When a value is missing')),
+    labels.join(' | '),
+  );
+  assert.ok(
+    labels.some((l) => l.includes('Sub-page')),
+    labels.join(' | '),
+  );
   assert.ok(target.querySelector('[data-edit$="/config/missing"]'));
   assert.ok(target.querySelector('[data-edit$="/sub"]'));
   assert.ok(target.querySelector('[data-edit$="/config/link"]'));
@@ -142,12 +155,16 @@ test('#354: TemplateWidgetFields renders missing, fields, and Sub-page from the 
     'hide',
   );
   assert.equal(store.current[file].sections[0].widgets[buttonIndex].config.missing, 'hide');
-  writeFormField(live, schema.fields.find((f) => f.pointer === '/sub'), '');
+  writeFormField(
+    live,
+    schema.fields.find((f) => f.pointer === '/sub'),
+    '',
+  );
   unmount(app);
   target.remove();
 });
 
-test('#354: ListLead renders Show only from the form schema and writes showOnly', async () => {
+test('#354: list-lead renders Show only from the form schema and writes showOnly', async () => {
   const F = 'pages/pag-list.json';
   const BASE = '/sections/0/widgets/0';
   const { store, live } = liveOf({
@@ -185,21 +202,16 @@ test('#354: ListLead renders Show only from the form schema and writes showOnly'
     },
     'animations.json': { version: 1, animations: {}, targets: {} },
   });
-  const g = contentGroups(store, { doc: null, editFields: () => [] }, { kind: 'page', file: F }).find(
-    (x) => x.id === 'wid-list',
-  );
   const target = document.createElement('div');
   document.body.append(target);
-  const app = mount(ListLead, {
+  const app = mount(Form, {
     target,
     props: {
-      g,
+      schema: listLeadLiveSchema(live, F, BASE),
       live,
-      base: BASE,
-      list: true,
-      shown: { source: 'people', items: store.current['sources/people.json'].items },
       sourceIds: ['people'],
       onsource() {},
+      transient: true,
     },
   });
   flushSync();
@@ -210,7 +222,11 @@ test('#354: ListLead renders Show only from the form schema and writes showOnly'
   assert.equal(showOnly.left.pointer, '/config/showOnly/property');
   assert.equal(showOnly.right.pointer, '/config/showOnly/value');
   assert.match(target.textContent, /Show only items where/);
-  writeFormField(live, { ...showOnly.left, file: F, ptr: `${BASE}/config/showOnly/property` }, 'role');
+  writeFormField(
+    live,
+    { ...showOnly.left, file: F, ptr: `${BASE}/config/showOnly/property` },
+    'role',
+  );
   assert.deepEqual(store.current[F].sections[0].widgets[0].config.showOnly, { property: 'role' });
   writeFormField(
     live,
@@ -225,10 +241,10 @@ test('#354: ListLead renders Show only from the form schema and writes showOnly'
   target.remove();
 });
 
-test('#354: WidgetSource renders the main hint from the form schema', async () => {
+test('#354: widget-source renders the main hint from the form schema', async () => {
   const F = 'pages/pag-team.json';
   const BASE = '/sections/0/widgets/0';
-  const { store, live } = liveOf({
+  const { live } = liveOf({
     'routes.json': { version: 1, routes: { '/team/[person]/': 'pag-team' } },
     [F]: {
       version: 1,
@@ -244,14 +260,17 @@ test('#354: WidgetSource renders the main hint from the form schema', async () =
     },
     'animations.json': { version: 1, animations: {}, targets: {} },
   });
-  const g = contentGroups(store, { doc: null, editFields: () => [] }, { kind: 'page', file: F }).find(
-    (x) => x.id === 'wid-team',
-  );
   const target = document.createElement('div');
   document.body.append(target);
-  const app = mount(WidgetSource, {
+  const app = mount(Form, {
     target,
-    props: { g, live, base: BASE, list: false, shown: null, sourceIds: [], onsource() {} },
+    props: {
+      schema: widgetSourceLiveSchema(live, F, BASE, []),
+      live,
+      sourceIds: [],
+      onsource() {},
+      transient: true,
+    },
   });
   flushSync();
   const schema = widgetSourceFormSchema({

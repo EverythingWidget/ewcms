@@ -48,9 +48,9 @@ export function writeFormField(live, f, value, ctx = {}) {
   const type = f.type;
   if (type === 'aspect') return writeAspect(live, f, value, ctx);
   if (type === 'grid-position') return writeGrid(live, f, value, ctx);
-  if (ptr?.endsWith('/showOn') || f.pointer === '/showOn') return writeShowOn(live, f, value, ctx);
-  if (ptr?.endsWith('/box') || f.pointer === '/box') return writeBox(live, f, value, ctx);
-  if (ptr?.endsWith('/place') && type === 'placement') return writePlace(live, f, value, ctx);
+  if (ptr?.endsWith('/showOn') || f.pointer === '/showOn') return writeShowOn(live, f, value);
+  if (ptr?.endsWith('/box') || f.pointer === '/box') return writeBox(live, f, value);
+  if (ptr?.endsWith('/place') && type === 'placement') return writePlace(live, f, value);
   if (f.write === 'section') return writeSectionField(live, f, value, ctx);
   if (f.write === 'section-height') return writeSectionHeight(live, f, value, ctx);
   if (f.write === 'section-rows') return writeSectionRows(live, f, value, ctx);
@@ -114,12 +114,8 @@ export function writeFormField(live, f, value, ctx = {}) {
   });
 }
 
-function widgetAt(live, f, ctx) {
-  const loc = locateWidget(live, f);
-  if (loc) return loc;
-  if (Number.isInteger(ctx.at) && Number.isInteger(ctx.j))
-    return { file: ctx.file || f.file, at: ctx.at, j: ctx.j, id: ctx.id };
-  return null;
+function widgetAt(live, f) {
+  return locateWidget(live, f);
 }
 
 function widgetOf(live, loc) {
@@ -129,7 +125,7 @@ function widgetOf(live, loc) {
 }
 
 function writeAspect(live, f, value, ctx) {
-  const loc = widgetAt(live, f, ctx);
+  const loc = widgetAt(live, f);
   if (!loc) return;
   const widget = widgetOf(live, loc);
   const size = sizeOf(widget);
@@ -153,7 +149,7 @@ function writeAspect(live, f, value, ctx) {
 }
 
 function writeGrid(live, f, value, ctx) {
-  const loc = widgetAt(live, f, ctx);
+  const loc = widgetAt(live, f);
   if (!loc || !value || typeof value !== 'object') return;
   placeAt(live.store, loc.file, loc.at, loc.j, value, {
     phone: !!ctx.phone,
@@ -161,8 +157,8 @@ function writeGrid(live, f, value, ctx) {
   });
 }
 
-function writeShowOn(live, f, value, ctx) {
-  const loc = widgetAt(live, f, ctx);
+function writeShowOn(live, f, value) {
+  const loc = widgetAt(live, f);
   if (!loc) return;
   const widget = widgetOf(live, loc);
   const { phone, ...layout } = widget.layout || {};
@@ -172,16 +168,16 @@ function writeShowOn(live, f, value, ctx) {
   });
 }
 
-function writeBox(live, f, value, ctx) {
-  const loc = widgetAt(live, f, ctx);
+function writeBox(live, f, value) {
+  const loc = widgetAt(live, f);
   if (!loc) return;
   const widget = widgetOf(live, loc);
   if (value === (fillOf(widget) ? 'fill' : 'fit')) return;
   setWidget(live.store, loc.file, loc.at, loc.j, { box: value });
 }
 
-function writePlace(live, f, value, ctx) {
-  const loc = widgetAt(live, f, ctx);
+function writePlace(live, f, value) {
+  const loc = widgetAt(live, f);
   if (!loc) return;
   setWidget(live.store, loc.file, loc.at, loc.j, { place: value });
 }
@@ -644,7 +640,8 @@ function writeTemplateItemLink(live, f, value) {
         source: 'panel',
         structure: true,
       });
-      if (!itemLink) live.store.set(f.file, `${base}/sub`, undefined, { source: 'panel', structure: true });
+      if (!itemLink)
+        live.store.set(f.file, `${base}/sub`, undefined, { source: 'panel', structure: true });
       live.store.set(
         f.file,
         f.ptr,
@@ -681,7 +678,9 @@ function writeTemplateInnerSource(live, f, value) {
 
 function writeTemplateMatch(live, f, value) {
   const base = String(f.ptr || '').replace(/\/source\/where\/rules\/0\/(property|parent)$/, '');
-  const where = structuredClone(live.get(f.file, `${base}/source/where`) || { op: 'and', rules: [{}] });
+  const where = structuredClone(
+    live.get(f.file, `${base}/source/where`) || { op: 'and', rules: [{}] },
+  );
   where.rules[0] = { ...where.rules[0], [f.matchKey]: value };
   live.store.set(f.file, `${base}/source/where`, where, { source: 'panel', structure: true });
 }

@@ -1,5 +1,7 @@
 {
   "id": "widget-source",
+  "live": "widget-source",
+  "widgetPointer": "/source",
   "title": "Source",
   "surface": "inline",
   "fields": [

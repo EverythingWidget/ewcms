@@ -7,6 +7,7 @@ import { languageLabel, languageOptions, langHint } from '../lib/languages.js';
 import { DEFAULT_BANNER_TEXT, bannerLook } from '../../render/consent.js';
 import { isExternal } from '../../render/helpers.js';
 import { buildRedirects, sitePaths } from '../../render/content/redirects.js';
+import { ui } from '../svelte/state/ui.svelte.js';
 
 const SITE_SETTINGS = readFormSchema(siteSettingsSchema);
 const REDIRECTS = readFormSchema(redirectsSchema);
@@ -17,7 +18,7 @@ const EXTERNAL = '(external)';
 export function redirectsFormSchema(live, look = {}) {
   const raw = live.get(ROUTES, '/redirects');
   const list = Array.isArray(raw) ? raw : [];
-  const paths = sitePaths(live.files);
+  const paths = sitePaths(live.files, look.otherPaths ?? ui.otherPaths);
   const toOf = look.toOf || ((r) => (isExternal(r.to) ? EXTERNAL : r.to));
   const toOptions =
     look.toOptions ||
