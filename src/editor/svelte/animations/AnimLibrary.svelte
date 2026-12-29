@@ -8,7 +8,7 @@
     motionGroupsFormSchema,
   } from '../../forms/panels.js';
   import { ui } from '../state/ui.svelte.js';
-  import { animationOf, layerPtr, animationModel } from './motion.js';
+  import { animationOf, layerPtr, animationModel } from '../../lib/motion-model.js';
   import ListItem from '../controls/ListItem.svelte';
   import Hint from '../controls/Hint.svelte';
   import { ANIMATIONS } from '../../../render/content/files.js';

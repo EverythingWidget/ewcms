@@ -11,7 +11,7 @@ import {
   widgetSourceFormSchema,
 } from '../../src/editor/forms/panels.js';
 import { listLeadLiveSchema, widgetSourceLiveSchema } from '../../src/editor/forms/source.js';
-import { writeFormField } from '../../src/editor/forms/write.js';
+import { writeFormField } from '../../src/editor/forms/write/index.js';
 import { createStore } from '../../src/editor/store.js';
 import { cloneTemplate } from '../../src/widgets/list/presets.js';
 import { templateFile } from '../../src/render/content/files.js';

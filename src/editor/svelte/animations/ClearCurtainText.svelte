@@ -1,6 +1,6 @@
 <script>
   import Button from '../controls/Button.svelte';
-  import { writeFormField } from '../../forms/write.js';
+  import { writeFormField } from '../../forms/write/index.js';
 
   let { live, context = {} } = $props();
 </script>

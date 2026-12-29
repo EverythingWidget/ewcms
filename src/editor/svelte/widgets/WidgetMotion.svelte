@@ -14,7 +14,7 @@
     isTiming,
     propFields,
     widgetModel,
-  } from '../animations/motion.js';
+  } from '../../lib/motion-model.js';
   import Hint from '../controls/Hint.svelte';
   import { fromHost } from '../../lib/item-section.js';
 

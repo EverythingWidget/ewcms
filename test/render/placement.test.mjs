@@ -142,7 +142,7 @@ test('Button Text: Wrap | Clip in the Layout tab; Wrap a class, Clip (unset) as 
 test('Button Text: Clip, the default, writes no textOverflow (Wrap writes wrap)', async () => {
   const { layoutOptions } = await import('../../src/editor/lib/widget-layout.js');
   const { widgetFormSchema } = await import('../../src/editor/forms/schema.js');
-  const { writeFormField } = await import('../../src/editor/forms/write.js');
+  const { writeFormField } = await import('../../src/editor/forms/write/index.js');
   const { createStore } = await import('../../src/editor/store.js');
   const { createLive } = await import('../../src/editor/svelte/state/live.svelte.js');
   const file = 'pages/pag-xpage.json';

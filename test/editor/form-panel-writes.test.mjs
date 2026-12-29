@@ -17,7 +17,7 @@ import {
   pageSlugFormSchema,
   pageStyleFormSchema,
 } from '../../src/editor/forms/panels.js';
-import { writeFormField } from '../../src/editor/forms/write.js';
+import { writeFormField } from '../../src/editor/forms/write/index.js';
 import { createStore } from '../../src/editor/store.js';
 import { createLive } from '../../src/editor/svelte/state/live.svelte.js';
 import { HEADER, THEME } from '../../src/render/content/files.js';

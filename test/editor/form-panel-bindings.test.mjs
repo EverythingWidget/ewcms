@@ -41,7 +41,7 @@ import {
   SITE,
   THEME,
 } from '../../src/render/content/files.js';
-import { animationModel } from '../../src/editor/svelte/animations/motion.js';
+import { animationModel } from '../../src/editor/lib/motion-model.js';
 import { curtainEdits, CURTAIN } from '../../src/editor/svelte/animations/entrance-curtain.js';
 import { ANIMATIONS } from '../../src/render/content/files.js';
 

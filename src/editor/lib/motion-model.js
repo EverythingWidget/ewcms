@@ -1,6 +1,6 @@
-import { compile } from '../../lib/pointer.js';
-import { WIDGET_ANIM_TYPES, TIMING_KEYS as TIMING_LIST } from '../../../render/layout/motion.js';
-import { isObject } from '../../../render/is.js';
+import { compile } from './pointer.js';
+import { WIDGET_ANIM_TYPES, TIMING_KEYS as TIMING_LIST } from '../../render/layout/motion.js';
+import { isObject } from '../../render/is.js';
 
 export const GENERIC_TYPES = new Set(WIDGET_ANIM_TYPES);
 
@@ -290,7 +290,7 @@ export const layerPtr = (m, sel, scope, base = '') =>
       ? `/targets${compile([sel.id])}`
       : `/animations${compile([m.animationName])}`;
 
-export const keepFor = (scope) => (scope === 'element' ? 4 : scope === 'widget' ? 5 : 2);
+export { keepFor } from './keep-for.js';
 
 const BELOW = {
   element: ['target', 'animation'],

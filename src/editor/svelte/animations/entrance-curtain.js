@@ -5,17 +5,6 @@ export const CURTAIN = '/transitions/page/curtain';
 const TOTAL_MAX = 12;
 const EASE_PTRS = ['/in/ease', '/labelIn/ease', '/labelOut/ease', '/out/ease'];
 
-export const CURTAIN_ROWS = [
-  { pair: '/in', label: 'Curtain in (s)' },
-  { rel: '/textDelay', label: 'Text in starts (s)' },
-  { pair: '/labelIn', label: 'Text in (s)' },
-  { rel: '/stay', label: 'Text stays (s)' },
-  { rel: '/textOutStart', label: 'Text out starts (s)' },
-  { pair: '/labelOut', label: 'Text out (s)' },
-  { rel: '/outStart', label: 'Curtain out starts (s)' },
-  { pair: '/out', label: 'Curtain out (s)' },
-];
-
 export const fmtS = (v) => String(Math.round(Number(v) * 100) / 100);
 
 const digRel = (obj, rel) =>
@@ -62,11 +51,7 @@ export function clampTo(field, v, plan) {
   return Number(Math.min(hi, Math.max(min, Number(v))).toFixed(2));
 }
 
-export function setCurtainMode(store, page, mode) {
-  store.set(page.file, page.ptr, mode === 'off' ? { curtain: 'off' } : undefined, {
-    source: 'panel',
-  });
-}
+export { setCurtainMode } from '../../lib/curtain-mode.js';
 
 export function curtainEdits(store, file = ANIMATIONS, base = CURTAIN) {
   const TOTAL_PTR = base + '/total';

@@ -13,7 +13,7 @@ import {
   sourcePropertiesFormSchema,
   typographyFormSchema,
 } from '../../src/editor/forms/panels.js';
-import { writeFormField } from '../../src/editor/forms/write.js';
+import { writeFormField } from '../../src/editor/forms/write/index.js';
 import { createStore } from '../../src/editor/store.js';
 import {
   HEADER,
