@@ -1138,9 +1138,9 @@ gated by it.
 
 ## Custom code
 
-`content/site.json` `customCode` slots are `headEnd` and `bodyEnd`, each
+`content/site.json` `customCode` locations are `headEnd` and `bodyEnd`, each
 `{ "html": "…", "needsConsent": true or false }`. `needsConsent` is required. Omit empty
-slots, and omit the object when nothing is set. A leftover `head` key or a plain string is a
+locations, and omit the object when nothing is set. A leftover `head` key or a plain string is a
 check error. Custom code is not per page.
 
 ## Common problems and their fixes

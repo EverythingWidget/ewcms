@@ -12,6 +12,8 @@ import { fillOf, placeOfBox, placementOf, placesOf } from '../../render/layout/p
 import { SHOW_ON, showOnOf } from '../../render/layout/grid.js';
 import { sizeOf } from '../../render/layout/index.js';
 import widgetLayoutSchema from './widget-layout.form.schema.json';
+import { FORM_ACTIONS, FORM_GENERATED, FORM_IDS, FORM_INFO } from './entries.js';
+import { FORM_CATALOG } from './catalog.js';
 
 export const FORM_SCHEMA_SUFFIX = '.form.schema.json';
 const FORM_SURFACES = Object.freeze(['inline', 'popup', 'dialog']);
@@ -29,7 +31,9 @@ const flattenFields = (fields) =>
       ? [f, ...flattenFields(f.fields)]
       : f?.type === 'match'
         ? [f, f.left, f.right].filter(Boolean)
-        : [f],
+        : f?.list && Array.isArray(f.list)
+          ? [f, ...flattenFields(f.list)]
+          : [f],
   );
 
 export function formFields(schema) {
@@ -46,6 +50,21 @@ export function normalizeFormSchema(schema) {
   return { ...rest, fields, tabs: formTabs(schema) };
 }
 
+const LAYOUT_TYPES = new Set(['heading', 'hint', 'collapsible']);
+
+const embedsOf = (schema) =>
+  formFields(schema)
+    .filter((f) => f?.type === 'form' && typeof f.form === 'string')
+    .map((f) => f.form);
+
+function embedCycle(id, seen = []) {
+  if (FORM_GENERATED.includes(id)) return false;
+  if (seen.includes(id)) return true;
+  const schema = FORM_CATALOG[id];
+  if (!schema) return false;
+  return embedsOf(schema).some((next) => embedCycle(next, [...seen, id]));
+}
+
 export function formSchemaProblems(schema, where = 'form schema') {
   if (!isObj(schema)) return [where + ' must be an object'];
   const out = [];
@@ -56,7 +75,30 @@ export function formSchemaProblems(schema, where = 'form schema') {
     out.push(where + ': "surface" must be one of ' + FORM_SURFACES.join(', '));
   const field = (f, at) => {
     if (!isObj(f)) return out.push(where + ': ' + at + ' must be a field (an object)');
-    if (typeof f.slot === 'string' && f.slot) return;
+    if (f.slot !== undefined) out.push(where + ': ' + at + ' must not have "slot"');
+    if (f.nest !== undefined) out.push(where + ': ' + at + ' must not have "nest"');
+    const kinds = [
+      typeof f.info === 'string' && f.info ? 'info' : '',
+      typeof f.action === 'string' && f.action ? 'action' : '',
+      LAYOUT_TYPES.has(f.type) ? 'layout' : '',
+      !LAYOUT_TYPES.has(f.type) && (f.type || f.pointer || f.list) ? 'field' : '',
+    ].filter(Boolean);
+    if (kinds.length !== 1)
+      out.push(where + ': ' + at + ' must be exactly one of field, info, action or layout');
+    if (typeof f.info === 'string' && f.info) {
+      if (!FORM_INFO.includes(f.info))
+        out.push(where + ': ' + at + ' has an unknown info "' + f.info + '"');
+      if (f.pointer !== undefined || f.file !== undefined || f.write !== undefined)
+        out.push(where + ': ' + at + ' info must not have pointer, file or write');
+      return;
+    }
+    if (typeof f.action === 'string' && f.action) {
+      if (!FORM_ACTIONS.includes(f.action))
+        out.push(where + ': ' + at + ' has an unknown action "' + f.action + '"');
+      if (f.pointer !== undefined || f.file !== undefined || f.write !== undefined)
+        out.push(where + ': ' + at + ' action must not have pointer, file or write');
+      return;
+    }
     if (f.type === 'heading') {
       if (typeof f.label !== 'string' || !f.label)
         out.push(where + ': ' + at + ' heading needs a "label"');
@@ -78,11 +120,27 @@ export function formSchemaProblems(schema, where = 'form schema') {
       out.push(where + ': ' + at + ' needs a "pointer" (a JSON pointer, "/...")');
     if (f.list) {
       if (Array.isArray(f.list)) f.list.forEach((s, i) => field(s, at + ' list ' + (i + 1)));
+      if (f.type === 'match') {
+        if (f.left) field(f.left, at + ' left');
+        if (f.right) field(f.right, at + ' right');
+      }
       return;
+    }
+    if (f.type === 'match') {
+      if (f.left) field(f.left, at + ' left');
+      if (f.right) field(f.right, at + ' right');
     }
     const type = f.type ?? 'text';
     if (!FORM_FIELD_TYPES.includes(type))
       out.push(where + ': ' + at + ' has an unknown field type "' + type + '"');
+    if (type === 'form') {
+      if (typeof f.form !== 'string' || !f.form)
+        out.push(where + ': ' + at + ' form needs a "form" id');
+      else if (!FORM_IDS.includes(f.form))
+        out.push(where + ': ' + at + ' has an unknown form "' + f.form + '"');
+      else if (embedCycle(f.form, schema.id ? [schema.id] : []))
+        out.push(where + ': ' + at + ' embeds a form cycle');
+    }
     if (f.hints !== undefined && !isObj(f.hints))
       out.push(where + ': ' + at + ' "hints" must be an object { min, max }');
     if (Array.isArray(f.options))
@@ -164,8 +222,12 @@ function widgetLayoutFields(widget, def, root, base) {
   const options = layoutOptions(def).map((c) => configField(c, root, base));
   const fields = [];
   for (const f of WIDGET_LAYOUT.fields) {
-    if (f.slot === 'layoutOptions') {
+    if (f.type === 'form' && f.form === 'widget-layout-options') {
       fields.push(...options);
+      continue;
+    }
+    if (f.action === 'bring-forward' || f.action === 'send-backward') {
+      fields.push({ ...f, half: !!p });
       continue;
     }
     if (f.pointer === '/size') {
@@ -219,14 +281,40 @@ function widgetLayoutFields(widget, def, root, base) {
 export function widgetFormSchema(widget, base = ['sections', 0, 'widgets', 0], file = '') {
   const def = widgetType(widget?.type);
   const root = pointer(base);
+  const registered = def
+    ? registryFields(file, base, widget, def).map((f) =>
+        f.list ? listField(f, root) : schemaField(f, root),
+      )
+    : [];
+  const showLead =
+    !!def &&
+    !def.pageItem &&
+    !!(
+      def.list ||
+      def.item ||
+      def.listLead ||
+      (!def.tableSettings && registered.some((f) => f.propertyType)) ||
+      widget?.source
+    );
   const content = def
     ? [
-        { slot: 'lead' },
+        ...(def.hint ? [{ type: 'hint', text: def.hint }] : []),
+        ...(showLead
+          ? [
+              def.listLead
+                ? { type: 'form', form: 'list-lead', pointer: '/' }
+                : { type: 'form', form: 'widget-source', pointer: '/source' },
+            ]
+          : []),
         ...contentSettings(def.config).map((c) => settingField(c, root, base)),
-        ...registryFields(file, base, widget, def).map((f) =>
-          f.list ? listField(f, root) : schemaField(f, root),
-        ),
-        ...(def.tableSettings ? [{ slot: 'table' }] : []),
+        ...registered,
+        ...(def.tableSettings
+          ? [
+              { info: 'table-size' },
+              { action: 'add-table-row', half: true },
+              { action: 'add-table-column', half: true },
+            ]
+          : []),
       ]
     : [];
   const layout = widgetLayoutFields(widget, def, root, base);

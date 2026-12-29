@@ -19,11 +19,12 @@
         "layout"
       ]
     },
+    { "info": "widget-link" },
+    { "action": "detach-widget" },
     {
-      "slot": "link"
-    },
-    {
-      "slot": "layoutOptions"
+      "type": "form",
+      "form": "widget-layout-options",
+      "pointer": "/config"
     },
     {
       "pointer": "/box",
@@ -37,9 +38,8 @@
       "type": "placement",
       "half": true
     },
-    {
-      "slot": "layer"
-    },
+    { "action": "bring-forward", "half": true },
+    { "action": "send-backward", "half": true },
     {
       "pointer": "/showOn",
       "label": "Show on",

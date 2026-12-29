@@ -2,16 +2,13 @@
   import ResetArrow from '../controls/ResetArrow.svelte';
   import { untrack } from 'svelte';
   import Field from './Field.svelte';
-  import RoleColorsPicker from './RoleColorsPicker.svelte';
   import RoleBadge from './RoleBadge.svelte';
   import Collapsible from '../controls/Collapsible.svelte';
-  import ColorSlot from './ColorSlot.svelte';
   import Button from '../controls/Button.svelte';
   import ColorWell from './ColorWell.svelte';
   import { ui } from '../state/ui.svelte.js';
   import { THEME } from '../../../render/content/files.js';
   import {
-    DEFAULT_ROLE_COLORS,
     PALETTE_SIZE,
     PALETTE_SLOT_NAMES,
     ROLES,
@@ -28,51 +25,43 @@
     contrastIndex,
     contrastText,
     customCount,
-    defaultPaletteOf,
-    isCustomSlot,
     isHexColor,
     longHex,
     opacityEdit,
     opacityPointer,
     opacityRow,
-    paletteEdit,
     paletteShown,
     roleEdit,
     roleResetEdit,
     roleRow,
     rolePointer,
-    roleColorsLabel,
     siteRoleColorsOf,
     swatchOf,
     TEXT_STYLE_ROWS,
   } from '../../lib/role-colors.js';
 
-  let { live, bridge } = $props();
+  let { live, bridge = null, f = null } = $props();
 
-  const theme = () => live.get(THEME, '') || {};
-  const opts = (ptr) => ({ key: `color:${THEME}#${ptr}`, source: 'panel' });
+  const file = $derived(f?.file || THEME);
+  const theme = () => live.get(file, '') || {};
+  const opts = (ptr) => ({ key: `color:${file}#${ptr}`, source: 'panel' });
 
   const palette = $derived(paletteShown(theme()));
-  const defaults = $derived(defaultPaletteOf(theme()));
-  function setSlot(i, hex) {
-    const v = paletteEdit(theme(), i, hex);
-    if (v !== null) live.store.set(THEME, '/palette', v, opts(`/palette/${i}`));
-  }
 
   function pick(spec, value) {
     const edit = roleEdit(theme(), spec, value);
-    if (edit) live.store.set(THEME, edit.ptr, edit.value, opts(edit.ptr));
+    if (edit) live.store.set(file, edit.ptr, edit.value, opts(edit.ptr));
   }
   function resetRole(spec) {
     if (!opacityRow(theme(), spec)) return pick(spec, undefined);
     const edit = roleResetEdit(theme(), spec);
-    live.store.set(THEME, edit.ptr, edit.value, opts(rolePointer(spec)));
+    live.store.set(file, edit.ptr, edit.value, opts(rolePointer(spec)));
   }
 
   const OPACITY_STEP = 5;
   function setOpacity(spec, pct) {
     const edit = opacityEdit(theme(), spec, pct);
-    if (edit) live.store.set(THEME, edit.ptr, edit.value, opts(edit.ptr));
+    if (edit) live.store.set(file, edit.ptr, edit.value, opts(edit.ptr));
   }
   function stepOpacity(spec, op, dir, input) {
     const next = stepNumber({
@@ -134,7 +123,7 @@
   $effect(() => {
     themeKey;
     ui.previewVersion;
-    const doc = bridge.doc;
+    const doc = bridge?.doc;
     if (!doc?.body) return;
     untrack(() => {
       const box = doc.createElement('div');
@@ -176,12 +165,12 @@
     : contrastText(contrasts[spec.template ? `${spec.roleColors}:${spec.template}` : spec.roleColors]?.get(spec.key))}
   <div
     class={['color-element__role', following && 'is-following']}
-    data-edit="{THEME}#{ptr}"
+    data-edit="{file}#{ptr}"
     title={row.custom ? (row.follows ? 'Its own color' : 'Its own color (not the default)') : undefined}
   >
     <Field
       label={row.label}
-      unsaved={live.changed(THEME, ptr) || (op && live.changed(THEME, opPtr))}
+      unsaved={live.changed(file, ptr) || (op && live.changed(file, opPtr))}
       type="none"
     >
       {#snippet labelContent()}
@@ -243,7 +232,7 @@
         value={hex ? longHex(row.shown) : swatchOf(theme(), row.shown) || '#000000'}
         onchange={(v) => pick(spec, v)}
         {live}
-        holdKey={`color:${THEME}#${ptr}`}
+        holdKey={`color:${file}#${ptr}`}
       >
         {#snippet trigger({ open, toggle })}
           <button
@@ -338,34 +327,13 @@
 {/snippet}
 
 <div class="color-element">
-  <Collapsible key="theme-color:palette" title="Palette" unsaved={live.changed(THEME, '/palette')}>
-    <div class="fields">
-      {#each SLOTS as slot, i (slot)}
-        <ColorSlot
-          {live}
-          edit="{THEME}#/palette/{i}"
-          name={PALETTE_SLOT_NAMES[i]}
-          hex={palette[i]}
-          unsaved={live.changed(THEME, `/palette/${i}`)}
-          onpick={(hex) => setSlot(i, hex)}
-          reset={{
-            on: isCustomSlot(theme(), i),
-            label: `${PALETTE_SLOT_NAMES[i]}: use the default`,
-            title: `Use the default (${defaults[i]})`,
-            run: () => setSlot(i, undefined),
-          }}
-        />
-      {/each}
-    </div>
-  </Collapsible>
-
   {#each ROLE_COLORS as [name, label] (name)}
     <Collapsible
       key="theme-color:{name}"
       title={label}
       name={name === site ? 'Site role colors' : ''}
       open={false}
-      unsaved={live.changed(THEME, `/roleColors/${name}`)}
+      unsaved={live.changed(file, `/roleColors/${name}`)}
       class="color-element__colors"
     >
       {#snippet bar()}
@@ -374,7 +342,7 @@
             <ResetArrow
               title="Use the default colors"
               label="{label}: use the default colors"
-              onclick={() => live.store.set(THEME, `/roleColors/${name}`, undefined, opts(`/roleColors/${name}`))}
+              onclick={() => live.store.set(file, `/roleColors/${name}`, undefined, opts(`/roleColors/${name}`))}
             />
           {/if}
         </span>
@@ -392,7 +360,7 @@
         {#snippet templates()}
           {@const id = templateFor(name)}
           <Field
-            edit="{THEME}#/roleColors/{name}/templates"
+            edit="{file}#/roleColors/{name}/templates"
             label="Template"
             type="select"
             options={templateOptions}
@@ -425,16 +393,6 @@
       </div>
     </Collapsible>
   {/each}
-
-  <RoleColorsPicker
-    {live}
-    file={THEME}
-    ptr="/roleColorsName"
-    fallback={DEFAULT_ROLE_COLORS}
-    label="Site role colors"
-    help="roleColors"
-    helpVars={{ default: roleColorsLabel(DEFAULT_ROLE_COLORS) }}
-  />
 </div>
 
 <style lang="scss">

@@ -19,8 +19,8 @@ export function isPreviewTarget(env = {}, { preview = false } = {}) {
 
 export function previewSite(site) {
   const customCode = Object.fromEntries(
-    Object.entries(site?.customCode || {}).map(([slot, record]) => [
-      slot,
+    Object.entries(site?.customCode || {}).map(([codeLocation, record]) => [
+      codeLocation,
       record && typeof record.html === 'string'
         ? { ...record, html: withoutTrackers(record.html) }
         : record,

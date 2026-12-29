@@ -209,13 +209,13 @@ test('page cards, template cards, header menu cards and area list cards sit insi
     assert.equal(c.parentElement.classList.contains('card'), false);
   }
 
-  const slots = await load('site-settings/CustomCodeSlots.svelte');
-  const slotsTarget = fresh();
-  slots.mount(slots.Component, { target: slotsTarget, props: { live, hint: 'Custom' } });
-  slots.flushSync();
-  const slotCards = [...slotsTarget.querySelectorAll('.custom-code-slots .list-item')];
-  assert.ok(slotCards.length > 0);
-  for (const c of slotCards) {
+  const custom = await load('site-settings/CustomCode.svelte');
+  const customTarget = fresh();
+  custom.mount(custom.Component, { target: customTarget, props: { live, hint: 'Custom' } });
+  custom.flushSync();
+  const customCards = [...customTarget.querySelectorAll('.custom-code .list-item')];
+  assert.ok(customCards.length > 0);
+  for (const c of customCards) {
     assert.equal(c.parentElement.tagName, 'LI');
     assert.equal(c.parentElement.classList.contains('card'), false);
   }

@@ -9,6 +9,7 @@
       "type": "text",
       "hint": "It starts with a Title and an Image property. Add more after."
     },
-    { "slot": "actions" }
+    { "action": "cancel-new-source", "half": true },
+    { "action": "create-source", "half": true }
   ]
 }

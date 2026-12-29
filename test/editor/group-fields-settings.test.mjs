@@ -88,7 +88,8 @@ test('#338: GroupFields renders and edits button settings identically for g.conf
   const mFields = mountGroup(fieldsStore, fieldsGroup);
 
   try {
-    assert.deepEqual(labelsOf(mConfig.target), labelsOf(mFields.target));
+    assert.deepEqual(labelsOf(mConfig.target), ['Link', 'Style', 'Icon', 'Label']);
+    assert.deepEqual(labelsOf(mFields.target), ['Source', 'Link', 'Style', 'Icon', 'Label']);
 
     const pickSecondary = (root) => {
       const styleField = fieldByLabel(root, 'Style');

@@ -89,8 +89,9 @@ test('#354: hybrid form schemas declare missing, sub, showOnly, rest, and hint',
   assert.ok(formFields(templateWidgetSchema).some((f) => f.pointer === '/config/missing'));
   assert.ok(formFields(templateWidgetSchema).some((f) => f.pointer === '/sub'));
   assert.ok(formFields(listLeadSchema).some((f) => f.pointer === '/config/showOnly' && f.type === 'match'));
-  assert.ok(formFields(listLeadSchema).some((f) => f.slot === 'templateActions'));
-  assert.ok(formFields(widgetSourceSchema).some((f) => f.slot === 'rest'));
+  assert.ok(formFields(listLeadSchema).some((f) => f.action === 'duplicate-template'));
+  assert.ok(formFields(listLeadSchema).some((f) => f.action === 'edit-template'));
+  assert.ok(formFields(widgetSourceSchema).some((f) => f.type === 'source-item'));
   assert.ok(formFields(widgetSourceSchema).some((f) => f.type === 'hint'));
 });
 
@@ -264,7 +265,7 @@ test('#354: WidgetSource renders the main hint from the form schema', async () =
   });
   assert.deepEqual(formSchemaProblems(schema), []);
   assert.ok(schema.fields.some((f) => f.type === 'hint'));
-  assert.ok(schema.fields.some((f) => f.slot === 'rest'));
+  assert.ok(schema.fields.some((f) => f.type === 'source-item'));
   assert.match(target.textContent, /No pages are built|A page per item|Off:/);
   assert.ok(target.querySelector('.widget-source__hint'));
   unmount(app);

@@ -4,7 +4,7 @@ import { loadContent } from '../../src/cli/content.mjs';
 import * as render from '../../src/render/render.js';
 import { buildRoutes } from '../../src/render/content/routes.js';
 import { checkItems } from '../../src/render/content/schemas.js';
-import { slotStored } from '../../src/render/custom-code.js';
+import { codeLocationStored } from '../../src/render/custom-code.js';
 import { CONSENT_CODE_ID } from '../../src/render/consent.js';
 import { SITE_A } from '../fixtures/index.mjs';
 import fs from 'node:fs';
@@ -52,7 +52,7 @@ test('consent code: no < inside the script block, and it parses back', () => {
   const code = '<div id="gated"></div></script><script>alert(1)</script>';
   const c = {
     ...content,
-    site: { ...content.site, cookieBanner: true, customCode: { bodyEnd: slotStored(code, true) } },
+    site: { ...content.site, cookieBanner: true, customCode: { bodyEnd: codeLocationStored(code, true) } },
   };
   const { body } = render.renderRoute(home, c);
   const json = scriptText(body, `<script type="application/json" id="${CONSENT_CODE_ID}"`);

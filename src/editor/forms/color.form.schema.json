@@ -3,5 +3,24 @@
   "title": "Color",
   "save": "theme.json",
   "surface": "inline",
-  "fields": [{ "slot": "colorElement" }]
+  "fields": [
+    {
+      "file": "theme.json",
+      "pointer": "/palette",
+      "label": "Palette",
+      "type": "palette"
+    },
+    {
+      "file": "theme.json",
+      "pointer": "/roleColors",
+      "label": "Role colors",
+      "type": "color-element"
+    },
+    {
+      "file": "theme.json",
+      "pointer": "/roleColorsName",
+      "label": "Site role colors",
+      "type": "role-colors"
+    }
+  ]
 }

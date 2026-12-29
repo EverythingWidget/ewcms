@@ -4,6 +4,8 @@ import scrollBackdropSchema from './scroll-backdrop.form.schema.json';
 import pageSlugSchema from './page-slug.form.schema.json';
 import pageStyleSchema from './page-style.form.schema.json';
 import { seoFallbacks } from '../lib/seo-fallback.js';
+import { LANG_ROUTES, pageIdOf, pidOfFile, ROUTES, slugOfPage } from '../../render/content/files.js';
+import { pathOfId } from '../../render/content/routes.js';
 import {
   BACKDROP_DEFAULTS,
   DIRECTIONS,
@@ -33,6 +35,15 @@ export function pageSettingsFormSchema(file, live) {
           fallbackImage: fallbacks.image.src,
           fallbackNote: fallbacks.image.text,
         };
+      if (f.type === 'page-slug' && live) {
+        const pid = pidOfFile(file);
+        const own = pid && live.files?.[LANG_ROUTES]?.slugs?.[pid];
+        if (own)
+          return { ...f, file: LANG_ROUTES, pointer: `/slugs/${pid}`, ptr: `/slugs/${pid}` };
+        const path = pathOfId(slugOfPage(live.files, pid) || pageIdOf(file, live.files) || '');
+        const esc = String(path).replace(/~/g, '~0').replace(/\//g, '~1');
+        return { ...f, file: ROUTES, pointer: `/routes/${esc}`, ptr: `/routes/${esc}` };
+      }
       return f;
     }),
   };
@@ -72,7 +83,7 @@ export function scrollBackdropFormSchema(live, file) {
       return true;
     })
     .map((f) => {
-      if (f.slot || f.type === 'heading' || f.type === 'hint') return f;
+      if (f.info || f.action || f.type === 'heading' || f.type === 'hint') return f;
       if (f.pointer === '/backdrop/images')
         return {
           ...f,

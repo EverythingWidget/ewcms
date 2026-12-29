@@ -148,16 +148,21 @@ export function sectionFormSchema(live, { file, at, id, title, phone = false, se
     }
     const fields = t.fields
       .filter((f) => {
-        if (f.pointer === '/divider/shape' && f.type === 'boolean') return true;
+        if (f.pointer === '/divider/shape' && f.type === 'divider-shape') return true;
         if (!divider) return false;
         if (f.pointer === '/divider/repeats') return divider.shape !== 'corners';
         return true;
       })
       .map((f) => {
         const ptr = base + f.pointer;
-        if (f.type === 'boolean')
-          return { ...f, file, ptr, edit: file + '#' + base + '/divider', value: !!divider };
-        if (f.type === 'divider-shape') return { ...f, file, ptr, value: divider.shape };
+        if (f.type === 'divider-shape')
+          return {
+            ...f,
+            file,
+            ptr,
+            edit: file + '#' + base + '/divider',
+            value: divider ? divider.shape : false,
+          };
         if (f.pointer === '/divider/height') return { ...f, file, ptr, value: divider.height };
         if (f.pointer === '/divider/repeats') return { ...f, file, ptr, value: divider.repeats };
         return { ...f, file, ptr };

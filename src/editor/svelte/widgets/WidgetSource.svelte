@@ -2,8 +2,6 @@
   import Form from '../fields/Form.svelte';
   import { widgetSourceFormSchema } from '../../forms/panels.js';
   import { tick } from 'svelte';
-  import SourceField from '../sources/SourceField.svelte';
-  import Select from '../controls/Select.svelte';
   import { ui } from '../state/ui.svelte.js';
   import { openItemDialog } from '../dialogs/dialogs.svelte.js';
   import { schemaFor, itemName } from '../sources/source-items.js';
@@ -19,7 +17,6 @@
   import { isPropertySegment, isSegments, segmentText } from '../../../render/layout/segments.js';
   import { defaultProperty, hasProperty, ruleOf, ID } from '../../../render/content/query.js';
   import { MATCH_TYPES } from '../../../render/content/property-types.js';
-  import ErrorMessage from '../controls/ErrorMessage.svelte';
 
   let { g, live, base, list = false, shown, sourceIds, onsource, tip: tip_ = null } = $props();
 
@@ -272,8 +269,24 @@
     {sourceIds}
     {onsource}
     transient
-    context={{ pickMode, setMain }}
-    slots={{ rest: sourceRest }}
+    context={{
+      pickMode,
+      setMain,
+      sourceRest: {
+        mode,
+        source,
+        file: g.file,
+        base,
+        itemsOf,
+        nameOf,
+        set,
+        rows,
+        setRule,
+        missing,
+        isMain,
+        showsLine,
+      },
+    }}
   />
 </div>
 
@@ -286,81 +299,6 @@
     /team/[person]/).{/if}
 {/snippet}
 
-{#snippet sourceRest()}
-  {#if mode === 'item'}
-    <SourceField
-      store={live.store}
-      value={{ source: source.from, id: source.id }}
-      unsaved={live.changed(g.file, `${base}/source`)}
-      {sourceIds}
-      {onsource}
-      {itemsOf}
-      {nameOf}
-      onpick={(v) => set(v ? { mode: 'item', from: v.source, id: v.id } : undefined)}
-    />
-  {:else if source && mode !== 'url'}
-    <SourceField
-      store={live.store}
-      mode="source"
-      value={source.from}
-      unsaved={live.changed(g.file, `${base}/source/from`)}
-      none={null}
-      {sourceIds}
-      {onsource}
-      {itemsOf}
-      onpick={(id) => id && set({ ...source, from: id })}
-    />
-  {/if}
-
-  {#if rows.length}
-    <p class="widget-source__title">Match the URL</p>
-    <div class="widget-source__rules">
-      {#each rows as r, i (r.param)}
-        <div class="widget-source__rule" data-param={r.param}>
-          <span class="widget-source__and">{i ? 'and' : 'where'}</span>
-          <span class="widget-source__param">[{r.param}]</span>
-          <span class="widget-source__eq">=</span>
-          <div
-            class={[
-              'widget-source__property',
-              r.property !== ANY && 'is-param',
-              r.missing && 'is-missing',
-            ]}
-          >
-            <Select
-              aria-label="The property [{r.param}] matches"
-              value={r.property}
-              options={r.options}
-              onchange={(v) => setRule(r.param, v)}
-            >
-              {#snippet selected(o)}
-                {o.value === ANY ? 'Any (not filtered)' : o.label}{#if r.missing}<span
-                    class="widget-source__how is-err">· not in this source</span
-                  >{:else if r.how}<span class="widget-source__how">· {r.how}</span>{/if}
-              {/snippet}
-            </Select>
-          </div>
-        </div>
-      {/each}
-    </div>
-    <ErrorMessage
-      message={missing
-        ? `[${missing.param}] matches “${missing.property}”, which this source doesn’t have. Pick a property, or another source. It saves as it is; ${isMain ? 'no pages are built' : 'no item matches'} until then.`
-        : ''}
-    />
-  {/if}
-
-  {#if showsLine && (mode !== 'url' || showsLine.miss)}
-    <p class={['widget-source__shows', showsLine.miss && 'is-miss']}>
-      <i
-        class={['fa-solid', showsLine.miss ? 'fa-triangle-exclamation' : 'fa-eye']}
-        aria-hidden="true"
-      ></i>
-      <span>{showsLine.text}</span>
-    </p>
-  {/if}
-{/snippet}
-
 <style lang="scss">
   @use '../../styles/mixins' as *;
 
@@ -369,85 +307,4 @@
     grid-column: 1 / -1;
   }
 
-  .widget-source__title {
-    @include muted;
-    margin: 0;
-    @include label-caps;
-  }
-
-  .widget-source__rules {
-    @include stack(var(--space-1));
-  }
-
-  .widget-source__rule {
-    @include row(var(--space-2));
-    height: var(--size-control);
-  }
-
-  .widget-source__and {
-    @include muted;
-    flex: none;
-    width: 40px;
-    @include label-caps;
-  }
-
-  .widget-source__param {
-    flex: none;
-    min-width: 72px;
-    color: var(--c-widget-accent);
-  }
-
-  .widget-source__eq {
-    @include muted;
-    flex: none;
-  }
-
-  .widget-source__property {
-    flex: 1;
-    min-width: 0;
-    color: var(--c-text-quiet);
-
-    &.is-param {
-      color: var(--c-widget-accent);
-    }
-
-    &.is-missing {
-      color: var(--c-error);
-
-      :global(.select) {
-        box-shadow: inset 0 0 0 1px var(--c-error);
-      }
-    }
-  }
-
-  .widget-source__how {
-    @include muted;
-    margin-left: var(--space-1);
-    font-size: var(--fs-xs);
-
-    &.is-err {
-      color: var(--c-error);
-    }
-  }
-
-  .widget-source__shows {
-    @include row(var(--space-2));
-    @include muted;
-    color: var(--c-text-quiet);
-    margin: 0;
-    font-size: var(--fs-sm);
-
-    span {
-      @include ellipsis;
-    }
-
-    i {
-      flex: none;
-      font-size: var(--fs-2xs);
-    }
-
-    &.is-miss {
-      color: var(--c-notice);
-    }
-  }
 </style>

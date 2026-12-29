@@ -1,7 +1,5 @@
 <script>
   import Form from '../fields/Form.svelte';
-  import SeoSection from '../content/SeoSection.svelte';
-  import PageSlug from '../content/PageSlug.svelte';
   import { argsOf } from './dialogs.svelte.js';
   import { readFormSchema } from '../../forms/schema.js';
   import { pageSettingsFormSchema } from '../../forms/panels.js';
@@ -72,12 +70,5 @@
   {bridge}
   name="pageSettings"
   transient
-  slots={file && !template ? { slug: pageSlug, previews: seoPreviews } : {}}
+  context={{ file, actions: editor }}
 />
-
-{#snippet pageSlug()}
-  <PageSlug {live} {file} actions={editor} />
-{/snippet}
-{#snippet seoPreviews()}
-  <SeoSection {live} {file} actions={editor} part="previews" />
-{/snippet}

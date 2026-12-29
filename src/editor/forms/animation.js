@@ -65,7 +65,7 @@ export function curtainFormSchema(file, base, { total, ease }) {
     ...CURTAIN,
     save: file + '#' + base,
     fields: CURTAIN.fields.map((f) => {
-      if (f.slot) return f;
+      if (f.info || f.action || f.type === 'timeline') return f;
       if (f.pointer === '/total') return { ...f, file, ptr: base + '/total', value: total };
       if (f.pointer === '/ease') return { ...f, file, ptr: base + '/ease', value: ease };
       return f;
@@ -121,6 +121,8 @@ export function entrancePageCurtainFormSchema(live, route, page, text) {
   const fields = ENTRANCE_PAGE_CURTAIN.fields
     .filter((f) => {
       if (f.pointer === '/curtain') return stored !== '';
+      if (f.action === 'clear-curtain-text') return stored !== '';
+      if (f.action === 'restore-curtain-text') return stored === '';
       return true;
     })
     .map((f) => {
@@ -327,7 +329,7 @@ export function motionGroupsFormSchema(
       }
       nested.push(motionFieldFromDef(def, { file, ptr, live, m, scope, library, widget }));
     }
-    if (props && library) nested.push({ slot: props + 'Add' });
+    if (props && library) nested.push({ action: props === 'from' ? 'add-motion-from' : 'add-motion-to' });
     if (widget) fields.push(...nested);
     else
       fields.push({

@@ -1,7 +1,6 @@
 <script>
   import Form from '../fields/Form.svelte';
   import { templateWidgetFormSchema } from '../../forms/panels.js';
-  import TemplateActions from './TemplateActions.svelte';
   import { sourceIds as sourceIdsOf } from '../../../render/content/files.js';
   import { sampleSource } from '../../../widgets/list/template-preview.js';
   import { schemaOf } from '../../../render/content/schemas.js';
@@ -67,25 +66,17 @@
       listProperty: listProps[0]?.[0] || 'images',
       innerFrom: from || sourceIds[0] || '',
       onTemplate: () => (note = ''),
+      file,
+      templateId,
+      setTemplate: (next) =>
+        live.store.set(file, `${b}/config/template`, next, { source: 'panel', structure: true }),
+      source: from || '',
+      withFile: 'template',
+      note,
+      setNote: (v) => (note = v),
     }}
-    slots={{ templateActions }}
   />
 </div>
-
-{#snippet templateActions()}
-  <div class="template-widget-fields__template" data-template-picker>
-    <TemplateActions
-      {live}
-      {file}
-      {templateId}
-      setTemplate={(next) =>
-        live.store.set(file, `${b}/config/template`, next, { source: 'panel', structure: true })}
-      source={from || ''}
-      withFile="template"
-      bind:note
-    />
-  </div>
-{/snippet}
 
 <style lang="scss">
   @use '../../styles/mixins' as *;
@@ -93,10 +84,5 @@
   .template-widget-fields {
     @include stack(var(--space-3));
     align-content: start;
-  }
-
-  .template-widget-fields__template {
-    @include stack(var(--space-2));
-    min-width: 0;
   }
 </style>

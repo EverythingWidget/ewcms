@@ -12,7 +12,7 @@
 
   const seo = $derived.by(() => {
     const pid = pidOfFile(file);
-    const route = (pid && live.routes.find((r) => r.pid === pid)) || live.routeOf(ui.path);
+    const route = (pid && live.routes?.find((r) => r.pid === pid)) || live.routeOf?.(ui.path);
     if (!route) return null;
     const content = contentFromFiles(live.files);
     const ctx = { ...content, media: media.manifest, images: media.images };

@@ -373,7 +373,7 @@ test('the Properties tab: every property list item is a ListItem with a grip; pi
     assert.ok(listItems().every((r) => r.querySelector('button.list-item__grip')), 'a grip per property list item');
     w.click(listItems()[1].querySelector('.list-item__main'));
     const name = listItems()[1].querySelector('.list-item__name').textContent.trim();
-    assert.equal(w.q('.sources-dialog__detail .source-properties__item-title').textContent.trim(), name);
+    assert.equal(w.q('.sources-dialog__detail .source-property-info__title').textContent.trim(), name);
     assert.ok(listItems()[1].classList.contains('is-selected'));
     assert.ok(!listItems()[0].classList.contains('is-selected'));
   } finally {

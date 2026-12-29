@@ -2,7 +2,6 @@
   import Button from '../controls/Button.svelte';
   import Form from '../fields/Form.svelte';
   import { curtainFormSchema, curtainStepsFormSchema } from '../../forms/panels.js';
-  import EntranceCurtainTimeline from './EntranceCurtainTimeline.svelte';
   import { ui } from '../state/ui.svelte.js';
   import { CURTAIN, curtainEdits } from './entrance-curtain.js';
   import { ANIMATIONS } from '../../../render/content/files.js';
@@ -48,8 +47,7 @@
       schema={curtainSchema}
       {live}
       transient
-      context={{ edit, gsap }}
-      slots={{ timeline: curtainTimeline }}
+      context={{ edit, gsap, plan }}
     />
     <Button
       variant="ghost"
@@ -60,10 +58,6 @@
     />
   </div>
 </div>
-
-{#snippet curtainTimeline()}
-  <EntranceCurtainTimeline {plan} {edit} />
-{/snippet}
 
 <div class="entrance-curtain__fields">
   <div class="entrance-curtain__steps" data-popup-source={STEPS_ID}>

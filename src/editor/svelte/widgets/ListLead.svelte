@@ -1,8 +1,6 @@
 <script>
-  import WidgetSource from './WidgetSource.svelte';
   import Form from '../fields/Form.svelte';
   import { listLeadFormSchema } from '../../forms/panels.js';
-  import TemplateActions from '../templates/TemplateActions.svelte';
   import { PRESETS, templatePickerGroups } from '../../../widgets/list/presets.js';
 
   let { g, live, base, list = false, shown, sourceIds, onsource } = $props();
@@ -55,38 +53,28 @@
     {sourceIds}
     {onsource}
     transient
-    context={{ onTemplate: () => (note = '') }}
-    slots={{ templateActions, source: sourceSlot }}
+    context={{
+      onTemplate: () => (note = ''),
+      file: g.file,
+      templateId,
+      setTemplate,
+      source: shown?.source || '',
+      note,
+      setNote: (v) => (note = v),
+      g,
+      base,
+      list,
+      shownItems: shown,
+      sourceTip: tip,
+    }}
   />
 </div>
-
-{#snippet templateActions()}
-  <div class="list-lead__template" data-template-picker>
-    <TemplateActions
-      {live}
-      file={g.file}
-      {templateId}
-      {setTemplate}
-      source={shown?.source || ''}
-      bind:note
-    />
-  </div>
-{/snippet}
-
-{#snippet sourceSlot()}
-  <WidgetSource {g} {live} {base} {list} {shown} {sourceIds} {onsource} {tip} />
-{/snippet}
 
 <style lang="scss">
   @use '../../styles/mixins' as *;
 
   .list-lead {
     @include stack(var(--space-3));
-    min-width: 0;
-  }
-
-  .list-lead__template {
-    @include stack(var(--space-2));
     min-width: 0;
   }
 </style>

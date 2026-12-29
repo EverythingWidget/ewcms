@@ -27,7 +27,7 @@ import { logoSizeProblems } from '../shell/logo-size.js';
 import { checkHeaderLayout, oldHeaderLookKeys } from '../theme/header-look.js';
 import { roleColorsProblems } from '../theme/colors.js';
 import { BANNER_LOOK } from '../consent.js';
-import { SITE_SLOTS, unbalancedProblems } from '../custom-code.js';
+import { SITE_CODE_LOCATIONS, unbalancedProblems } from '../custom-code.js';
 import { UNSAFE_HREF, isSafeHref, linkProblem } from '../hrefs.js';
 import { isSafeFileName } from '../files.js';
 import { defaultsProblems } from '../layout/motion.js';
@@ -135,7 +135,7 @@ function checkSite(d) {
       .filter(([key, choices]) => d[key] !== undefined && !choices.includes(d[key]))
       .map(([key, choices]) => `"${key}" must be ${choices.map((c) => `"${c}"`).join(' or ')}`),
     ...checkForms(d.forms),
-    ...checkCustomCode(d.customCode, SITE_SLOTS),
+    ...checkCustomCode(d.customCode, SITE_CODE_LOCATIONS),
     ...(d.robots === undefined || ['index', 'noindex'].includes(d.robots)
       ? []
       : ['"robots" must be "index" or "noindex"']),
@@ -180,15 +180,15 @@ function checkCustomCode(cc, keys) {
   const list = keys.join(', ');
   for (const k of Object.keys(cc)) {
     if (!keys.includes(k)) {
-      out.push(`customCode.${k} is not a custom-code slot (${list})`);
+      out.push(`customCode.${k} is not a custom-code location (${list})`);
       continue;
     }
-    out.push(...checkCustomCodeSlot(cc[k], `customCode.${k}`));
+    out.push(...checkCustomCodeLocation(cc[k], `customCode.${k}`));
   }
   return out;
 }
 
-function checkCustomCodeSlot(v, at) {
+function checkCustomCodeLocation(v, at) {
   if (typeof v === 'string') {
     return [`${at} must be { html, needsConsent }, not a string`];
   }

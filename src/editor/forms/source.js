@@ -25,8 +25,8 @@ export function widgetSourceFormSchema({
 }) {
   const fields = [];
   for (const f of WIDGET_SOURCE.fields) {
-    if (f.slot === 'rest') {
-      fields.push({ slot: 'rest' });
+    if (f.type === 'source-item') {
+      fields.push({ ...f, file, ptr: base + '/source' });
       continue;
     }
     if (f.pointer === '/source') {
@@ -60,8 +60,12 @@ export function widgetSourceFormSchema({
 export function listLeadFormSchema(file, base, templateId, options, live = null) {
   const fields = [];
   for (const f of LIST_LEAD.fields) {
-    if (f.slot) {
-      fields.push({ slot: f.slot });
+    if (f.info || f.action) {
+      fields.push({ ...f });
+      continue;
+    }
+    if (f.type === 'form') {
+      fields.push({ ...f, file, ptr: base + (f.pointer === '/' ? '' : f.pointer) });
       continue;
     }
     if (f.pointer === '/config/template') {

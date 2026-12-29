@@ -9,7 +9,11 @@
       "type": "seg",
       "write": "widget-source-mode"
     },
-    { "slot": "rest" },
+    {
+      "pointer": "/source",
+      "label": "Source item",
+      "type": "source-item"
+    },
     {
       "pointer": "/main",
       "label": "Main widget",

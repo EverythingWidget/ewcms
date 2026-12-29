@@ -144,7 +144,7 @@ test('open WidgetCard matches the compiled CSS rule for its accent ring', async 
   ul.remove();
 });
 
-test('WidgetInspector renders Source only on the content tab via its schema slot and Form ignores flat lead', async () => {
+test('WidgetInspector renders Source only on the content tab via its schema lead and Form ignores flat lead', async () => {
   setupBrowserGlobals();
   const mem = () => {
     const m = new Map();

@@ -109,8 +109,10 @@ for (const def of [...BUILTIN_WIDGETS, ...TEMPLATE_WIDGETS]) {
         def.type === 'text' ? ['content', 'layout', 'gap'] : ['content', 'layout'],
       );
       const content = schema.tabs[0].fields;
-      assert.ok(content.some((f) => f.slot === 'lead'));
-      const flat = content.filter((f) => !f.slot).flatMap((f) => (f.list ? f.items.flat() : [f]));
+      if (def.hint) assert.ok(content.some((f) => f.type === 'hint' && f.text === def.hint));
+      const flat = content
+        .filter((f) => f.type !== 'form' && f.type !== 'hint' && !f.info && !f.action)
+        .flatMap((f) => (f.list ? f.items.flat() : [f]));
       const gotConfig = content
         .filter((f) => String(f.pointer || '').startsWith('/config/'))
         .map((f) => f.pointer);

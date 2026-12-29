@@ -14,7 +14,11 @@
       "help": "curtain",
       "write": "curtain"
     },
-    { "slot": "timeline" },
+    {
+      "pointer": "/",
+      "label": "Timeline",
+      "type": "timeline"
+    },
     {
       "pointer": "/ease",
       "label": "Ease",

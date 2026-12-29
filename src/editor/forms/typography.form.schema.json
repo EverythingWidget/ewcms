@@ -4,9 +4,7 @@
   "save": "theme.json",
   "surface": "inline",
   "fields": [
-    {
-      "slot": "preview"
-    },
+    { "action": "typography-preview" },
     {
       "pointer": "/typography/fonts/display",
       "label": "Display font",
@@ -32,7 +30,10 @@
       "helpButton": false
     },
     {
-      "slot": "googleFonts"
+      "file": "theme.json",
+      "pointer": "/typography/families",
+      "label": "Google Fonts",
+      "type": "google-fonts"
     },
     {
       "type": "heading",

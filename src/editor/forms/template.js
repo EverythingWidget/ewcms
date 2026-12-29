@@ -227,8 +227,11 @@ function templateWidgetFields(file, base, w, live) {
       field.formats = true;
       field.itemLabel = from || '';
     }
-    if (f.editTemplate) field.nest = 'templateActions';
     out.push(field);
+    if (f.editTemplate) {
+      out.push({ action: 'duplicate-template', half: true });
+      out.push({ action: 'edit-template', half: true });
+    }
     if (f.itemLinkChoice && w.itemLink === true) out.push(templateSubField(file, base, w, live));
   }
   return out;

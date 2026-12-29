@@ -65,7 +65,7 @@ export function redirectsFormSchema(live, { toOf, toOptions }) {
   };
 }
 
-export function customCodeFormSchema(slot, record, title) {
+export function customCodeFormSchema(codeLocation, record, title) {
   return {
     ...CUSTOM_CODE,
     title,
@@ -74,7 +74,7 @@ export function customCodeFormSchema(slot, record, title) {
       value: f.pointer === '/html' ? record.html : record.needsConsent,
       label: f.pointer === '/html' ? title : f.label,
     })),
-    slot,
+    codeLocation,
   };
 }
 
@@ -88,14 +88,24 @@ export function siteSettingsFormSchema(live, { help = {} } = {}) {
     f.pointer === '/cookieBannerText' ||
     f.pointer === '/cookieBannerPlace' ||
     f.pointer === '/cookieBannerSide' ||
-    f.slot === 'cookieStyle';
+    f.pointer === '/cookieBannerStyle';
   const mapField = (f) => {
     if (f.type === 'hint' && String(f.text || '').startsWith('Email link:'))
       return {
         ...f,
         text: `Email link: the visitor’s mail app, to the site email (${email}).`,
       };
-    if (f.slot || f.type === 'heading' || f.type === 'hint' || f.type === 'collapsible') return f;
+    if (
+      f.info ||
+      f.action ||
+      f.type === 'heading' ||
+      f.type === 'hint' ||
+      f.type === 'collapsible' ||
+      f.type === 'form' ||
+      f.type === 'languages' ||
+      f.type === 'social-links'
+    )
+      return f;
     const file = f.file === 'lang/site.json' ? LANG_SITE : f.file || SITE;
     const next = { ...f, file, ptr: f.pointer };
     if (f.pointer === '/name') return { ...next, helpContent: help.name };
@@ -125,7 +135,11 @@ export function siteSettingsFormSchema(live, { help = {} } = {}) {
         view: bannerOn ? 'edit' : 'dim',
         value: live.get(LANG_SITE, '/cookieBannerText') || '',
       };
-    if (f.pointer === '/cookieBannerPlace' || f.pointer === '/cookieBannerSide')
+    if (
+      f.pointer === '/cookieBannerPlace' ||
+      f.pointer === '/cookieBannerSide' ||
+      f.pointer === '/cookieBannerStyle'
+    )
       return {
         ...next,
         value: bannerLook(site, f.pointer.slice(1)),

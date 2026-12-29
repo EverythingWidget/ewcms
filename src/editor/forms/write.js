@@ -409,12 +409,12 @@ function writeRedirectStatus(live, f, value) {
 }
 
 function writeCustomCode(live, f, value, ctx) {
-  const slot = ctx.slot;
-  if (!slot) return;
+  const codeLocation = ctx.codeLocation;
+  if (!codeLocation) return;
   const html = f.pointer === '/html' ? value : (ctx.html ?? '');
   const needs = f.pointer === '/needsConsent' ? !!value : !!ctx.needsConsent;
-  live.store.set(f.file, `/customCode/${slot}`, ctx.slotStored(html, needs), {
-    key: `text:${f.file}#/customCode/${slot}`,
+  live.store.set(f.file, `/customCode/${codeLocation}`, ctx.codeLocationStored(html, needs), {
+    key: `text:${f.file}#/customCode/${codeLocation}`,
     source: 'panel',
   });
 }

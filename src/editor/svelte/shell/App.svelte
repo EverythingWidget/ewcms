@@ -142,7 +142,7 @@
 {:else}
   <main class={['app__stage', phone && 'is-phone', templating && 'has-cols']}>
     <Breadcrumb {live} {actions} />
-    {#if templating}<div class="app__cols-slot"><TemplateCols {live} /></div>{/if}
+    {#if templating}<div class="app__cols"><TemplateCols {live} /></div>{/if}
     <iframe class={['app__frame', editing && 'is-edit']} title="Site preview" {@attach bridge.attach}></iframe>
     <WidgetToolbar {live} {bridge} />
   </main>
@@ -261,7 +261,7 @@
     }
   }
 
-  .app__cols-slot {
+  .app__cols {
     display: flex;
     align-items: center;
     justify-content: center;

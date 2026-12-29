@@ -1,7 +1,5 @@
 <script>
-  import { plural } from '../../lib/format.js';
   import Button from '../controls/Button.svelte';
-  import ConfirmRow from '../controls/ConfirmRow.svelte';
   import InfoHelp from '../controls/InfoHelp.svelte';
   import ListItem from '../controls/ListItem.svelte';
   import { listDrag, itemsOf } from '../controls/list-drag.svelte.js';
@@ -120,7 +118,8 @@
         type: 'hint',
         text: `Key ${propertyKeyOf(addLabel, keys)} · fixed once added, templates use it`,
       },
-      { slot: 'addActions' },
+      { action: 'cancel-source-property', half: true },
+      { action: 'add-source-property', half: true },
     ],
   });
   const detailSchema = $derived(
@@ -130,7 +129,7 @@
           id: 'source-properties',
           title: 'Properties',
           surface: 'inline',
-          fields: [{ slot: 'head' }],
+          fields: [{ info: 'source-property' }],
         },
   );
 </script>
@@ -155,15 +154,13 @@
   {/if}
   {#if adding}
     <form class="source-properties__add" aria-label="Add property" onsubmit={addProperty}>
-      <Form schema={addSchema} live={addLive} transient slots={{ addActions }}>
-        {#snippet addActions()}
-          <div class="source-properties__add-actions">
-            <Button onclick={() => (adding = false)}>Cancel</Button>
-            <Button type="submit" variant="primary" disabled={!addLabel.trim()}>Add property</Button
-            >
-          </div>
-        {/snippet}
-      </Form>
+      <Form
+        schema={addSchema}
+        live={addLive}
+        transient
+        halves
+        context={{ setAdding: (v) => (adding = v), addLabel }}
+      />
     </form>
   {/if}
   <div class="list source-properties__list-items" role="list" bind:this={propsEl}>
@@ -192,33 +189,21 @@
     {/each}
   </div>
 {:else}
-  <Form schema={detailSchema} {live} at="sources" transient slots={{ head }}>
-    {#snippet head()}
-      {#if !prop}
-        <Hint>No properties yet. Add one on the left.</Hint>
-      {:else}
-        <header class="source-properties__detail-head">
-          <h4 class="source-properties__item-title">{prop.label || prop.key}</h4>
-          {#if confirmingProp}
-            <ConfirmRow
-              message={`${plural(propUses, 'item')} ${propUses === 1 ? 'has' : 'have'} a ${prop.label || prop.key}. Remove it and its values?`}
-              confirmLabel="Remove"
-              oncancel={() => (confirmingProp = false)}
-              onconfirm={removeProperty}
-            />
-          {:else}
-            <Button
-              variant="danger"
-              icon="trash"
-              disabled={prop.key === schema.title}
-              title={prop.key === schema.title ? 'It names each item: it stays' : ''}
-              onclick={askRemove}>Remove</Button
-            >
-          {/if}
-        </header>
-      {/if}
-    {/snippet}
-  </Form>
+  <Form
+    schema={detailSchema}
+    {live}
+    at="sources"
+    transient
+    context={{
+      prop,
+      confirmingProp,
+      propUses,
+      titleKey: schema.title,
+      setConfirming: (v) => (confirmingProp = v),
+      removeProperty,
+      askRemove,
+    }}
+  />
 {/if}
 
 <style lang="scss">
@@ -230,11 +215,6 @@
     padding: var(--space-3);
     border-radius: var(--radius-lg);
     background: var(--c-surface-2);
-  }
-
-  .source-properties__add-actions {
-    @include row(var(--space-2));
-    justify-content: flex-end;
   }
 
   .source-properties__count {
@@ -252,22 +232,5 @@
 
   .source-properties__list-items {
     gap: var(--space-1);
-  }
-
-  .source-properties__detail-head {
-    @include row(var(--space-3));
-    min-height: var(--size-control);
-
-    .source-properties__item-title {
-      flex: 1;
-      min-width: 0;
-      @include heading-caps;
-    }
-  }
-
-  .source-properties__item-title {
-    margin: 0;
-    @include heading-caps;
-    color: var(--c-text);
   }
 </style>

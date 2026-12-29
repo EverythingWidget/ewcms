@@ -9,8 +9,13 @@
       "type": "select",
       "write": "list-template"
     },
-    { "slot": "templateActions" },
-    { "slot": "source" },
+    { "action": "duplicate-template", "half": true },
+    { "action": "edit-template", "half": true },
+    {
+      "type": "form",
+      "form": "widget-source",
+      "pointer": "/source"
+    },
     {
       "pointer": "/config/showOnly",
       "label": "Show only items where",

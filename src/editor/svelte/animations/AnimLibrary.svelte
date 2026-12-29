@@ -2,7 +2,6 @@
   import Button from '../controls/Button.svelte';
   import { tick } from 'svelte';
   import Form from '../fields/Form.svelte';
-  import Select from '../controls/Select.svelte';
   import {
     addMotionProp,
     motionAddOptions,
@@ -101,33 +100,12 @@
           schema={groupsSchema}
           {live}
           transient
-          context={{ gsap }}
-          slots={{ fromAdd, toAdd }}
+          context={{ gsap, m, add, motionAddOptions }}
         />
       {/if}
     {/key}
   {/if}
 </div>
-
-{#snippet fromAdd()}
-  <Select
-    aria-label="Add a property"
-    value=""
-    placeholder="+ Property"
-    options={motionAddOptions(m, 'from').map(([value, label]) => ({ value, label }))}
-    onchange={(k) => k && add('from', k)}
-  />
-{/snippet}
-
-{#snippet toAdd()}
-  <Select
-    aria-label="Add a property"
-    value=""
-    placeholder="+ Property"
-    options={motionAddOptions(m, 'to').map(([value, label]) => ({ value, label }))}
-    onchange={(k) => k && add('to', k)}
-  />
-{/snippet}
 
 <style lang="scss">
   @use '../../styles/mixins' as *;
