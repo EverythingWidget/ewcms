@@ -8,7 +8,8 @@ import entrancePageCurtainSchema from './entrance-page-curtain.form.schema.json'
 import motionDefaultsSchema from './motion-defaults.form.schema.json';
 import motionSchema from './motion.form.schema.json';
 import { curtainMode } from '../../render/content/transitions.js';
-import { CURTAIN_ROWS } from '../svelte/animations/entrance-curtain.js';
+import { CURTAIN_ROWS } from '../lib/curtain-rows.js';
+import { keepFor } from '../lib/keep-for.js';
 import {
   GROUPS,
   PROPS,
@@ -16,10 +17,9 @@ import {
   dig,
   inherited,
   isTiming,
-  keepFor,
   missingProps,
   propFields,
-} from '../svelte/animations/motion.js';
+} from '../lib/motion-model.js';
 import { compile } from '../lib/pointer.js';
 
 const WIDGET_MOTION = readFormSchema(widgetMotionSchema);
@@ -65,7 +65,11 @@ export function curtainFormSchema(file, base, { total, ease }) {
     ...CURTAIN,
     save: file + '#' + base,
     fields: CURTAIN.fields.map((f) => {
-      const next = { ...f, file, ptr: f.pointer ? base + (f.pointer === '/' ? '' : f.pointer) : base };
+      const next = {
+        ...f,
+        file,
+        ptr: f.pointer ? base + (f.pointer === '/' ? '' : f.pointer) : base,
+      };
       if (f.pointer === '/total') return { ...next, value: total };
       if (f.pointer === '/ease') return { ...next, value: ease };
       return next;
@@ -329,7 +333,8 @@ export function motionGroupsFormSchema(
       }
       nested.push(motionFieldFromDef(def, { file, ptr, live, m, scope, library, widget }));
     }
-    if (props && library) nested.push({ action: props === 'from' ? 'add-motion-from' : 'add-motion-to' });
+    if (props && library)
+      nested.push({ action: props === 'from' ? 'add-motion-from' : 'add-motion-to' });
     if (widget) fields.push(...nested);
     else
       fields.push({

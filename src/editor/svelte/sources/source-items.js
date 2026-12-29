@@ -1,9 +1,10 @@
-import { pointer } from '../../../render/helpers.js';
 import { itemsOf, schemaFile, sourceIdOf } from '../../../render/content/files.js';
 import { itemTitle, newItemOf, schemaOf } from '../../../render/content/schemas.js';
-import { controlOf } from '../../../render/content/property-types.js';
 import { asLink } from '../../../render/hrefs.js';
 import { plainText } from '../../../render/text.js';
+import { itemFields } from '../../lib/item-fields.js';
+
+export { itemFields };
 
 export const linkText = (v) => {
   const l = asLink(v);
@@ -24,7 +25,13 @@ export const itemName = (item, schema) => itemTitle(item, schema) || 'Untitled';
 export const itemMeta = (item, schema) =>
   (schema.properties || [])
     .filter((f) => f.list && item?.[f.key] !== undefined && item[f.key] !== '')
-    .map((f) => (f.type === 'link' ? linkText(item[f.key]) : f.type === 'rich' ? plainText(item[f.key]).trim() : item[f.key]))
+    .map((f) =>
+      f.type === 'link'
+        ? linkText(item[f.key])
+        : f.type === 'rich'
+          ? plainText(item[f.key]).trim()
+          : item[f.key],
+    )
     .filter((v) => v !== '')
     .join(' · ') ||
   item?.id ||
@@ -33,31 +40,6 @@ export const itemMeta = (item, schema) =>
 export const pad = (i) => String(i + 1).padStart(2, '0');
 
 export { slugify } from '../../../render/helpers.js';
-
-function fieldOf(file, i, path, f, label = f.label) {
-  const ptr = pointer(['items', i, ...path]);
-  return {
-    key: path.join('.'),
-    label,
-    path,
-    edit: `${file}#${ptr}`,
-    ptr,
-    type: controlOf(f.type),
-    half: f.width === 'half' && f.type !== 'link' && f.type !== 'rich',
-    help: f.help || '',
-    ...(f.options ? { options: f.options.map((o) => [o, o]) } : {}),
-  };
-}
-
-export function itemFields(file, item, i, schema) {
-  return (schema.properties || []).flatMap((f) => {
-    if (f.type !== 'images') return [fieldOf(file, i, [f.key], f)];
-    const list = Array.isArray(item?.[f.key]) ? item[f.key] : [];
-    return list.map((_, j) =>
-      fieldOf(file, i, [f.key, j], { ...f, type: 'image' }, `Image ${j + 1}`),
-    );
-  });
-}
 
 export const newItem = (list, schema) => newItemOf(schema, list);
 
