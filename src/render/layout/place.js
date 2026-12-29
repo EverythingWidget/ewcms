@@ -1,16 +1,7 @@
 import { WIDGET_TYPES } from '../../widgets/index.js';
+import { PLACES } from './places.js';
 
-export const PLACES = [
-  ['left top', 'Top left'],
-  ['center top', 'Top'],
-  ['right top', 'Top right'],
-  ['left center', 'Left'],
-  ['center', 'Center'],
-  ['right center', 'Right'],
-  ['left bottom', 'Bottom left'],
-  ['center bottom', 'Bottom'],
-  ['right bottom', 'Bottom right'],
-];
+export { PLACES };
 const V_PLACES = [
   ['top', 'Top'],
   ['center', 'Middle'],

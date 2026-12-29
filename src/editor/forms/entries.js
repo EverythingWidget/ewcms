@@ -1,6 +1,6 @@
 import { FORM_FIELD_TYPES } from '../../render/content/property-types.js';
 import { FORM_CATALOG } from './catalog.js';
-import { WRITE_NAMES } from './write/names.js';
+import { WRITE_NAMES } from './write/table.js';
 
 export const FORM_INFO = Object.freeze([
   'seo-previews',

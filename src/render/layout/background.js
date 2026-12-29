@@ -1,6 +1,6 @@
 import { esc, html, img, imageOf, mediaUrl, cssString } from '../helpers.js';
 import { isObject, unsafeImageValue } from '../is.js';
-import { PLACES } from './place.js';
+import { PLACES } from './places.js';
 
 const BG_SIZES = ['cover', 'contain', 'repeat'];
 export const BACKGROUND_DEFAULTS = { size: 'cover', shade: 50, place: 'center', tile: 25 };

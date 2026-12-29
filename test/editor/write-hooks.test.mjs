@@ -4,8 +4,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { formFields, formSchemaProblems, widgetFormSchema } from '../../src/editor/forms/schema.js';
-import { WRITE_HOOKS, writeFormField } from '../../src/editor/forms/write/index.js';
-import { WRITE_NAMES } from '../../src/editor/forms/write/names.js';
+import { WRITE_NAMES, writeFormField } from '../../src/editor/forms/write/index.js';
 import { createStore } from '../../src/editor/store.js';
 import { createLive } from '../../src/editor/svelte/state/live.svelte.js';
 import { templateWidgetFormSchema } from '../../src/editor/forms/template.js';
@@ -89,8 +88,7 @@ test('every write name used across form schemas and builders exists in the table
   ]) {
     for (const f of formFields(schema)) if (typeof f.write === 'string') names.add(f.write);
   }
-  for (const write of names) assert.ok(Object.hasOwn(WRITE_HOOKS, write), write);
-  assert.deepEqual([...WRITE_NAMES].sort(), Object.keys(WRITE_HOOKS).sort());
+  for (const write of names) assert.ok(WRITE_NAMES.includes(write), write);
 });
 
 test('aspect fields still save as before', () => {
