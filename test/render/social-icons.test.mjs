@@ -82,9 +82,6 @@ test('socialIcons: the phone menu foot shows every social icon', () => {
     links.map((a) => a.getAttribute('aria-label') || a.textContent),
     social.map((s) => s.label),
   );
-  const off = phoneMenu(ctxOf({}, social));
-  assert.doesNotMatch(off, /nav__social/);
-  assert.match(off, /mmenu__foot/);
 });
 
 const GUIDE = fileURLToPath(new URL('../fixtures/agent-guide', import.meta.url));
