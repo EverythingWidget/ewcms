@@ -48,19 +48,18 @@
   <div class="layer__row">
     <SegmentedControl
       mode="buttons"
-      variant="hset"
       label="Layer"
       title="Layer"
       options={[
         {
           value: 'forward',
-          text: 'Bring forward',
+          label: 'Bring forward',
           title: 'Bring forward (])',
           onclick: () => layer(1),
         },
         {
           value: 'backward',
-          text: 'Send backward',
+          label: 'Send backward',
           title: 'Send backward ([)',
           onclick: () => layer(-1),
         },

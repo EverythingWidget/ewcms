@@ -50,8 +50,8 @@ Real Field (or any trigger) in a `Variant`; its popup open under it with `OpenPo
   import SegmentedControl from '../../svelte/controls/SegmentedControl.svelte';
   import OptionListItem from '../../svelte/controls/OptionListItem.svelte';
   const OPTIONS = [
-    { value: 'cover', label: 'Cover' },
-    { value: 'fill', label: 'Fill' },
+    { value: 'cover', text: 'Cover' },
+    { value: 'fill', text: 'Fill' },
   ];
 </script>
 
@@ -60,8 +60,8 @@ Real Field (or any trigger) in a `Variant`; its popup open under it with `OpenPo
     <OpenPopup label="Content box" width={236}>
       <Field label="Content box" type="select" options={OPTIONS} value="cover" onvalue={() => {}} />
       {#snippet popup()}
-        <SegmentedControl variant="stacked" options={OPTIONS} value="cover" onchange={() => {}}>
-          {#snippet content(o)}<img src="data:…" alt="" /><span>{o.label}</span>{/snippet}
+        <SegmentedControl variant="tiles" options={OPTIONS} value="cover" onchange={() => {}}>
+          {#snippet content(o)}<img src="data:…" alt="" />{/snippet}
         </SegmentedControl>
       {/snippet}
     </OpenPopup>

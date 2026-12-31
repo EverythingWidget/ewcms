@@ -199,9 +199,8 @@
         Phone is 60 columns wide; a widget not yet placed there stacks full width in page order.</InfoHelp
       >
       <SegmentedControl
-        variant="icon"
         label="Preview size"
-        options={VIEWPORTS.map(([value, text, icon]) => ({ value, text, icon }))}
+        options={VIEWPORTS.map(([value, text, icon]) => ({ value, icon, label: text }))}
         value={ui.viewport}
         onchange={(v) => (ui.viewport = v)}
       />

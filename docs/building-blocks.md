@@ -84,18 +84,12 @@ and stylelint do not already hold:
   <script>import Slider from './controls/Slider.svelte';</script>
   <Slider label="Shade" min={0} max={100} unit="%" value={shade} onvalue={setShade} />
   ```
-- **A choice of 2–5 options**: `SegmentedControl.svelte` (a Field of `type="seg"` renders it). Default `mode="radio"`: one always picked, arrow keys. `mode="buttons"`: the same joined look, each button an action (no picked one). `variant` `icon` / `hset` / `compact` / `stacked` (a picture over its text, via `content`: the Aspect popup's ratio outlines). Looks callers used to force go through `--seg-color`, `--seg-active-bg`, `--seg-active-color`, and `--seg-cols` (thumbs columns, default 2). `<Field label="Columns" type="seg" options={COLUMNS} value={cols} onvalue={setCols} />`; actions: `<SegmentedControl mode="buttons" variant="hset" label="Layer" options={[{ value: 'forward', text: 'Bring forward', onclick: () => layer(1) }, …]} />`
+- **A choice of 2–5 options**: `SegmentedControl.svelte` (a Field of `type="seg"` renders it). Default `mode="radio"`: one always picked, arrow keys. `mode="buttons"`: the same joined look, each button an action (no picked one). `variant` is `bar` (default) or `tiles`. Each look has its own complete styles. An option shows `icon` or `drawn` (a `SectionIcon` name), visible `text`, or both. `label` is the accessible name and falls back to `text`. Icon-only: `label` and no `text`. `bar` with every segment icon-only hugs 32px squares; anything with `text` fills the field. Every `bar` segment is `--size-control` tall. `tiles`: 4 per row, picture above the label, a ring on the picked tile. The picture comes from `drawn`, or from a `content` snippet for custom drawings. `content` on `bar` is only for custom segments. Looks callers used to force go through `--seg-color`, `--seg-active-bg`, and `--seg-active-color`. `<Field label="Columns" type="seg" options={COLUMNS} value={cols} onvalue={setCols} />`; actions: `<SegmentedControl mode="buttons" label="Layer" options={[{ value: 'forward', label: 'Bring forward', onclick: () => layer(1) }, …]} />`
   ```svelte
   <script>import SegmentedControl from './controls/SegmentedControl.svelte';</script>
   <SegmentedControl label="Columns" options={COLUMNS} value={cols} onchange={setCols} />
-  <SegmentedControl mode="buttons" variant="hset" label="Layer" options={LAYER_ACTIONS} />
-  ```
-- **A choice of 2–5 options, each a thumbnail with its label under it**: `ThumbChoice.svelte`, a Field control (put it in Field's `children`) built on `SegmentedControl` (variant `thumbs`: separate tiles, a ring on the picked one; the same picking, keyboard and radio roles). The caller draws each thumbnail with the `thumb` snippet `(option) => …`. `disabled`: quiet colours, no clicks, no opacity. Used by the cookie banner's Style. `<ThumbChoice label="Style" options={STYLES} value={style} onchange={setStyle}>{#snippet thumb(o)}<svg …>{/snippet}</ThumbChoice>`
-  ```svelte
-  <script>import ThumbChoice from './controls/ThumbChoice.svelte';</script>
-  <ThumbChoice label="Style" options={STYLES} value={style} onchange={setStyle}>
-    {#snippet thumb(o)}<svg viewBox="0 0 64 48"><path d={o.path} /></svg>{/snippet}
-  </ThumbChoice>
+  <SegmentedControl mode="buttons" label="Layer" options={LAYER_ACTIONS} />
+  <SegmentedControl variant="tiles" label="Style" options={STYLES} value={style} onchange={setStyle} />
   ```
 - **A long list of options**: `Select.svelte`. Never a native `<select>`. The button is a combobox (type-ahead, `search`, groups, `compact` for a label row); its list is a `Dropdown`. `<Select value={lang} options={languageOptions(lang)} onchange={(v) => set('lang', v)} />`; as a field, `<Field type="select" options={…} />` (`RoleColorsPicker`). `open` draws the list at once (a mock's open state; the editor can bind it)
   ```svelte

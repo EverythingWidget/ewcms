@@ -15,7 +15,6 @@
   import { countGroups } from '../../lib/property-groups.js';
   import PlacementPicker from './PlacementPicker.svelte';
   import DividerShapePicker from '../sections/DividerShapePicker.svelte';
-  import SectionIcon from '../sections/SectionIcon.svelte';
   import EasePicker from '../animations/EasePicker.svelte';
   import CodeEditor from '../controls/CodeEditor.svelte';
   import RichField from './RichField.svelte';
@@ -389,13 +388,12 @@
           labelledby={labelId}
           describedBy={describedBy}
           {variant}
-          content={options.some(([, , look]) => look?.drawn) ? drawnIcon : undefined}
           options={options.map(([v, text, look]) =>
             look?.drawn
               ? {
                   value: v,
                   drawn: look.drawn,
-                  text,
+                  ...(variant === 'tiles' || look.text ? { text } : {}),
                   label: text,
                   title: look.title || text,
                   off: look.off,
@@ -537,10 +535,6 @@
   {#if hint || defaultHint}<span class="field__hint">{defaultHint || hint}</span>{/if}
   <ErrorMessage message={error} />
 </svelte:element>
-
-{#snippet drawnIcon(o)}
-  <SectionIcon name={o.drawn} />
-{/snippet}
 
 <style lang="scss">
   @use '../../styles/mixins' as *;

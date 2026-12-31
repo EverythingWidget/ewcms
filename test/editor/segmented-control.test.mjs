@@ -1,6 +1,16 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { compile, preprocess } from 'svelte/compiler';
+import * as sass from 'sass';
 import { cleanup, document, load, window } from '../helpers/dom.mjs';
+
+const controlFile = resolve(
+  dirname(fileURLToPath(import.meta.url)),
+  '../../src/editor/svelte/controls/SegmentedControl.svelte',
+);
 
 let mount;
 let unmount;
@@ -187,31 +197,129 @@ test('buttons mode without an onclick on an option: onchange(value)', () => {
   s.done();
 });
 
-test('icon and hset variants: the text is the aria-label and the title; the content snippet is drawn', () => {
-  const s = setup({
-    variant: 'icon',
+test('all icon-only options: the control is marked as fitting; any option with text makes it fill', () => {
+  const icons = setup({
     options: [
-      { value: 'd', text: 'Desktop', icon: 'desktop' },
-      { value: 'p', text: 'Phone', icon: 'mobile' },
+      { value: 'd', icon: 'desktop', label: 'Desktop' },
+      { value: 'p', icon: 'mobile', label: 'Phone' },
+    ],
+    value: 'd',
+  });
+  assert.ok(icons.group.classList.contains('segmented-control--fit'));
+  icons.done();
+  const mixed = setup({
+    options: [
+      { value: 'd', icon: 'desktop', label: 'Desktop' },
+      { value: 'p', icon: 'mobile', text: 'Phone', label: 'Phone' },
+    ],
+    value: 'd',
+  });
+  assert.ok(!mixed.group.classList.contains('segmented-control--fit'));
+  mixed.done();
+});
+
+test('an icon-only option has no visible text, and its label is the accessible name', () => {
+  const s = setup({
+    options: [
+      { value: 'd', icon: 'desktop', label: 'Desktop' },
+      { value: 'p', icon: 'mobile', label: 'Phone' },
     ],
     value: 'd',
   });
   const [d] = s.buttons();
   assert.equal(d.getAttribute('aria-label'), 'Desktop');
-  assert.equal(d.getAttribute('title'), 'Desktop');
   assert.equal(d.textContent.trim(), '');
   assert.ok(d.querySelector('i.fa-desktop'));
   s.click(1);
-  assert.deepEqual(s.calls, ['p'], 'an icon option is picked by a click');
+  assert.deepEqual(s.calls, ['p']);
   s.done();
-  const h = setup({ variant: 'hset', value: 'a' });
-  assert.equal(h.buttons().length, 3);
-  assert.equal(h.buttons()[0].getAttribute('aria-checked'), 'true');
-  h.click(2);
-  assert.deepEqual(h.calls, ['c'], 'an hset option is picked by a click');
-  h.key(0, 'ArrowRight');
-  assert.deepEqual(h.calls, ['c', 'b'], 'and by the arrow keys');
-  h.done();
+});
+
+test('drawn renders the icon without a content snippet', () => {
+  const s = setup({
+    options: [
+      { value: 'bar', drawn: 'cookie-bar', label: 'Bar' },
+      { value: 'pill', drawn: 'cookie-pill', label: 'Pill' },
+    ],
+    value: 'bar',
+  });
+  assert.ok(s.buttons()[0].querySelector('svg'));
+  assert.equal(s.buttons()[0].textContent.trim(), '');
+  assert.equal(s.buttons()[0].getAttribute('aria-label'), 'Bar');
+  s.done();
+});
+
+test('variant="tiles" renders a picture and a label per tile; arrow keys, Home and End still move and pick', () => {
+  const s = setup({
+    variant: 'tiles',
+    value: 'bar',
+    options: [
+      { value: 'bar', drawn: 'cookie-bar', text: 'Bar' },
+      { value: 'pill', drawn: 'cookie-pill', text: 'Pill' },
+    ],
+  });
+  assert.ok(s.group.classList.contains('segmented-control--tiles'));
+  const tiles = s.buttons();
+  assert.equal(tiles.length, 2);
+  assert.ok(tiles[0].querySelector('.segmented-control__pic svg'));
+  assert.equal(tiles[0].querySelector('.segmented-control__caption').textContent, 'Bar');
+  assert.equal(tiles[1].querySelector('.segmented-control__caption').textContent, 'Pill');
+  s.key(0, 'ArrowRight');
+  s.key(1, 'Home');
+  s.key(0, 'End');
+  assert.deepEqual(s.calls, ['pill', 'bar', 'pill']);
+  s.done();
+});
+
+test('a tiles control with 2 options still lays out on the 4-column grid', async () => {
+  const s = setup({
+    variant: 'tiles',
+    value: 'bar',
+    options: [
+      { value: 'bar', drawn: 'cookie-bar', text: 'Bar' },
+      { value: 'pill', drawn: 'cookie-pill', text: 'Pill' },
+    ],
+  });
+  assert.ok(s.group.classList.contains('segmented-control--tiles'));
+  assert.equal(s.buttons().length, 2);
+  s.done();
+
+  const src = await readFile(controlFile, 'utf8');
+  const pre = await preprocess(
+    src,
+    {
+      style: ({ content, attributes, filename }) => {
+        if (attributes.lang !== 'scss') return { code: content };
+        return { code: sass.compileString(content, { loadPaths: [dirname(filename)] }).css };
+      },
+    },
+    { filename: controlFile },
+  );
+  const css = compile(pre.code, { filename: controlFile, css: 'external' }).css.code;
+  const tilesRule = [...css.matchAll(/([^{}]+)\{([^{}]+)\}/g)].find(
+    (m) =>
+      m[1].includes('.segmented-control--tiles') &&
+      !m[1].includes(':has(') &&
+      m[2].includes('grid-template-columns'),
+  );
+  assert.ok(tilesRule, 'tiles look defines a grid-template-columns rule');
+  assert.match(tilesRule[2], /grid-template-columns:\s*repeat\(4,\s*minmax\(0,\s*1fr\)\)/);
+  assert.doesNotMatch(css, /:has\(/);
+});
+
+test('unknown variant values are not accepted (only bar and tiles)', () => {
+  const s = setup({ variant: 'icon', value: 'a' });
+  assert.ok(s.group.classList.contains('segmented-control--bar'));
+  assert.ok(!s.group.classList.contains('segmented-control--icon'));
+  assert.ok(!s.group.classList.contains('segmented-control--tiles'));
+  assert.deepEqual(
+    s.buttons().map((b) => b.textContent.trim()),
+    ['Alpha', 'Beta', 'Gamma'],
+  );
+  s.done();
+  const tiles = setup({ variant: 'tiles', value: 'a' });
+  assert.ok(tiles.group.classList.contains('segmented-control--tiles'));
+  tiles.done();
 });
 
 test('swatch options render decorative swatches beside labels and remain selectable', () => {

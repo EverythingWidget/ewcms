@@ -44,7 +44,7 @@ test('DividerShapePicker, Field Switch, and ScrollBackdrop still pick and toggle
     props: { value: 'wave', onpick: (v) => picks.push(v) },
   });
   divider.flushSync();
-  const tiles = dividerTarget.querySelector('.segmented-control--thumbs');
+  const tiles = dividerTarget.querySelector('.segmented-control--tiles');
   assert.ok(tiles);
   fire(tiles.querySelectorAll('button')[0], 'click');
   assert.equal(picks.length, 1);

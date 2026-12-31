@@ -34,7 +34,6 @@
     value: p.value,
     text: p.value,
     label: `${p.kind[0].toUpperCase()}${p.kind.slice(1)} ${p.value}`,
-    class: ['square', 'ultrawide'].includes(p.kind) ? 'aspect-field__ratio--wide' : undefined,
   }));
 
   function setSize(next) {
@@ -54,7 +53,6 @@
   <svg class="aspect-field__shape" viewBox="0 0 {SHAPE_BOX} {SHAPE_BOX}" aria-hidden="true">
     <rect x={shape.x} y={shape.y} width={shape.w} height={shape.h} rx="1.5" />
   </svg>
-  <span>{o.text}</span>
 {/snippet}
 
 <Field {label}>
@@ -85,13 +83,14 @@
       anchor={sizeSeg?.querySelector('.segmented-control')}
       label="Aspect ratio"
       class="aspect-field__pop"
+      width={384}
       wholeTrigger
       onclose={() => (open = false)}
     >
       <span class="popover__head">Ratio (width:height)</span>
       <SegmentedControl
         class="aspect-field__ratios"
-        variant="stacked"
+        variant="tiles"
         label="Aspect ratio"
         options={RATIO_OPTIONS}
         value={ratio}
@@ -115,7 +114,6 @@
 {#if size !== 'aspect'}
   <Field bare half>
     <SegmentedControl
-      variant="compact"
       label="Rows"
       options={[
         { value: 'auto', text: 'Auto', title: 'Auto height: as tall as its content' },
@@ -147,18 +145,9 @@
     min-width: 0;
   }
 
-  :global(.aspect-field__pop .aspect-field__ratios) {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  :global(.aspect-field__pop .aspect-field__ratios .aspect-field__ratio--wide) {
-    grid-column: 1 / -1;
-  }
-
   .aspect-field__shape {
-    width: 24px;
-    height: 24px;
+    width: 100%;
+    height: 100%;
     fill: none;
     stroke: currentcolor;
     stroke-width: 1.5;

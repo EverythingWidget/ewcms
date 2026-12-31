@@ -1,5 +1,5 @@
 <script>
-  import ThumbChoice from '../controls/ThumbChoice.svelte';
+  import SegmentedControl from '../controls/SegmentedControl.svelte';
   import { DIVIDER_SHAPES, dividerPath } from '../../../render/layout/divider.js';
 
   let { value = '', onpick, labelledby = undefined, describedBy } = $props();
@@ -14,7 +14,8 @@
 </script>
 
 <div class="divider-shape-picker">
-  <ThumbChoice
+  <SegmentedControl
+    variant="tiles"
     label={labelledby ? undefined : 'Shape'}
     {labelledby}
     {describedBy}
@@ -22,7 +23,7 @@
     {value}
     onchange={onpick}
   >
-    {#snippet thumb(o)}
+    {#snippet content(o)}
       <svg viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true">
         {#if o.value === 'corners'}
           <path d={CORNERS_PATH} />
@@ -32,19 +33,10 @@
         {/if}
       </svg>
     {/snippet}
-  </ThumbChoice>
+  </SegmentedControl>
 </div>
 
 <style lang="scss">
-  .divider-shape-picker {
-    --seg-cols: 4;
-  }
-
-  .divider-shape-picker :global(.thumb-choice__pic) {
-    aspect-ratio: auto;
-    height: 24px;
-  }
-
   .divider-shape-picker path {
     fill: currentcolor;
   }

@@ -195,6 +195,7 @@
           "pointer": "/cookieBannerStyle",
           "label": "Style",
           "type": "seg",
+          "variant": "tiles",
           "unset": "bar",
           "write": "site-setting",
           "options": [
