@@ -160,16 +160,13 @@ export function closeMenus() {
 
 let naturalMenuWidth = null;
 let stopMenuFit = null;
+let fitFrame = 0;
+let naturalStale = false;
 
 const rectOf = (el) =>
   el?.getBoundingClientRect?.() ?? { left: 0, right: 0, top: 0, bottom: 0, width: 0, height: 0 };
 
-const sameRow = (a, b) => {
-  const ra = rectOf(a);
-  const rb = rectOf(b);
-  if (!ra.height && !rb.height) return true;
-  return ra.bottom > rb.top && rb.bottom > ra.top;
-};
+const styleOf = (el) => (window.getComputedStyle || globalThis.getComputedStyle)?.(el) || {};
 
 function headerEl() {
   return document.querySelector('[data-header]');
@@ -187,12 +184,18 @@ function invalidateNatural() {
   naturalMenuWidth = null;
 }
 
-let measuringNatural = false;
-
 function measureNatural() {
   const pill = pillEl();
   if (!pill) return 0;
-  measuringNatural = true;
+  const nav = pill.closest('.nav');
+  const navDisplay = nav?.style.display;
+  const navVisibility = nav?.style.visibility;
+  const navPosition = nav?.style.position;
+  if (nav) {
+    nav.style.display = 'flex';
+    nav.style.visibility = 'hidden';
+    nav.style.position = 'absolute';
+  }
   const width = pill.style.width;
   const wrap = pill.style.flexWrap;
   pill.style.flexWrap = 'nowrap';
@@ -201,9 +204,11 @@ function measureNatural() {
   const measured = box.width || pill.scrollWidth || pill.offsetWidth || 0;
   pill.style.width = width;
   pill.style.flexWrap = wrap;
-  queueMicrotask(() => {
-    measuringNatural = false;
-  });
+  if (nav) {
+    nav.style.display = navDisplay;
+    nav.style.visibility = navVisibility;
+    nav.style.position = navPosition;
+  }
   return measured;
 }
 
@@ -212,47 +217,47 @@ function cachedNatural() {
   return naturalMenuWidth;
 }
 
-function headerBox(header) {
+function headerContentWidth(header) {
   const box = rectOf(header);
-  const cs = (window.getComputedStyle || globalThis.getComputedStyle)?.(header) || {};
-  const padL = parseFloat(cs.paddingLeft) || 0;
-  const padR = parseFloat(cs.paddingRight) || 0;
-  return { left: box.left + padL, right: box.right - padR };
+  const cs = styleOf(header);
+  return Math.max(
+    0,
+    box.width - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0),
+  );
+}
+
+function usedWidth(el) {
+  if (!el) return 0;
+  const width = rectOf(el).width;
+  if (!width) return 0;
+  const cs = styleOf(el);
+  return width + (parseFloat(cs.marginLeft) || 0) + (parseFloat(cs.marginRight) || 0);
+}
+
+function rightUsedWidth(right) {
+  if (!right) return 0;
+  const toggle = right.querySelector('[data-menu-toggle]');
+  const kids = [...right.children].filter((el) => el !== toggle && usedWidth(el));
+  if (!kids.length) return 0;
+  const gap = parseFloat(styleOf(right).columnGap || styleOf(right).gap) || 0;
+  return kids.reduce((sum, el) => sum + usedWidth(el), 0) + gap * Math.max(0, kids.length - 1);
 }
 
 function availableWidth() {
   const header = headerEl();
-  const nav = document.querySelector('.nav');
-  if (!header || !nav) return 0;
-  const box = headerBox(header);
-  let left = box.left;
-  let right = box.right;
-  const grid = header.querySelector('.header__grid');
-  const navBox = rectOf(nav);
-  if (grid && navBox.width) {
-    left = Math.max(left, navBox.left);
-    right = Math.min(right, navBox.right);
-  }
-  const align = (window.getComputedStyle || globalThis.getComputedStyle)?.(nav)?.justifyContent || 'center';
-  const mid = (left + right) / 2;
-  const obstacles = [
-    header.querySelector('[data-header-item="logo"], .header__logo'),
-    header.querySelector('[data-header-item="cta"]'),
-    header.querySelector('[data-header-item="social"]'),
-    header.querySelector('.header__right'),
-  ].filter((el, i, all) => el && all.indexOf(el) === i);
-  for (const el of obstacles) {
-    if (el === nav || el.contains(nav)) continue;
-    if (!sameRow(nav, el)) continue;
-    const r = rectOf(el);
-    if (!r.width) continue;
-    if (r.right <= mid) left = Math.max(left, r.right);
-    else if (r.left >= mid) right = Math.min(right, r.left);
-    else if (mid - r.left < r.right - mid) left = Math.max(left, r.right);
-    else right = Math.min(right, r.left);
-  }
-  if (String(align).includes('center')) return Math.max(0, Math.min(mid - left, right - mid) * 2);
-  return Math.max(0, right - left);
+  if (!header) return 0;
+  const gap = parseFloat(styleOf(header).columnGap || styleOf(header).gap) || 0;
+  const parts = [
+    usedWidth(header.querySelector('[data-header-item="logo"], .header__logo')),
+    usedWidth(header.querySelector('[data-header-item="cta"]')),
+    usedWidth(header.querySelector('[data-header-item="social"]')),
+    rightUsedWidth(header.querySelector('.header__right')),
+  ].filter((width) => width > 0);
+  const gaps = gap * parts.length;
+  return Math.max(
+    0,
+    headerContentWidth(header) - parts.reduce((sum, width) => sum + width, 0) - gaps,
+  );
 }
 
 function setMenuFit(fit) {
@@ -262,21 +267,11 @@ function setMenuFit(fit) {
   header.toggleAttribute('data-menu-collapsed', !fit);
 }
 
-let checkingMenuFit = false;
-
 function checkMenuFit() {
-  if (checkingMenuFit) return;
-  checkingMenuFit = true;
-  const header = headerEl();
   if (phoneNow()) {
     setMenuFit(false);
     document.documentElement.classList.remove('menu-pending');
-    checkingMenuFit = false;
     return;
-  }
-  if (header) {
-    header.setAttribute('data-menu-fit', '');
-    header.removeAttribute('data-menu-collapsed');
   }
   const fit = cachedNatural() <= availableWidth();
   setMenuFit(fit);
@@ -285,24 +280,30 @@ function checkMenuFit() {
     setPhoneMenu(false);
   }
   document.documentElement.classList.remove('menu-pending');
-  requestAnimationFrame(() => {
-    checkingMenuFit = false;
-  });
+}
+
+function runMenuFit() {
+  fitFrame = 0;
+  if (naturalStale) {
+    naturalStale = false;
+    invalidateNatural();
+  }
+  checkMenuFit();
+}
+
+function queueMenuFit(remeasure = false) {
+  if (remeasure) naturalStale = true;
+  if (fitFrame) return;
+  fitFrame = requestAnimationFrame(runMenuFit);
 }
 
 function watchMenuFit() {
   stopMenuFit?.();
   const header = headerEl();
   const pill = pillEl();
-  const onResize = () => checkMenuFit();
-  const onNatural = () => {
-    invalidateNatural();
-    checkMenuFit();
-  };
-  const ro =
-    typeof ResizeObserver === 'function'
-      ? new ResizeObserver(() => checkMenuFit())
-      : null;
+  const onResize = () => queueMenuFit();
+  const onNatural = () => queueMenuFit(true);
+  const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => queueMenuFit()) : null;
   if (ro && header) {
     ro.observe(header);
     header
@@ -312,11 +313,7 @@ function watchMenuFit() {
       .forEach((el) => ro.observe(el));
   }
   const mo =
-    pill && typeof MutationObserver === 'function'
-      ? new MutationObserver(() => {
-          if (!measuringNatural) onNatural();
-        })
-      : null;
+    pill && typeof MutationObserver === 'function' ? new MutationObserver(() => onNatural()) : null;
   mo?.observe(pill, {
     subtree: true,
     childList: true,
@@ -336,6 +333,9 @@ function watchMenuFit() {
     window.removeEventListener('resize', onResize);
     phoneMq?.removeEventListener?.('change', onResize);
     fonts?.removeEventListener?.('loadingdone', onNatural);
+    if (fitFrame) cancelAnimationFrame(fitFrame);
+    fitFrame = 0;
+    naturalStale = false;
     stopMenuFit = null;
   };
 }
@@ -346,7 +346,9 @@ export function initMenu() {
   openToggle = null;
   phoneMenu = null;
   invalidateNatural();
-  checkingMenuFit = false;
+  naturalStale = false;
+  if (fitFrame) cancelAnimationFrame(fitFrame);
+  fitFrame = 0;
   document.querySelectorAll('[data-dropdown-toggle]').forEach((toggle) => {
     const group = toggle.closest('.nav__group') || toggle;
     toggle.addEventListener('click', (e) => {

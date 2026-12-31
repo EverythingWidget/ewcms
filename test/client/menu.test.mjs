@@ -168,7 +168,9 @@ function setupCollapseDom({
     routes: [],
     strings: { header: { main: 'Main', menu: 'Menu', close: 'Close', phone: 'Menu' } },
   };
-  const { document, window } = parseHTML('<!doctype html><html class="js menu-pending"><body></body></html>');
+  const { document, window } = parseHTML(
+    '<!doctype html><html class="js menu-pending"><body></body></html>',
+  );
   document.body.innerHTML = header(ctx) + phoneMenu(ctx);
   window.history = { scrollRestoration: 'auto' };
   const headerEl = document.querySelector('[data-header]');
@@ -204,6 +206,10 @@ function setupCollapseDom({
       getPropertyValue: () => '',
       paddingLeft: '0px',
       paddingRight: '0px',
+      marginLeft: '0px',
+      marginRight: '0px',
+      gap: '0px',
+      columnGap: '0px',
       justifyContent: el?.classList?.contains('nav') ? 'center' : '',
     }),
     matchMedia: (q) => ({
@@ -258,7 +264,13 @@ async function bootCollapse(opts) {
 }
 
 test('fits, exactly or with room: menu items shown, no hamburger', async () => {
-  const room = await bootCollapse({ headerWidth: 1200, natural: 400, logo: 160, cta: 120, social: 80 });
+  const room = await bootCollapse({
+    headerWidth: 1200,
+    natural: 400,
+    logo: 160,
+    cta: 120,
+    social: 80,
+  });
   assert.equal(room.headerEl.hasAttribute('data-menu-fit'), true);
   assert.equal(room.headerEl.hasAttribute('data-menu-collapsed'), false);
 
@@ -282,7 +294,10 @@ test('does not fit on desktop or tablet: hamburger, panel only menu items, socia
   assert.ok(env.document.querySelector('[data-header-item="cta"]'));
   assert.ok(env.document.querySelector('[data-header-item="social"]'));
   const css = chromeCss();
-  const above = css.slice(css.indexOf('@media (min-width: 761px)'), css.indexOf('@media (max-width: 760px)'));
+  const above = css.slice(
+    css.indexOf('@media (min-width: 761px)'),
+    css.indexOf('@media (max-width: 760px)'),
+  );
   assert.match(above, /\.mmenu__cta,\s*\.mmenu__foot \{\s*display: none;/);
   assert.ok(env.document.querySelector('.mmenu__cta'));
   assert.ok(env.document.querySelector('.mmenu__nav .mmenu__big, .mmenu__nav a'));
@@ -316,7 +331,7 @@ test('phone 760px: hamburger; social and CTA only in the panel, including more t
 
 test('no oscillation: same width keeps state, resize switches once, cached natural width, font or content remeasures', async () => {
   const env = await bootCollapse({
-    headerWidth: 800,
+    headerWidth: 640,
     natural: 480,
     logo: 160,
     startCollapsed: true,
@@ -329,7 +344,7 @@ test('no oscillation: same width keeps state, resize switches once, cached natur
   assert.equal(env.headerEl.hasAttribute('data-menu-fit'), true);
   assert.equal(env.state.reads, readsAfterFit);
 
-  env.state.headerWidth = 700;
+  env.state.headerWidth = 639;
   env.apply();
   env.listeners.resize.forEach((fn) => fn());
   await wait(20);
@@ -339,7 +354,7 @@ test('no oscillation: same width keeps state, resize switches once, cached natur
   assert.equal(env.headerEl.hasAttribute('data-menu-collapsed'), true);
   assert.equal(env.state.reads, readsAfterFit);
 
-  env.state.headerWidth = 800;
+  env.state.headerWidth = 640;
   env.apply();
   env.listeners.resize.forEach((fn) => fn());
   await wait(20);
@@ -357,7 +372,7 @@ test('no oscillation: same width keeps state, resize switches once, cached natur
   assert.ok(env.state.reads > readsAfterContent);
 
   const collapsedFirst = await bootCollapse({
-    headerWidth: 700,
+    headerWidth: 639,
     natural: 480,
     logo: 160,
   });
@@ -367,9 +382,32 @@ test('no oscillation: same width keeps state, resize switches once, cached natur
   assert.equal(collapsedFirst.headerEl.hasAttribute('data-menu-collapsed'), true);
 });
 
+test('a resize arriving during a pending check is still applied', async () => {
+  const env = await bootCollapse({ headerWidth: 800, natural: 480, logo: 160 });
+  assert.equal(env.headerEl.hasAttribute('data-menu-fit'), true);
+  const pending = [];
+  globalThis.requestAnimationFrame = (fn) => {
+    pending.push(fn);
+    return pending.length;
+  };
+  env.listeners.resize.forEach((fn) => fn());
+  env.state.headerWidth = 600;
+  env.apply();
+  env.listeners.resize.forEach((fn) => fn());
+  pending.splice(0).forEach((fn) => fn());
+  assert.equal(env.headerEl.hasAttribute('data-menu-collapsed'), true);
+  assert.equal(env.headerEl.hasAttribute('data-menu-fit'), false);
+});
+
 test('before the first check the menu row is not visible; after it only the chosen state is visible', async () => {
   const css = chromeCss();
   assert.match(css, /html\.js\.menu-pending \.nav \{\s*visibility: hidden;/);
+  const above = css.slice(
+    css.indexOf('@media (min-width: 761px)'),
+    css.indexOf('@media (max-width: 760px)'),
+  );
+  assert.doesNotMatch(above, /html\.no-js \.nav/);
+  assert.doesNotMatch(above, /html\.no-js \.menu-toggle/);
   const env = setupCollapseDom({ headerWidth: 1200, natural: 300, logo: 120 });
   assert.equal(env.document.documentElement.classList.contains('menu-pending'), true);
   const { initMenu } = await import('../../src/client/modules/menu.js');

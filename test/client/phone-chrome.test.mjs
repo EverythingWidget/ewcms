@@ -24,23 +24,25 @@ test('on phone the header grid drops the desktop column grid so a col 1 logo sta
   assert.match(logo, /grid-column: auto/);
   assert.match(logo, /align-self: center/);
   assert.match(logo, /margin-left: 0/);
+  assert.doesNotMatch(phone, /\[data-header-item=logo\]:not\(\[data-placed\]\)/);
+  assert.doesNotMatch(phone, /\[data-header-item=logo\]\[data-placed\]:has\(img\) \{/);
 });
 
 test('on phone placed image logos are bounded by --logo-size while desktop logoArea stays stretched', () => {
   const css = compile('chrome');
   const desktopPlacedImg = rule(
     css.slice(0, css.indexOf('@media (max-width: 760px)')),
-    '.header__grid > [data-header-item=logo][data-placed]:has(img) img',
+    '.header:not([data-menu-collapsed]) .header__grid > [data-header-item=logo][data-placed]:has(img) img',
   );
   assert.match(desktopPlacedImg, /width: 100%/);
   assert.match(desktopPlacedImg, /height: 100%/);
 
   const phone = phoneBlock(css);
-  const phonePlaced = rule(phone, '.header__grid > [data-header-item=logo][data-placed]:has(img)');
-  assert.match(phonePlaced, /align-self: center/);
-  assert.match(phonePlaced, /max-width: 100%/);
+  const phoneLogo = rule(phone, '.header__grid > [data-header-item=logo]');
+  assert.match(phoneLogo, /align-self: center/);
+  assert.match(phoneLogo, /max-width: 100%/);
 
-  const phoneImg = rule(phone, '.header__grid > [data-header-item=logo][data-placed]:has(img) img');
+  const phoneImg = rule(phone, '.header__grid > [data-header-item=logo] img');
   assert.match(phoneImg, /height: var\(--logo-size, 40px\)/);
   assert.match(phoneImg, /max-height: var\(--logo-size, 40px\)/);
   assert.match(phoneImg, /width: auto/);
@@ -63,7 +65,9 @@ test('rendered header with logoArea and logoSize emits --logo-size on the placed
     ),
     images: { 'logo.png': { width: 288, height: 346 } },
     routes: [],
-    strings: { header: { main: 'Main', menu: 'Menu', close: 'Close', phone: 'Menu', home: '{name}' } },
+    strings: {
+      header: { main: 'Main', menu: 'Menu', close: 'Close', phone: 'Menu', home: '{name}' },
+    },
   };
   const { document } = parseHTML(header(ctx));
   const logo = document.querySelector('[data-header-item="logo"]');
