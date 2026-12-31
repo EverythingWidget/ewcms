@@ -12,6 +12,10 @@
   gap: var(--list-gap-px);
   align-items: start;
 
+  @media (width <= $bp-sm) {
+    --list-gap-px: calc(var(--list-mgap, var(--list-gap, 0)) * var(--cell, 0px));
+  }
+
   &--grid {
     container-type: inline-size;
     --list-eff-cols: var(--list-cols, 3);
@@ -1010,6 +1014,7 @@
 
   @media (width <= $bp-sm) {
     --car-n: var(--car-visible-phone, 1);
+    --car-gap-px: calc(var(--list-mgap, var(--list-gap, 0)) * var(--cell, 0px));
   }
 }
 

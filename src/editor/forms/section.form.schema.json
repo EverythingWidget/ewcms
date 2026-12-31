@@ -60,6 +60,14 @@
           ]
         },
         {
+          "pointer": "/spaceBelow",
+          "label": "Space below",
+          "type": "number",
+          "min": 0,
+          "max": 999,
+          "help": "spaceBelow"
+        },
+        {
           "pointer": "/width",
           "label": "Width",
           "type": "seg",

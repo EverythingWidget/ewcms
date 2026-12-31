@@ -121,7 +121,7 @@ export function carouselHtml(ctx, { id, label, slides, items, grid, set, t, view
   }
   return (
     `<div class="car" data-carousel data-view="carousel" data-count="${n}"${set.deepLink ? ' data-deep-link' : ''} tabindex="0" role="region" aria-roledescription="${esc(t('carousel.carousel'))}" aria-label="${esc(label)}">` +
-    `<div class="car__stage" id="${id}-stage" style="--car-ratio:${ratioCss}${many ? `;--car-visible:${visible};--car-visible-phone:${visiblePhone}${set.gap ? ';--list-gap:' + set.gap : ''}` : ''}"${many ? ' data-car-many' : ''} data-car-stage>${slides.map(slide).join('')}${arrows}</div>` +
+    `<div class="car__stage" id="${id}-stage" style="--car-ratio:${ratioCss}${many ? `;--car-visible:${visible};--car-visible-phone:${visiblePhone}${set.gap ? ';--list-gap:' + set.gap : ''}` : ''}${Number.isInteger(set.phoneGap) ? `;--list-mgap:${set.phoneGap}` : ''}"${many ? ' data-car-many' : ''} data-car-stage>${slides.map(slide).join('')}${arrows}</div>` +
     `<div class="car__bar">${counter}${creditLine}${thumbs}${views}</div>` +
     (grid ? `<div class="car__grid" data-car-grid hidden>${grid}</div>` : '') +
     `</div>`

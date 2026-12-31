@@ -98,13 +98,19 @@
     item,
     items: shown.items?.length ?? 0,
   });
+  const phoneView = $derived(ui.viewport === 'phone');
   const formSchema = $derived({
-    ...widgetFormSchema(widget, g.formParts || ['sections', section, 'widgets', g.id], formFile),
+    ...widgetFormSchema(
+      widget,
+      g.formParts || ['sections', section, 'widgets', g.id],
+      formFile,
+      phoneView,
+      live,
+    ),
     title: g.name || g.title,
     surface: popup ? 'popup' : 'inline',
     element: g.id,
   });
-  const phoneView = $derived(ui.viewport === 'phone');
   const layoutShown = $derived(tab === 'layout');
   const placeShown = $derived.by(() => {
     ui.previewVersion;

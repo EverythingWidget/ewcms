@@ -119,10 +119,12 @@ const ENLARGE_BACKGROUND_ROW = {
 const COLUMNS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'];
 export const MAX_GAP = 24;
 const gapOf = (c) => (Number.isInteger(c?.gap) && c.gap >= 0 ? Math.min(c.gap, MAX_GAP) : 0);
-const gapProblem = (gap) =>
+const phoneGapOf = (c) =>
+  Number.isInteger(c?.phoneGap) && c.phoneGap >= 0 && c.phoneGap <= MAX_GAP ? c.phoneGap : null;
+const gapProblem = (gap, key = 'gap') =>
   gap === undefined || (Number.isInteger(gap) && gap >= 0 && gap <= MAX_GAP)
     ? ''
-    : `config.gap must be a whole number of cells from 0 to ${MAX_GAP} (0: the items side by side)`;
+    : `config.${key} must be a whole number of cells from 0 to ${MAX_GAP} (0: the items side by side)`;
 const PHONE_COLUMNS = ['1', '2', '3', '4', '5', '6'];
 
 function linkOnTitleOrCover(body, hrefAttr, coverLabel) {
@@ -277,6 +279,7 @@ const list = {
     'config.arrangement',
     'config.columns',
     'config.phoneColumns',
+    'config.phoneGap',
     'config.showOnly',
     ...CAROUSEL_KEYS.map((k) => `config.${k}`),
     ...VISIBLE_KEYS.map((k) => `config.${k}`),
@@ -335,6 +338,12 @@ const list = {
       min: 0,
       max: MAX_GAP,
       inPlace: { on: '.list__items--grid', var: '--list-gap', value: (c) => gapOf(c) || null },
+      phone: {
+        key: 'phoneGap',
+        label: 'Phone space between items',
+        min: 0,
+        max: MAX_GAP,
+      },
     },
     ENLARGE_ROW,
     ENLARGE_BACKGROUND_ROW,
@@ -358,6 +367,8 @@ const list = {
     if (ebp) out.push(ebp);
     const gp = gapProblem(widget.config?.gap);
     if (gp) out.push(gp);
+    const pgp = gapProblem(widget.config?.phoneGap, 'phoneGap');
+    if (pgp) out.push(pgp);
     const so = showOnlyProblem(widget.config?.showOnly);
     if (so) out.push(so);
     for (const k of ['custom', 'items'])
@@ -381,6 +392,7 @@ const list = {
     const preset = presetOf(siteTpl ? 'preset:card' : c.template);
     const columns = COLUMNS.includes(String(c.columns)) ? String(c.columns) : preset.columns || '3';
     const gap = gapOf(c);
+    const phoneGap = phoneGapOf(c);
     const phoneCols = PHONE_COLUMNS.includes(String(c.phoneColumns)) ? String(c.phoneColumns) : '';
     const listHide = hideMissing(c);
     const items = widget.items || [];
@@ -527,7 +539,7 @@ const list = {
           `${contentPath(widget.file)}: List ${widget.id}: ${n} of ${items.length} items have no {${name}}: ${listHide ? 'its widget is hidden there' : 'it shows empty'}`,
           'layout',
         );
-    const gridHtml = `<div class="list__items list__items--grid" style="--list-cols:${columns}${gap ? `;--list-gap:${gap}` : ''}${phoneCols ? `;--list-mcols:${phoneCols}` : ''}" data-cols="${columns}" data-phone-cols="${phoneCols || '1'}"${opens ? ` data-opens="${several ? 'several' : 'one'}"` : ''}>${out.join('')}</div>`;
+    const gridHtml = `<div class="list__items list__items--grid" style="--list-cols:${columns}${gap ? `;--list-gap:${gap}` : ''}${phoneCols ? `;--list-mcols:${phoneCols}` : ''}${phoneGap !== null ? `;--list-mgap:${phoneGap}` : ''}" data-cols="${columns}" data-phone-cols="${phoneCols || '1'}"${opens ? ` data-opens="${several ? 'several' : 'one'}"` : ''}>${out.join('')}</div>`;
     const carousel = c.arrangement === 'carousel' && items.length && !opens;
     if (c.arrangement === 'carousel' && opens)
       warnOnce(
@@ -566,7 +578,7 @@ const list = {
             slides: out,
             items: items.map((it) => photoOf(isObject(it) ? it : {})),
             grid: set.alsoGrid ? gridHtml : '',
-            set: { ...set, visible: c.visible, visiblePhone: c.visiblePhone, gap: gapOf(c) },
+            set: { ...set, visible: c.visible, visiblePhone: c.visiblePhone, gap: gapOf(c), phoneGap },
             t: (k, v) => t(ctx, k, v),
           })
         : gridHtml + viewer;

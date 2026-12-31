@@ -7,7 +7,7 @@ import { hideMissing, missingState } from './missing.js';
 import { isSegments } from './segments.js';
 import { fromSectionOf, widgetItems } from './source.js';
 import { COLS, baseOf, isVerticalDivider, phoneAreaOf, placeOf, setBase, showOnOf } from './grid.js';
-import { spaceBelowOf } from './space.js';
+import { spaceBelowOf, spaceRows } from './space.js';
 import { linkOf, settledAreas } from './links.js';
 import { placeClass, placeVars } from './place.js';
 import { withRootAttrs } from './root-attrs.js';
@@ -45,6 +45,7 @@ export {
   siteSectionSpaceOf,
   siteSectionSpacePhoneOf,
   spaceBelowOf,
+  spaceBelowPhoneOf,
   spaceRows,
 } from './space.js';
 export { linkOf, linkProblems, makesLoop, settledAreas } from './links.js';
@@ -131,11 +132,13 @@ export function sectionVars(s) {
   const min = minRowsOf(s);
   const m = phoneMinRowsOf(s);
   const below = spaceBelowOf(s);
+  const phoneBelow = spaceRows(s?.phone?.spaceBelow);
   return (
     `--rows:${Math.max(rowsOf(s), min)};--mrows:${Math.max(phoneRowsOf(s), m)}` +
     (min ? `;--minrows:${min}` : '') +
     (m ? `;--mminrows:${m}` : '') +
     (below ? `;--space-below:${below}` : '') +
+    (phoneBelow !== null ? `;--space-below-phone:${phoneBelow}` : '') +
     backgroundVars(s)
   );
 }

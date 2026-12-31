@@ -10,6 +10,8 @@ import {
   phoneHeightOf,
   phoneMinRowsOf,
   rowsOf,
+  spaceBelowOf,
+  spaceBelowPhoneOf,
   anchorOf,
   nameProblems,
 } from '../../render/layout/index.js';
@@ -77,6 +79,34 @@ export function sectionFormSchema(live, { file, at, id, title, phone = false, se
                 : {}),
             };
           }
+          if (f.pointer === '/spaceBelow')
+            return {
+              ...f,
+              file,
+              ptr: base + (phone ? '/phone/spaceBelow' : '/spaceBelow'),
+              pointer: phone ? '/phone/spaceBelow' : '/spaceBelow',
+              label: phone ? 'Phone space below' : f.label,
+              value: phone ? spaceBelowPhoneOf(section) : spaceBelowOf(section),
+              ...(phone
+                ? {
+                    reset: {
+                      on: section.phone?.spaceBelow !== undefined,
+                      run: () => {
+                        const next = { ...(section.phone || {}) };
+                        delete next.spaceBelow;
+                        live.store.set(
+                          file,
+                          `${base}/phone`,
+                          Object.keys(next).length ? next : undefined,
+                          { source: 'panel' },
+                        );
+                      },
+                      title: 'Reset phone space below (follow the desktop)',
+                      label: 'Reset phone space below',
+                    },
+                  }
+                : {}),
+            };
           if (f.pointer === '/flow')
             return {
               ...f,

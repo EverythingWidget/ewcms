@@ -178,7 +178,7 @@ test('validation: size, aspect, phone', () => {
   assert.deepEqual(of({ height: 'full' }), []);
   assert.deepEqual(of({ height: 'aspect', phone: { spacing: { top: 3 } } }), [
     'section 1: "height" must be one of custom, auto, third, half, full',
-    `section 1: "phone" must be an object { height, rows: { min } } (the phone's height and rows)`,
+    `section 1: "phone" must be an object { height, rows: { min }, spaceBelow } (the phone's height, rows and space below)`,
   ]);
 });
 

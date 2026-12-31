@@ -139,11 +139,48 @@ function configField(c, root, base) {
   };
 }
 
+function phoneConfigField(c, root, base, widget, file, live) {
+  const phone = c.phone;
+  const key = phone.key;
+  const own = widget?.config?.[key];
+  const desktop = widget?.config?.[c.key];
+  const fallback =
+    desktop !== undefined
+      ? desktop
+      : phone.default !== undefined
+        ? phone.default
+        : c.default !== undefined
+          ? c.default
+          : c.type === 'number'
+            ? 0
+            : '';
+  const field = {
+    pointer: pointer([...base, 'config', key]).slice(root.length),
+    label: phone.label ?? labelOf(key),
+    type: phone.type || c.type || 'text',
+    ...pick({ ...c, ...phone }, ['options', 'default', 'help', 'empty', 'min', 'max', 'step', 'when']),
+    ...(c.width === 'half' ? { half: true } : {}),
+    value: own !== undefined ? own : fallback,
+    ...hintsOf({ min: phone.min ?? c.min, max: phone.max ?? c.max }),
+  };
+  if (key === 'phoneGap' && live)
+    field.reset = {
+      on: own !== undefined,
+      run: () =>
+        live.store.set(file, pointer([...base, 'config', key]), undefined, { source: 'panel' }),
+      title: 'Reset phone space between items (follow the desktop)',
+      label: 'Reset phone space between items',
+    };
+  return field;
+}
+
 const WIDGET_LAYOUT = readFormSchema(widgetLayoutSchema);
 
-function widgetLayoutFields(widget, def, root, base) {
+function widgetLayoutFields(widget, def, root, base, file, phone, live) {
   const p = placementOf(def);
-  const options = layoutOptions(def).map((c) => configField(c, root, base));
+  const options = layoutOptions(def).map((c) =>
+    phone && c.phone ? phoneConfigField(c, root, base, widget, file, live) : configField(c, root, base),
+  );
   const fields = [];
   for (const f of WIDGET_LAYOUT.fields) {
     if (f.generated) {
@@ -202,7 +239,13 @@ function widgetLayoutFields(widget, def, root, base) {
   return fields;
 }
 
-export function widgetFormSchema(widget, base = ['sections', 0, 'widgets', 0], file = '') {
+export function widgetFormSchema(
+  widget,
+  base = ['sections', 0, 'widgets', 0],
+  file = '',
+  phone = false,
+  live = null,
+) {
   const def = widgetType(widget?.type);
   const root = pointer(base);
   const registered = def
@@ -241,7 +284,7 @@ export function widgetFormSchema(widget, base = ['sections', 0, 'widgets', 0], f
           : []),
       ]
     : [];
-  const layout = widgetLayoutFields(widget, def, root, base);
+  const layout = widgetLayoutFields(widget, def, root, base, file, phone, live);
   const gap = (def?.config || []).filter((c) => c.tab === GAP_TAB[0]);
   const fields = { content, layout };
   const tabs = gap.length ? [...WIDGET_TABS, GAP_TAB] : WIDGET_TABS;

@@ -415,7 +415,7 @@ function checkSection(s, at) {
   else if (s.rows !== undefined && s.height !== 'custom')
     bad('rows', 'left out unless the height is custom');
   if (s.phone !== undefined) {
-    const { rows, height, ...rest } = isObject(s.phone) ? s.phone : { x: 1 };
+    const { rows, height, spaceBelow, ...rest } = isObject(s.phone) ? s.phone : { x: 1 };
     const minRows = rows?.min;
     const phone = HEIGHTS.includes(height) ? height : s.height;
     if (
@@ -423,7 +423,7 @@ function checkSection(s, at) {
       Object.keys(rest).length ||
       (rows !== undefined && (!isObject(rows) || Object.keys(rows).some((k) => k !== 'min')))
     )
-      bad('phone', "an object { height, rows: { min } } (the phone's height and rows)");
+      bad('phone', "an object { height, rows: { min }, spaceBelow } (the phone's height, rows and space below)");
     else if (height !== undefined && !HEIGHTS.includes(height))
       bad('phone.height', `one of ${HEIGHTS.join(', ')}`);
     else if (height === 'custom' && s.height !== 'custom' && minRows === undefined)
@@ -432,6 +432,8 @@ function checkSection(s, at) {
       bad('phone.rows', 'left out unless the phone height is custom');
     else if (minRows !== undefined && !(whole(minRows, 1) && minRows <= MAX_MIN_ROWS))
       bad('phone.rows.min', `a whole number of rows from 1 to ${MAX_MIN_ROWS}`);
+    if (isObject(s.phone) && spaceBelow !== undefined && spaceRows(spaceBelow) === null)
+      bad('phone.spaceBelow', 'a whole number of rows from 0 to 999 (the space under the section)');
   }
   if (s.width !== undefined && !WIDTHS.includes(s.width)) bad('width', WIDTHS.join(' or '));
   if (s.spaceBelow !== undefined && spaceRows(s.spaceBelow) === null)
@@ -675,8 +677,16 @@ function checkWidget(widget, where, stacked = false) {
   if (np) bad('config.needs', np);
   for (const c of t.config || []) {
     const pv = c.phone ? widget.config[c.phone.key] : undefined;
-    if (pv !== undefined && !c.phone.options.some(([o]) => o === pv))
-      bad(`config.${c.phone.key}`, `one of ${c.phone.options.map(([o]) => o).join(', ')}`);
+    if (pv !== undefined) {
+      if (c.phone.options) {
+        if (!c.phone.options.some(([o]) => o === pv))
+          bad(`config.${c.phone.key}`, `one of ${c.phone.options.map(([o]) => o).join(', ')}`);
+      } else {
+        const kind = c.phone.type || c.type;
+        if (typeof pv !== (CONFIG_TYPES[kind] || 'string'))
+          bad(`config.${c.phone.key}`, `a ${CONFIG_TYPES[kind] || 'string'}`);
+      }
+    }
     const v = widget.config[c.key];
     if (v === undefined || (c.empty && v === '') || isSegments(v) || old.has(`config.${c.key}`))
       continue;

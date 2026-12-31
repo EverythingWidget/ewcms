@@ -28,6 +28,7 @@ export function innerListProblems(w, at, gapProblem) {
     'columns',
     'phoneColumns',
     'gap',
+    'phoneGap',
     'properties',
     'arrangement',
     ...CAROUSEL_KEYS,
@@ -41,6 +42,8 @@ export function innerListProblems(w, at, gapProblem) {
   out.push(...carouselProblems(w.config, `${at}.config`));
   const gp = gapProblem(w.config?.gap);
   if (gp) out.push(`${at}.${gp}`);
+  const pgp = gapProblem(w.config?.phoneGap, 'phoneGap');
+  if (pgp) out.push(`${at}.${pgp}`);
   return out;
 }
 

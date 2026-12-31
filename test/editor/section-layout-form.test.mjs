@@ -77,14 +77,14 @@ test('section schema Layout tab lists Name, Height, Width and Rows and passes va
   const layout = sectionSchema.tabs.find((t) => t.id === 'layout');
   assert.deepEqual(
     layout.fields.map((f) => f.label),
-    ['Name', 'Height', 'Width', 'Widget order', 'Rows'],
+    ['Name', 'Height', 'Space below', 'Width', 'Widget order', 'Rows'],
   );
 });
 
 test('Layout tab renders Height and Width with drawn SVG icons', () => {
   const { dialog, done } = openPopup();
   try {
-    assert.deepEqual(fieldLabels(dialog), ['Name', 'Height', 'Width', 'Widget order']);
+    assert.deepEqual(fieldLabels(dialog), ['Name', 'Height', 'Space below', 'Width', 'Widget order']);
     const heightGroup = dialog.querySelector('[role="radiogroup"][aria-labelledby="sec-a-height"]');
     const widthGroup = dialog.querySelector('[role="radiogroup"][aria-labelledby="sec-a-width"]');
     assert.ok(heightGroup);
@@ -116,12 +116,17 @@ test('choosing At least a number of rows shows Rows and sets rows.min; choosing 
     assert.equal(store.get(F, '/sections/0/rows/min'), 14);
     assert.ok(fieldLabels(dialog).includes('Rows'));
 
-    const rowsInput = dialog.querySelector('input[type="number"]');
-    assert.equal(rowsInput.value, '14');
+    const numberByLabel = (label) => {
+      const field = [...dialog.querySelectorAll('.field')].find((f) =>
+        f.querySelector('.field__label')?.textContent.trim().startsWith(label),
+      );
+      return field?.querySelector('input[type="number"]');
+    };
+    assert.equal(numberByLabel('Rows').value, '14');
 
     ui.secRows = { id: 'sec-a', rows: 19 };
     flushSync();
-    assert.equal(dialog.querySelector('input[type="number"]').value, '19');
+    assert.equal(numberByLabel('Rows').value, '19');
 
     ui.secRows = null;
     press(dialog.querySelector('button[aria-label="At least 1/2 of the screen"]'));
@@ -166,7 +171,9 @@ test('phone view labels Rows as Phone rows and writes /phone/rows/min', () => {
   );
   try {
     assert.ok(fieldLabels(dialog).includes('Phone rows'));
-    const input = dialog.querySelector('input[type="number"]');
+    const input = [...dialog.querySelectorAll('.field')]
+      .find((f) => f.querySelector('.field__label')?.textContent.trim().startsWith('Phone rows'))
+      ?.querySelector('input[type="number"]');
     assert.equal(input.value, '6');
 
     input.value = '12';
@@ -174,6 +181,51 @@ test('phone view labels Rows as Phone rows and writes /phone/rows/min', () => {
     flushSync();
 
     assert.equal(store.get(F, '/sections/0/phone/rows/min'), 12);
+  } finally {
+    done();
+  }
+});
+
+const numberByLabel = (dialog, label) => {
+  const field = [...dialog.querySelectorAll('.field')].find((f) =>
+    f.querySelector('.field__label')?.textContent.trim().startsWith(label),
+  );
+  return field?.querySelector('input[type="number"]');
+};
+
+test('Desktop view shows and writes spaceBelow', () => {
+  const { store, dialog, done } = openPopup({ spaceBelow: 4 });
+  try {
+    assert.ok(fieldLabels(dialog).includes('Space below'));
+    const input = numberByLabel(dialog, 'Space below');
+    assert.equal(input.value, '4');
+    input.value = '8';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    flushSync();
+    assert.equal(store.get(F, '/sections/0/spaceBelow'), 8);
+  } finally {
+    done();
+  }
+});
+
+test('Phone view shows the effective spaceBelow, writes phone.spaceBelow, and reset removes it', () => {
+  const { store, dialog, done } = openPopup({ spaceBelow: 4 }, { viewport: 'phone' });
+  try {
+    assert.ok(fieldLabels(dialog).includes('Phone space below'));
+    const input = numberByLabel(dialog, 'Phone space below');
+    assert.equal(input.value, '4');
+    assert.equal(dialog.querySelector('button[aria-label="Reset phone space below"]'), null);
+
+    input.value = '0';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    flushSync();
+    assert.equal(store.get(F, '/sections/0/phone/spaceBelow'), 0);
+    const reset = dialog.querySelector('button[aria-label="Reset phone space below"]');
+    assert.ok(reset);
+    press(reset);
+    flushSync();
+    assert.equal(store.get(F, '/sections/0/phone/spaceBelow'), undefined);
+    assert.equal(numberByLabel(dialog, 'Phone space below').value, '4');
   } finally {
     done();
   }
