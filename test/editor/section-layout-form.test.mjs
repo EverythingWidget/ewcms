@@ -77,7 +77,7 @@ test('section schema Layout tab lists Name, Height, Width and Rows and passes va
   const layout = sectionSchema.tabs.find((t) => t.id === 'layout');
   assert.deepEqual(
     layout.fields.map((f) => f.label),
-    ['Name', 'Height', 'Width', 'Widget order', 'Rows'],
+    ['Name', 'Height', 'Space below', 'Width', 'Widget order', 'Rows'],
   );
 });
 
