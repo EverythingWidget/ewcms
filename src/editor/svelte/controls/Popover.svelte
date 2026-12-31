@@ -6,6 +6,7 @@
     popoverLeft,
     popoverGap,
     popoverTipX,
+    TIP_W,
   } from './popover-side.js';
 
   let {
@@ -128,6 +129,7 @@
     style:top="{pos.top}px"
     style:width="{pos.w}px"
     style:--arr={pos.tip ? `${pos.arr}px` : null}
+    style:--pov-tip="{TIP_W}px"
   >
     <div class="popover__body" bind:this={inner} style:max-height={pos.max ? `${pos.max}px` : null}>
       {@render children?.()}
@@ -147,7 +149,6 @@
     box-sizing: border-box;
     padding: var(--space-2);
     border-radius: var(--radius-md);
-    --pov-tip: 16px;
     --pov-ring: var(--c-popover-ring);
     background: var(--surface);
     box-shadow:

@@ -28,11 +28,7 @@ export function popoverLeft({ align = 'center', triggerLeft, triggerW, w, box, e
   return left;
 }
 
-export function popoverTarget({ trigger, icon, whole = false }) {
-  return whole || !icon ? trigger : icon;
-}
-
-const TIP_W = 16;
+export const TIP_W = 16;
 const TIP_CORNER = 8;
 
 export function popoverGap({ tip = false, whole = false } = {}) {
