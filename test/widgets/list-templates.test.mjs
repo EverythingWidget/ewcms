@@ -12,8 +12,17 @@ import { buildRoutes } from '../../src/render/content/routes.js';
 import { newWidget, newSection, renderSections } from '../../src/render/layout/index.js';
 import { WIDGET_TYPES } from '../../src/widgets/index.js';
 import { checkContent, checkOnlyProblems } from '../../src/render/check/validate.js';
-import { cloneTemplate, presetWidgets, templatePickerGroups } from '../../src/widgets/list/presets.js';
-import { contentPath, isContentFile, templateFile, templateIdOf } from '../../src/render/content/files.js';
+import {
+  cloneTemplate,
+  presetWidgets,
+  templatePickerGroups,
+} from '../../src/widgets/list/presets.js';
+import {
+  contentPath,
+  isContentFile,
+  templateFile,
+  templateIdOf,
+} from '../../src/render/content/files.js';
 import { SITE_A, withImage } from '../fixtures/index.mjs';
 import { tempDir } from '../helpers/temp-dir.mjs';
 
@@ -81,7 +90,10 @@ test('a valid template passes; an invalid one is rejected with a clear message',
   assert.match(msg({ ...one, widgets: [] }), /"widgets" is not a template key/);
   for (const k of ['label', 'link', 'source'])
     assert.match(msg({ ...one, [k]: 'x' }), new RegExp(`"${k}" is not a template key`));
-  assert.match(checkContent(T, card({ section: { height: 'auto' } })).join('\n'), /"height" is the default/);
+  assert.match(
+    checkContent(T, card({ section: { height: 'auto' } })).join('\n'),
+    /"height" is the default/,
+  );
   assert.deepEqual(checkContent(T, card({ section: { height: 'custom', rows: { min: 40 } } })), []);
   assert.match(msg(card({ section: { height: 'half' } })), /height must be "auto" or "custom"/);
   assert.match(msg(card({ section: { height: 'custom' } })), /rows\.min must be a whole number/);
@@ -134,7 +146,9 @@ test('a valid template passes; an invalid one is rejected with a clear message',
   assert.match(
     msg(
       card({
-        widgets: [{ type: 'text', id: 'wdg-aaaa', layout: { base: { col: 1, span: 200, row: 0 } } }],
+        widgets: [
+          { type: 'text', id: 'wdg-aaaa', layout: { base: { col: 1, span: 200, row: 0 } } },
+        ],
       }),
     ),
     /layout\.base/,
@@ -196,7 +210,11 @@ test('a List with config.template "tpl-…" renders the template, from any sourc
   assert.ok(!row.querySelector('.li--beside'));
   assert.doesNotMatch(row.querySelector('.li').getAttribute('style') || '', /--item-/);
   assert.ok(!seen.some((w) => /missing/.test(w)), seen.join());
-  const topics = list({ template: 'tpl-ab12' }, { source: { mode: 'all', from: 'topics' } }, ctx).el;
+  const topics = list(
+    { template: 'tpl-ab12' },
+    { source: { mode: 'all', from: 'topics' } },
+    ctx,
+  ).el;
   assert.deepEqual(texts(topics, '[data-list-item] .li__title'), ['People', 'Places']);
 });
 
@@ -226,24 +244,108 @@ test('no config.template: the preset as now; a missing "tpl-…" warns and shows
   assert.deepEqual(checkContent('pages/pag-xpage.json', page), []);
 });
 
-test("templatesOp writes the template only: its role colors copy is the editor's (theme.json untouched)", () => {
+const siteCopy = () => {
   const root = tempDir('ewcms-tpl-');
-  try {
-    fs.cpSync(SITE_A, root, {
-      recursive: true,
-      filter: (p) => !/[\\/](dist|\.generated)([\\/]|$)/.test(p),
-    });
-    const themeFile = path.join(root, 'content', 'theme.json');
-    const theme = { version: 1, roleColors: { dark: { templates: { 'preset:card': { background: 3 } } } } };
-    fs.writeFileSync(themeFile, JSON.stringify(theme));
-    const { version: _v, ...data } = cloneTemplate(base, 'people', 'preset:card'); // eslint-disable-line no-unused-vars
-    const res = templatesOp(root, { op: 'add', data }).body;
-    assert.equal(res.ok, true);
-    assert.deepEqual(JSON.parse(fs.readFileSync(themeFile, 'utf8')), theme);
-    assert.equal(res.theme, undefined);
-  } finally {
-    fs.rmSync(root, { recursive: true, force: true });
-  }
+  fs.cpSync(SITE_A, root, {
+    recursive: true,
+    filter: (p) => !/[\\/](dist|\.generated)([\\/]|$)/.test(p),
+  });
+  return root;
+};
+const cloneData = (from = 'preset:card') => {
+  const { version: _v, ...data } = cloneTemplate(base, 'people', from); // eslint-disable-line no-unused-vars
+  return data;
+};
+const themePath = (root) => path.join(root, 'content', 'theme.json');
+const readTheme = (root) => JSON.parse(fs.readFileSync(themePath(root), 'utf8'));
+const writeTheme = (root, theme) => fs.writeFileSync(themePath(root), JSON.stringify(theme));
+const zeros = () => 0;
+
+test('templatesOp add without from writes the template only (theme.json untouched)', () => {
+  const root = siteCopy();
+  const theme = {
+    version: 1,
+    roleColors: { dark: { templates: { 'preset:card': { background: 3 } } } },
+  };
+  writeTheme(root, theme);
+  const res = templatesOp(root, { op: 'add', data: cloneData() }).body;
+  assert.equal(res.ok, true);
+  assert.deepEqual(readTheme(root), theme);
+  assert.equal(res.themeCopies, undefined);
+  assert.equal(res.files, undefined);
+});
+
+test('templatesOp add with from copies every roleColors.<role>.templates[from] to the new id', () => {
+  const root = siteCopy();
+  const source = {
+    background: 3,
+    text: 1,
+    textStyles: { title: 5 },
+  };
+  writeTheme(root, {
+    version: 1,
+    roleColors: {
+      dark: { templates: { 'preset:card': source } },
+      light: { templates: { 'preset:card': { accent: 2 } } },
+    },
+  });
+  const res = templatesOp(root, { op: 'add', data: cloneData(), from: 'preset:card' }).body;
+  assert.equal(res.ok, true);
+  const theme = readTheme(root);
+  assert.deepEqual(theme.roleColors.dark.templates[res.id], source);
+  assert.deepEqual(theme.roleColors.light.templates[res.id], { accent: 2 });
+  assert.deepEqual(theme.roleColors.dark.templates['preset:card'], source);
+  assert.deepEqual(res.themeCopies, [
+    ['/roleColors/dark/templates/' + res.id, source],
+    ['/roleColors/light/templates/' + res.id, { accent: 2 }],
+  ]);
+  assert.equal(res.files, undefined);
+});
+
+test('templatesOp add with from copies nothing when the source has no role colours', () => {
+  const root = siteCopy();
+  const theme = {
+    version: 1,
+    roleColors: { dark: { templates: { 'preset:card': { background: 3 } } } },
+  };
+  writeTheme(root, theme);
+  const res = templatesOp(root, {
+    op: 'add',
+    data: cloneData('preset:row'),
+    from: 'preset:row',
+  }).body;
+  assert.equal(res.ok, true);
+  assert.deepEqual(readTheme(root), theme);
+  assert.equal(res.themeCopies, undefined);
+  assert.equal(res.files, undefined);
+});
+
+test('templatesOp add with from does not overwrite existing entries for the new id', () => {
+  const root = siteCopy();
+  writeTheme(root, {
+    version: 1,
+    roleColors: {
+      dark: {
+        templates: {
+          'preset:card': { background: 3 },
+          'tpl-0000': { background: 1, text: 2 },
+        },
+      },
+    },
+  });
+  const res = templatesOp(
+    root,
+    { op: 'add', data: cloneData(), from: 'preset:card' },
+    () => {},
+    zeros,
+  ).body;
+  assert.equal(res.id, 'tpl-0000');
+  assert.deepEqual(readTheme(root).roleColors.dark.templates['tpl-0000'], {
+    background: 1,
+    text: 2,
+  });
+  assert.equal(res.themeCopies, undefined);
+  assert.equal(res.files, undefined);
 });
 
 test('templatesOp: a new t- file next to the language folder, loaded again on rebuild', () => {
@@ -366,10 +468,14 @@ test('templatesOp delete: an unused template goes; one a List uses stays (G10)',
   }
 });
 
-const nowhere = (tpl) => ({ ...withTemplate(tpl), sources: { ...base.sources, nowhere: base.sources.projects } });
+const nowhere = (tpl) => ({
+  ...withTemplate(tpl),
+  sources: { ...base.sources, nowhere: base.sources.projects },
+});
 
 test('a List whose template is not clickable gives no "links go nowhere" warning for a source with no [param] page; a clickable one does (#157)', () => {
-  const goes = (seen) => seen.some((w) => /no \[param\] page shows source "nowhere": its links go nowhere/.test(w));
+  const goes = (seen) =>
+    seen.some((w) => /no \[param\] page shows source "nowhere": its links go nowhere/.test(w));
   const quiet = list(
     { template: 'tpl-ab12' },
     { source: { mode: 'all', from: 'nowhere' } },

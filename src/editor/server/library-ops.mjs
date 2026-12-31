@@ -3,31 +3,71 @@ import path from 'node:path';
 import { formatJSON } from '../lib/json-format.js';
 import {
   VERSION,
+  THEME,
   syncedFile,
   isSyncedId,
   sourceIds,
   templateFile,
   isTemplateId,
 } from '../../render/content/files.js';
-import { templateFiles, contentFilePath, writeFileAtomic } from '../../node/content.mjs';
+import { templateRoleCopies } from '../../render/theme/colors-model.js';
+import {
+  templateFiles,
+  contentFilePath,
+  readContentFile,
+  writeFileAtomic,
+} from '../../node/content.mjs';
 import { readContentFiles } from './local-data-layer.mjs';
 import { newSource } from '../lib/source-edit.js';
+import { set } from '../lib/pointer.js';
 import { checkContent, syncedUsers } from '../../render/check/validate.js';
 import { usesOf } from '../../widgets/list/template-uses.js';
 
 export function templatesOp(
   root,
-  { op, data, id: gone } = {},
+  { op, data, id: gone, from } = {},
   onWrite = () => {},
   random = Math.random,
 ) {
   if (op === 'delete') return deleteTemplate(root, gone, onWrite);
   if (op !== 'add') return { status: 400, body: { error: `Unknown template op "${op}"` } };
   const have = new Set(templateFiles(root));
-  return addFile(root, 'tpl', templateFile, (f) => have.has(f), data, onWrite, random, 'template');
+  return addFile(
+    root,
+    'tpl',
+    templateFile,
+    (f) => have.has(f),
+    data,
+    onWrite,
+    random,
+    'template',
+    undefined,
+    typeof from === 'string' && from ? (id) => themeCopiesOf(root, from, id) : undefined,
+  );
 }
 
-function addFile(root, prefix, fileOf, taken, data, onWrite, random, what, lang) {
+function themeOf(root) {
+  return fs.existsSync(contentFilePath(root, THEME))
+    ? readContentFile(root, THEME, { check: false })
+    : { version: VERSION };
+}
+
+function themeCopiesOf(root, from, to) {
+  const theme = themeOf(root);
+  const copies = templateRoleCopies(theme, from, to);
+  if (!copies.length) return {};
+  const next = structuredClone(theme);
+  for (const [ptr, value] of copies) set(next, ptr, value);
+  const problems = checkContent(THEME, next);
+  if (problems.length)
+    return { status: 400, body: { error: `Not added. ${problems.join('; ')}`, problems } };
+  return {
+    texts: [[contentFilePath(root, THEME), formatJSON(next)]],
+    body: { themeCopies: copies },
+  };
+}
+
+function addFile(root, prefix, fileOf, taken, data, onWrite, random, what, lang, extraOf) {
   let id;
   for (let i = 0; i < 50 && (!id || taken(fileOf(id))); i++)
     id = `${prefix}-${Array.from({ length: 4 }, () => '0123456789abcdefghjkmnpqrstvwxyz'[Math.floor(random() * 32)]).join('')}`;
@@ -39,13 +79,28 @@ function addFile(root, prefix, fileOf, taken, data, onWrite, random, what, lang)
     return { status: 400, body: { error: `Not added. ${problems.join('; ')}`, problems } };
   const abs = contentFilePath(root, file, lang);
   fs.mkdirSync(path.dirname(abs), { recursive: true });
-  const text = formatJSON(clean);
-  onWrite(new Map([[abs, text]]));
-  writeFileAtomic(abs, text);
-  return { status: 200, body: { ok: true, id, file, data: clean, created: [file], removed: [] } };
+  const texts = new Map([[abs, formatJSON(clean)]]);
+  let extraBody = {};
+  if (extraOf) {
+    const extra = extraOf(id);
+    if (extra.status) return extra;
+    for (const [fileAbs, text] of extra.texts || []) texts.set(fileAbs, text);
+    extraBody = extra.body || {};
+  }
+  onWrite(texts);
+  for (const [fileAbs, text] of texts) writeFileAtomic(fileAbs, text);
+  return {
+    status: 200,
+    body: { ok: true, id, file, data: clean, created: [file], removed: [], ...extraBody },
+  };
 }
 
-export function syncedOp(root, { op, data, id, lang } = {}, onWrite = () => {}, random = Math.random) {
+export function syncedOp(
+  root,
+  { op, data, id, lang } = {},
+  onWrite = () => {},
+  random = Math.random,
+) {
   const exists = (f) => fs.existsSync(contentFilePath(root, f, lang));
   if (op === 'add')
     return addFile(root, 'sy', syncedFile, exists, data, onWrite, random, 'synced section', lang);

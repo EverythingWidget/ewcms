@@ -253,6 +253,17 @@ export function createStore() {
       const names = [...Object.keys(files), ...removed];
       if (names.length) emit(names, 'files');
     },
+    savedCopies(file, copies) {
+      if (!Array.isArray(copies) || !copies.length) return;
+      if (!current[file] || typeof current[file] !== 'object') return;
+      const saved = clone(base[file] && typeof base[file] === 'object' ? base[file] : {});
+      for (const [ptr, value] of copies) {
+        set(saved, ptr, clone(value));
+        set(current[file], ptr, clone(value));
+      }
+      base[file] = saved;
+      emit([file], 'saved');
+    },
     on(fn) {
       listeners.add(fn);
       return () => listeners.delete(fn);
