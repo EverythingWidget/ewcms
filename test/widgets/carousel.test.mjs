@@ -1,5 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { parseHTML } from 'linkedom';
 import { warnings } from '../helpers/test-layout.mjs';
 import { loadContent } from '../../src/cli/content.mjs';
@@ -25,6 +27,13 @@ import { creditText } from '../../src/render/helpers.js';
 import { sourcePage } from '../../src/widgets/data.js';
 import { SITE_A, withImage } from '../fixtures/index.mjs';
 import { template } from '../helpers/grid-helper.mjs';
+
+const listScss = fileURLToPath(new URL('../../src/widgets/list/style.scss', import.meta.url));
+const listCss = execFileSync(
+  process.execPath,
+  ['-e', `process.stdout.write(require('sass').compile(${JSON.stringify(listScss)}).css)`],
+  { encoding: 'utf8' },
+);
 
 const base = withImage(loadContent(SITE_A));
 const noor = base.sources.people[0];
@@ -479,4 +488,21 @@ test('visible slides: fractional count peeks the next card in SSR and client nav
   assert.equal(car.dataset.index, '2');
   assert.equal(stage.style.getPropertyValue('--car-at'), '1.5');
   stop();
+});
+
+test('compiled CSS: slides are min-width 0 with one minmax(0, 1fr) column and an inline-size container; cards are width 100% and min-width 0', () => {
+  const rule = (sel) => {
+    const start = listCss.indexOf(`${sel} {`);
+    assert.ok(start >= 0, sel);
+    return listCss.slice(start, listCss.indexOf('}', start));
+  };
+  const slide = rule('.car__slide');
+  assert.match(slide, /min-width:\s*0/);
+  assert.match(slide, /grid-template-columns:\s*minmax\(0,\s*1fr\)/);
+  assert.match(slide, /container-type:\s*inline-size/);
+  const card = rule('.car__slide > .li');
+  assert.match(card, /width:\s*100%/);
+  assert.match(card, /min-width:\s*0/);
+  const many = rule('.car__stage[data-car-many] > .car__slide');
+  assert.match(many, /min-width:\s*0/);
 });
