@@ -7,7 +7,7 @@ import { enginePath } from './engine.mjs';
 
 /* global document, window */
 
-export const HELP = `usage: ewcms spacing-check --reference <url> [--build <url>] [--map <file>] [--json <file>] [--tolerance <px>]
+const HELP = `usage: ewcms spacing-check --reference <url> [--build <url>] [--map <file>] [--json <file>] [--tolerance <px>]
 
 Compares a reference site with the build (http://localhost:4173 by default) without changing either.
 Playwright must be available to the engine or installed in the site.
@@ -40,12 +40,12 @@ const BUILD_SELECTORS = {
   buttons: '.btn, button',
 };
 
-export function pageUrl(base, routePath) {
+function pageUrl(base, routePath) {
   const root = String(base).endsWith('/') ? String(base) : `${base}/`;
   return new URL(String(routePath).replace(/^\//, ''), root).href;
 }
 
-export function staticRoutes(routes) {
+function staticRoutes(routes) {
   const keys = Object.keys(routes?.routes ?? routes ?? {});
   return {
     pages: keys.filter((p) => !p.includes('[')),
@@ -53,7 +53,7 @@ export function staticRoutes(routes) {
   };
 }
 
-export function parseSpacingCheckArgs(argv) {
+function parseSpacingCheckArgs(argv) {
   const { values } = parseArgs({
     args: argv,
     options: {
@@ -263,7 +263,7 @@ function overlapX(a, b) {
   return a.left < b.right && b.left < a.right;
 }
 
-export function neighbourPairs(boxes) {
+function neighbourPairs(boxes) {
   const pairs = [];
   for (let i = 0; i < boxes.length; i++) {
     const a = boxes[i];
@@ -514,7 +514,7 @@ export function compareMeasurements(reference, build, opts = {}) {
   return { differences, unmatched };
 }
 
-export function formatReport(report) {
+function formatReport(report) {
   const lines = [];
   for (const s of report.skipped || []) lines.push(`skipped dynamic route: ${s}`);
   for (const u of report.unmatched || [])
