@@ -2,6 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createStore } from '../../src/editor/store.js';
 import { createSaveFlow } from '../../src/editor/save-flow.js';
+import { createPreviewSync } from '../../src/editor/preview/preview-sync.js';
+import { createTargetNav } from '../../src/editor/target-nav.js';
+import { createLive } from '../../src/editor/svelte/state/live.svelte.js';
 import { editComing, ui } from '../../src/editor/svelte/state/ui.svelte.js';
 import { closeDialog, isOpen, argsOf } from '../../src/editor/svelte/dialogs/dialogs.svelte.js';
 import { toasts } from '../../src/editor/svelte/state/toasts.svelte.js';
@@ -10,7 +13,15 @@ import { draftKey, readDraft } from '../../src/editor/draft-copy.js';
 import { paramPage } from '../helpers/test-layout.mjs';
 import { routed } from '../helpers/routed.mjs';
 import { commitDelay } from '../../src/editor/lib/commit-delay.js';
-import { fakeBridge, fakeData, memoryStorage, wait } from '../helpers/editor-fakes.mjs';
+import {
+  fakeBridge,
+  fakeData,
+  fakeOverlay,
+  fakePointer,
+  fakeReady,
+  memoryStorage,
+  wait,
+} from '../helpers/editor-fakes.mjs';
 
 const PAGE = 'pages/pag-home.json';
 const files = () => ({
@@ -278,6 +289,63 @@ test('an item renamed while its page is shown: the preview follows it to the new
     { from: '/people/noor/', to: '/people/noor-v/' },
   ]);
   assert.ok(toasts.some((t) => /1 redirect added/.test(t.text)));
+});
+
+test('an item renamed while its page was reached without a trailing slash: the save still follows it', async () => {
+  const site = routed({
+    'site.json': { name: 'Site' },
+    home: { version: 1, kind: 'page', id: 'pag-home', sections: [] },
+    'people/[person]': {
+      version: 1,
+      kind: 'page',
+      id: 'pag-pslg',
+      sections: [],
+      ...paramPage('people/[person]', 'people'),
+    },
+    'sources/people.json': { version: 1, items: [{ id: 'noor', name: 'Noor' }] },
+  });
+  const store = createStore();
+  store.load(site);
+  const live = createLive(store);
+  const bridge = fakeBridge({ path: '/people/noor' });
+  const data = fakeData({ files: site });
+  const overlay = fakeOverlay();
+  const flow = createSaveFlow({
+    store,
+    bridge,
+    data,
+    storage: memoryStorage(),
+    win: { addEventListener() {} },
+    origin: 'http://test',
+  });
+  const nav = createTargetNav({
+    store,
+    live,
+    bridge,
+    overlay,
+    saveFlow: flow,
+    startPath: () => '/people/noor',
+  });
+  createPreviewSync({
+    store,
+    live,
+    bridge,
+    overlay,
+    pointer: fakePointer(),
+    ready: fakeReady(),
+    nav,
+    fonts: '',
+    sendDraft: async () => {},
+  });
+  globalThis.location = { href: 'http://test/people/noor?edit', pathname: '/people/noor' };
+  globalThis.history = { replaceState() {} };
+  Object.assign(ui, { saving: false, path: '/people/noor' });
+  toasts.length = 0;
+  bridge.emit('navigate', '/people/noor');
+  assert.equal(ui.path, '/people/noor/');
+  store.set('sources/people.json', '/items/0/id', 'noor-v');
+  await flow.save();
+  assert.deepEqual(bridge.called('navigate'), [['navigate', '/people/noor-v/']]);
 });
 
 test('a site renamed and saved: the copy of later edits is kept under the new name, found on restart', async () => {

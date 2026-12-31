@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { createStore } from '../../src/editor/store.js';
 import { createSaveFlow } from '../../src/editor/save-flow.js';
 import { createTargetNav } from '../../src/editor/target-nav.js';
+import { createPreviewSync } from '../../src/editor/preview/preview-sync.js';
+import { createLive } from '../../src/editor/svelte/state/live.svelte.js';
 import {
   ui,
   setMode,
@@ -12,20 +14,23 @@ import {
 } from '../../src/editor/svelte/state/ui.svelte.js';
 import { toasts } from '../../src/editor/svelte/state/toasts.svelte.js';
 import { TYPE_SPECIMEN } from '../../src/render/layout/type-specimen.js';
-import { templateFile } from '../../src/render/content/files.js';
+import { LANG_ROUTES, contentFromFiles, templateFile } from '../../src/render/content/files.js';
 import { parseHTML } from 'linkedom';
 import { getRoutes } from '../../src/render/content/routes.js';
-import { contentFromFiles } from '../../src/render/content/files.js';
 import { routed } from '../helpers/routed.mjs';
 import {
   fakeBridge,
   fakeData,
   fakeLive,
   fakeOverlay,
+  fakePointer,
+  fakeReady,
   memoryStorage,
 } from '../helpers/editor-fakes.mjs';
 
 globalThis.document = parseHTML('<html><body></body></html>').document;
+globalThis.location = { href: 'http://test/', pathname: '/' };
+globalThis.history = { replaceState() {} };
 
 const page = (id, title) => ({
   version: 1,
@@ -351,6 +356,124 @@ test('a page with unsaved edits is not renamed, deleted or duplicated', async ()
     assert.deepEqual(toasts.at(-1).files, ['pages/pag-home.json']);
   }
   assert.equal(asked, 0);
+});
+
+function slugSetup({ files, shown }) {
+  const store = createStore();
+  store.load(files);
+  const live = createLive(store);
+  const bridge = fakeBridge({ path: shown });
+  const data = fakeData({ files });
+  const api = {
+    async pagesOp(body) {
+      const next = { ...files };
+      if (files[LANG_ROUTES]?.slugs?.[body.id]) {
+        next[LANG_ROUTES] = {
+          ...files[LANG_ROUTES],
+          slugs: { ...files[LANG_ROUTES].slugs, [body.id]: body.slug },
+        };
+        data.load = async () => ({ files: next, from: 'test' });
+        return {
+          id: body.id,
+          slug: body.slug,
+          created: [],
+          removed: [],
+          changed: [LANG_ROUTES],
+        };
+      }
+      const routes = { ...files['routes.json'].routes };
+      const from = Object.keys(routes).find((p) => {
+        const v = routes[p];
+        return (typeof v === 'string' ? v : v?.page) === body.id;
+      });
+      delete routes[from];
+      routes[`/${body.slug}/`] = body.id;
+      next['routes.json'] = { ...files['routes.json'], routes };
+      data.load = async () => ({ files: next, from: 'test' });
+      return {
+        id: body.id,
+        slug: body.slug,
+        created: [],
+        removed: [],
+        changed: ['routes.json'],
+      };
+    },
+  };
+  const saveFlow = createSaveFlow({
+    store,
+    bridge,
+    data,
+    storage: memoryStorage(),
+    win: { addEventListener() {} },
+    origin: 'http://test',
+  });
+  const overlay = fakeOverlay();
+  const nav = createTargetNav({
+    store,
+    live,
+    bridge,
+    overlay,
+    saveFlow,
+    startPath: () => shown,
+    api,
+  });
+  createPreviewSync({
+    store,
+    live,
+    bridge,
+    overlay,
+    pointer: fakePointer(),
+    ready: fakeReady(),
+    nav,
+    fonts: '',
+    sendDraft: async () => {},
+  });
+  bridge.emit('navigate', shown);
+  return { nav, bridge, store };
+}
+
+test('pagesOp slug on the shown page navigates the preview to the new path', async () => {
+  const files = routed({
+    'site.json': { name: 'Site' },
+    home: page('pag-home', 'Home'),
+    about: page('pag-abou', 'About'),
+  });
+  const shown = slugSetup({ files, shown: '/about/' });
+  await shown.nav.pagesOp({ op: 'slug', id: 'pag-abou', slug: 'studio' });
+  assert.deepEqual(shown.bridge.called('navigate').at(-1), ['navigate', '/studio/']);
+
+  const bare = slugSetup({ files, shown: '/about' });
+  await bare.nav.pagesOp({ op: 'slug', id: 'pag-abou', slug: 'studio' });
+  assert.deepEqual(bare.bridge.called('navigate').at(-1), ['navigate', '/studio/']);
+});
+
+test('pagesOp slug on a shown own-slug page navigates the preview to the new path', async () => {
+  const files = routed(
+    {
+      'site.json': { name: 'Site' },
+      home: page('pag-home', 'Home'),
+      about: page('pag-abou', 'About'),
+    },
+    { [LANG_ROUTES]: { version: 1, slugs: { 'pag-abou': 'over-mij' } } },
+  );
+  const shown = slugSetup({ files, shown: '/over-mij/' });
+  await shown.nav.pagesOp({ op: 'slug', id: 'pag-abou', slug: 'over-mij-test' });
+  assert.deepEqual(shown.bridge.called('navigate').at(-1), ['navigate', '/over-mij-test/']);
+
+  const bare = slugSetup({ files, shown: '/over-mij' });
+  await bare.nav.pagesOp({ op: 'slug', id: 'pag-abou', slug: 'over-mij-test' });
+  assert.deepEqual(bare.bridge.called('navigate').at(-1), ['navigate', '/over-mij-test/']);
+});
+
+test('slug change of a page that is not shown does not navigate', async () => {
+  const files = routed({
+    'site.json': { name: 'Site' },
+    home: page('pag-home', 'Home'),
+    about: page('pag-abou', 'About'),
+  });
+  const { nav, bridge } = slugSetup({ files, shown: '/' });
+  await nav.pagesOp({ op: 'slug', id: 'pag-abou', slug: 'studio' });
+  assert.deepEqual(bridge.called('navigate'), []);
 });
 
 test('adding a page shows it; deleting the page shown goes home; deleting another leaves the preview', async () => {

@@ -336,6 +336,13 @@ test('the preview showing another page: the editor follows it (path, address bar
   assert.equal(ui.target.pid, 'pag-home');
 });
 
+test('navigating the preview to a path without a trailing slash sets ui.path with one', () => {
+  const { bridge } = setup();
+  bridge.shownPath = '/about';
+  bridge.emit('navigate', '/about');
+  assert.equal(ui.path, '/about/');
+});
+
 test('a part (Header, Footer) stays the target when the preview moves', () => {
   const { bridge } = setup();
   ui.target = { kind: 'part', id: 'header', title: 'Header' };
