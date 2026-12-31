@@ -28,6 +28,16 @@ export function popoverLeft({ align = 'center', triggerLeft, triggerW, w, box, e
   return left;
 }
 
-export function popoverTarget({ trigger, icon, whole = false }) {
-  return whole || !icon ? trigger : icon;
+export const TIP_W = 16;
+const TIP_CORNER = 8;
+
+export function popoverGap({ tip = false, whole = false } = {}) {
+  return tip && !whole ? 10 : 4;
+}
+
+export function popoverTipX({ anchorCenter, left, width }) {
+  const x = anchorCenter - left - TIP_W / 2;
+  const min = TIP_CORNER;
+  const max = Math.max(min, width - TIP_CORNER - TIP_W);
+  return Math.min(Math.max(x, min), max);
 }

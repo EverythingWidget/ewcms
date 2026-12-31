@@ -32,3 +32,21 @@ test('popover side: below if it fits, else above, else the side with more room, 
   });
 });
 
+test('popoverGap: no tip gives 4, tip gives 10, tip plus whole gives 4', async () => {
+  const { popoverGap } = await import('../../src/editor/svelte/controls/popover-side.js');
+  assert.equal(popoverGap({ tip: false }), 4);
+  assert.equal(popoverGap({ tip: false, whole: true }), 4);
+  assert.equal(popoverGap({ tip: true }), 10);
+  assert.equal(popoverGap({ tip: true, whole: false }), 10);
+  assert.equal(popoverGap({ tip: true, whole: true }), 4);
+});
+
+test('popoverTipX: centred on the anchor; clamped at both panel edges so the tip never reaches a corner', async () => {
+  const { popoverTipX } = await import('../../src/editor/svelte/controls/popover-side.js');
+  assert.equal(popoverTipX({ anchorCenter: 100, left: 40, width: 190 }), 52);
+  assert.equal(popoverTipX({ anchorCenter: 48, left: 40, width: 190 }), 8);
+  assert.equal(popoverTipX({ anchorCenter: 230, left: 40, width: 190 }), 166);
+  assert.equal(popoverTipX({ anchorCenter: 40, left: 40, width: 190 }), 8);
+  assert.equal(popoverTipX({ anchorCenter: 230, left: 40, width: 190 }) + 16, 182);
+});
+

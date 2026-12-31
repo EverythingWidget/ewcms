@@ -6,7 +6,6 @@ import { ASPECTS, ASPECT_PRESETS, ratioOf } from '../../src/render/layout/index.
 import { createStore } from '../../src/editor/store.js';
 import { addSection, addWidget, setWidget } from '../../src/editor/overlay/layout-ops.js';
 import { ratioShape } from '../../src/editor/lib/ratio-shape.js';
-import { popoverTarget } from '../../src/editor/svelte/controls/popover-side.js';
 import { cleanup, document, load, loadModule, window } from '../helpers/dom.mjs';
 import { contentGroups } from '../../src/editor/svelte/fields/content-groups.js';
 
@@ -45,14 +44,6 @@ test('ratioShape: the ratio fitted in the 24px box, centred', () => {
     const s = ratioShape(v);
     assert.ok(s.x >= 0 && s.y >= 0 && s.x + s.w <= 24 && s.y + s.h <= 24, v);
   }
-});
-
-test('popoverTarget: the icon under a tip, the whole trigger when asked or without an icon', () => {
-  const trigger = { top: 0, bottom: 32 };
-  const icon = { top: 8, bottom: 24 };
-  assert.equal(popoverTarget({ trigger, icon }), icon);
-  assert.equal(popoverTarget({ trigger, icon, whole: true }), trigger);
-  assert.equal(popoverTarget({ trigger, icon: null }), trigger);
 });
 
 let mount;
