@@ -2,8 +2,6 @@
   import Button from '../controls/Button.svelte';
   import { ui } from '../state/ui.svelte.js';
   import { cloneTemplate } from '../../../widgets/list/presets.js';
-  import { THEME } from '../../../render/content/files.js';
-  import { templateRoleCopies } from '../../../render/theme/colors.js';
   import { t } from '../../../render/content/strings.js';
   import { templatesOp } from '../../lib/source.js';
   import { dataLayer } from '../../data/index.js';
@@ -37,10 +35,8 @@
         sep: t(ctx, 'list.sep'),
       });
       const { version: _v, ...body } = data; // eslint-disable-line no-unused-vars
-      const res = await templatesOp({ op: 'add', data: body });
-      live.store.files({ [res.file]: res.data });
-      const copies = templateRoleCopies(live.store.current[THEME], templateId, res.id);
-      if (copies.length) live.store.batch(() => copies.forEach(([ptr, v]) => live.store.set(THEME, ptr, v)));
+      const res = await templatesOp({ op: 'add', data: body, from: templateId });
+      live.store.files({ [res.file]: res.data, ...(res.files || {}) });
       setTemplate(res.id);
       live.store.seal();
       if (pending)
