@@ -112,7 +112,7 @@ async function main() {
   }
 
   const USAGE = `ewcms ${ENGINE_VERSION}
-usage: ewcms <dev | build | preview | check | images | publish-media> [options]`;
+usage: ewcms <dev | build | preview | check | images | publish-media | spacing-check> [options]`;
 
   try {
     switch (command) {
@@ -136,6 +136,11 @@ usage: ewcms <dev | build | preview | check | images | publish-media> [options]`
       case 'publish-media':
         await cli.publishMedia(root);
         break;
+      case 'spacing-check': {
+        const { spacingCheck } = await import('./spacing-check.mjs');
+        process.exitCode = await spacingCheck(root, args);
+        break;
+      }
       case '--version':
       case '-v':
         console.log(ENGINE_VERSION);
