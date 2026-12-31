@@ -50,3 +50,13 @@ export function preferredEngine(site, env = process.env) {
   }
   return workspaceEngine(site);
 }
+
+export function engineBin(dir) {
+  const root = path.resolve(dir);
+  const spec = readJson(path.join(root, 'package.json'))?.bin;
+  const rel = typeof spec === 'string' ? spec : spec?.ewcms;
+  if (typeof rel !== 'string' || rel === '') throw new Error(`no ewcms bin in ${root}`);
+  const file = path.resolve(root, rel);
+  if (!fs.existsSync(file)) throw new Error(`ewcms bin missing in ${root}`);
+  return file;
+}
