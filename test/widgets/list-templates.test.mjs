@@ -271,8 +271,8 @@ test('templatesOp add without from writes the template only (theme.json untouche
   const res = templatesOp(root, { op: 'add', data: cloneData() }).body;
   assert.equal(res.ok, true);
   assert.deepEqual(readTheme(root), theme);
+  assert.equal(res.themeCopies, undefined);
   assert.equal(res.files, undefined);
-  assert.equal(res.changed, undefined);
 });
 
 test('templatesOp add with from copies every roleColors.<role>.templates[from] to the new id', () => {
@@ -295,8 +295,11 @@ test('templatesOp add with from copies every roleColors.<role>.templates[from] t
   assert.deepEqual(theme.roleColors.dark.templates[res.id], source);
   assert.deepEqual(theme.roleColors.light.templates[res.id], { accent: 2 });
   assert.deepEqual(theme.roleColors.dark.templates['preset:card'], source);
-  assert.deepEqual(res.changed, ['theme.json']);
-  assert.deepEqual(res.files['theme.json'].roleColors.dark.templates[res.id], source);
+  assert.deepEqual(res.themeCopies, [
+    ['/roleColors/dark/templates/' + res.id, source],
+    ['/roleColors/light/templates/' + res.id, { accent: 2 }],
+  ]);
+  assert.equal(res.files, undefined);
 });
 
 test('templatesOp add with from copies nothing when the source has no role colours', () => {
@@ -313,6 +316,7 @@ test('templatesOp add with from copies nothing when the source has no role colou
   }).body;
   assert.equal(res.ok, true);
   assert.deepEqual(readTheme(root), theme);
+  assert.equal(res.themeCopies, undefined);
   assert.equal(res.files, undefined);
 });
 
@@ -340,6 +344,7 @@ test('templatesOp add with from does not overwrite existing entries for the new 
     background: 1,
     text: 2,
   });
+  assert.equal(res.themeCopies, undefined);
   assert.equal(res.files, undefined);
 });
 

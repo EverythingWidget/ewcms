@@ -63,7 +63,7 @@ function themeCopiesOf(root, from, to) {
     return { status: 400, body: { error: `Not added. ${problems.join('; ')}`, problems } };
   return {
     texts: [[contentFilePath(root, THEME), formatJSON(next)]],
-    body: { changed: [THEME], files: { [THEME]: next } },
+    body: { themeCopies: copies },
   };
 }
 

@@ -6,6 +6,7 @@
   import { templatesOp } from '../../lib/source.js';
   import { dataLayer } from '../../data/index.js';
   import { toast } from '../state/toasts.svelte.js';
+  import { THEME } from '../../../render/content/files.js';
 
   let {
     live,
@@ -36,7 +37,8 @@
       });
       const { version: _v, ...body } = data; // eslint-disable-line no-unused-vars
       const res = await templatesOp({ op: 'add', data: body, from: templateId });
-      live.store.files({ [res.file]: res.data, ...(res.files || {}) });
+      live.store.files({ [res.file]: res.data });
+      if (res.themeCopies?.length) live.store.savedCopies(THEME, res.themeCopies);
       setTemplate(res.id);
       live.store.seal();
       if (pending)

@@ -132,3 +132,63 @@ test('duplicate, then reload the store from disk: the List template keeps the so
     target.remove();
   }
 });
+
+test('duplicate keeps an unsaved theme edit and marks copied role colours as saved', async () => {
+  const root = site();
+  const files = readContentFiles(root);
+  const store = createStore();
+  store.load(files);
+  store.set(THEME, '/layout/containedCols', 80);
+  const live = createLive(store);
+  const { si, wi, widget } = listAt(files[F]);
+  const schema = widgetFormSchema(widget, ['sections', si, 'widgets', wi], F);
+  const target = document.createElement('div');
+  document.body.append(target);
+  const app = mount(Form, {
+    target,
+    props: { schema, live, tab: 'content', sourceIds: ['people'], transient: true },
+  });
+  flushSync();
+  const fetchWas = globalThis.fetch;
+  globalThis.fetch = async (url, opts = {}) => {
+    const pathName = String(url);
+    const body = opts.body ? JSON.parse(opts.body) : {};
+    if (pathName.includes('/__editor/templates')) {
+      const { status, body: out } = templatesOp(root, body);
+      return reply(status, out);
+    }
+    if (pathName.includes('/__editor/save')) {
+      const { status, body: out } = save(root, body.files);
+      return reply(status, out);
+    }
+    return fetchWas(url, opts);
+  };
+  try {
+    target.querySelector('[data-duplicate]').click();
+    for (
+      let i = 0;
+      i < 50 && live.get(F, `/sections/${si}/widgets/${wi}/config/template`) === 'preset:card';
+      i++
+    )
+      await new Promise((r) => setTimeout(r, 10));
+    flushSync();
+    const used = live.get(F, `/sections/${si}/widgets/${wi}/config/template`);
+    assert.match(used, /^tpl-[a-z0-9]{4}$/);
+    assert.equal(store.get(THEME, '/layout/containedCols'), 80);
+    assert.equal(store.changedAt(THEME, '/layout/containedCols'), true);
+    assert.ok(store.dirtyFiles().includes(THEME));
+    assert.equal(store.canUndo(), true);
+    const copied = `/roleColors/dark/templates/${used}`;
+    assert.deepEqual(store.get(THEME, copied), SOURCE);
+    assert.deepEqual(store.getBase(THEME, copied), SOURCE);
+    assert.equal(store.changedAt(THEME, copied), false);
+    while (store.canUndo() && store.get(THEME, '/layout/containedCols') === 80) store.undo();
+    assert.equal(store.get(THEME, '/layout/containedCols'), 96);
+    assert.deepEqual(store.get(THEME, copied), SOURCE);
+    assert.equal(store.changedAt(THEME, copied), false);
+  } finally {
+    globalThis.fetch = fetchWas;
+    unmount(app);
+    target.remove();
+  }
+});
