@@ -215,14 +215,6 @@
     border-radius: 0;
   }
 
-  .segmented-control--tiles:has(> :nth-child(2):last-child) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .segmented-control--tiles:has(> :only-child) {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
   .segmented-control--tiles .segmented-control__btn {
     display: flex;
     flex-direction: column;

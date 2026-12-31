@@ -1,6 +1,16 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { compile, preprocess } from 'svelte/compiler';
+import * as sass from 'sass';
 import { cleanup, document, load, window } from '../helpers/dom.mjs';
+
+const controlFile = resolve(
+  dirname(fileURLToPath(import.meta.url)),
+  '../../src/editor/svelte/controls/SegmentedControl.svelte',
+);
 
 let mount;
 let unmount;
@@ -259,6 +269,42 @@ test('variant="tiles" renders a picture and a label per tile; arrow keys, Home a
   s.key(0, 'End');
   assert.deepEqual(s.calls, ['pill', 'bar', 'pill']);
   s.done();
+});
+
+test('a tiles control with 2 options still lays out on the 4-column grid', async () => {
+  const s = setup({
+    variant: 'tiles',
+    value: 'bar',
+    options: [
+      { value: 'bar', drawn: 'cookie-bar', text: 'Bar' },
+      { value: 'pill', drawn: 'cookie-pill', text: 'Pill' },
+    ],
+  });
+  assert.ok(s.group.classList.contains('segmented-control--tiles'));
+  assert.equal(s.buttons().length, 2);
+  s.done();
+
+  const src = await readFile(controlFile, 'utf8');
+  const pre = await preprocess(
+    src,
+    {
+      style: ({ content, attributes, filename }) => {
+        if (attributes.lang !== 'scss') return { code: content };
+        return { code: sass.compileString(content, { loadPaths: [dirname(filename)] }).css };
+      },
+    },
+    { filename: controlFile },
+  );
+  const css = compile(pre.code, { filename: controlFile, css: 'external' }).css.code;
+  const tilesRule = [...css.matchAll(/([^{}]+)\{([^{}]+)\}/g)].find(
+    (m) =>
+      m[1].includes('.segmented-control--tiles') &&
+      !m[1].includes(':has(') &&
+      m[2].includes('grid-template-columns'),
+  );
+  assert.ok(tilesRule, 'tiles look defines a grid-template-columns rule');
+  assert.match(tilesRule[2], /grid-template-columns:\s*repeat\(4,\s*minmax\(0,\s*1fr\)\)/);
+  assert.doesNotMatch(css, /:has\(/);
 });
 
 test('unknown variant values are not accepted (only bar and tiles)', () => {
