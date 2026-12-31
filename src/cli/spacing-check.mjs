@@ -1,0 +1,705 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { pathToFileURL } from 'node:url';
+import { parseArgs } from 'node:util';
+import { enginePath } from './engine.mjs';
+
+/* global document, window */
+
+const HELP = `usage: ewcms spacing-check --reference <url> [--build <url>] [--map <file>] [--json <file>] [--tolerance <px>]
+
+Compares a reference site with the build (http://localhost:4173 by default) without changing either.
+Playwright must be available to the engine or installed in the site.
+
+--reference <url>   required
+--build <url>       default http://localhost:4173
+--map <file>        JSON { "referenceSelectors": { "sections", "widgets", "footerSections", "items", "buttons" }, "pages": [{ "reference": "/…", "build": "/…", "sections": [{ "reference": 0, "build": 1, "widgets": [{ "reference": 0, "build": 1 }] }], "footer": [...] }] }
+--json <file>       write the report as JSON
+--tolerance <px>    default: one cell of the built section, minimum 1px
+--root <dir>        site folder (content/routes.json)
+
+Exit 0: no differences. 1: differences or unmatched items. 2: invalid input, page-load failure, no sections found, or missing browser.`;
+
+const PLAYWRIGHT_HELP =
+  'Playwright is missing. Add Playwright to the site as a dev dependency (`bun add -d playwright`) and install Chromium (`bunx playwright install chromium`).';
+const BROWSER_HELP =
+  "Playwright's browser is missing. Add Playwright to the site as a dev dependency (`bun add -d playwright`) and install Chromium (`bunx playwright install chromium`).";
+
+const VIEWPORTS = [
+  { name: 'desktop', width: 1440, height: 900 },
+  { name: 'phone', width: 390, height: 844 },
+];
+
+const SQS_BUTTONS = 'a.sqs-block-button-element, a.btn, button.btn, .list-item-content__button';
+const BUILD_SELECTORS = {
+  sections: '[data-router-view] > section.sec',
+  footerSections: 'footer.site-footer section.sec',
+  widgets: ':scope > .wgt',
+  items: '[data-list-item]',
+  buttons: '.btn, button',
+};
+
+function pageUrl(base, routePath) {
+  const root = String(base).endsWith('/') ? String(base) : `${base}/`;
+  return new URL(String(routePath).replace(/^\//, ''), root).href;
+}
+
+function staticRoutes(routes) {
+  const keys = Object.keys(routes?.routes ?? routes ?? {});
+  return {
+    pages: keys.filter((p) => !p.includes('[')),
+    skipped: keys.filter((p) => p.includes('[')),
+  };
+}
+
+function parseSpacingCheckArgs(argv) {
+  const { values } = parseArgs({
+    args: argv,
+    options: {
+      reference: { type: 'string' },
+      build: { type: 'string' },
+      map: { type: 'string' },
+      json: { type: 'string' },
+      tolerance: { type: 'string' },
+      root: { type: 'string' },
+      help: { type: 'boolean', short: 'h' },
+    },
+    strict: true,
+    allowPositionals: false,
+  });
+  return values;
+}
+
+function fail(message, code = 2) {
+  const err = new Error(message);
+  err.exitCode = code;
+  return err;
+}
+
+function isIndex(n) {
+  return Number.isInteger(n) && n >= 0;
+}
+
+export function readMapping(file) {
+  let raw;
+  try {
+    raw = fs.readFileSync(file, 'utf8');
+  } catch {
+    throw fail(`mapping file not found: ${file}`);
+  }
+  let data;
+  try {
+    data = JSON.parse(raw);
+  } catch {
+    throw fail(`invalid mapping: ${file} is not JSON`);
+  }
+  if (!data || typeof data !== 'object' || Array.isArray(data))
+    throw fail('invalid mapping: expected an object');
+  if (data.referenceSelectors != null) {
+    if (typeof data.referenceSelectors !== 'object' || Array.isArray(data.referenceSelectors))
+      throw fail('invalid mapping: referenceSelectors must be an object');
+    for (const key of Object.keys(data.referenceSelectors)) {
+      if (!['sections', 'widgets', 'footerSections', 'items', 'buttons'].includes(key))
+        throw fail(`invalid mapping: unknown referenceSelectors key "${key}"`);
+      if (typeof data.referenceSelectors[key] !== 'string')
+        throw fail(`invalid mapping: referenceSelectors.${key} must be a string`);
+    }
+  }
+  if (data.pages != null) {
+    if (!Array.isArray(data.pages)) throw fail('invalid mapping: pages must be an array');
+    for (const [i, page] of data.pages.entries()) {
+      if (!page || typeof page !== 'object') throw fail(`invalid mapping: pages[${i}]`);
+      if (typeof page.reference !== 'string' || typeof page.build !== 'string')
+        throw fail(`invalid mapping: pages[${i}] needs reference and build paths`);
+      for (const kind of ['sections', 'footer']) {
+        if (page[kind] == null) continue;
+        if (!Array.isArray(page[kind]))
+          throw fail(`invalid mapping: pages[${i}].${kind} must be an array`);
+        for (const [j, pair] of page[kind].entries()) {
+          if (!pair || !isIndex(pair.reference) || !isIndex(pair.build))
+            throw fail(
+              `invalid mapping: pages[${i}].${kind}[${j}] needs zero-based reference and build`,
+            );
+          if (pair.widgets == null) continue;
+          if (!Array.isArray(pair.widgets))
+            throw fail(`invalid mapping: pages[${i}].${kind}[${j}].widgets must be an array`);
+          for (const [k, w] of pair.widgets.entries()) {
+            if (!w || !isIndex(w.reference) || !isIndex(w.build))
+              throw fail(
+                `invalid mapping: pages[${i}].${kind}[${j}].widgets[${k}] needs zero-based reference and build`,
+              );
+          }
+        }
+      }
+    }
+  }
+  return data;
+}
+
+export function measureDocument(doc, opts = {}) {
+  const view = doc.defaultView;
+  const styleOf = (el) => view.getComputedStyle(el);
+  const hidden = (el) => {
+    for (let n = el; n && n.nodeType === 1; n = n.parentElement) {
+      if (n.hidden) return true;
+      const s = styleOf(n);
+      if (s.display === 'none' || s.visibility === 'hidden') return true;
+    }
+    return false;
+  };
+  const boxOf = (el) => {
+    const r = el.getBoundingClientRect();
+    return {
+      top: r.top,
+      left: r.left,
+      right: r.right,
+      bottom: r.bottom,
+      width: r.width,
+      height: r.height,
+    };
+  };
+  const visible = (el) => {
+    if (hidden(el)) return false;
+    const b = boxOf(el);
+    return !(b.width === 0 && b.height === 0);
+  };
+  const cellOf = (section) => {
+    const raw = styleOf(section).getPropertyValue('--cell').trim();
+    const n = parseFloat(raw);
+    return Number.isFinite(n) && n > 0 ? n : 1;
+  };
+  const buttonsIn = (root, selector) =>
+    [...root.querySelectorAll(selector)]
+      .filter(visible)
+      .map((el) => ({ height: boxOf(el).height, box: boxOf(el) }));
+  const itemsIn = (widget, selector) =>
+    [...widget.querySelectorAll(selector)].filter(visible).map((el) => boxOf(el));
+
+  const override = opts.selectors || {};
+  const kind = opts.kind || 'build';
+  let sectionsSel;
+  let footerSel;
+  let widgetsSel;
+  let widgetsDirect = false;
+  let itemsSel;
+  let buttonsSel;
+  let sqsWidgets = false;
+
+  if (kind === 'build') {
+    sectionsSel = BUILD_SELECTORS.sections;
+    footerSel = BUILD_SELECTORS.footerSections;
+    widgetsSel = BUILD_SELECTORS.widgets;
+    widgetsDirect = true;
+    itemsSel = BUILD_SELECTORS.items;
+    buttonsSel = BUILD_SELECTORS.buttons;
+  } else if (doc.querySelector('section.page-section')) {
+    sectionsSel = 'main section.page-section';
+    footerSel = 'footer section.page-section';
+    itemsSel = '[data-list-item]';
+    buttonsSel = SQS_BUTTONS;
+    sqsWidgets = true;
+  } else {
+    sectionsSel = 'main > section';
+    footerSel = 'footer > section';
+    widgetsDirect = true;
+    widgetsSel = ':scope > *';
+    itemsSel = '[data-list-item]';
+    buttonsSel = '.btn, button, a.btn';
+  }
+  if (override.sections) sectionsSel = override.sections;
+  if (override.footerSections) footerSel = override.footerSections;
+  if (override.widgets) {
+    widgetsSel = override.widgets;
+    widgetsDirect = false;
+    sqsWidgets = false;
+  }
+  if (override.items) itemsSel = override.items;
+  if (override.buttons) buttonsSel = override.buttons;
+
+  const widgetsOf = (section) => {
+    let nodes;
+    if (sqsWidgets) {
+      nodes = [...section.querySelectorAll('.fe-block, .sqs-block')].filter((el) => {
+        if (el.classList.contains('sqs-block') && el.closest('.fe-block')) return false;
+        return true;
+      });
+    } else if (widgetsDirect) {
+      const sel = widgetsSel.replace(/^:scope\s*>\s*/, '');
+      nodes = [...section.children].filter((el) => sel === '*' || el.matches(sel));
+    } else nodes = [...section.querySelectorAll(widgetsSel)];
+    return nodes.filter(visible).map((el) => ({
+      box: boxOf(el),
+      items: itemsIn(el, itemsSel),
+    }));
+  };
+
+  const measureSections = (selector) =>
+    [...doc.querySelectorAll(selector)].filter(visible).map((section) => {
+      const box = boxOf(section);
+      const widgets = widgetsOf(section);
+      const tops = widgets.map((w) => w.box.top);
+      const bottoms = widgets.map((w) => w.box.bottom);
+      return {
+        height: box.height,
+        top: widgets.length ? Math.min(...tops) - box.top : box.height,
+        bottom: widgets.length ? box.bottom - Math.max(...bottoms) : 0,
+        cell: cellOf(section),
+        widgets,
+        buttons: buttonsIn(section, buttonsSel),
+      };
+    });
+
+  return {
+    sections: measureSections(sectionsSel),
+    footer: measureSections(footerSel),
+  };
+}
+
+function overlapY(a, b) {
+  return a.top < b.bottom && b.top < a.bottom;
+}
+function overlapX(a, b) {
+  return a.left < b.right && b.left < a.right;
+}
+
+function neighbourPairs(boxes) {
+  const pairs = [];
+  for (let i = 0; i < boxes.length; i++) {
+    const a = boxes[i];
+    let right = null;
+    let below = null;
+    for (let j = 0; j < boxes.length; j++) {
+      if (i === j) continue;
+      const b = boxes[j];
+      if (overlapY(a, b) && b.left >= a.right) {
+        const gap = b.left - a.right;
+        if (!right || gap < right.gap) right = { to: j, gap, axis: 'right' };
+      }
+      if (overlapX(a, b) && b.top >= a.bottom) {
+        const gap = b.top - a.bottom;
+        if (!below || gap < below.gap) below = { to: j, gap, axis: 'below' };
+      }
+    }
+    if (right) pairs.push({ from: i, ...right });
+    if (below) pairs.push({ from: i, ...below });
+  }
+  return pairs;
+}
+
+function gapOf(a, b, axis) {
+  return axis === 'right' ? b.left - a.right : b.top - a.bottom;
+}
+
+function round(n) {
+  return Math.round(n * 100) / 100;
+}
+
+function overTolerance(diff, tolerance) {
+  return Math.abs(diff) > tolerance;
+}
+
+function touchMismatch(refGap, buildGap, cell) {
+  const half = cell / 2;
+  const refSep = refGap >= half;
+  const buildSep = buildGap >= half;
+  const refTouch = refGap <= 0;
+  const buildTouch = buildGap <= 0;
+  return (refSep && buildTouch) || (refTouch && buildSep);
+}
+
+function pairByOrder(a, b, mapPairs) {
+  if (mapPairs) {
+    const usedA = new Set();
+    const usedB = new Set();
+    const pairs = [];
+    for (const m of mapPairs) {
+      pairs.push({ reference: m.reference, build: m.build, widgets: m.widgets });
+      usedA.add(m.reference);
+      usedB.add(m.build);
+    }
+    const unmatched = [];
+    for (let i = 0; i < a.length; i++)
+      if (!usedA.has(i)) unmatched.push({ side: 'reference', index: i });
+    for (let i = 0; i < b.length; i++)
+      if (!usedB.has(i)) unmatched.push({ side: 'build', index: i });
+    return { pairs, unmatched };
+  }
+  const n = Math.min(a.length, b.length);
+  const pairs = [];
+  for (let i = 0; i < n; i++) pairs.push({ reference: i, build: i });
+  const unmatched = [];
+  for (let i = n; i < a.length; i++) unmatched.push({ side: 'reference', index: i });
+  for (let i = n; i < b.length; i++) unmatched.push({ side: 'build', index: i });
+  return { pairs, unmatched };
+}
+
+function compareBoxes(refBoxes, buildBoxes, ctx, label) {
+  const { unmatched } = pairByOrder(refBoxes, buildBoxes);
+  for (const u of unmatched)
+    ctx.unmatched.push({ ...ctx.where, item: `${label} ${u.index}`, side: u.side });
+  const refPairs = neighbourPairs(refBoxes);
+  for (const p of refPairs) {
+    const rb = refBoxes[p.from];
+    const rTo = refBoxes[p.to];
+    const bb = buildBoxes[p.from];
+    const bTo = buildBoxes[p.to];
+    if (!rb || !rTo) continue;
+    if (!bb || !bTo) {
+      ctx.unmatched.push({
+        ...ctx.where,
+        item: `${label} ${p.from}-${p.to} ${p.axis}`,
+        side: 'build',
+      });
+      continue;
+    }
+    const refGap = p.gap;
+    const buildGap = gapOf(bb, bTo, p.axis);
+    const diff = buildGap - refGap;
+    const tolerance = ctx.tolerance ?? Math.max(1, ctx.cell);
+    if (overTolerance(diff, tolerance) || touchMismatch(refGap, buildGap, ctx.cell))
+      ctx.differences.push({
+        ...ctx.where,
+        item: `${label} ${p.from}-${p.to} ${p.axis}`,
+        reference: round(refGap),
+        build: round(buildGap),
+        difference: round(diff),
+      });
+  }
+}
+
+function compareSection(ref, build, ctx) {
+  const cell = build.cell || 1;
+  const tolerance = ctx.tolerance ?? Math.max(1, cell);
+  const local = { ...ctx, cell, tolerance, differences: ctx.differences, unmatched: ctx.unmatched };
+  for (const key of ['height', 'top', 'bottom']) {
+    const diff = build[key] - ref[key];
+    if (overTolerance(diff, tolerance))
+      ctx.differences.push({
+        ...ctx.where,
+        item: key,
+        reference: round(ref[key]),
+        build: round(build[key]),
+        difference: round(diff),
+      });
+  }
+  const btn = pairByOrder(ref.buttons, build.buttons);
+  for (const u of btn.unmatched)
+    ctx.unmatched.push({ ...ctx.where, item: `button ${u.index}`, side: u.side });
+  for (const p of btn.pairs) {
+    const rb = ref.buttons[p.reference];
+    const bb = build.buttons[p.build];
+    if (!rb || !bb) {
+      ctx.unmatched.push({
+        ...ctx.where,
+        item: `button ${p.reference}/${p.build}`,
+        side: rb ? 'build' : 'reference',
+      });
+      continue;
+    }
+    const diff = bb.height - rb.height;
+    if (overTolerance(diff, tolerance))
+      ctx.differences.push({
+        ...ctx.where,
+        item: `button ${p.reference} height`,
+        reference: round(rb.height),
+        build: round(bb.height),
+        difference: round(diff),
+      });
+  }
+  const widgetMap = ctx.widgetMap;
+  const w = pairByOrder(ref.widgets, build.widgets, widgetMap);
+  for (const u of w.unmatched)
+    ctx.unmatched.push({ ...ctx.where, item: `widget ${u.index}`, side: u.side });
+  const pairedRef = [];
+  const pairedBuild = [];
+  const indexRef = [];
+  for (const p of w.pairs) {
+    const rw = ref.widgets[p.reference];
+    const bw = build.widgets[p.build];
+    if (!rw || !bw) {
+      ctx.unmatched.push({
+        ...ctx.where,
+        item: `widget ${p.reference}/${p.build}`,
+        side: rw ? 'build' : 'reference',
+      });
+      continue;
+    }
+    pairedRef.push(rw.box);
+    pairedBuild.push(bw.box);
+    indexRef.push(p);
+    compareBoxes(
+      rw.items,
+      bw.items,
+      { ...local, where: { ...ctx.where, widget: p.reference } },
+      'item',
+    );
+  }
+  const refPairs = neighbourPairs(pairedRef);
+  for (const p of refPairs) {
+    const bb = pairedBuild[p.from];
+    const bTo = pairedBuild[p.to];
+    const refGap = p.gap;
+    const buildGap = gapOf(bb, bTo, p.axis);
+    const diff = buildGap - refGap;
+    if (overTolerance(diff, tolerance) || touchMismatch(refGap, buildGap, cell))
+      ctx.differences.push({
+        ...ctx.where,
+        item: `widget ${indexRef[p.from].reference}-${indexRef[p.to].reference} ${p.axis}`,
+        reference: round(refGap),
+        build: round(buildGap),
+        difference: round(diff),
+      });
+  }
+}
+
+export function compareMeasurements(reference, build, opts = {}) {
+  const differences = [];
+  const unmatched = [];
+  if (!reference?.sections?.length && !reference?.footer?.length)
+    throw fail('empty measurement: no sections found on the reference');
+  if (!build?.sections?.length && !build?.footer?.length)
+    throw fail('empty measurement: no sections found on the build');
+
+  const run = (kind, refList, buildList, mapPairs) => {
+    if (!refList.length && !buildList.length) return;
+    if (!refList.length || !buildList.length) {
+      unmatched.push({
+        page: opts.page,
+        viewport: opts.viewport,
+        section: kind,
+        item: kind,
+        side: refList.length ? 'build' : 'reference',
+      });
+      return;
+    }
+    const { pairs, unmatched: extra } = pairByOrder(refList, buildList, mapPairs);
+    for (const u of extra)
+      unmatched.push({
+        page: opts.page,
+        viewport: opts.viewport,
+        section: `${kind} ${u.index}`,
+        item: kind,
+        side: u.side,
+      });
+    for (const p of pairs) {
+      const ref = refList[p.reference];
+      const bld = buildList[p.build];
+      if (!ref || !bld) {
+        unmatched.push({
+          page: opts.page,
+          viewport: opts.viewport,
+          section: `${kind} ${p.reference}/${p.build}`,
+          item: kind,
+          side: ref ? 'build' : 'reference',
+        });
+        continue;
+      }
+      compareSection(ref, bld, {
+        differences,
+        unmatched,
+        tolerance: opts.tolerance,
+        widgetMap: p.widgets,
+        where: {
+          page: opts.page,
+          viewport: opts.viewport,
+          section: `${kind} ${p.reference}/${p.build}`,
+        },
+      });
+    }
+  };
+
+  run('section', reference.sections || [], build.sections || [], opts.sections);
+  run('footer', reference.footer || [], build.footer || [], opts.footer);
+  return { differences, unmatched };
+}
+
+function formatReport(report) {
+  const lines = [];
+  for (const s of report.skipped || []) lines.push(`skipped dynamic route: ${s}`);
+  for (const u of report.unmatched || [])
+    lines.push(
+      `unmatched ${u.item} on ${u.side}: ${u.page} ${u.viewport} ${u.section}${u.widget != null ? ` widget ${u.widget}` : ''}`,
+    );
+  for (const d of report.differences || [])
+    lines.push(
+      `${d.page} ${d.viewport} ${d.section} ${d.item}: reference ${d.reference}, build ${d.build}, difference ${d.difference}`,
+    );
+  if (!lines.length) lines.push('no differences');
+  return lines.join('\n');
+}
+
+async function resolvePlaywright(root) {
+  const anchors = [enginePath('package.json'), path.join(root, 'package.json')];
+  for (const anchor of anchors) {
+    if (!fs.existsSync(anchor)) continue;
+    try {
+      const file = createRequire(anchor).resolve('playwright');
+      return await import(pathToFileURL(file).href);
+    } catch {
+      // try the site next
+    }
+  }
+  return null;
+}
+
+async function loadPage(page, url) {
+  const res = await page.goto(url, { waitUntil: 'load', timeout: 30000 });
+  if (!res || !res.ok())
+    throw fail(`page-load failure: ${url} (${res ? res.status() : 'no response'})`);
+  await page.evaluate(async () => {
+    const step = Math.max(1, window.innerHeight);
+    const height = () =>
+      Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
+    for (let y = 0; y < height(); y += step) {
+      window.scrollTo(0, y);
+      await new Promise((r) => setTimeout(r, 40));
+    }
+    window.scrollTo(0, 0);
+    if (document.fonts?.ready) await document.fonts.ready;
+  });
+}
+
+export async function spacingCheck(root, argv = [], deps = {}) {
+  let values;
+  try {
+    values = parseSpacingCheckArgs(argv);
+  } catch (err) {
+    console.error(`ewcms spacing-check: ${err.message}`);
+    return 2;
+  }
+  if (values.help) {
+    console.log(HELP);
+    return 0;
+  }
+  const siteRoot = values.root ? path.resolve(values.root) : root;
+  if (!values.reference) {
+    console.error('ewcms spacing-check: --reference <url> is required');
+    return 2;
+  }
+  let tolerance;
+  if (values.tolerance != null) {
+    tolerance = Number(values.tolerance);
+    if (!Number.isFinite(tolerance) || tolerance < 0) {
+      console.error('ewcms spacing-check: --tolerance must be a number of pixels');
+      return 2;
+    }
+  }
+  let mapping = {};
+  if (values.map) {
+    try {
+      mapping = readMapping(path.resolve(siteRoot, values.map));
+    } catch (err) {
+      console.error(`ewcms spacing-check: ${err.message}`);
+      return 2;
+    }
+  }
+  let routes;
+  try {
+    routes = JSON.parse(fs.readFileSync(path.join(siteRoot, 'content', 'routes.json'), 'utf8'));
+  } catch {
+    if (!mapping.pages) {
+      console.error('ewcms spacing-check: content/routes.json is missing or invalid');
+      return 2;
+    }
+    routes = { routes: {} };
+  }
+  const { pages: staticPages, skipped } = staticRoutes(routes);
+  const pages = mapping.pages
+    ? mapping.pages.map((p) => ({ reference: p.reference, build: p.build, map: p }))
+    : staticPages.map((p) => ({ reference: p, build: p }));
+
+  const loadPlaywright = deps.loadPlaywright ?? resolvePlaywright;
+  const playwright = await loadPlaywright(siteRoot);
+  if (!playwright?.chromium) {
+    console.error(`ewcms spacing-check: ${PLAYWRIGHT_HELP}`);
+    return 2;
+  }
+
+  const buildBase = values.build || 'http://localhost:4173';
+  const report = { skipped, differences: [], unmatched: [] };
+  let browser;
+  try {
+    const launch = { headless: true };
+    if (process.env.CHROME) launch.executablePath = process.env.CHROME;
+    try {
+      browser = await playwright.chromium.launch(launch);
+    } catch (err) {
+      console.error(`ewcms spacing-check: ${BROWSER_HELP} (${err.message})`);
+      return 2;
+    }
+    const context = await browser.newContext({ reducedMotion: 'reduce' });
+    for (const viewport of VIEWPORTS) {
+      const page = await context.newPage();
+      await page.setViewportSize({ width: viewport.width, height: viewport.height });
+      for (const entry of pages) {
+        const refUrl = pageUrl(values.reference, entry.reference);
+        const buildUrl = pageUrl(buildBase, entry.build);
+        try {
+          await loadPage(page, refUrl);
+        } catch (err) {
+          console.error(`ewcms spacing-check: ${err.message}`);
+          return 2;
+        }
+        const reference = await page.evaluate(
+          ({ source, opts }) =>
+            new Function('doc', 'opts', `return (${source})(doc, opts)`)(document, opts),
+          {
+            source: measureDocument.toString(),
+            opts: { kind: 'reference', selectors: mapping.referenceSelectors },
+          },
+        );
+        try {
+          await loadPage(page, buildUrl);
+        } catch (err) {
+          console.error(`ewcms spacing-check: ${err.message}`);
+          return 2;
+        }
+        const build = await page.evaluate(
+          ({ source, opts }) =>
+            new Function('doc', 'opts', `return (${source})(doc, opts)`)(document, opts),
+          { source: measureDocument.toString(), opts: { kind: 'build' } },
+        );
+        if (!reference.sections.length && !reference.footer.length) {
+          console.error(`ewcms spacing-check: no sections found: ${refUrl}`);
+          return 2;
+        }
+        if (!build.sections.length && !build.footer.length) {
+          console.error(`ewcms spacing-check: no sections found: ${buildUrl}`);
+          return 2;
+        }
+        let compared;
+        try {
+          compared = compareMeasurements(reference, build, {
+            page: entry.build,
+            viewport: viewport.name,
+            tolerance,
+            sections: entry.map?.sections,
+            footer: entry.map?.footer,
+          });
+        } catch (err) {
+          console.error(`ewcms spacing-check: ${err.message}`);
+          return 2;
+        }
+        report.differences.push(...compared.differences);
+        report.unmatched.push(...compared.unmatched);
+      }
+      await page.close();
+    }
+  } catch (err) {
+    if (err.exitCode === 2) {
+      console.error(`ewcms spacing-check: ${err.message}`);
+      return 2;
+    }
+    console.error(`ewcms spacing-check: ${err.message}`);
+    return 2;
+  } finally {
+    if (browser) await browser.close();
+  }
+
+  const text = formatReport(report);
+  console.log(text);
+  if (values.json)
+    fs.writeFileSync(path.resolve(siteRoot, values.json), JSON.stringify(report, null, 2));
+  return report.differences.length || report.unmatched.length ? 1 : 0;
+}

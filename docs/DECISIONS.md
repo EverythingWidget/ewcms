@@ -78,5 +78,6 @@ Settled decisions by Eeliya: don't re-propose one without a new reason. When a t
 - 2026-12-11: No visual tests (pixel, spacing, colour or class assertions). Looks are checked by mockup shots on UI tickets; browser tests check behaviour only. Why: looks change on purpose, and those tests broke on every redesign without catching bugs. (#94)
 - 2026-12-11: Before ticketing a fix, check for sibling tickets, settle the rule once, then ticket one sweep. Why: piecemeal tickets caused rework.
 - Before v1: breaking content changes need no migration; fix the site content directly. Warn first.
+- 2026-12-31: Everything an agent needs to build or rebuild a site lives in the ewcms repo (AGENTS.md, docs/), not in a separate bot skill. Why: any agent learns it from the repo.
 
 
