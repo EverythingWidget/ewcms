@@ -12,6 +12,11 @@ export function spaceBelowOf(section) {
   return spaceRows(section?.spaceBelow) ?? 0;
 }
 
+export function spaceBelowPhoneOf(section) {
+  const own = spaceRows(section?.phone?.spaceBelow);
+  return own !== null ? own : spaceBelowOf(section);
+}
+
 export function siteSectionSpacePhoneOf(theme) {
   return spaceRows(theme?.layout?.sectionSpacePhone) ?? siteSectionSpaceOf(theme);
 }

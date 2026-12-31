@@ -127,8 +127,9 @@ Run the check after each step.
   file is in R2. A missing file is a problem in `ewcms check` and in `ewcms check --links`.
   Any link may add `"newTab": true` (always a new tab) or `false` (never); left out, only an
   external (`http(s)://`) link opens in one.
-- **Space below a section** is its `spaceBelow`: rows, 0 to 999, default 0, the same count on
-  phones. Use it, never a spacer widget (an empty or
+- **Space below a section** is its `spaceBelow`: rows, 0 to 999, default 0. Optional
+  `phone.spaceBelow` is the phone count (same range); left out, phones use `spaceBelow`.
+  `0` is an explicit phone override. Use it, never a spacer widget (an empty or
   non-breaking-space Text); `ewcms check` warns about a spacer Text. The space above stays the site's `layout.sectionSpace`.
 - **Overlap.** `ewcms check` warns when two widgets overlap (an Auto widget counts as its first
   row; a follower with a negative gap over its leader is meant). On phones it compares only
@@ -697,7 +698,7 @@ The people page's List, showing only the people whose `role` is Designer:
 
 A List's `config`: `template` (a preset or `tpl-<id>`), `arrangement` (`"grid"` or
 `"carousel"`), `columns` (a string `"1"` to `"12"`), `phoneColumns` (a string `"1"` to `"6"`),
-`gap` (cells between items, 0 to 24), `showOnly`, `visible` / `visiblePhone` (a carousel's slides shown at once, whole numbers from 1, left out = 1), `enlarge` (`true`: Click to enlarge, a
+`gap` (cells between items, 0 to 24), `phoneGap` (the phone gap, same range; left out, phones use `gap`; `0` is an explicit override), `showOnly`, `visible` / `visiblePhone` (a carousel's slides shown at once, whole numbers from 1, left out = 1), `enlarge` (`true`: Click to enlarge, a
 grid's photos open large with next / previous; its items must not link: `preset:image`, or a
 site template with `"clickable": false`)
 and the carousel keys. A List item can show `{number}`, written `{ "property": "number" }`: its

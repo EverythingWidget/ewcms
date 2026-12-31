@@ -86,3 +86,40 @@ test('check: spaceBelow is a whole number of rows from 0 to 999', () => {
       JSON.stringify(bad),
     );
 });
+
+test('phone.spaceBelow 0 and 999 render that value and pass ewcms check', () => {
+  assert.equal(
+    sectionVars(sec({ phone: { spaceBelow: 0 } })),
+    '--rows:1;--mrows:1;--space-below-phone:0',
+  );
+  assert.equal(
+    sectionVars(sec({ spaceBelow: 6, phone: { spaceBelow: 999 } })),
+    '--rows:1;--mrows:1;--space-below:6;--space-below-phone:999',
+  );
+  assert.deepEqual(page(sec({ phone: { spaceBelow: 0 } })), []);
+  assert.deepEqual(page(sec({ phone: { spaceBelow: 999 } })), []);
+});
+
+test('check: phone.spaceBelow is a whole number of rows from 0 to 999', () => {
+  for (const bad of [-1, 1000, 1.5, '8'])
+    assert.match(
+      page(sec({ phone: { spaceBelow: bad } })).join('\n'),
+      /section 1: "phone.spaceBelow" must be a whole number of rows from 0 to 999/,
+      JSON.stringify(bad),
+    );
+});
+
+test('desktop render values stay unchanged when phone.spaceBelow is set', () => {
+  assert.equal(sectionVars(sec({ spaceBelow: 6 })), '--rows:1;--mrows:1;--space-below:6');
+  assert.equal(
+    sectionVars(sec({ spaceBelow: 6, phone: { spaceBelow: 2 } })),
+    '--rows:1;--mrows:1;--space-below:6;--space-below-phone:2',
+  );
+  assert.equal(sectionVars(sec({ spaceBelow: 0 })), sectionVars(sec()));
+});
+
+test('an unset phone.spaceBelow emits no phone variable', () => {
+  assert.equal(sectionVars(sec({ spaceBelow: 6 })), '--rows:1;--mrows:1;--space-below:6');
+  assert.doesNotMatch(sectionVars(sec({ spaceBelow: 6, phone: { height: 'half' } })), /space-below-phone/);
+  assert.doesNotMatch(sectionVars(sec()), /space-below-phone/);
+});

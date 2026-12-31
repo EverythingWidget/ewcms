@@ -123,6 +123,106 @@ test('Follows is shown for a free widget, with "Free (not linked)" inside it', a
   assert.match(follows.textContent, /Free \(not linked\)/);
 });
 
+function setupList(config = {}, viewport = 'desktop') {
+  const store = createStore();
+  store.load({ [F]: { version: 1, kind: 'page', id: 'pag-t010', sections: [] } });
+  addSection(store, F);
+  addWidget(store, F, 0, 'list');
+  const widget = () => store.current[F].sections[0].widgets[0];
+  if (config) setWidget(store, F, 0, 0, { config: { ...widget().config, ...config } });
+  const target = document.createElement('div');
+  document.body.append(target);
+  const live = createLive(store);
+  const id = widget().id;
+  ui.form = id + '/layout';
+  ui.widget = id;
+  ui.viewport = viewport;
+  const g = contentGroups(store, { editFields: () => [] }, { kind: 'page', file: F }).find(
+    (x) => x.id === id,
+  );
+  mount(WidgetInspector, {
+    target,
+    props: {
+      bare: true,
+      g,
+      live,
+      bridge: { doc: null, focusEdit() {} },
+      sourceIds: [],
+      onsource: () => {},
+      onback: () => {},
+    },
+  });
+  flushSync();
+  return { target, widget, store };
+}
+
+const fieldByLabel = (t, label) =>
+  [...t.querySelectorAll('.field')].find((f) =>
+    f.querySelector('.field__label')?.textContent.trim().startsWith(label),
+  );
+
+test('List editor Phone view shows and writes phoneColumns and phoneGap, resets the phone gap, and Desktop view shows and writes columns and gap', () => {
+  const desktop = setupList({ columns: '3', gap: 2, phoneColumns: '2', phoneGap: 5 });
+  try {
+    assert.ok(fieldByLabel(desktop.target, 'Columns'));
+    assert.ok(fieldByLabel(desktop.target, 'Space between items'));
+    assert.equal(fieldByLabel(desktop.target, 'Phone columns'), undefined);
+    assert.equal(fieldByLabel(desktop.target, 'Phone space between items'), undefined);
+    const gapInput = fieldByLabel(desktop.target, 'Space between items').querySelector(
+      'input[type="number"]',
+    );
+    gapInput.value = '4';
+    gapInput.dispatchEvent(new window.Event('input', { bubbles: true }));
+    flushSync();
+    assert.equal(desktop.widget().config.gap, 4);
+    const cols = fieldByLabel(desktop.target, 'Columns').querySelector('[role="combobox"]');
+    cols.click();
+    flushSync();
+    const option = [...document.querySelectorAll('[role="option"]')].find(
+      (o) => o.textContent.trim() === '5',
+    );
+    option.click();
+    flushSync();
+    assert.equal(desktop.widget().config.columns, '5');
+  } finally {
+    desktop.target.remove();
+    ui.viewport = 'desktop';
+  }
+
+  const phone = setupList({ columns: '3', gap: 2 }, 'phone');
+  try {
+    assert.ok(fieldByLabel(phone.target, 'Phone columns'));
+    const gapField = fieldByLabel(phone.target, 'Phone space between items');
+    assert.ok(gapField);
+    const gapInput = gapField.querySelector('input[type="number"]');
+    assert.equal(gapInput.value, '2');
+    gapInput.value = '0';
+    gapInput.dispatchEvent(new window.Event('input', { bubbles: true }));
+    flushSync();
+    assert.equal(phone.widget().config.phoneGap, 0);
+    const reset = phone.target.querySelector('button[aria-label="Reset phone space between items"]');
+    assert.ok(reset);
+    reset.click();
+    flushSync();
+    assert.equal(phone.widget().config.phoneGap, undefined);
+
+    const cols = fieldByLabel(phone.target, 'Phone columns').querySelector('[role="combobox"]');
+    assert.ok(cols);
+    cols.click();
+    flushSync();
+    const option = [...document.querySelectorAll('[role="option"]')].find(
+      (o) => o.textContent.trim() === '4',
+    );
+    assert.ok(option);
+    option.click();
+    flushSync();
+    assert.equal(phone.widget().config.phoneColumns, '4');
+  } finally {
+    phone.target.remove();
+    ui.viewport = 'desktop';
+  }
+});
+
 test('Full-width line turns the caret’s line into a line that fills the width, and back', async () => {
   const t = await mountToolbar({ path: '/about/', id: 'wdg-ab7l', rich: {} });
   const fit = () => t.q('[aria-label="Full-width line"]');

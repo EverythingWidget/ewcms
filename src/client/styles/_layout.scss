@@ -186,6 +186,7 @@
     grid-template-columns: repeat(var(--mcols), var(--cell));
     grid-template-rows: repeat(var(--frows, var(--mrows)), var(--cell));
     padding-top: calc(var(--section-space-phone, var(--section-space, 0)) * var(--cell));
+    padding-bottom: calc(var(--space-below-phone, var(--space-below, 0)) * var(--cell));
     > .wgt {
       grid-column: var(--mc, 1) / span var(--ms, var(--mcols));
       grid-row: var(--fr, var(--mr, 1)) / span var(--frs, var(--mrs, 1));
@@ -316,6 +317,12 @@
 }
 
 @media (width <= $bp-sm) {
+  .sec--divider {
+    padding-bottom: calc(
+      (var(--space-below-phone, var(--space-below, 0)) + var(--divider-h, 0)) * var(--cell)
+    );
+  }
+
   .sec--divider:not(.sec--divider-corners) {
     -webkit-mask-image: linear-gradient(#000 0 0), var(--divider-mask-phone);
     mask-image: linear-gradient(#000 0 0), var(--divider-mask-phone);

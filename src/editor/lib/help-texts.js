@@ -24,6 +24,8 @@ export const HELP_TEXTS = {
     'The old page fades out and the new one fades in, in seconds (up to 5): the whole page change when the curtain is off, behind the curtain otherwise.',
   sectionHeight:
     'Height: how tall the section is: a number of rows, as tall as its content, or a third, half or all of the screen. Content is always centred.',
+  spaceBelow:
+    'Rows of space under the section. Empty or 0: none. Phone: below 760px. Empty: the same number of rows as desktop; 0: none on phones.',
   sectionWidth:
     'Width: contained keeps the section inside the page margins, full width runs it from edge to edge.',
 };

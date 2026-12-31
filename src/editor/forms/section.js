@@ -10,6 +10,8 @@ import {
   phoneHeightOf,
   phoneMinRowsOf,
   rowsOf,
+  spaceBelowOf,
+  spaceRows,
   anchorOf,
   nameProblems,
 } from '../../render/layout/index.js';
@@ -40,7 +42,24 @@ export function sectionFormSchema(live, { file, at, id, title, phone = false, se
   const currentHeight = phone ? phoneHeightOf(section) : heightOf(section);
   const tabs = SECTION.tabs.map((t) => {
     if (t.id === 'layout') {
-      const fields = t.fields
+      const layoutFields = t.fields.some((f) => f.pointer === '/spaceBelow')
+        ? t.fields
+        : t.fields.flatMap((f) =>
+            f.pointer === '/height'
+              ? [
+                  f,
+                  {
+                    pointer: '/spaceBelow',
+                    label: 'Space below',
+                    type: 'number',
+                    min: 0,
+                    max: 999,
+                    help: 'spaceBelow',
+                  },
+                ]
+              : [f],
+          );
+      const fields = layoutFields
         .filter((f) => f.pointer !== '/rows/min' || currentHeight === 'custom')
         .map((f) => {
           if (f.pointer === '/name')
@@ -77,6 +96,38 @@ export function sectionFormSchema(live, { file, at, id, title, phone = false, se
                 : {}),
             };
           }
+          if (f.pointer === '/spaceBelow')
+            return {
+              ...f,
+              file,
+              ptr: base + (phone ? '/phone/spaceBelow' : '/spaceBelow'),
+              pointer: phone ? '/phone/spaceBelow' : '/spaceBelow',
+              label: phone ? 'Phone space below' : f.label,
+              min: 0,
+              max: 999,
+              value: phone
+                ? (spaceRows(section.phone?.spaceBelow) ?? spaceBelowOf(section))
+                : (spaceRows(section.spaceBelow) ?? 0),
+              ...(phone
+                ? {
+                    reset: {
+                      on: section.phone?.spaceBelow !== undefined,
+                      run: () => {
+                        const next = { ...(section.phone || {}) };
+                        delete next.spaceBelow;
+                        live.store.set(
+                          file,
+                          `${base}/phone`,
+                          Object.keys(next).length ? next : undefined,
+                          { source: 'panel' },
+                        );
+                      },
+                      title: 'Reset phone space below (follow the desktop)',
+                      label: 'Reset phone space below',
+                    },
+                  }
+                : {}),
+            };
           if (f.pointer === '/flow')
             return {
               ...f,

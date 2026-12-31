@@ -59,6 +59,25 @@ test('a section with a divider draws the shape on itself and the next section go
   assert.doesNotMatch(out[1], /--divider-mask/);
 });
 
+test('a section with a phone override and a divider keeps its divider; the next section keeps its divider overlap', () => {
+  const out = sectionsOf(
+    renderSections(ctx, {}, F, [
+      sec('sec-aaaa', {
+        spaceBelow: 2,
+        phone: { spaceBelow: 5 },
+        divider: { shape: 'wave', height: 4 },
+      }),
+      sec('sec-bbbb'),
+    ]),
+  );
+  assert.match(out[0], /--divider-mask:url/);
+  assert.match(out[0], /--divider-h:4;/);
+  assert.match(out[0], /--space-below:2/);
+  assert.match(out[0], /--space-below-phone:5/);
+  assert.match(out[1], /sec--under-divider/);
+  assert.match(out[1], /--under-divider-h:4;/);
+});
+
 test('the section keeps its content rows and space below when it gets a divider', () => {
   const plain = sectionsOf(renderSections(ctx, {}, F, [sec('sec-aaaa', { spaceBelow: 2 })]))[0];
   const shaped = sectionsOf(
