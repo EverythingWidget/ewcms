@@ -46,25 +46,6 @@ function cellHtml(cell, ctx, widget, r, c, tag, label) {
   return html`<${tag}${edit}${lab}${mark}>${inner}</${tag}>`;
 }
 
-function chrome(rows) {
-  if (!editable) return '';
-  const cols = rows.reduce((n, row) => Math.max(n, row.length), 0);
-  const colGrips = Array.from(
-    { length: cols },
-    (_, c) =>
-      html`<button type="button" class="table__grip table__grip--col" data-table-col="${c}" aria-label="Move column ${c + 1}"><span></span></button>`,
-  );
-  const rowGrips = rows.map(
-    (_, r) =>
-      html`<button type="button" class="table__grip table__grip--row" data-table-row="${r}" aria-label="Move row ${r + 1}"><span></span></button>`,
-  );
-  return html`<div class="table__chrome">
-    <div class="table__cols">${colGrips}<button type="button" class="table__add table__add--col" data-table-add="col" aria-label="Add column">+</button></div>
-    <div class="table__rows">${rowGrips}</div>
-    <button type="button" class="table__add table__add--row" data-table-add="row">+ Add row</button>
-  </div>`;
-}
-
 export const table = {
   type: 'table',
   tableSettings: true,
@@ -99,7 +80,6 @@ export const table = {
     const bodyRows = header ? rows.slice(1) : rows;
     const body = html`<tbody>${bodyRows.map((row, i) => rowHtml(row, header ? i + 1 : i))}</tbody>`;
     return html`<div class="table table--${look}${header ? ' table--header' : ''}">
-      ${chrome(rows)}
       <div class="table__scroll"><table>${head}${body}</table></div>
     </div>`;
   },

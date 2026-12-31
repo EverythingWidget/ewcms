@@ -13,6 +13,7 @@ import { createOverlayDrag } from './overlay-drag.js';
 import { createOverlayLinks, DOT, SVG } from './overlay-links.js';
 import { createOverlayRows } from './overlay-rows.js';
 import { createOverlaySelect } from './overlay-select.js';
+import { createOverlayTable } from './overlay-table.js';
 import { reveal } from './reveal.js';
 import { T } from '../ui-tokens.js';
 import { hotWidget, peekSection, selectLink, setAnchor } from '../svelte/state/ui.svelte.js';
@@ -107,6 +108,12 @@ svg { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: no
 .detach { display: none; position: absolute; left: calc(50% + 16px); top: 50%; translate: 0 -50%; height: 24px; padding: 0 12px; border: 0; border-radius: ${T.radiusSm}; background: ${T.black}; color: ${T.accent}; font: 500 ${T.fsXs}/1 ${T.font}; pointer-events: auto; cursor: pointer; }
 .join.is-near .detach { display: block; }
 .detach:hover, .detach:focus-visible { background: ${T.accent}; color: ${T.black}; }
+.table-grips { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.table-grip { position: absolute; display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: ${T.radiusSm}; background: ${T.black}; color: ${T.white}; pointer-events: auto; cursor: grab; }
+.table-grip svg { position: static; width: 12px; height: 16px; fill: currentColor; }
+.table-grip[data-table-col] svg { width: 16px; height: 12px; }
+.table-grip:hover { color: ${T.accent}; }
+.table-grips.is-dragging .table-grip { cursor: grabbing; }
 `;
 
 export function createOverlay({
@@ -117,6 +124,7 @@ export function createOverlay({
   onplace,
   onlink = () => {},
   onrows = () => {},
+  ontable = () => {},
   onselect = () => {},
   onsectionpick = () => {},
   ongroupmove = () => {},
@@ -178,6 +186,7 @@ export function createOverlay({
       S.boxing ||
       S.sizing ||
       S.linking ||
+      S.tableDrag ||
       S.anims > 0 ||
       now() < S.idleUntil
     );
@@ -268,7 +277,7 @@ export function createOverlay({
     const shadow = host.attachShadow({ mode: 'open' });
     const dots = '<i class="dot" data-dot="top"></i><i class="dot" data-dot="bottom"></i>';
     resetLinks();
-    shadow.innerHTML = `<style>${STYLE}</style><div class="layer"><div class="grids"></div><svg class="links" xmlns="${SVG}"></svg><div class="joins"></div><div class="box peek" hidden><span class="tag"></span></div><div class="secrow" hidden><span class="count"></span></div><div class="box hover" hidden></div><div class="box sel" hidden><span class="label"></span><i class="edge" data-h="w"></i><i class="edge" data-h="e"></i><i class="edge" data-h="n"></i><i class="edge" data-h="s"></i>${HANDLES.map((h) => `<i class="handle" data-h="${h}"></i>`).join('')}${dots}</div><div class="targets"></div><div class="multi"></div><div class="marquee" hidden></div><div class="blocks"></div></div>`;
+    shadow.innerHTML = `<style>${STYLE}</style><div class="layer"><div class="grids"></div><svg class="links" xmlns="${SVG}"></svg><div class="joins"></div><div class="box peek" hidden><span class="tag"></span></div><div class="secrow" hidden><span class="count"></span></div><div class="box hover" hidden></div><div class="box sel" hidden><span class="label"></span><i class="edge" data-h="w"></i><i class="edge" data-h="e"></i><i class="edge" data-h="n"></i><i class="edge" data-h="s"></i>${HANDLES.map((h) => `<i class="handle" data-h="${h}"></i>`).join('')}${dots}</div><div class="table-grips" hidden></div><div class="targets"></div><div class="multi"></div><div class="marquee" hidden></div><div class="blocks"></div></div>`;
     S.root = shadow.querySelector('.layer');
     S.els.grids = S.root.querySelector('.grids');
     S.els.links = S.root.querySelector('.links');
@@ -280,6 +289,7 @@ export function createOverlay({
     S.els.label = S.root.querySelector('.label');
     S.els.targets = S.root.querySelector('.targets');
     S.els.secrow = S.root.querySelector('.secrow');
+    S.els.table = S.root.querySelector('.table-grips');
     S.els.count = S.root.querySelector('.count');
     S.els.multi = S.root.querySelector('.multi');
     S.els.marquee = S.root.querySelector('.marquee');
@@ -288,6 +298,7 @@ export function createOverlay({
       if (e.button !== 0) return;
       if (e.target.closest?.('.block')) return void (e.preventDefault(), e.stopPropagation());
       if (e.target.closest?.('.secrow')) return startRows(e);
+      if (e.target.closest?.('.table-grip')) return startTable(e);
       if (e.target.closest?.('[data-auto]') && ui.widget && !S.drag) {
         e.preventDefault();
         e.stopPropagation();
@@ -358,12 +369,14 @@ export function createOverlay({
     onpick,
     onplace,
     onrows,
+    ontable,
     onlink,
     onselect,
     onsectionpick,
     ongroupmove,
   };
   const { customOf, startRows } = Object.assign(ctx, createOverlayRows(ctx));
+  const { drawTable, startTable } = Object.assign(ctx, createOverlayTable(ctx));
   const { start } = Object.assign(ctx, createOverlayDrag(ctx));
   const { startGroup, nudge, startBox } = Object.assign(ctx, createOverlaySelect(ctx));
   const { drawLinks, resetLinks, startLink, showTargets, deleteLink } = Object.assign(
@@ -453,7 +466,7 @@ export function createOverlay({
 
   function layout() {
     clipHost();
-    const busy = S.drag || S.group || S.boxing || S.sizing || S.linking || S.anims > 0;
+    const busy = S.drag || S.group || S.boxing || S.sizing || S.linking || S.tableDrag || S.anims > 0;
     const textOnly = textRun && !busy;
     full = true;
     const shape = textOnly ? sectionShape() : '';
@@ -508,6 +521,7 @@ export function createOverlay({
         S.els.count.textContent = `${S.sizing.phone ? 'phone · ' : ''}${S.sizing.rows} rows`;
     }
     drawMulti(arrange);
+    drawTable();
     drawBlocks(arrange);
     S.els.marquee.hidden = !S.boxing?.box;
     if (S.boxing?.box) place(S.els.marquee, S.boxing.box);
@@ -590,14 +604,6 @@ export function createOverlay({
     if (!arranging() || e.button !== 0 || e.altKey || editing(e.target)) return;
     selectLink(null);
     const hit = hitOf(e);
-    if (hit?.closest?.('[data-table-row], [data-table-col], [data-table-add]')) {
-      const id = idOf(widgetAt(hit));
-      if (id) {
-        setAnchor(id);
-        onpick(id);
-      }
-      return;
-    }
     const mod = e.ctrlKey || e.metaKey;
     const ids = selectedIds(ui);
     const top = widgetAt(hit);

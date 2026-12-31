@@ -4,7 +4,7 @@ import { attachTableEdit } from './table-edit.js';
 const ACTIVE = 'a, button, [role="button"], label, summary, input, select, textarea';
 const IN_WIDGET = `[data-widget], [data-tw], ${HEADER_MENU}`;
 
-export function createPointer({ bridge, overlay, clicks, widget = () => null, store = null }) {
+export function createPointer({ bridge, overlay, clicks, widget = () => null }) {
   const { emit, edit } = bridge;
   let doc = null;
   let win = null;
@@ -34,14 +34,11 @@ export function createPointer({ bridge, overlay, clicks, widget = () => null, st
   function attach(siteWin) {
     win = siteWin;
     doc = siteWin.document;
-    tableEdit = store
-      ? attachTableEdit({
-          doc,
-          store,
-          clicks,
-          startRich: (el, x, y) => edit.startRich(el, x, y),
-        })
-      : null;
+    tableEdit = attachTableEdit({
+      doc,
+      clicks,
+      startRich: (el, x, y) => edit.startRich(el, x, y),
+    });
     const ov = overlay.pointer;
     doc.documentElement.addEventListener('pointerleave', () => {
       emit('hover', null);

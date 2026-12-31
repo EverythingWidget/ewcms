@@ -9,7 +9,7 @@ import { undoToast, toast } from '../svelte/state/toasts.svelte.js';
 import { COLS } from '../../render/layout/grid.js';
 import { HEADER_ITEM_IDS, headerRowsOf, placeHeaderItem } from './header-menu.js';
 import { targetFile } from './layout-sync.js';
-import { shownSection } from '../lib/item-section.js';
+import { fromHost, shownSection } from '../lib/item-section.js';
 import {
   linkWidget,
   moveWidgets,
@@ -85,6 +85,16 @@ export function createOverlayWiring({ store, ui = uiState, bridge }) {
       if (!found) return;
       if (linkWidget(store, found.file, found.at, found.j, to, gap, { phone, row }) === null)
         toast("Can’t link those widgets (another section’s, or a loop)", { kind: 'error' });
+    },
+    ontable(id, rows) {
+      const found = widgetAt(id);
+      if (!found) return;
+      const host = fromHost(store, found.file, found.at);
+      const file = host ? host.file : found.file;
+      const ptr = host
+        ? `${host.ptr}/widgets/${found.j}/rows`
+        : `/sections/${found.at}/widgets/${found.j}/rows`;
+      store.set(file, ptr, rows, { source: 'preview', structure: true });
     },
     onrows(id, rows, { phone = false } = {}) {
       const file = targetFile(ui.target, bridge.doc);

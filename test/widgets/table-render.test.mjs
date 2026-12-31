@@ -88,8 +88,13 @@ test('the editor marks each cell for inline rich editing', () => {
   assert.equal(cells.length, 6);
   assert.equal(cells[0].dataset.editType, 'rich');
   assert.ok(cells[0].hasAttribute('data-edit-inline'));
-  assert.ok(parseHTML(`<main>${html}</main>`).document.querySelector('[data-table-add="row"]'));
-  assert.ok(parseHTML(`<main>${html}</main>`).document.querySelector('[data-table-add="col"]'));
-  assert.equal(parseHTML(`<main>${html}</main>`).document.querySelectorAll('[data-table-row]').length, 3);
-  assert.equal(parseHTML(`<main>${html}</main>`).document.querySelectorAll('[data-table-col]').length, 2);
+  assert.equal(cells[0].dataset.row, '0');
+  assert.equal(cells[0].dataset.col, '0');
+});
+
+test('an editable table renders no button and no table chrome', () => {
+  const html = render(SAMPLE, true);
+  const doc = parseHTML(`<main>${html}</main>`).document;
+  assert.equal(doc.querySelectorAll('button').length, 0);
+  assert.equal(doc.querySelector('.table__chrome'), null);
 });
