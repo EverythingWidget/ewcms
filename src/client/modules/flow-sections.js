@@ -35,6 +35,11 @@ function minHeightOf(sec, cs) {
   return min - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
 }
 
+function cellBox(sec) {
+  const parent = sec.parentElement;
+  return parent?.classList.contains('car__slide') ? parent : sec;
+}
+
 function readSection(sec, phone, row, css) {
   const cs = css(sec);
   const avail = minHeightOf(sec, cs);
@@ -103,10 +108,10 @@ export function flowSections(root, phone) {
     } else secs.push({ sec });
   }
   for (const sec of stacked) {
-    const cell = cellOf(widthOf(css(sec)), phone ? MCOLS : COLS);
+    const cell = cellOf(widthOf(css(cellBox(sec))), phone ? MCOLS : COLS);
     if (cell && set(sec, '--cell', `${cell}px`)) changed = true;
   }
-  for (const s of secs) s.cell = cellOf(widthOf(css(s.sec)), phone ? MCOLS : COLS);
+  for (const s of secs) s.cell = cellOf(widthOf(css(cellBox(s.sec))), phone ? MCOLS : COLS);
   for (const s of secs) if (s.cell && set(s.sec, '--cell', `${s.cell}px`)) changed = true;
   for (const s of secs) s.sec.classList.add('sec--measure');
   for (const s of secs) {

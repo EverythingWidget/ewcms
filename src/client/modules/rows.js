@@ -39,6 +39,7 @@ export function watchRows(view, { onchange = () => {}, measured: signal = false 
       ro.observe(sec);
       for (const el of widgetsOf(sec)) for (const k of el.children) ro.observe(k);
     }
+    for (const slide of view.querySelectorAll('.car__slide')) ro.observe(slide);
   };
   const onresize = later;
   flowAll(view);

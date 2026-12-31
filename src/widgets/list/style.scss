@@ -401,6 +401,9 @@
   position: absolute;
   inset: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  container-type: inline-size;
   opacity: 0;
   visibility: hidden;
   transition:
@@ -414,6 +417,8 @@
   }
 
   > .li {
+    width: 100%;
+    min-width: 0;
     height: 100%;
     min-height: 0;
   }
@@ -956,6 +961,7 @@
   > .car__slide {
     position: relative;
     inset: auto;
+    min-width: 0;
     flex: 0 0 calc((100% - (var(--car-n) - 1) * var(--car-gap-px)) / var(--car-n));
     aspect-ratio: var(--car-ratio, 4 / 5);
     max-height: calc(100svh - var(--nav-h, 0px) - 160px);

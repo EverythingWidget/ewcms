@@ -145,13 +145,22 @@ test('aspectRows: an Aspect widget dragged by a corner needs the rows its width 
   Object.defineProperty(document, 'fonts', { value: fonts });
   const frames = new Map();
   let frameId = 0;
+  const observers = [];
+  const observed = new Set();
   Object.assign(globalThis, {
     window,
     document,
-    matchMedia: () => ({ matches: false }),
+    matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }),
     ResizeObserver: class {
-      observe() {}
-      disconnect() {}
+      constructor(cb) {
+        observers.push(cb);
+      }
+      observe(el) {
+        observed.add(el);
+      }
+      disconnect() {
+        observed.clear();
+      }
     },
     requestAnimationFrame: (fn) => (frames.set(++frameId, fn), frameId),
     cancelAnimationFrame: (id) => frames.delete(id),
@@ -216,5 +225,63 @@ test('aspectRows: an Aspect widget dragged by a corner needs the rows its width 
     await nextFrame();
     assert.equal(view.hasAttribute('data-measured'), true);
     dev.stop();
+  });
+
+  test('watchRows: resizing a slide recalculates the card --cell and rows, also for a slide added before reflow', async () => {
+    const { COLS, cellOf } = await import('../../src/render/layout/grid.js');
+    const widths = new Map();
+    const styleOf = (el) => ({
+      width: `${widths.get(el) ?? 1200}px`,
+      boxSizing: 'border-box',
+      paddingLeft: '0',
+      paddingRight: '0',
+      paddingTop: '0',
+      paddingBottom: '0',
+      borderLeftWidth: '0',
+      borderRightWidth: '0',
+      minHeight: 'auto',
+      overflowY: 'visible',
+      getPropertyValue: () => '',
+    });
+    window.getComputedStyle = styleOf;
+    const addSlide = (id, slideW, cardW) => {
+      const slide = document.createElement('div');
+      slide.className = 'car__slide';
+      slide.id = id;
+      slide.innerHTML = `<div class="li li--template sec sec--item" id="${id}-card" style="--rows:4; --mrows:4"><div class="wgt wgt--auto" data-widget="${id}-w" style="--c:1;--s:24;--r:1"><p>x</p></div></div>`;
+      view.append(slide);
+      const card = slide.firstElementChild;
+      const wgt = card.firstElementChild;
+      widths.set(slide, slideW);
+      widths.set(card, cardW);
+      wgt.getBoundingClientRect = () => ({ height: 50 });
+      wgt.scrollHeight = wgt.clientHeight = 0;
+      return { slide, card, wgt };
+    };
+    const first = addSlide('s1', 1200, 600);
+    fonts.ready = Promise.resolve();
+    const rows = watchRows(view, {});
+    await nextFrame();
+    assert.ok(observed.has(first.slide), 'observes the slide');
+    assert.equal(first.card.style.getPropertyValue('--cell'), `${cellOf(1200, COLS)}px`);
+    const rowsBefore = first.wgt.style.getPropertyValue('--frs');
+    widths.set(first.slide, 600);
+    observers.at(-1)();
+    await nextFrame();
+    assert.equal(first.card.style.getPropertyValue('--cell'), `${cellOf(600, COLS)}px`);
+    assert.notEqual(first.wgt.style.getPropertyValue('--frs'), rowsBefore);
+    const added = addSlide('s2', 960, 480);
+    rows.reflow();
+    assert.ok(observed.has(added.slide), 'observes a slide added before reflow');
+    assert.equal(added.card.style.getPropertyValue('--cell'), `${cellOf(960, COLS)}px`);
+    const addedRows = added.wgt.style.getPropertyValue('--frs');
+    widths.set(added.slide, 480);
+    observers.at(-1)();
+    await nextFrame();
+    assert.equal(added.card.style.getPropertyValue('--cell'), `${cellOf(480, COLS)}px`);
+    assert.notEqual(added.wgt.style.getPropertyValue('--frs'), addedRows);
+    rows.stop();
+    first.slide.remove();
+    added.slide.remove();
   });
 }

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseHTML } from 'linkedom';
 import { flowSections } from '../../src/client/modules/flow-sections.js';
-import { COLS, MCOLS } from '../../src/render/layout/grid.js';
+import { COLS, MCOLS, cellOf } from '../../src/render/layout/grid.js';
 
 function page({ heights, width = 1200 }) {
   const { window, document } = parseHTML(`<!doctype html><html><body>
@@ -191,4 +191,67 @@ test('#126 the Height picker names Custom "At least a number of rows"', async ()
   await cleanup();
   assert.ok(names.includes('At least a number of rows'), names.join(' | '));
   assert.ok(names.includes('At least the full screen'), 'beside the other minimums');
+});
+
+function sizedPage({ slideW, cardW, gridW, secW, long = false }) {
+  const { window, document } = parseHTML(`<!doctype html><html><body>
+    <section class="sec" id="page" style="--rows:10; --mrows:10">
+      <div class="wgt wgt--auto" data-widget="page-w" style="--c:1;--s:24;--r:1;--mc:1;--ms:${MCOLS};--mr:1"></div>
+    </section>
+    <div class="list__items list__items--grid">
+      <div class="li li--template sec sec--item" id="grid">
+        <div class="wgt wgt--auto" data-widget="grid-w" style="--c:1;--s:24;--r:1;--mc:1;--ms:${MCOLS};--mr:1"></div>
+      </div>
+    </div>
+    <div class="car__slide" id="slide">
+      <div class="li li--template sec sec--item" id="card">
+        <div class="wgt wgt--auto" data-widget="card-w" style="--c:1;--s:24;--r:1;--mc:1;--ms:${MCOLS};--mr:1"></div>
+      </div>
+    </div>
+  </body></html>`);
+  const widths = new Map([
+    [document.getElementById('page'), secW],
+    [document.getElementById('grid'), gridW],
+    [document.getElementById('slide'), slideW],
+    [document.getElementById('card'), cardW],
+  ]);
+  for (const el of document.querySelectorAll('[data-widget]')) {
+    el.getBoundingClientRect = () => ({ height: 40 });
+    el.scrollHeight = long ? 4000 : 0;
+    el.clientHeight = 0;
+  }
+  if (long) document.getElementById('card').scrollWidth = 4000;
+  window.getComputedStyle = (el) => ({
+    width: `${widths.get(el) ?? 0}px`,
+    boxSizing: 'border-box',
+    paddingLeft: '0',
+    paddingRight: '0',
+    paddingTop: '0',
+    paddingBottom: '0',
+    borderLeftWidth: '0',
+    borderRightWidth: '0',
+    minHeight: 'auto',
+    overflowY: 'visible',
+    getPropertyValue: () => '',
+  });
+  return document;
+}
+const cellPx = (doc, id) => doc.getElementById(id).style.getPropertyValue('--cell');
+
+test('desktop: a carousel card gets --cell from its slide when the card and slide widths differ; long content does not change it', () => {
+  const doc = sizedPage({ slideW: 800, cardW: 500, gridW: 400, secW: 1200, long: true });
+  flowSections(doc, false);
+  assert.equal(cellPx(doc, 'card'), `${cellOf(800, COLS)}px`);
+  assert.notEqual(cellPx(doc, 'card'), `${cellOf(500, COLS)}px`);
+  assert.equal(cellPx(doc, 'grid'), `${cellOf(400, COLS)}px`);
+  assert.equal(cellPx(doc, 'page'), `${cellOf(1200, COLS)}px`);
+});
+
+test('phone: a carousel card gets --cell from its slide when the card and slide widths differ; long content does not change it', () => {
+  const doc = sizedPage({ slideW: 360, cardW: 200, gridW: 180, secW: 390, long: true });
+  flowSections(doc, true);
+  assert.equal(cellPx(doc, 'card'), `${cellOf(360, MCOLS)}px`);
+  assert.notEqual(cellPx(doc, 'card'), `${cellOf(200, MCOLS)}px`);
+  assert.equal(cellPx(doc, 'grid'), `${cellOf(180, MCOLS)}px`);
+  assert.equal(cellPx(doc, 'page'), `${cellOf(390, MCOLS)}px`);
 });
