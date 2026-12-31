@@ -1,5 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { fileURLToPath } from 'node:url';
+import * as sass from 'sass';
 import { parseHTML } from 'linkedom';
 import { loadContent } from '../../src/cli/content.mjs';
 import { buildRoutes } from '../../src/render/content/routes.js';
@@ -8,6 +10,7 @@ import { header } from '../../src/render/shell/header.js';
 import { checkContent } from '../../src/render/check/validate.js';
 import { WIDGET_TYPES } from '../../src/widgets/index.js';
 import { STACK_TYPES } from '../../src/editor/lib/item-template.js';
+import { widgetFormSchema } from '../../src/editor/forms/schema.js';
 import { SITE_A } from '../fixtures/index.mjs';
 
 const base = loadContent(SITE_A);
@@ -21,7 +24,11 @@ const SOCIAL = [
   { label: 'GitHub', url: 'https://github.com/Eeliya' },
 ];
 
-const widget = { id: 'wdg-soc1', type: 'social-icons', layout: { base: { col: 1, span: 120, row: 1 } } };
+const widget = {
+  id: 'wdg-soc1',
+  type: 'social-icons',
+  layout: { base: { col: 1, span: 120, row: 1 } },
+};
 
 function contentWith(social, { footer = false } = {}) {
   const pages = Object.fromEntries(
@@ -36,7 +43,9 @@ function contentWith(social, { footer = false } = {}) {
     ...base,
     pages,
     site: { ...base.site, social },
-    ...(footer ? { footer: { ...base.footer, sections: [{ id: 'sec-soc2', widgets: [widget] }] } } : {}),
+    ...(footer
+      ? { footer: { ...base.footer, sections: [{ id: 'sec-soc2', widgets: [widget] }] } }
+      : {}),
   };
 }
 
@@ -59,7 +68,10 @@ test('a Social icons widget on a page shows the site social links as icons, in a
 test('a Social icons widget in the footer shows the site social links too', () => {
   const doc = pageDoc(contentWith(SOCIAL, { footer: true }));
   const links = [...doc.querySelector('footer [class~="wgt--social-icons"]').querySelectorAll('a')];
-  assert.deepEqual(links.map((a) => a.getAttribute('href')), SOCIAL.map((s) => s.url));
+  assert.deepEqual(
+    links.map((a) => a.getAttribute('href')),
+    SOCIAL.map((s) => s.url),
+  );
 });
 
 test('Social icons: a URL on no known network shows its label as text', () => {
@@ -87,7 +99,12 @@ test('Social icons: with no social links, the widget renders no links', () => {
 });
 
 test('Social icons: the header is unchanged, with socialIcons on and off', () => {
-  const ctx = (more) => ({ ...base, routes, site: { ...base.site, social: SOCIAL }, header: { ...base.header, ...more } });
+  const ctx = (more) => ({
+    ...base,
+    routes,
+    site: { ...base.site, social: SOCIAL },
+    header: { ...base.header, ...more },
+  });
   const on = header(ctx({ socialIcons: true }));
   assert.ok(on.includes(INSTAGRAM));
   assert.ok(!on.includes('social-icons__link'));
@@ -119,7 +136,9 @@ const sizedContent = (size) => {
   const content = contentWith(SOCIAL);
   const about = content.pages.about;
   const sections = about.sections.map((sec) =>
-    sec.id === 'sec-soc1' ? { ...sec, widgets: [{ ...widget, config: size ? { size } : {} }] } : sec,
+    sec.id === 'sec-soc1'
+      ? { ...sec, widgets: [{ ...widget, config: size ? { size } : {} }] }
+      : sec,
   );
   return { ...content, pages: { ...content.pages, about: { ...about, sections } } };
 };
@@ -140,4 +159,96 @@ test('a Social icons widget can be placed horizontally and vertically in its box
   const { socialIcons } = await import('../../src/widgets/social-icons/index.js');
   assert.equal(socialIcons.placement.axes, 'both');
   assert.equal(socialIcons.placement.box, true);
+});
+
+const styledContent = (style) => {
+  const content = contentWith(SOCIAL);
+  const about = content.pages.about;
+  const sections = about.sections.map((sec) =>
+    sec.id === 'sec-soc1'
+      ? { ...sec, widgets: [{ ...widget, config: style ? { style } : {} }] }
+      : sec,
+  );
+  return { ...content, pages: { ...content.pages, about: { ...about, sections } } };
+};
+
+const hrefsOf = (box) => [...box.querySelectorAll('a')].map((a) => a.getAttribute('href'));
+
+test('unset style renders plain icons', () => {
+  const box = widgetOf(pageDoc(styledContent()));
+  assert.ok(!box.classList.contains('social-icons--filled'));
+  assert.deepEqual(
+    hrefsOf(box),
+    SOCIAL.map((s) => s.url),
+  );
+});
+
+test('filled marks the rendered widget as filled, with the same links', () => {
+  const plain = widgetOf(pageDoc(styledContent('plain')));
+  const filled = widgetOf(pageDoc(styledContent('filled')));
+  assert.ok(!plain.classList.contains('social-icons--filled'));
+  assert.ok(filled.classList.contains('social-icons--filled'));
+  assert.deepEqual(hrefsOf(filled), hrefsOf(plain));
+  assert.deepEqual(
+    hrefsOf(filled),
+    SOCIAL.map((s) => s.url),
+  );
+});
+
+test('an invalid style is rejected by checkContent', () => {
+  const file = pageFile ?? 'pages/pag-lyos.json';
+  const page = (style) => ({
+    version: 1,
+    kind: 'page',
+    id: 'pag-lyos',
+    sections: [
+      {
+        id: 'sec-soc1',
+        widgets: [{ ...widget, ...(style === undefined ? {} : { config: { style } }) }],
+      },
+    ],
+  });
+  for (const style of [undefined, 'plain', 'filled'])
+    assert.deepEqual(checkContent(file, page(style)), [], String(style));
+  assert.match(
+    checkContent(file, page('outline')).join('; '),
+    /"config\.style" must be one of plain, filled/,
+  );
+});
+
+test('the widget form has a Style seg field with Plain and Filled, defaulting to Plain', () => {
+  const content = widgetFormSchema({ id: 'wdg-soc1', type: 'social-icons', config: {} }).tabs.find(
+    (t) => t.id === 'content',
+  ).fields;
+  const keys = content.map((f) => f.pointer);
+  const size = keys.findIndex((p) => p?.endsWith('/config/size'));
+  assert.ok(size >= 0);
+  assert.ok(keys[size + 1].endsWith('/config/style'), keys.join(' '));
+  const style = content[size + 1];
+  assert.equal(style.label, 'Style');
+  assert.equal(style.type, 'seg');
+  assert.equal(style.unset, 'plain');
+  assert.deepEqual(style.options, [
+    ['plain', 'Plain'],
+    ['filled', 'Filled'],
+  ]);
+});
+
+test('compiled CSS: filled circles use the two theme tokens, including in fixed-height widgets', () => {
+  const css = sass.compile(
+    fileURLToPath(new URL('../../src/widgets/social-icons/style.scss', import.meta.url)),
+  ).css;
+  const filled = css.slice(css.indexOf('.social-icons--filled'));
+  assert.ok(filled.includes('.social-icons--filled'), 'filled style is in the compiled CSS');
+  assert.match(filled, /background:\s*var\(--color-button\)/);
+  assert.match(filled, /color:\s*var\(--color-button-text\)/);
+  assert.match(filled, /border-radius:\s*50%/);
+  const fixed = css.slice(css.indexOf(':not(.wgt--auto).social-icons--filled'));
+  assert.ok(
+    css.includes(':not(.wgt--auto).social-icons--filled'),
+    'fixed-height filled style is in the compiled CSS',
+  );
+  assert.match(fixed, /background:\s*var\(--color-button\)/);
+  assert.match(fixed, /color:\s*var\(--color-button-text\)/);
+  assert.match(fixed, /height:\s*100%/);
 });

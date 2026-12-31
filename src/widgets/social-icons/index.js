@@ -3,6 +3,7 @@ import { hrefOf } from '../../render/hrefs.js';
 import { networkOf, socialIcon } from '../../render/social-icons.js';
 
 const SIZES = ['small', 'medium', 'large'];
+const STYLES = ['plain', 'filled'];
 
 const linkOf = (ctx, social) => {
   const name = String(social?.label ?? '');
@@ -22,7 +23,7 @@ export const socialIcons = {
   sketch: 'social-icons',
   drawing: [{ grid: 4 }],
   placement: { axes: 'both', box: true, place: 'left top' },
-  renderOnChange: ['config.size'],
+  renderOnChange: ['config.size', 'config.style'],
   config: [
     {
       key: 'size',
@@ -35,12 +36,24 @@ export const socialIcons = {
         ['large', 'Large'],
       ],
     },
+    {
+      key: 'style',
+      label: 'Style',
+      type: 'seg',
+      default: 'plain',
+      options: [
+        ['plain', 'Plain'],
+        ['filled', 'Filled'],
+      ],
+    },
   ],
   render: (s, ctx) => {
     const social = Array.isArray(ctx?.site?.social) ? ctx.site.social : [];
     if (!social.length) return '';
     const size = SIZES.includes(s?.config?.size) ? s.config.size : 'medium';
-    return html`<div class="social-icons" data-size="${size}">${social.map((s) => linkOf(ctx, s))}</div>`;
+    const style = STYLES.includes(s?.config?.style) ? s.config.style : 'plain';
+    const filled = style === 'filled' ? ' social-icons--filled' : '';
+    return html`<div class="social-icons${filled}" data-size="${size}">${social.map((s) => linkOf(ctx, s))}</div>`;
   },
 };
 
