@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { preferredEngine } from './locate.mjs';
+import { engineBin, preferredEngine } from './locate.mjs';
 
 // Started by Node (a `node …/ewcms` call, or a script runner that picks Node): ewcms needs Bun, so
 // run this same file with bun, the same arguments, stdio and exit code. Before anything loads the
@@ -54,7 +54,14 @@ try {
 // (that one's own check finds itself: no loop)
 if (engine !== self) {
   if (process.env.EWCMS_VERBOSE) console.log(`ewcms: ${self} hands over to ${engine}`);
-  await import(pathToFileURL(path.join(engine, 'src', 'cli', 'bin.mjs')).href);
+  let bin;
+  try {
+    bin = engineBin(engine);
+  } catch (err) {
+    console.error(`ewcms: ${err.message}`);
+    process.exit(1);
+  }
+  await import(pathToFileURL(bin).href);
 } else await main();
 
 async function main() {
