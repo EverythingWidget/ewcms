@@ -63,8 +63,8 @@ html.__ed-arrange [data-edit-inline][data-edit-type="rich"][contenteditable] a {
 html.__ed-arrange [data-widget] .table__chrome { display: grid; gap: 4px; margin-bottom: 8px; }
 html.__ed-arrange [data-widget] .table__cols, html.__ed-arrange [data-widget] .table__rows { display: flex; gap: 4px; align-items: center; }
 html.__ed-arrange [data-widget] .table__grip, html.__ed-arrange [data-widget] .table__add { pointer-events: auto !important; cursor: grab !important; border: 0; background: rgb(255 255 255 / .12); color: inherit; }
-html.__ed-arrange [data-widget] .table__grip span { display: block; width: 10px; height: 16px; background: radial-gradient(circle, currentcolor 1.2px, transparent 1.3px) 0 0 / 5px 5px; }
-html.__ed-arrange [data-widget] .table__add { cursor: pointer !important; padding: 2px 8px; }
+html.__ed-arrange [data-widget] .table__grip span { display: block; width: 12px; height: 16px; background: radial-gradient(circle, currentcolor 1.2px, transparent 1.3px) 0 0 / 5px 5px; }
+html.__ed-arrange [data-widget] .table__add { cursor: pointer !important; padding: 4px 8px; }
 html.__ed-arrange :is([data-widget], ${HEADER_MENU}) :is([data-edit], [data-bound]):not(.__ed-invalid) { outline: none !important; }
 `;
 
