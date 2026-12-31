@@ -201,7 +201,9 @@ function measureNatural() {
   const measured = box.width || pill.scrollWidth || pill.offsetWidth || 0;
   pill.style.width = width;
   pill.style.flexWrap = wrap;
-  measuringNatural = false;
+  queueMicrotask(() => {
+    measuringNatural = false;
+  });
   return measured;
 }
 
@@ -260,11 +262,16 @@ function setMenuFit(fit) {
   header.toggleAttribute('data-menu-collapsed', !fit);
 }
 
+let checkingMenuFit = false;
+
 function checkMenuFit() {
+  if (checkingMenuFit) return;
+  checkingMenuFit = true;
   const header = headerEl();
   if (phoneNow()) {
     setMenuFit(false);
     document.documentElement.classList.remove('menu-pending');
+    checkingMenuFit = false;
     return;
   }
   if (header) {
@@ -278,6 +285,9 @@ function checkMenuFit() {
     setPhoneMenu(false);
   }
   document.documentElement.classList.remove('menu-pending');
+  requestAnimationFrame(() => {
+    checkingMenuFit = false;
+  });
 }
 
 function watchMenuFit() {
@@ -312,7 +322,7 @@ function watchMenuFit() {
     childList: true,
     characterData: true,
     attributes: true,
-    attributeFilter: ['class', 'style', 'hidden'],
+    attributeFilter: ['class', 'hidden'],
   });
   window.addEventListener('resize', onResize);
   const phoneMq = window.matchMedia?.(PHONE_MQ);
@@ -336,6 +346,7 @@ export function initMenu() {
   openToggle = null;
   phoneMenu = null;
   invalidateNatural();
+  checkingMenuFit = false;
   document.querySelectorAll('[data-dropdown-toggle]').forEach((toggle) => {
     const group = toggle.closest('.nav__group') || toggle;
     toggle.addEventListener('click', (e) => {

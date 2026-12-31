@@ -325,29 +325,35 @@ test('no oscillation: same width keeps state, resize switches once, cached natur
   const readsAfterFit = env.state.reads;
   env.listeners.resize.forEach((fn) => fn());
   env.listeners.resize.forEach((fn) => fn());
+  await wait(20);
   assert.equal(env.headerEl.hasAttribute('data-menu-fit'), true);
   assert.equal(env.state.reads, readsAfterFit);
 
   env.state.headerWidth = 700;
   env.apply();
   env.listeners.resize.forEach((fn) => fn());
+  await wait(20);
   assert.equal(env.headerEl.hasAttribute('data-menu-collapsed'), true);
   env.listeners.resize.forEach((fn) => fn());
+  await wait(20);
   assert.equal(env.headerEl.hasAttribute('data-menu-collapsed'), true);
   assert.equal(env.state.reads, readsAfterFit);
 
   env.state.headerWidth = 800;
   env.apply();
   env.listeners.resize.forEach((fn) => fn());
+  await wait(20);
   assert.equal(env.headerEl.hasAttribute('data-menu-fit'), true);
   assert.equal(env.state.reads, readsAfterFit);
 
   env.state.natural = 600;
   env.pill.textContent = 'Treatments Shop About Extra';
   env.listeners.mutate.forEach((mo) => mo.cb());
+  await wait(20);
   assert.ok(env.state.reads > readsAfterFit);
   const readsAfterContent = env.state.reads;
   env.listeners.fonts.forEach((fn) => fn());
+  await wait(20);
   assert.ok(env.state.reads > readsAfterContent);
 
   const collapsedFirst = await bootCollapse({
@@ -357,6 +363,7 @@ test('no oscillation: same width keeps state, resize switches once, cached natur
   });
   assert.equal(collapsedFirst.headerEl.hasAttribute('data-menu-collapsed'), true);
   collapsedFirst.listeners.resize.forEach((fn) => fn());
+  await wait(20);
   assert.equal(collapsedFirst.headerEl.hasAttribute('data-menu-collapsed'), true);
 });
 
