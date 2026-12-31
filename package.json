@@ -19,7 +19,9 @@
   "files": [
     "src",
     "default-site",
-    "stylelint.config.mjs"
+    "stylelint.config.mjs",
+    "AGENTS.md",
+    "docs"
   ],
   "scripts": {
     "test": "bun test --parallel --path-ignore-patterns 'test/tools/**' --path-ignore-patterns '**/*.browser.test.mjs' --path-ignore-patterns '**/*.slow.test.mjs'",

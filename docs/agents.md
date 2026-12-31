@@ -20,6 +20,8 @@ problems are fixed; until then it prints the note
 `note: Stage 1 of 2: …`, which is not a problem. Warnings (lines starting with `!` or `[check]`) are not problems,
 but read them too.
 
+**Choose existing values.** For every size, gap, padding and style, choose the closest value the CMS offers. Never invent a mechanism the CMS does not have. If no existing setting makes the match, use the closest one and record the rest as an engine gap.
+
 ## Start a site
 
 A new site needs the default `content/` (including `content/animations.json`), `theme/`,
@@ -82,6 +84,8 @@ A site is its own folder. Only these parts are yours to edit:
 | `theme/`                                         | the site's SCSS and fonts                                           |
 | `theme/custom.css`                               | optional plain CSS, loaded last after engine, layout and widget styles |
 
+Put structure, copy, layout, colors and other theme values in `content/`. Use `theme/tokens.scss` only for brand styling that `content/theme.json` does not set, and `theme/custom.css` only for a one-off need that neither content nor tokens cover.
+
 Never edit `node_modules/ewcms`.
 
 ## The order to build in
@@ -130,7 +134,7 @@ Run the check after each step.
 - **Space below a section** is its `spaceBelow`: rows, 0 to 999, default 0. Optional
   `phone.spaceBelow` is the phone count (same range); left out, phones use `spaceBelow`.
   `0` is an explicit phone override. Use it, never a spacer widget (an empty or
-  non-breaking-space Text); `ewcms check` warns about a spacer Text. The space above stays the site's `layout.sectionSpace`.
+  non-breaking-space Text); `ewcms check` warns about a spacer Text. The space above stays the site's `layout.sectionSpace`. See [Grid and spacing](#grid-and-spacing).
 - **Overlap.** `ewcms check` warns when two widgets overlap (an Auto widget counts as its first
   row; a follower with a negative gap over its leader is meant). On phones it compares only
   widgets with their own phone area: overlap with the stacked ones shows only on a phone
@@ -138,7 +142,7 @@ Run the check after each step.
 - **Layout.** A widget without `layout` is full width at row 1. `layout.base` holds `col`,
   `span`, `row`, and `rows` only for `size: "aspect"` or `"rows"`. In a section with
   `"flow": "stacked"`, `row` is optional and preserved, and widgets follow list order. With `size: "rows"`,
-  `rows` is the height. With `size: "aspect"`, the height is the widget's width × `aspect`,
+  `rows` is the height. With `size: "aspect"`, the height is the widget's width × H / W; `aspect` is any `"W:H"` of positive numbers within the range above,
   worked out on the page; the stored `rows` is only the height used before that (and without
   JavaScript). The check requires `rows` for both but does not check that an aspect widget's
   `rows` fits its `aspect`. A widget that follows
@@ -151,7 +155,7 @@ Run the check after each step.
   first gets a `row` instead of a link. Always give the area too: with a phone `link` alone a
   widget keeps half its desktop width. `ewcms check` warns about a phone `link` without a phone area. A widget with its own phone layout is outside the
   stack, so the widgets around it need one too; otherwise check a phone screenshot for overlap
-  (see the footer example below).
+  (see the footer example below). Hide a widget on phone with `"showOn": "desktop"` or `layout.phone: null`, and on desktop with `"showOn": "phone"`.
 - **Images** are paths inside `media/` (`studio/01.jpg`, not `media/studio/01.jpg`) or R2 keys.
   An image that isn't in `media/` is a problem. Put a new photo in `media/`; `ewcms images`
   (also run by `dev` and `build`) makes its sizes. Its alt text and credit are one entry in
@@ -698,7 +702,7 @@ The people page's List, showing only the people whose `role` is Designer:
 
 A List's `config`: `template` (a preset or `tpl-<id>`), `arrangement` (`"grid"` or
 `"carousel"`), `columns` (a string `"1"` to `"12"`), `phoneColumns` (a string `"1"` to `"6"`),
-`gap` (cells between items, 0 to 24), `phoneGap` (the phone gap, same range; left out, phones use `gap`; `0` is an explicit override), `showOnly`, `visible` / `visiblePhone` (a carousel's slides shown at once, whole numbers from 1, left out = 1), `enlarge` (`true`: Click to enlarge, a
+`gap` (whole cells between items, 0 to 24, in the List's own `--cell`), `phoneGap` (the phone gap, same range; left out, phones use `gap`; `0` is an explicit override), `showOnly`, `visible` / `visiblePhone` (a carousel's slides shown at once, whole numbers from 1, left out = 1), `enlarge` (`true`: Click to enlarge, a
 grid's photos open large with next / previous; its items must not link: `preset:image`, or a
 site template with `"clickable": false`)
 and the carousel keys. A List item can show `{number}`, written `{ "property": "number" }`: its
@@ -772,6 +776,7 @@ when the page copies another).
 5. Add old URLs that changed to `redirects` in `content/routes.json`.
 6. Add alt text and credits in `content/images.json`.
 7. Run `ewcms check`, then `ewcms build` and read its warning lines.
+8. Measure both sites as in [Matching a reference site](#matching-a-reference-site).
 
 Then rebuild what each Squarespace block did:
 
@@ -1040,6 +1045,49 @@ section breaks it without an error: renaming "Reviews" to "Reviews & ratings" bu
 `id="reviews-ratings"`, the script finds no `#reviews`, and `ewcms check` still passes. Keep
 the name, or change the id in the script to match.
 
+## Grid and spacing
+
+A section is a grid of square cells. Columns and rows start at 1. Above 760px there are 120 columns; at 760px and below (phone), 60. `content/theme.json` `layout.containedCols` defaults to 115.
+
+- Desktop contained section: `--cpad = max(--pad, (120 − containedCols) × 100vw / 240, (100vw − maxWidth) / 2)`. Leave out the last term when `layout.maxWidth` is not set.
+- Phone contained section: `--cpad = --pad`.
+- Contained section: `--cell = (100vw − 2 × --cpad) / columns`. Section `width: "full"`: `--cell = 100vw / columns`.
+- An item template in a List has its own grid: `--cell = item width / columns`.
+- A List's phone gap is `phoneGap`; see [Lists: a source, its schema and a List widget](#lists-a-source-its-schema-and-a-list-widget).
+
+Read the actual value with `getComputedStyle(section).getPropertyValue('--cell')`; in the browser it is rounded down to 1/64 px. Use the cell of the section that contains the widget, at the viewport being measured. `N` cells are `N × cell`. The closest number of cells for a target distance is `round(target / cell)`, limited to the values that setting accepts.
+
+**Between widgets.** Use `layout.base` for desktop and `layout.phone` for phone, each on its own grid.
+
+- Horizontal: leave columns empty. A widget occupies `col` to `col + span − 1`. The next widget starts at `col + span + round(target / cell)`. If the reference has a gap and the closest value is at least one column, the widgets must not touch.
+- Vertical: `layout.base.link` or `layout.phone.link` is `{ "to": "<widget id>", "gap": N }`, which places the widget N empty rows below that widget. Auto and aspect widgets occupy whole rows, rounded up, so the visible gap can be slightly larger.
+- A stacked section (`"flow": "stacked"`) uses auto-height rows separated by `--gap`; rows and vertical links do not place its widgets.
+
+**Sections.**
+
+- Top padding: `content/theme.json` `layout.sectionSpace` rows; on phone `layout.sectionSpacePhone`, which falls back to `sectionSpace`. Both default to 0. The first visible section of a page instead has the header's height as top padding (0 when the header is static and not overlaid). A section whose previous visible section has a `divider` overlaps that divider and adds that divider's height to its top padding.
+- Distance from a section's top to a widget at `row`: top padding + `(row − 1) × cell`. To match a target, set `row = max(1, 1 + round((target − top padding) / cell))`.
+- Bottom padding: `section.spaceBelow × cell`. Only a section with its own `divider` adds `divider.height` rows: `(spaceBelow + divider.height) × cell`. `divider.height` is a whole number from 1, default 3, and also sets the size of the divider shape; choose it to match the reference shape first.
+- Phone space below is `phone.spaceBelow`; see **Space below a section** in [Rules that bite](#rules-that-bite).
+- For `target` = distance from the bottom of the last widget's grid rows to the bottom edge of its own section: `spaceBelow = max(0, round(target / cell) − divider.height)` when that section has a divider; otherwise `spaceBelow = max(0, round(target / cell))`.
+- `section.height` `"third"`, `"half"` or `"full"` (phone: `section.phone.height`) sets a minimum height and centers the grid, adding equal space above and below. A stacked section does not center. Omit `height` for uneven top and bottom spacing.
+- A phone section has at least half as many rows as its desktop section (rounded up), so it can be taller than its phone widgets need.
+
+**Widgets with fitted or fixed content.**
+
+- Button: it is clipped when its content is taller than its grid area. If needed, set the widget's `size` to `"rows"` and set `layout.base.rows` and `layout.phone.rows`: `rows = max(1, ceil((line height × number of lines + top padding + bottom padding + vertical borders) / cell))`. The Button itself keeps its natural height within that area unless `"box": "fill"`.
+- Text: `body[].fit: true` keeps that line on one line and scales its font so the line fills the width available in the widget. Change `span` to change that size.
+- A widget with different fixed heights on desktop and phone uses `size: "rows"` with separate `layout.base.rows` and `layout.phone.rows`.
+
+## Matching a reference site
+
+1. Read this guide in the engine version the site has installed. Update only as described under "Releasing" in the engine's README.
+2. Serve the reference and, after `ewcms build`, the built site with `ewcms preview`. Compare both at the same desktop viewport (1440×900) and phone viewport (390×844). Use reduced motion and scroll through each page so fonts, images and content load.
+3. Measure section heights, the space above the first and below the last widget of every section, gaps between neighbouring widgets and List items, and button heights. Also compare text, button padding and the header, and look at side-by-side screenshots, especially at dividers and reordered phone content.
+4. Fix each difference with the closest existing value from [Grid and spacing](#grid-and-spacing) or another existing setting. Run the checks and build as described at the top of this guide.
+5. Measure again at both viewports, because a setting can affect both. Repeat until every difference is fixed or recorded in the site's own notes.
+
+Record fixes in the site's own dated notes: page, viewport, section, reference value, previous value, new value and the setting changed. Record remaining differences and why they remain; report engine gaps instead of working around them.
 
 ## Pages, URLs and redirects
 
