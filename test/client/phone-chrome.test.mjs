@@ -8,7 +8,7 @@ import { headerLookOf } from '../../src/render/theme/header-look.js';
 
 const styles = fileURLToPath(new URL('../../src/client/styles/', import.meta.url));
 const compile = (name) => sass.compile(styles + '_' + name + '.scss', { loadPaths: [styles] }).css;
-const phoneBlock = (css) => css.slice(css.indexOf('@media (max-width: 900px)'));
+const phoneBlock = (css) => css.slice(css.indexOf('@media (max-width: 760px)'));
 const rule = (css, selector) => {
   const at = Math.max(css.indexOf(selector + ' {'), css.indexOf(selector + ','));
   return at < 0 ? '' : css.slice(at, css.indexOf('}', at));
@@ -29,7 +29,7 @@ test('on phone the header grid drops the desktop column grid so a col 1 logo sta
 test('on phone placed image logos are bounded by --logo-size while desktop logoArea stays stretched', () => {
   const css = compile('chrome');
   const desktopPlacedImg = rule(
-    css.slice(0, css.indexOf('@media (max-width: 900px)')),
+    css.slice(0, css.indexOf('@media (max-width: 760px)')),
     '.header__grid > [data-header-item=logo][data-placed]:has(img) img',
   );
   assert.match(desktopPlacedImg, /width: 100%/);

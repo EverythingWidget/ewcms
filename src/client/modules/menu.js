@@ -2,6 +2,7 @@ import { gsap, reducedMotion } from '../lib/env.js';
 import { transitions } from '../anim/engine.js';
 import { lockScroll } from '../scroll.js';
 import { CORE_STRINGS } from '../../render/content/strings.js';
+import { PHONE_MQ } from '../../render/layout/grid.js';
 
 const DEFAULTS = { open: { duration: 0.45, ease: 'expo.out' }, close: { duration: 0.3 } };
 const timing = () => {
@@ -157,11 +158,184 @@ export function closeMenus() {
   setPhoneMenu(false);
 }
 
+let naturalMenuWidth = null;
+let stopMenuFit = null;
+
+const rectOf = (el) =>
+  el?.getBoundingClientRect?.() ?? { left: 0, right: 0, top: 0, bottom: 0, width: 0, height: 0 };
+
+const sameRow = (a, b) => {
+  const ra = rectOf(a);
+  const rb = rectOf(b);
+  if (!ra.height && !rb.height) return true;
+  return ra.bottom > rb.top && rb.bottom > ra.top;
+};
+
+function headerEl() {
+  return document.querySelector('[data-header]');
+}
+
+function pillEl() {
+  return document.querySelector('.nav__pill');
+}
+
+function phoneNow() {
+  return !!window.matchMedia?.(PHONE_MQ)?.matches;
+}
+
+function invalidateNatural() {
+  naturalMenuWidth = null;
+}
+
+let measuringNatural = false;
+
+function measureNatural() {
+  const pill = pillEl();
+  if (!pill) return 0;
+  measuringNatural = true;
+  const width = pill.style.width;
+  const wrap = pill.style.flexWrap;
+  pill.style.flexWrap = 'nowrap';
+  pill.style.width = 'max-content';
+  const box = rectOf(pill);
+  const measured = box.width || pill.scrollWidth || pill.offsetWidth || 0;
+  pill.style.width = width;
+  pill.style.flexWrap = wrap;
+  measuringNatural = false;
+  return measured;
+}
+
+function cachedNatural() {
+  if (naturalMenuWidth == null) naturalMenuWidth = measureNatural();
+  return naturalMenuWidth;
+}
+
+function headerBox(header) {
+  const box = rectOf(header);
+  const cs = (window.getComputedStyle || globalThis.getComputedStyle)?.(header) || {};
+  const padL = parseFloat(cs.paddingLeft) || 0;
+  const padR = parseFloat(cs.paddingRight) || 0;
+  return { left: box.left + padL, right: box.right - padR };
+}
+
+function availableWidth() {
+  const header = headerEl();
+  const nav = document.querySelector('.nav');
+  if (!header || !nav) return 0;
+  const box = headerBox(header);
+  let left = box.left;
+  let right = box.right;
+  const grid = header.querySelector('.header__grid');
+  const navBox = rectOf(nav);
+  if (grid && navBox.width) {
+    left = Math.max(left, navBox.left);
+    right = Math.min(right, navBox.right);
+  }
+  const align = (window.getComputedStyle || globalThis.getComputedStyle)?.(nav)?.justifyContent || 'center';
+  const mid = (left + right) / 2;
+  const obstacles = [
+    header.querySelector('[data-header-item="logo"], .header__logo'),
+    header.querySelector('[data-header-item="cta"]'),
+    header.querySelector('[data-header-item="social"]'),
+    header.querySelector('.header__right'),
+  ].filter((el, i, all) => el && all.indexOf(el) === i);
+  for (const el of obstacles) {
+    if (el === nav || el.contains(nav)) continue;
+    if (!sameRow(nav, el)) continue;
+    const r = rectOf(el);
+    if (!r.width) continue;
+    if (r.right <= mid) left = Math.max(left, r.right);
+    else if (r.left >= mid) right = Math.min(right, r.left);
+    else if (mid - r.left < r.right - mid) left = Math.max(left, r.right);
+    else right = Math.min(right, r.left);
+  }
+  if (String(align).includes('center')) return Math.max(0, Math.min(mid - left, right - mid) * 2);
+  return Math.max(0, right - left);
+}
+
+function setMenuFit(fit) {
+  const header = headerEl();
+  if (!header) return;
+  header.toggleAttribute('data-menu-fit', fit);
+  header.toggleAttribute('data-menu-collapsed', !fit);
+}
+
+function checkMenuFit() {
+  const header = headerEl();
+  if (phoneNow()) {
+    setMenuFit(false);
+    document.documentElement.classList.remove('menu-pending');
+    return;
+  }
+  if (header) {
+    header.setAttribute('data-menu-fit', '');
+    header.removeAttribute('data-menu-collapsed');
+  }
+  const fit = cachedNatural() <= availableWidth();
+  setMenuFit(fit);
+  if (fit) {
+    hideDropdown({ instant: true });
+    setPhoneMenu(false);
+  }
+  document.documentElement.classList.remove('menu-pending');
+}
+
+function watchMenuFit() {
+  stopMenuFit?.();
+  const header = headerEl();
+  const pill = pillEl();
+  const onResize = () => checkMenuFit();
+  const onNatural = () => {
+    invalidateNatural();
+    checkMenuFit();
+  };
+  const ro =
+    typeof ResizeObserver === 'function'
+      ? new ResizeObserver(() => checkMenuFit())
+      : null;
+  if (ro && header) {
+    ro.observe(header);
+    header
+      .querySelectorAll(
+        '[data-header-item="logo"], .header__logo, [data-header-item="cta"], [data-header-item="social"], .header__right',
+      )
+      .forEach((el) => ro.observe(el));
+  }
+  const mo =
+    pill && typeof MutationObserver === 'function'
+      ? new MutationObserver(() => {
+          if (!measuringNatural) onNatural();
+        })
+      : null;
+  mo?.observe(pill, {
+    subtree: true,
+    childList: true,
+    characterData: true,
+    attributes: true,
+    attributeFilter: ['class', 'style', 'hidden'],
+  });
+  window.addEventListener('resize', onResize);
+  const phoneMq = window.matchMedia?.(PHONE_MQ);
+  phoneMq?.addEventListener?.('change', onResize);
+  const fonts = document.fonts;
+  fonts?.addEventListener?.('loadingdone', onNatural);
+  fonts?.ready?.then?.(onNatural);
+  stopMenuFit = () => {
+    ro?.disconnect();
+    mo?.disconnect();
+    window.removeEventListener('resize', onResize);
+    phoneMq?.removeEventListener?.('change', onResize);
+    fonts?.removeEventListener?.('loadingdone', onNatural);
+    stopMenuFit = null;
+  };
+}
+
 export function initMenu() {
   cancelClose();
   dropdowns.clear();
   openToggle = null;
   phoneMenu = null;
+  invalidateNatural();
   document.querySelectorAll('[data-dropdown-toggle]').forEach((toggle) => {
     const group = toggle.closest('.nav__group') || toggle;
     toggle.addEventListener('click', (e) => {
@@ -195,9 +369,8 @@ export function initMenu() {
     if (openToggle) hideDropdown({ focusToggle: true });
     if (phoneMenu?.open) setPhoneMenu(false, { focusToggle: true });
   });
-  window
-    .matchMedia('(min-width: 900px)')
-    .addEventListener('change', (m) => m.matches && setPhoneMenu(false));
+  watchMenuFit();
+  checkMenuFit();
 }
 
 export function updateActiveNav(pathname) {

@@ -72,9 +72,19 @@ test('socialIcons: an unsafe URL is not made a link', () => {
   assert.ok(!body.includes('javascript:'));
 });
 
-test('socialIcons: the phone menu is unchanged (its first two links in the footer)', () => {
+test('socialIcons: the phone menu foot shows every social icon', () => {
   const social = base.site.social;
-  assert.equal(phoneMenu(ctxOf({ socialIcons: true }, social)), phoneMenu(ctxOf({}, social)));
+  const on = parseHTML(`<!doctype html><html><body>${phoneMenu(ctxOf({ socialIcons: true }, social))}</body></html>`)
+    .document;
+  const links = [...on.querySelectorAll('.mmenu__foot .nav__social')];
+  assert.equal(links.length, social.length);
+  assert.deepEqual(
+    links.map((a) => a.getAttribute('aria-label') || a.textContent),
+    social.map((s) => s.label),
+  );
+  const off = phoneMenu(ctxOf({}, social));
+  assert.doesNotMatch(off, /nav__social/);
+  assert.match(off, /mmenu__foot/);
 });
 
 const GUIDE = fileURLToPath(new URL('../fixtures/agent-guide', import.meta.url));
