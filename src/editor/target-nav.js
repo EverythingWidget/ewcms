@@ -25,7 +25,7 @@ import { pageFileOf, isPattern, slugOfPage, sourceFile, templateFile } from '../
 import { blankItemSection, itemEdit, itemPageOf, setItemEdit } from './lib/item-section.js';
 import { isObject } from '../render/is.js';
 import { closeDialog } from './svelte/dialogs/dialogs.svelte.js';
-import { fits, pathKey } from '../render/content/redirects.js';
+import { fits } from '../render/content/redirects.js';
 import { setPartOpen } from './overlay/layout-sync.js';
 import { syncedOfPath } from '../render/synced-preview.js';
 import { templateOfPath } from '../widgets/list/template-preview.js';
@@ -288,9 +288,9 @@ export function createTargetNav({
     }
     refreshStatus();
     movedToast(res);
-    const shown = pathKey(ui.path);
-    const here = oldPath && pathKey(oldPath);
-    const showsIt = !!here && (shown === here || (isPattern(here) && fits(here, shown)));
+    const shown = ui.path;
+    const showsIt =
+      !!oldPath && (shown === oldPath || (isPattern(oldPath) && fits(oldPath, shown)));
     const pathOf = (pid) => live.routes.find((r) => r.pid === pid)?.path ?? slugPath(pid);
     let to = null;
     if (body.op === 'add' || body.op === 'duplicate') to = pathOf(res.id);

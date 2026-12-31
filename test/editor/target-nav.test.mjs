@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createStore } from '../../src/editor/store.js';
 import { createSaveFlow } from '../../src/editor/save-flow.js';
 import { createTargetNav } from '../../src/editor/target-nav.js';
+import { createPreviewSync } from '../../src/editor/preview/preview-sync.js';
 import { createLive } from '../../src/editor/svelte/state/live.svelte.js';
 import {
   ui,
@@ -22,10 +23,14 @@ import {
   fakeData,
   fakeLive,
   fakeOverlay,
+  fakePointer,
+  fakeReady,
   memoryStorage,
 } from '../helpers/editor-fakes.mjs';
 
 globalThis.document = parseHTML('<html><body></body></html>').document;
+globalThis.location = { href: 'http://test/', pathname: '/' };
+globalThis.history = { replaceState() {} };
 
 const page = (id, title) => ({
   version: 1,
@@ -402,16 +407,28 @@ function slugSetup({ files, shown }) {
     win: { addEventListener() {} },
     origin: 'http://test',
   });
+  const overlay = fakeOverlay();
   const nav = createTargetNav({
     store,
     live,
     bridge,
-    overlay: fakeOverlay(),
+    overlay,
     saveFlow,
     startPath: () => shown,
     api,
   });
-  ui.path = shown;
+  createPreviewSync({
+    store,
+    live,
+    bridge,
+    overlay,
+    pointer: fakePointer(),
+    ready: fakeReady(),
+    nav,
+    fonts: '',
+    sendDraft: async () => {},
+  });
+  bridge.emit('navigate', shown);
   return { nav, bridge, store };
 }
 

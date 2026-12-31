@@ -13,6 +13,7 @@ import { media, onSized } from '../svelte/state/media.svelte.js';
 import { frameOr } from '../lib/settle.js';
 import { editorHref } from '../lib/editor-url.js';
 import { curtainOverrides } from '../../render/content/routes.js';
+import { pathKey } from '../../render/content/redirects.js';
 import { BACKDROP } from '../../render/backdrop.js';
 import {
   ANIMATIONS,
@@ -195,7 +196,7 @@ export function createPreviewSync({
   bridge.on('reload', () => ready.reset());
   bridge.on('navigate', (path) => {
     ready.drawn();
-    ui.path = path;
+    ui.path = pathKey(path);
     if (ui.editFrom && path !== itemEdit().path) ui.editFrom = '';
     setItemEdit({ path });
     const shown = live.routeOf(path);
