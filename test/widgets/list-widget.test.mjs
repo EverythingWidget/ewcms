@@ -741,3 +741,90 @@ test('desktop list grid uses exact column count without a 240px minimum and hide
     );
   }
 });
+
+test('rendered grid marks 1 phone column by default and 2 when phoneColumns is 2', () => {
+  const def = list().el.querySelector('.list__items--grid');
+  assert.equal(def.getAttribute('data-phone-cols'), '1');
+  const two = list({ phoneColumns: '2' }).el.querySelector('.list__items--grid');
+  assert.equal(two.getAttribute('data-phone-cols'), '2');
+});
+
+const listCss = () =>
+  sass.compile(fileURLToPath(new URL('../../src/widgets/list/style.scss', import.meta.url))).css;
+
+function betweenCss(css) {
+  const start = css.indexOf('.li--border-between');
+  const end = css.indexOf('.li--over-bottom');
+  assert.ok(start >= 0 && end > start, 'expected between border rules');
+  return css.slice(start, end);
+}
+
+function mediaBlock(css, query) {
+  const start = css.indexOf(`@media ${query}`);
+  assert.ok(start >= 0, `expected @media ${query}`);
+  const open = css.indexOf('{', start);
+  let depth = 0;
+  for (let i = open; i < css.length; i++) {
+    if (css[i] === '{') depth++;
+    else if (css[i] === '}') {
+      depth--;
+      if (depth === 0) return css.slice(open + 1, i);
+    }
+  }
+  return '';
+}
+
+function ruleBody(block, selector) {
+  const start = block.indexOf(`${selector} {`);
+  assert.ok(start >= 0, `expected ${selector}`);
+  return block.slice(start, block.indexOf('}', start));
+}
+
+test('compiled CSS: one-column grids on phone, tablet and desktop draw a horizontal divider above each item after the first', () => {
+  const css = betweenCss(listCss());
+  const horizontal = [
+    [mediaBlock(css, '(width > 900px)'), '.list__items--grid[data-cols="1"] > .li--border-between'],
+    [
+      mediaBlock(css, '(760px < width <= 900px)'),
+      '.list__items--grid[data-cols="1"] > .li--border-between',
+    ],
+    [
+      mediaBlock(css, '(width <= 760px)'),
+      '.list__items--grid[data-phone-cols="1"] > .li--border-between',
+    ],
+  ];
+  for (const [block, sel] of horizontal) {
+    const line = ruleBody(block, `${sel}::before`);
+    assert.match(
+      line,
+      /inset:\s*calc\(var\(--list-gap-px,\s*0px\)\s*\/\s*-2\s*-\s*var\(--item-border-w,\s*1px\)\s*\/\s*2\)\s+0\s+auto/,
+    );
+    assert.match(line, /height:\s*var\(--item-border-w,\s*1px\)/);
+    assert.match(ruleBody(block, `${sel}:first-child::before`), /display:\s*none/);
+  }
+});
+
+test('compiled CSS: multi-column desktop and tablet grids keep vertical dividers and hide them at the start of each row', () => {
+  const css = betweenCss(listCss());
+  const vertical = ruleBody(css, '.list__items--grid > .li--border-between::before');
+  assert.match(vertical, /top:\s*0/);
+  assert.match(vertical, /bottom:\s*0/);
+  assert.match(
+    vertical,
+    /left:\s*calc\(var\(--list-gap-px,\s*0px\)\s*\/\s*-2\s*-\s*var\(--item-border-w,\s*1px\)\s*\/\s*2\)/,
+  );
+  assert.match(vertical, /width:\s*var\(--item-border-w,\s*1px\)/);
+  const desktop = mediaBlock(css, '(width > 900px)');
+  const desktopHide = desktop.slice(
+    desktop.indexOf('.list__items--grid[data-cols="2"] > .li--border-between:nth-child(2n+1)::before'),
+  );
+  assert.match(desktopHide, /display:\s*none/);
+  const tablet = mediaBlock(css, '(760px < width <= 900px)');
+  assert.match(
+    ruleBody(
+      tablet,
+      '.list__items--grid:not([data-cols="1"]) > .li--border-between:nth-child(2n+1)::before',
+    ),
+    /display:\s*none/,
+  );
+});
