@@ -1,4 +1,6 @@
 <script>
+  import SectionIcon from './SectionIcon.svelte';
+
   let {
     options = [],
     value,
@@ -9,7 +11,7 @@
     describedBy,
     title,
     mode = 'radio',
-    variant = '',
+    variant = 'bar',
     disabled = false,
     content,
     class: cls,
@@ -17,13 +19,15 @@
 
   let root = $state();
   const radio = $derived(mode !== 'buttons');
-  const iconic = $derived(variant === 'icon' || variant === 'hset');
+  const look = $derived(variant === 'tiles' ? 'tiles' : 'bar');
+  const fit = $derived(look === 'bar' && options.length > 0 && options.every((o) => !o.text));
   const same = (a, b) => a === b;
   const picked = $derived(options.findIndex((o) => same(o.value, value)));
   const usable = (o) => !o.disabled && !o.off;
   const stop = $derived(
     picked >= 0 && usable(options[picked]) ? picked : options.findIndex(usable),
   );
+  const nameOf = (o) => o.label ?? o.text;
 
   export function buttonOf(v) {
     return root?.querySelectorAll('button')[options.findIndex((o) => same(o.value, v))];
@@ -69,8 +73,9 @@
 <div
   bind:this={root}
   class={[
-    variant === 'hset' ? 'segmented-control__hset' : 'segmented-control',
-    variant && `segmented-control--${variant}`,
+    'segmented-control',
+    `segmented-control--${look}`,
+    fit && 'segmented-control--fit',
     disabled && 'is-disabled',
     cls,
   ]}
@@ -88,33 +93,33 @@
       type="button"
       role={radio ? 'radio' : undefined}
       aria-checked={radio ? on : undefined}
-      aria-label={o.label ?? (iconic ? o.text : undefined)}
+      aria-label={o.text ? o.label : nameOf(o)}
       aria-describedby={radio ? describedBy : undefined}
       aria-disabled={o.off || undefined}
       tabindex={radio ? (i === stop ? 0 : -1) : undefined}
       disabled={o.disabled || disabled}
-      title={o.title ?? (iconic ? o.text : undefined)}
-      class={[
-        variant === 'hset' ? 'segmented-control__hset-btn' : 'segmented-control__btn',
-        on && 'is-selected',
-        o.off && 'is-off',
-        o.class,
-      ]}
+      title={o.title ?? (o.text ? undefined : nameOf(o))}
+      class={['segmented-control__btn', on && 'is-selected', o.off && 'is-off', o.class]}
       style={o.style}
       onclick={() => pick(o)}
     >
-      {#if content}{@render content(o)}
+      {#if look === 'tiles'}
+        <span class="segmented-control__pic" aria-hidden="true">
+          {#if content}{@render content(o)}
+          {:else if o.drawn}<SectionIcon name={o.drawn} />
+          {:else if o.icon}<i class={['fa-solid', `fa-${o.icon}`]} aria-hidden="true"></i>{/if}
+        </span>
+        {#if o.text}<span class="segmented-control__caption">{o.text}</span>{/if}
+      {:else if content}{@render content(o)}
       {:else}
-        {#if o.icon}<i
-            class={['fa-solid', `fa-${o.icon}`, variant === 'compact' && 'segmented-control__ic']}
-            aria-hidden="true"
-          ></i>{/if}
+        {#if o.drawn}<SectionIcon name={o.drawn} />
+        {:else if o.icon}<i class={['fa-solid', `fa-${o.icon}`]} aria-hidden="true"></i>{/if}
         {#if o.swatch}<span
             class="segmented-control__swatch"
             style:background={o.swatch}
             aria-hidden="true"
           ></span>{/if}
-        {#if !iconic}{o.text}{/if}
+        {#if o.text}{o.text}{/if}
       {/if}
     </button>
   {/each}
@@ -123,20 +128,31 @@
 <style lang="scss">
   @use '../../styles/mixins' as *;
 
-  .segmented-control {
+  .segmented-control--bar {
     display: flex;
+    width: 100%;
     border-radius: var(--radius-md);
     background: var(--field-bg);
     overflow: hidden;
   }
 
-  .segmented-control__btn {
+  .segmented-control--bar.segmented-control--fit {
+    width: max-content;
+    justify-self: start;
+  }
+
+  .segmented-control--bar .segmented-control__btn {
+    display: flex;
     flex: 1;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1);
     min-width: 0;
+    height: var(--size-control);
     border: 0;
     background: none;
     cursor: pointer;
-    padding: var(--space-2);
+    padding: 0 var(--space-2);
     border-radius: 0;
     @include muted;
     color: var(--seg-color, var(--c-text-quiet));
@@ -149,151 +165,140 @@
     line-height: var(--lh-16);
   }
 
-  .segmented-control__btn:not(.is-selected):hover {
+  .segmented-control--bar.segmented-control--fit .segmented-control__btn {
+    flex: none;
+    width: var(--size-control);
+    padding: 0;
+  }
+
+  .segmented-control--bar .segmented-control__btn :global(svg),
+  .segmented-control--bar .segmented-control__btn i {
+    flex: none;
+  }
+
+  .segmented-control--bar .segmented-control__btn:not(.is-selected):hover {
     background: var(--field-hover);
     color: var(--c-text-strong);
   }
 
-  .segmented-control__btn.is-selected {
+  .segmented-control--bar .segmented-control__btn.is-selected {
     background: var(--seg-active-bg, var(--selected-bg));
     color: var(--seg-active-color, var(--selected-fg));
   }
 
-  .segmented-control.is-disabled {
+  .segmented-control--bar.is-disabled {
     --seg-color: var(--c-text-faint);
     --seg-active-bg: var(--field-hover);
     --seg-active-color: var(--c-text-dim);
   }
 
-  .segmented-control.is-disabled .segmented-control__btn {
+  .segmented-control--bar.is-disabled .segmented-control__btn {
     cursor: default;
   }
 
-  .segmented-control--thumbs {
+  .segmented-control--bar .segmented-control__btn.is-off {
+    opacity: var(--o-disabled);
+    cursor: not-allowed;
+  }
+
+  .segmented-control--bar .segmented-control__btn:focus-visible {
+    @include focus-ring;
+  }
+
+  .segmented-control--tiles {
     display: grid;
-    grid-template-columns: repeat(var(--seg-cols, 2), minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: var(--space-2);
+    width: 100%;
     background: none;
-    box-shadow: none;
     overflow: visible;
     border-radius: 0;
   }
 
-  .segmented-control--thumbs .segmented-control__btn {
+  .segmented-control--tiles:has(> :nth-child(2):last-child) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .segmented-control--tiles:has(> :only-child) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .segmented-control--tiles .segmented-control__btn {
     display: flex;
     flex-direction: column;
     align-items: stretch;
     gap: var(--space-2);
+    min-width: 0;
+    border: 0;
     border-radius: var(--radius-md);
     background: var(--field-bg);
+    cursor: pointer;
+    padding: var(--space-2);
+    color: var(--c-text-quiet);
     text-transform: none;
     letter-spacing: 0;
+    transition:
+      background var(--dur-base),
+      color var(--dur-base),
+      box-shadow var(--dur-base);
   }
 
-  .segmented-control--thumbs .segmented-control__btn.is-selected {
+  .segmented-control--tiles .segmented-control__pic {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 4 / 3;
+    min-height: 0;
+  }
+
+  .segmented-control--tiles .segmented-control__pic :global(svg) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .segmented-control--tiles .segmented-control__caption {
+    text-align: center;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-16);
+  }
+
+  .segmented-control--tiles .segmented-control__btn:not(.is-selected):hover {
+    background: var(--field-hover);
+    color: var(--c-text-strong);
+  }
+
+  .segmented-control--tiles .segmented-control__btn.is-selected {
     background: var(--field-bg);
     box-shadow: inset 0 0 0 2px var(--c-text);
     color: var(--c-text);
   }
 
-  .segmented-control--thumbs.is-disabled .segmented-control__btn,
-  .segmented-control--thumbs.is-disabled .segmented-control__btn.is-selected {
+  .segmented-control--tiles.is-disabled .segmented-control__btn,
+  .segmented-control--tiles.is-disabled .segmented-control__btn.is-selected {
     background: var(--field-bg-dim);
     color: var(--c-text-faint);
+    cursor: default;
   }
 
-  .segmented-control--thumbs.is-disabled .segmented-control__btn.is-selected {
+  .segmented-control--tiles.is-disabled .segmented-control__btn.is-selected {
     box-shadow: inset 0 0 0 2px var(--c-text-quiet);
   }
 
-  .segmented-control__btn.is-off {
+  .segmented-control--tiles .segmented-control__btn.is-off {
     opacity: var(--o-disabled);
     cursor: not-allowed;
   }
 
-  .segmented-control--icon .segmented-control__btn {
-    display: inline-flex;
-    flex: none;
-    align-items: center;
-    justify-content: center;
-    width: var(--size-control);
-    height: var(--size-control);
-    padding: 0;
-    font-size: var(--fs-lg);
-    line-height: 1;
-  }
-
-  .segmented-control--stacked .segmented-control__btn {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--space-1);
-    padding: var(--space-1);
-  }
-
-  .segmented-control--compact .segmented-control__btn {
-    display: flex;
-    flex: 1 1 auto;
-    gap: var(--space-1);
-    align-items: center;
-    justify-content: center;
-    padding-inline: var(--space-1);
-    font-size: var(--fs-xs);
-    white-space: nowrap;
-  }
-
-  .segmented-control__ic {
-    font-size: var(--fs-xs);
+  .segmented-control--tiles .segmented-control__btn:focus-visible {
+    @include focus-ring;
   }
 
   .segmented-control__swatch {
     display: inline-block;
     width: 8px;
     height: 8px;
-    margin-inline-end: var(--space-1);
     border-radius: var(--radius-round);
     box-shadow: inset 0 0 0 1px color-mix(in srgb, currentcolor 25%, transparent);
-    vertical-align: -1px;
-  }
-
-  .segmented-control__hset {
-    display: flex;
-    flex: none;
-    height: var(--size-control);
-    border-radius: var(--radius-md);
-    overflow: hidden;
-    background: var(--field-bg);
-    justify-self: start;
-  }
-
-  .segmented-control__hset-btn {
-    display: grid;
-    flex: 1;
-    place-items: center;
-    height: 100%;
-    width: 40px;
-    padding: 0;
-    border: 0;
-    border-radius: 0;
-    background: none;
-    color: var(--c-text-quiet);
-    cursor: pointer;
-    transition:
-      color var(--dur-fast),
-      background var(--dur-fast);
-  }
-
-  .segmented-control__hset-btn:hover {
-    color: var(--c-text-strong);
-    background: var(--field-hover);
-  }
-
-  .segmented-control__hset-btn.is-selected {
-    background: var(--selected-bg);
-    color: var(--selected-fg);
-  }
-
-  .segmented-control__hset-btn:focus-visible {
-    @include focus-ring;
   }
 </style>

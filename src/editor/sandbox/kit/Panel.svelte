@@ -89,9 +89,8 @@
     <section class="app__body">{@render children?.()}</section>
     <footer class="app__foot">
       <SegmentedControl
-        variant="icon"
         label="Preview size"
-        options={VIEWPORTS.map(([value, text, icon]) => ({ value, text, icon }))}
+        options={VIEWPORTS.map(([value, text, icon]) => ({ value, icon, label: text }))}
         value={phone}
       />
       <span class="app__foot-gap"></span>
@@ -104,13 +103,13 @@
 </div>
 
 <style lang="scss">
-  // in place, not fixed to the window's right edge (App's .app__panel is absolute)
+  /* in place, not fixed to the window's right edge (App's .app__panel is absolute) */
   :global(.kit-app) > .kit-panel {
     position: relative;
     inset: auto;
   }
 
-  // PageHead.svelte's box: 16px edges, 48px; the title over its path
+  /* PageHead.svelte's box: 16px edges, 48px; the title over its path */
   .kit-ph {
     display: flex;
     flex: none;
@@ -136,7 +135,7 @@
     }
   }
 
-  // ContentPanel's page tabs padding (its :global rule only lives while it is mounted)
+  /* ContentPanel's page tabs padding (its :global rule only lives while it is mounted) */
   .kit-panel > :global(.page-tabs) {
     flex: none;
     padding: var(--space-3) var(--space-1) 0;
