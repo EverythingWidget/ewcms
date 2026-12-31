@@ -11,8 +11,10 @@
       // with a safety timeout in case JS fails.
       document.documentElement.classList.replace('no-js', 'js');
       document.documentElement.classList.add('anim-pending');
+      document.documentElement.classList.add('menu-pending');
       setTimeout(function () {
         document.documentElement.classList.remove('anim-pending');
+        document.documentElement.classList.remove('menu-pending');
       }, 4000);
     </script>
     <!--ssr-head-->

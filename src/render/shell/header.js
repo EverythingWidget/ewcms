@@ -238,6 +238,17 @@ function ctaMark(ctx, cls) {
   return html`<a class="${cls2}" ${hrefAttrs(cta.href, ctx.header.cta)}${own}${ctx.ctaItem ? ' data-header-item="cta"' : ''}>${html`<span${ed(LANG_HEADER, ['cta', 'label'])}>${esc(cta.label)}</span>`}</a>`;
 }
 
+function phoneFoot(ctx) {
+  if (ctx.header?.socialIcons === true) return socialMarks(ctx);
+  const { site } = ctx;
+  return (site.social || [])
+    .slice(0, 2)
+    .map(
+      (s) =>
+        html`<a href="${esc(hrefOf(ctx, String(s.url ?? ''), 'a social link'))}" target="_blank" rel="noopener">${esc(s.label)} ${arrowNE}</a>`,
+    );
+}
+
 function socialMarks(ctx) {
   if (ctx.header?.socialIcons !== true) return '';
   const social = Array.isArray(ctx.site?.social) ? ctx.site.social : [];
@@ -406,7 +417,6 @@ function mmItem(ctx, item, i, style) {
 }
 
 export function phoneMenu(ctx) {
-  const { site } = ctx;
   const items = menuItems(ctx);
   const style = headerSubmenuStyleOf(ctx.header?.submenuStyle);
   const panelCls = style === 'mega' ? 'mmenu__panel glass' : 'mmenu__panel mmenu__panel--dropdown';
@@ -417,7 +427,7 @@ export function phoneMenu(ctx) {
         ${items.map((item, i) => mmItem(ctx, item, i, style)).join('\n        ')}${ctaOf(ctx) ? html`\n        ${ctaMark(ctx, 'btn glass mmenu__cta')}` : ''}
       </nav>
       <div class="mmenu__foot" data-mm-item>
-        ${(site.social || []).slice(0, 2).map((s) => html`<a href="${esc(hrefOf(ctx, String(s.url ?? ''), 'a social link'))}" target="_blank" rel="noopener">${esc(s.label)} ${arrowNE}</a>`)}
+        ${phoneFoot(ctx)}
       </div>
     </div>
   </div>`;

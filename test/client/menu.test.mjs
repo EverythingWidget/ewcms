@@ -5,6 +5,8 @@ mock.module('@site-content/animations.json', () => ({
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseHTML } from 'linkedom';
+import * as sass from 'sass';
+import { fileURLToPath } from 'node:url';
 import { header, phoneMenu } from '../../src/render/shell/header.js';
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -113,6 +115,381 @@ test('click toggle and Escape still open and close desktop dropdown', async () =
   fire(document, esc);
   assert.equal(toggle.getAttribute('aria-expanded'), 'false');
   assert.equal(panel.hidden, true);
+});
+
+const styles = fileURLToPath(new URL('../../src/client/styles/', import.meta.url));
+const chromeCss = () => sass.compile(styles + '_chrome.scss', { loadPaths: [styles] }).css;
+
+const box = (left, width, top = 0, height = 40) => ({
+  left,
+  right: left + width,
+  width,
+  top,
+  bottom: top + height,
+  height,
+});
+
+function setupCollapseDom({
+  phone = false,
+  headerWidth = 1200,
+  natural = 400,
+  logo = 160,
+  logoCollapsed = null,
+  cta = 0,
+  social = 0,
+  socialIcons = false,
+  socialLinks = [],
+  startCollapsed = false,
+  navLeft = 0,
+  navWidth = null,
+  stateBoxes = false,
+} = {}) {
+  const ctx = {
+    site: {
+      name: 'Demo',
+      social: socialLinks.length
+        ? socialLinks
+        : [
+            { label: 'Instagram', url: 'https://instagram.com/a' },
+            { label: 'Facebook', url: 'https://facebook.com/a' },
+            { label: 'YouTube', url: 'https://youtube.com/a' },
+          ],
+    },
+    header: {
+      version: 1,
+      menu: [
+        { id: 'mn-a', label: 'Treatments', href: '/treatments/' },
+        { id: 'mn-b', label: 'Shop', href: '/shop/' },
+        { id: 'mn-c', label: 'About', href: '/about/' },
+      ],
+      cta: { show: true, label: 'Book', href: '/book/' },
+      socialIcons,
+    },
+    routes: [],
+    strings: { header: { main: 'Main', menu: 'Menu', close: 'Close', phone: 'Menu' } },
+  };
+  const { document, window } = parseHTML(
+    '<!doctype html><html class="js menu-pending"><body></body></html>',
+  );
+  document.body.innerHTML = header(ctx) + phoneMenu(ctx);
+  window.history = { scrollRestoration: 'auto' };
+  const headerEl = document.querySelector('[data-header]');
+  const pill = document.querySelector('.nav__pill');
+  const nav = document.querySelector('.nav');
+  const logoEl = document.querySelector('[data-header-item="logo"], .header__logo');
+  const ctaEl = document.querySelector('[data-header-item="cta"]');
+  const socialEl = document.querySelector('[data-header-item="social"]');
+  const right = document.querySelector('.header__right');
+  const state = {
+    headerWidth,
+    natural,
+    logo,
+    logoCollapsed: logoCollapsed ?? logo,
+    cta,
+    social,
+    navLeft,
+    navWidth: navWidth ?? headerWidth,
+    reads: 0,
+    phone,
+  };
+  const fitLayout = () =>
+    headerEl.hasAttribute('data-menu-fit') && !headerEl.hasAttribute('data-menu-collapsed');
+  const apply = () => {
+    headerEl.getBoundingClientRect = () => box(0, state.headerWidth);
+    nav.getBoundingClientRect = () => {
+      if (stateBoxes && !fitLayout()) return box(0, 0);
+      const width = navWidth == null ? state.headerWidth : state.navWidth;
+      return box(state.navLeft, width);
+    };
+    if (logoEl) {
+      logoEl.getBoundingClientRect = () => {
+        const width = stateBoxes && !fitLayout() ? state.logoCollapsed : state.logo;
+        return box(0, width);
+      };
+    }
+    if (ctaEl)
+      ctaEl.getBoundingClientRect = () =>
+        box(state.headerWidth - state.social - state.cta, state.cta);
+    if (socialEl)
+      socialEl.getBoundingClientRect = () => box(state.headerWidth - state.social, state.social);
+    if (right) right.getBoundingClientRect = () => box(state.headerWidth, 0);
+    pill.getBoundingClientRect = () => {
+      state.reads += 1;
+      return box(0, state.natural);
+    };
+  };
+  apply();
+  const listeners = { resize: [], phone: [], fonts: [], mutate: [] };
+  Object.assign(globalThis, {
+    document,
+    window,
+    history: window.history,
+    requestAnimationFrame: (f) => setTimeout(f, 16),
+    cancelAnimationFrame: clearTimeout,
+    getComputedStyle: (el) => ({
+      getPropertyValue: () => '',
+      paddingLeft: '0px',
+      paddingRight: '0px',
+      marginLeft: '0px',
+      marginRight: '0px',
+      gap: '0px',
+      columnGap: '0px',
+      justifyContent: el?.classList?.contains('nav') ? 'center' : '',
+    }),
+    matchMedia: (q) => ({
+      matches: String(q).includes('760') ? state.phone : false,
+      addEventListener: (type, fn) => {
+        if (type === 'change') listeners.phone.push(fn);
+      },
+      removeEventListener() {},
+    }),
+    ResizeObserver: class {
+      observe() {}
+      disconnect() {}
+    },
+    MutationObserver: class {
+      constructor(cb) {
+        this.cb = cb;
+        listeners.mutate.push(this);
+      }
+      observe() {}
+      disconnect() {}
+    },
+  });
+  window.getComputedStyle = globalThis.getComputedStyle;
+  window.matchMedia = globalThis.matchMedia;
+  const addWin = window.addEventListener.bind(window);
+  window.addEventListener = (type, fn, opts) => {
+    if (type === 'resize') listeners.resize.push(fn);
+    return addWin(type, fn, opts);
+  };
+  Object.defineProperty(document, 'fonts', {
+    configurable: true,
+    value: {
+      addEventListener: (type, fn) => {
+        if (type === 'loadingdone') listeners.fonts.push(fn);
+      },
+      removeEventListener() {},
+      ready: new Promise(() => {}),
+    },
+  });
+  if (startCollapsed) {
+    headerEl.setAttribute('data-menu-collapsed', '');
+    headerEl.removeAttribute('data-menu-fit');
+  }
+  return { document, window, headerEl, pill, state, apply, listeners, ctx };
+}
+
+async function bootCollapse(opts) {
+  const env = setupCollapseDom(opts);
+  const { initMenu } = await import('../../src/client/modules/menu.js');
+  initMenu();
+  return env;
+}
+
+test('fits, exactly or with room: menu items shown, no hamburger', async () => {
+  const room = await bootCollapse({
+    headerWidth: 1200,
+    natural: 400,
+    logo: 160,
+    cta: 120,
+    social: 80,
+  });
+  assert.equal(room.headerEl.hasAttribute('data-menu-fit'), true);
+  assert.equal(room.headerEl.hasAttribute('data-menu-collapsed'), false);
+
+  const exact = await bootCollapse({ headerWidth: 480, natural: 480, logo: 0, cta: 0, social: 0 });
+  assert.equal(exact.headerEl.hasAttribute('data-menu-fit'), true);
+  assert.equal(exact.headerEl.hasAttribute('data-menu-collapsed'), false);
+});
+
+test('does not fit on desktop or tablet: hamburger, panel only menu items, social and CTA stay in the header', async () => {
+  const env = await bootCollapse({
+    headerWidth: 900,
+    natural: 700,
+    logo: 180,
+    cta: 140,
+    social: 120,
+    socialIcons: true,
+  });
+  assert.equal(env.headerEl.hasAttribute('data-menu-collapsed'), true);
+  assert.equal(env.headerEl.hasAttribute('data-menu-fit'), false);
+  assert.ok(env.document.querySelector('[data-menu-toggle]'));
+  assert.ok(env.document.querySelector('[data-header-item="cta"]'));
+  assert.ok(env.document.querySelector('[data-header-item="social"]'));
+  const css = chromeCss();
+  const above = css.slice(
+    css.indexOf('@media (min-width: 761px)'),
+    css.indexOf('@media (max-width: 760px)'),
+  );
+  assert.match(above, /\.mmenu__cta,\s*\.mmenu__foot \{\s*display: none;/);
+  assert.ok(env.document.querySelector('.mmenu__cta'));
+  assert.ok(env.document.querySelector('.mmenu__nav .mmenu__big, .mmenu__nav a'));
+});
+
+test('phone 760px: hamburger; social and CTA only in the panel, including more than two social icons', async () => {
+  const env = await bootCollapse({
+    phone: true,
+    headerWidth: 760,
+    natural: 200,
+    socialIcons: true,
+    socialLinks: [
+      { label: 'Instagram', url: 'https://instagram.com/a' },
+      { label: 'Facebook', url: 'https://facebook.com/a' },
+      { label: 'YouTube', url: 'https://youtube.com/a' },
+    ],
+  });
+  assert.equal(env.headerEl.hasAttribute('data-menu-collapsed'), true);
+  const foot = [...env.document.querySelectorAll('.mmenu__foot .nav__social')];
+  assert.equal(foot.length, 3);
+  assert.deepEqual(
+    foot.map((a) => a.getAttribute('aria-label')),
+    ['Instagram', 'Facebook', 'YouTube'],
+  );
+  assert.ok(env.document.querySelector('.mmenu__cta'));
+  const css = chromeCss();
+  const phone = css.slice(css.indexOf('@media (max-width: 760px)'));
+  assert.match(phone, /\.header__grid > \[data-header-item=cta\]/);
+  assert.match(phone, /display: none/);
+});
+
+test('no oscillation: same width keeps state, resize switches once, cached natural width, font or content remeasures', async () => {
+  const env = await bootCollapse({
+    headerWidth: 640,
+    natural: 480,
+    logo: 80,
+    startCollapsed: true,
+  });
+  assert.equal(env.headerEl.hasAttribute('data-menu-fit'), true);
+  const readsAfterFit = env.state.reads;
+  env.listeners.resize.forEach((fn) => fn());
+  env.listeners.resize.forEach((fn) => fn());
+  await wait(20);
+  assert.equal(env.headerEl.hasAttribute('data-menu-fit'), true);
+  assert.equal(env.state.reads, readsAfterFit);
+
+  env.state.headerWidth = 639;
+  env.apply();
+  env.listeners.resize.forEach((fn) => fn());
+  await wait(20);
+  assert.equal(env.headerEl.hasAttribute('data-menu-collapsed'), true);
+  env.listeners.resize.forEach((fn) => fn());
+  await wait(20);
+  assert.equal(env.headerEl.hasAttribute('data-menu-collapsed'), true);
+  assert.equal(env.state.reads, readsAfterFit);
+
+  env.state.headerWidth = 640;
+  env.apply();
+  env.listeners.resize.forEach((fn) => fn());
+  await wait(20);
+  assert.equal(env.headerEl.hasAttribute('data-menu-fit'), true);
+  assert.equal(env.state.reads, readsAfterFit);
+
+  env.state.natural = 600;
+  env.pill.textContent = 'Treatments Shop About Extra';
+  env.listeners.mutate.forEach((mo) => mo.cb());
+  await wait(20);
+  assert.ok(env.state.reads > readsAfterFit);
+  const readsAfterContent = env.state.reads;
+  env.listeners.fonts.forEach((fn) => fn());
+  await wait(20);
+  assert.ok(env.state.reads > readsAfterContent);
+
+  const collapsedFirst = await bootCollapse({
+    headerWidth: 639,
+    natural: 480,
+    logo: 80,
+  });
+  assert.equal(collapsedFirst.headerEl.hasAttribute('data-menu-collapsed'), true);
+  collapsedFirst.listeners.resize.forEach((fn) => fn());
+  await wait(20);
+  assert.equal(collapsedFirst.headerEl.hasAttribute('data-menu-collapsed'), true);
+});
+
+test('a resize arriving during a pending check is still applied', async () => {
+  const env = await bootCollapse({ headerWidth: 800, natural: 480, logo: 160 });
+  assert.equal(env.headerEl.hasAttribute('data-menu-fit'), true);
+  const pending = [];
+  globalThis.requestAnimationFrame = (fn) => {
+    pending.push(fn);
+    return pending.length;
+  };
+  env.listeners.resize.forEach((fn) => fn());
+  env.state.headerWidth = 600;
+  env.apply();
+  env.listeners.resize.forEach((fn) => fn());
+  pending.splice(0).forEach((fn) => fn());
+  assert.equal(env.headerEl.hasAttribute('data-menu-collapsed'), true);
+  assert.equal(env.headerEl.hasAttribute('data-menu-fit'), false);
+});
+
+test('before the first check the menu row is not visible; after it only the chosen state is visible', async () => {
+  const css = chromeCss();
+  assert.match(css, /html\.js\.menu-pending \.nav \{\s*visibility: hidden;/);
+  const above = css.slice(
+    css.indexOf('@media (min-width: 761px)'),
+    css.indexOf('@media (max-width: 760px)'),
+  );
+  assert.doesNotMatch(above, /html\.no-js \.nav/);
+  assert.doesNotMatch(above, /html\.no-js \.menu-toggle/);
+  const env = setupCollapseDom({ headerWidth: 1200, natural: 300, logo: 120 });
+  assert.equal(env.document.documentElement.classList.contains('menu-pending'), true);
+  const { initMenu } = await import('../../src/client/modules/menu.js');
+  initMenu();
+  assert.equal(env.document.documentElement.classList.contains('menu-pending'), false);
+  assert.equal(env.headerEl.hasAttribute('data-menu-fit'), true);
+  assert.equal(env.headerEl.hasAttribute('data-menu-collapsed'), false);
+
+  const tight = await bootCollapse({ headerWidth: 500, natural: 480, logo: 160 });
+  assert.equal(tight.document.documentElement.classList.contains('menu-pending'), false);
+  assert.equal(tight.headerEl.hasAttribute('data-menu-collapsed'), true);
+  assert.equal(tight.headerEl.hasAttribute('data-menu-fit'), false);
+});
+
+test('centered pill overlapping a wide logo with a narrow right side collapses', async () => {
+  const env = await bootCollapse({
+    headerWidth: 1200,
+    natural: 600,
+    logo: 400,
+    cta: 60,
+    social: 40,
+  });
+  assert.equal(env.headerEl.hasAttribute('data-menu-collapsed'), true);
+  assert.equal(env.headerEl.hasAttribute('data-menu-fit'), false);
+});
+
+test('placed menu area narrower than the pill collapses even when the header has room', async () => {
+  const env = await bootCollapse({
+    headerWidth: 1200,
+    natural: 500,
+    logo: 80,
+    navLeft: 400,
+    navWidth: 300,
+  });
+  assert.equal(env.headerEl.hasAttribute('data-menu-collapsed'), true);
+  assert.equal(env.headerEl.hasAttribute('data-menu-fit'), false);
+});
+
+test('a logo whose width differs between fit and collapsed states stays stable at the same width', async () => {
+  const env = await bootCollapse({
+    headerWidth: 1200,
+    natural: 600,
+    logo: 400,
+    logoCollapsed: 80,
+    cta: 60,
+    social: 40,
+    startCollapsed: true,
+    stateBoxes: true,
+  });
+  assert.equal(env.headerEl.hasAttribute('data-menu-collapsed'), true);
+  assert.equal(env.headerEl.hasAttribute('data-menu-fit'), false);
+  env.listeners.resize.forEach((fn) => fn());
+  await wait(20);
+  assert.equal(env.headerEl.hasAttribute('data-menu-collapsed'), true);
+  env.listeners.resize.forEach((fn) => fn());
+  await wait(20);
+  assert.equal(env.headerEl.hasAttribute('data-menu-collapsed'), true);
+  assert.equal(env.headerEl.hasAttribute('data-menu-fit'), false);
 });
 
 test('mobile submenu button toggles aria-expanded and .mmenu__sub visibility', async () => {
