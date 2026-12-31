@@ -217,47 +217,79 @@ function cachedNatural() {
   return naturalMenuWidth;
 }
 
-function headerContentWidth(header) {
-  const box = rectOf(header);
-  const cs = styleOf(header);
-  return Math.max(
-    0,
-    box.width - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0),
-  );
+function navEl() {
+  return document.querySelector('.nav');
 }
 
-function usedWidth(el) {
-  if (!el) return 0;
-  const width = rectOf(el).width;
-  if (!width) return 0;
-  const cs = styleOf(el);
-  return width + (parseFloat(cs.marginLeft) || 0) + (parseFloat(cs.marginRight) || 0);
+function shown(rect) {
+  return rect.width > 0 && rect.height > 0;
 }
 
-function rightUsedWidth(right) {
-  if (!right) return 0;
-  const toggle = right.querySelector('[data-menu-toggle]');
-  const kids = [...right.children].filter((el) => el !== toggle && usedWidth(el));
-  if (!kids.length) return 0;
-  const gap = parseFloat(styleOf(right).columnGap || styleOf(right).gap) || 0;
-  return kids.reduce((sum, el) => sum + usedWidth(el), 0) + gap * Math.max(0, kids.length - 1);
+function containsX(outer, inner) {
+  return inner.left >= outer.left && inner.right <= outer.right;
 }
 
-function availableWidth() {
+function intersects(a, b) {
+  return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+}
+
+function pillBoxIn(nav, width) {
+  const box = rectOf(nav);
+  const justify = String(styleOf(nav).justifyContent || '');
+  let left = box.left;
+  if (justify.includes('center')) left = box.left + (box.width - width) / 2;
+  else if (justify.includes('end') || justify === 'right') left = box.right - width;
+  return {
+    left,
+    right: left + width,
+    top: box.top,
+    bottom: box.bottom,
+    width,
+    height: box.height,
+  };
+}
+
+function obstacleRects(header) {
+  const toggle = header.querySelector('[data-menu-toggle]');
+  const right = header.querySelector('.header__right');
+  return [
+    header.querySelector('[data-header-item="logo"], .header__logo'),
+    header.querySelector('[data-header-item="cta"]'),
+    header.querySelector('[data-header-item="social"]'),
+    ...(right ? [...right.children].filter((el) => el !== toggle) : []),
+  ]
+    .filter(Boolean)
+    .map(rectOf)
+    .filter(shown);
+}
+
+function withFitLayout(read) {
   const header = headerEl();
-  if (!header) return 0;
-  const gap = parseFloat(styleOf(header).columnGap || styleOf(header).gap) || 0;
-  const parts = [
-    usedWidth(header.querySelector('[data-header-item="logo"], .header__logo')),
-    usedWidth(header.querySelector('[data-header-item="cta"]')),
-    usedWidth(header.querySelector('[data-header-item="social"]')),
-    rightUsedWidth(header.querySelector('.header__right')),
-  ].filter((width) => width > 0);
-  const gaps = gap * parts.length;
-  return Math.max(
-    0,
-    headerContentWidth(header) - parts.reduce((sum, width) => sum + width, 0) - gaps,
-  );
+  if (!header) return read();
+  const hadFit = header.hasAttribute('data-menu-fit');
+  const hadCollapsed = header.hasAttribute('data-menu-collapsed');
+  header.setAttribute('data-menu-fit', '');
+  header.removeAttribute('data-menu-collapsed');
+  try {
+    return read();
+  } finally {
+    header.toggleAttribute('data-menu-fit', hadFit);
+    header.toggleAttribute('data-menu-collapsed', hadCollapsed);
+  }
+}
+
+function menuFits() {
+  const header = headerEl();
+  const nav = navEl();
+  if (!header || !nav) return false;
+  return withFitLayout(() => {
+    const natural = cachedNatural();
+    const navBox = rectOf(nav);
+    if (!shown(navBox)) return false;
+    const pill = pillBoxIn(nav, natural);
+    if (!containsX(navBox, pill)) return false;
+    return !obstacleRects(header).some((box) => intersects(pill, box));
+  });
 }
 
 function setMenuFit(fit) {
@@ -273,7 +305,7 @@ function checkMenuFit() {
     document.documentElement.classList.remove('menu-pending');
     return;
   }
-  const fit = cachedNatural() <= availableWidth();
+  const fit = menuFits();
   setMenuFit(fit);
   if (fit) {
     hideDropdown({ instant: true });

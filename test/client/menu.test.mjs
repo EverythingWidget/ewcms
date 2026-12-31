@@ -129,20 +129,20 @@ const box = (left, width, top = 0, height = 40) => ({
   height,
 });
 
-function mockRect(el, rect) {
-  el.getBoundingClientRect = () => rect;
-}
-
 function setupCollapseDom({
   phone = false,
   headerWidth = 1200,
   natural = 400,
   logo = 160,
+  logoCollapsed = null,
   cta = 0,
   social = 0,
   socialIcons = false,
   socialLinks = [],
   startCollapsed = false,
+  navLeft = 0,
+  navWidth = null,
+  stateBoxes = false,
 } = {}) {
   const ctx = {
     site: {
@@ -180,15 +180,39 @@ function setupCollapseDom({
   const ctaEl = document.querySelector('[data-header-item="cta"]');
   const socialEl = document.querySelector('[data-header-item="social"]');
   const right = document.querySelector('.header__right');
-  const state = { headerWidth, natural, logo, cta, social, reads: 0, phone };
+  const state = {
+    headerWidth,
+    natural,
+    logo,
+    logoCollapsed: logoCollapsed ?? logo,
+    cta,
+    social,
+    navLeft,
+    navWidth: navWidth ?? headerWidth,
+    reads: 0,
+    phone,
+  };
+  const fitLayout = () =>
+    headerEl.hasAttribute('data-menu-fit') && !headerEl.hasAttribute('data-menu-collapsed');
   const apply = () => {
-    mockRect(headerEl, box(0, state.headerWidth));
-    mockRect(pill, box(0, state.natural));
-    mockRect(nav, box(0, state.headerWidth));
-    if (logoEl) mockRect(logoEl, box(0, state.logo));
-    if (ctaEl) mockRect(ctaEl, box(state.headerWidth - state.social - state.cta, state.cta));
-    if (socialEl) mockRect(socialEl, box(state.headerWidth - state.social, state.social));
-    if (right) mockRect(right, box(state.headerWidth, 0));
+    headerEl.getBoundingClientRect = () => box(0, state.headerWidth);
+    nav.getBoundingClientRect = () => {
+      if (stateBoxes && !fitLayout()) return box(0, 0);
+      const width = navWidth == null ? state.headerWidth : state.navWidth;
+      return box(state.navLeft, width);
+    };
+    if (logoEl) {
+      logoEl.getBoundingClientRect = () => {
+        const width = stateBoxes && !fitLayout() ? state.logoCollapsed : state.logo;
+        return box(0, width);
+      };
+    }
+    if (ctaEl)
+      ctaEl.getBoundingClientRect = () =>
+        box(state.headerWidth - state.social - state.cta, state.cta);
+    if (socialEl)
+      socialEl.getBoundingClientRect = () => box(state.headerWidth - state.social, state.social);
+    if (right) right.getBoundingClientRect = () => box(state.headerWidth, 0);
     pill.getBoundingClientRect = () => {
       state.reads += 1;
       return box(0, state.natural);
@@ -333,7 +357,7 @@ test('no oscillation: same width keeps state, resize switches once, cached natur
   const env = await bootCollapse({
     headerWidth: 640,
     natural: 480,
-    logo: 160,
+    logo: 80,
     startCollapsed: true,
   });
   assert.equal(env.headerEl.hasAttribute('data-menu-fit'), true);
@@ -374,7 +398,7 @@ test('no oscillation: same width keeps state, resize switches once, cached natur
   const collapsedFirst = await bootCollapse({
     headerWidth: 639,
     natural: 480,
-    logo: 160,
+    logo: 80,
   });
   assert.equal(collapsedFirst.headerEl.hasAttribute('data-menu-collapsed'), true);
   collapsedFirst.listeners.resize.forEach((fn) => fn());
@@ -420,6 +444,52 @@ test('before the first check the menu row is not visible; after it only the chos
   assert.equal(tight.document.documentElement.classList.contains('menu-pending'), false);
   assert.equal(tight.headerEl.hasAttribute('data-menu-collapsed'), true);
   assert.equal(tight.headerEl.hasAttribute('data-menu-fit'), false);
+});
+
+test('centered pill overlapping a wide logo with a narrow right side collapses', async () => {
+  const env = await bootCollapse({
+    headerWidth: 1200,
+    natural: 600,
+    logo: 400,
+    cta: 60,
+    social: 40,
+  });
+  assert.equal(env.headerEl.hasAttribute('data-menu-collapsed'), true);
+  assert.equal(env.headerEl.hasAttribute('data-menu-fit'), false);
+});
+
+test('placed menu area narrower than the pill collapses even when the header has room', async () => {
+  const env = await bootCollapse({
+    headerWidth: 1200,
+    natural: 500,
+    logo: 80,
+    navLeft: 400,
+    navWidth: 300,
+  });
+  assert.equal(env.headerEl.hasAttribute('data-menu-collapsed'), true);
+  assert.equal(env.headerEl.hasAttribute('data-menu-fit'), false);
+});
+
+test('a logo whose width differs between fit and collapsed states stays stable at the same width', async () => {
+  const env = await bootCollapse({
+    headerWidth: 1200,
+    natural: 600,
+    logo: 400,
+    logoCollapsed: 80,
+    cta: 60,
+    social: 40,
+    startCollapsed: true,
+    stateBoxes: true,
+  });
+  assert.equal(env.headerEl.hasAttribute('data-menu-collapsed'), true);
+  assert.equal(env.headerEl.hasAttribute('data-menu-fit'), false);
+  env.listeners.resize.forEach((fn) => fn());
+  await wait(20);
+  assert.equal(env.headerEl.hasAttribute('data-menu-collapsed'), true);
+  env.listeners.resize.forEach((fn) => fn());
+  await wait(20);
+  assert.equal(env.headerEl.hasAttribute('data-menu-collapsed'), true);
+  assert.equal(env.headerEl.hasAttribute('data-menu-fit'), false);
 });
 
 test('mobile submenu button toggles aria-expanded and .mmenu__sub visibility', async () => {
