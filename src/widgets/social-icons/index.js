@@ -4,6 +4,7 @@ import { networkOf, socialIcon } from '../../render/social-icons.js';
 
 const SIZES = ['small', 'medium', 'large'];
 const STYLES = ['plain', 'filled'];
+const SHAPES = ['circle', 'rounded', 'square'];
 
 const linkOf = (ctx, social) => {
   const name = String(social?.label ?? '');
@@ -23,7 +24,7 @@ export const socialIcons = {
   sketch: 'social-icons',
   drawing: [{ grid: 4 }],
   placement: { axes: 'both', box: true, place: 'left top' },
-  renderOnChange: ['config.size', 'config.style'],
+  renderOnChange: ['config.size', 'config.style', 'config.shape'],
   config: [
     {
       key: 'size',
@@ -46,6 +47,18 @@ export const socialIcons = {
         ['filled', 'Filled'],
       ],
     },
+    {
+      key: 'shape',
+      label: 'Shape',
+      type: 'seg',
+      default: 'circle',
+      options: [
+        ['circle', 'Circle'],
+        ['rounded', 'Rounded'],
+        ['square', 'Square'],
+      ],
+      when: { pointer: '/config/style', is: 'filled' },
+    },
   ],
   render: (s, ctx) => {
     const social = Array.isArray(ctx?.site?.social) ? ctx.site.social : [];
@@ -53,7 +66,9 @@ export const socialIcons = {
     const size = SIZES.includes(s?.config?.size) ? s.config.size : 'medium';
     const style = STYLES.includes(s?.config?.style) ? s.config.style : 'plain';
     const filled = style === 'filled' ? ' social-icons--filled' : '';
-    return html`<div class="social-icons${filled}" data-size="${size}">${social.map((s) => linkOf(ctx, s))}</div>`;
+    const shape = SHAPES.includes(s?.config?.shape) ? s.config.shape : 'circle';
+    const shapeAttr = style === 'filled' ? ` data-shape="${shape}"` : '';
+    return html`<div class="social-icons${filled}" data-size="${size}"${shapeAttr}>${social.map((s) => linkOf(ctx, s))}</div>`;
   },
 };
 

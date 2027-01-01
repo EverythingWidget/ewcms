@@ -861,7 +861,8 @@ profile. `site.json` `social` shows its first two links in the phone menu's foot
 them go into the site's structured data. The desktop menu shows them as small icons after
 the CTA only with `header.json` `"socialIcons": true`. A page or footer section can show all
 of them as icons with a Social icons widget (`"type": "social-icons"`), which stores no links
-of its own.
+of its own. Its `config.style` is `"plain"` (default) or `"filled"`; Filled takes `config.shape`
+`"circle"` (default), `"rounded"` (15%) or `"square"`.
 
 **Tracking and other scripts.** Custom code in `content/site.json`, on every page:
 

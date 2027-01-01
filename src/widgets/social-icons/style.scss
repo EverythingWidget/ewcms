@@ -52,6 +52,14 @@
       width: 100%;
       height: 100%;
     }
+
+    &[data-shape='rounded'] .social-icons__link {
+      border-radius: 15%;
+    }
+
+    &[data-shape='square'] .social-icons__link {
+      border-radius: 0;
+    }
   }
 }
 
