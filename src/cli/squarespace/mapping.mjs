@@ -35,7 +35,7 @@ const DIVIDER_SHAPE = {
   jagged: 'jagged',
 };
 
-export function mapCols(col, span, gridCols, targetCols) {
+function mapCols(col, span, gridCols, targetCols) {
   const cols = Number(gridCols) > 0 ? Number(gridCols) : targetCols;
   let mappedCol = Math.round(((Number(col) || 1) - 1) * targetCols / cols) + 1;
   let mappedSpan = Math.max(1, Math.round((Number(span) || 1) * targetCols / cols));

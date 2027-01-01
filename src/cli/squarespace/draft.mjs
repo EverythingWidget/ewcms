@@ -21,6 +21,7 @@ import { enginePath } from '../../node/engine.mjs';
 import { isSiteFolder } from '../scaffold.mjs';
 import { itemSlug, makeId, sourceName } from './ids.mjs';
 import {
+  MAPPING,
   codeKind,
   dividerShapeOf,
   dropTitleSuffix,
@@ -75,7 +76,7 @@ function langDirOf(root, lang) {
   return path.join(root, 'content', 'en');
 }
 
-export function isDefaultContent(root, lang) {
+function isDefaultContent(root, lang) {
   const content = path.join(root, 'content');
   if (!fs.existsSync(content)) return false;
   if (treeEqual(content, DEFAULT_CONTENT, new Set([ANIMATIONS]))) return true;
@@ -340,12 +341,14 @@ export async function writeDraft({ root, inventoryDir, lang: langOpt, force }) {
     const layout = layoutOf(block, ctx.section);
     const seed = block.id || `${ctx.pageSlug}${ctx.index}`;
     const kind = block.kind === 'code' ? codeKind(block) : block.kind;
-    if (kind === 'text') {
+    const mapped =
+      MAPPING.find((row) => row.from === kind) || MAPPING.find((row) => row.from === 'unknown');
+    if (mapped.to === 'text' && kind === 'text') {
       const body = textBodyOf(block.lines, linkOf);
       if (!body.length) return [];
       return [widget('text', seed, { body }, layout)];
     }
-    if (kind === 'image') {
+    if (mapped.to === 'image') {
       const src = mediaFile(block.source);
       if (!src) {
         note(ctx.page, ctx.sectionNo, 'image block has no downloaded file');
@@ -357,7 +360,7 @@ export async function writeDraft({ root, inventoryDir, lang: langOpt, force }) {
       if (block.caption) extra.caption = block.caption;
       return [widget('image', seed, extra, layout)];
     }
-    if (kind === 'button') {
+    if (mapped.to === 'button') {
       return (block.buttons || []).map((btn, i) => {
         const extra = { label: btn.label || 'Button', config: {} };
         const link = linkOf(btn.href, btn.newTab);
@@ -367,7 +370,7 @@ export async function writeDraft({ root, inventoryDir, lang: langOpt, force }) {
         return widget('button', `${seed}${i || ''}`, extra, layout);
       });
     }
-    if (kind === 'code-price') {
+    if (mapped.to === 'list' && kind === 'code-price') {
       const rows = block.table || [];
       const header = rows[0]?.cells?.some((c) => /(?:€|\$|£|¥)|(?:EUR|USD|GBP)/i.test(c))
         ? []
@@ -400,7 +403,7 @@ export async function writeDraft({ root, inventoryDir, lang: langOpt, force }) {
       note(ctx.page, ctx.sectionNo, `price table group "${group}"`);
       return [];
     }
-    if (kind === 'code-iframe') {
+    if (mapped.to === 'embed') {
       const code = iframeOf(block.html) || (block.iframe ? `<iframe src="${block.iframe}"></iframe>` : '');
       if (!code) {
         note(ctx.page, ctx.sectionNo, 'code iframe missing');
@@ -408,7 +411,7 @@ export async function writeDraft({ root, inventoryDir, lang: langOpt, force }) {
       }
       return [widget('embed', seed, { code }, layout)];
     }
-    if (kind === 'code-script') {
+    if (mapped.to === 'note' && kind === 'code-script') {
       note(
         ctx.page,
         ctx.sectionNo,
@@ -416,13 +419,13 @@ export async function writeDraft({ root, inventoryDir, lang: langOpt, force }) {
       );
       return [];
     }
-    if (kind === 'code-table') {
+    if (mapped.to === 'table') {
       const rows = (block.table || []).map((row) =>
         (row.cells || []).map((cell) => [{ t: String(cell || '') }]),
       );
       return [widget('table', seed, { rows, header: true, look: 'lines' }, layout)];
     }
-    if (kind === 'code-other') {
+    if (mapped.to === 'text' && kind === 'code-other') {
       const text = String(block.text || '').trim();
       note(ctx.page, ctx.sectionNo, 'rebuild repeated designs (steps, cards) as List + template');
       if (!text) return [];
@@ -435,7 +438,7 @@ export async function writeDraft({ root, inventoryDir, lang: langOpt, force }) {
         ),
       ];
     }
-    if (kind === 'list') {
+    if (mapped.to === 'list' && kind === 'list') {
       const out = [];
       const titleBody = textBodyOf(block.title, linkOf);
       if (titleBody.length) out.push(widget('text', `${seed}ttl`, { body: titleBody }, undefined));
@@ -491,7 +494,7 @@ export async function writeDraft({ root, inventoryDir, lang: langOpt, force }) {
       note(ctx.page, ctx.sectionNo, 'choose List template and columns');
       return out;
     }
-    if (kind === 'gallery') {
+    if (mapped.to === 'list' && kind === 'gallery') {
       const itemsTaken = new Set();
       const items = (block.images || []).map((img, i) => {
         const src = mediaFile(img.source);
@@ -527,7 +530,7 @@ export async function writeDraft({ root, inventoryDir, lang: langOpt, force }) {
         ),
       ];
     }
-    if (kind === 'map') {
+    if (mapped.to === 'map') {
       const address =
         locationAddress(inventory.site?.location) ||
         block.map?.address ||
@@ -535,13 +538,13 @@ export async function writeDraft({ root, inventoryDir, lang: langOpt, force }) {
         '';
       return [widget('map', seed, { address }, layout)];
     }
-    if (kind === 'social-links') return [widget('social-icons', seed, {}, layout)];
-    if (kind === 'video') {
+    if (mapped.to === 'social-icons') return [widget('social-icons', seed, {}, layout)];
+    if (mapped.to === 'video') {
       if (isVideoUrl(block.url)) return [widget('video', seed, { url: block.url }, layout)];
       note(ctx.page, ctx.sectionNo, `video URL is not YouTube or Vimeo: ${block.url || ''}`);
       return [];
     }
-    if (kind === 'accordion') {
+    if (mapped.to === 'text' && kind === 'accordion') {
       const body = [];
       for (const item of block.items || []) {
         if (item.title) body.push({ style: 'subheading', text: [{ t: item.title }] });
@@ -550,9 +553,9 @@ export async function writeDraft({ root, inventoryDir, lang: langOpt, force }) {
       note(ctx.page, ctx.sectionNo, 'accordion drafted as Text');
       return body.length ? [widget('text', seed, { body }, layout)] : [];
     }
-    if (kind === 'line') return [widget('divider', seed, {}, layout)];
-    if (kind === 'spacer') return [];
-    if (kind === 'form') {
+    if (mapped.to === 'divider') return [widget('divider', seed, {}, layout)];
+    if (mapped.to === 'none') return [];
+    if (mapped.to === 'note' && kind === 'form') {
       note(ctx.page, ctx.sectionNo, `form fields: ${(block.fields || []).join(', ')}`);
       return [];
     }

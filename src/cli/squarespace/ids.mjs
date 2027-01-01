@@ -1,7 +1,7 @@
 import { isSlug } from '../../render/content/files.js';
 import { isId } from '../../render/layout/ids.js';
 
-export function idSeed(text) {
+function idSeed(text) {
   return String(text ?? '')
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '');
