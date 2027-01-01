@@ -6,7 +6,8 @@ import { inventoryMarkdown } from './squarespace/inventory-md.mjs';
 import { downloadMedia } from './squarespace/media.mjs';
 import { pageSlug } from './squarespace/parse.mjs';
 
-const USAGE = 'usage: ewcms import squarespace <url> [options]';
+const USAGE =
+  'usage: ewcms import squarespace <url> [--out <dir>] [--probe <paths>] [--max-pages <n>] [--no-media] [--no-tokens]';
 const MARKER = '.squarespace-import';
 
 function fail(message) {
@@ -48,6 +49,7 @@ function parseImportArgs(argv) {
       probe: { type: 'string' },
       'max-pages': { type: 'string' },
       'no-media': { type: 'boolean' },
+      'no-tokens': { type: 'boolean' },
       root: { type: 'string' },
       help: { type: 'boolean', short: 'h' },
     },
@@ -66,7 +68,7 @@ function writeRaw(outDir, raw) {
   }
 }
 
-export async function importSquarespace(root, argv = []) {
+export async function importSquarespace(root, argv = [], deps = {}) {
   let parsed;
   try {
     parsed = parseImportArgs(argv);
@@ -137,5 +139,16 @@ export async function importSquarespace(root, argv = []) {
   fs.writeFileSync(path.join(outDir, 'inventory.json'), `${JSON.stringify(inventory, null, 2)}\n`);
   fs.writeFileSync(path.join(outDir, 'inventory.md'), inventoryMarkdown(inventory));
   writeRaw(outDir, crawled.raw);
+  if (!values['no-tokens']) {
+    const { collectTokens } = await import('./squarespace/tokens.mjs');
+    const tokenCode = await collectTokens({
+      source: crawled.baseUrl,
+      pages: inventory.pages,
+      siteRoot,
+      outDir,
+      loadPlaywright: deps.loadPlaywright,
+    });
+    if (tokenCode) return tokenCode;
+  }
   return 0;
 }
