@@ -25,7 +25,7 @@ export async function resolvePlaywright(root) {
   return null;
 }
 
-export async function settleDocument() {
+async function settleDocument() {
   const abort = { stop: false };
   window.__spacingCheckSettleAbort = abort;
   const start = Date.now();
