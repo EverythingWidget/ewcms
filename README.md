@@ -46,6 +46,7 @@ machine needs read access to the private `EverythingWidget/ewcms`. Contact form 
 | `ewcms publish-media`                        | `media/` images → Cloudflare R2 (`.env.local` R2_* keys)                     |
 | `ewcms spacing-check --reference <url> [--build <url>] [--map <file>] [--json <file>] [--tolerance <px>] [--shots <dir>] [--full-page] [--jpeg-quality <1-100>] [--sections-only] [--header-widths <list>]` | compare a reference site with the build (`http://localhost:4173` by default) without changing either |
 | `ewcms import squarespace <url> [--out <dir>] [--probe <paths>] [--max-pages <n>] [--no-media] [--no-tokens] [--no-draft] [--from <dir>] [--lang <code>] [--force]` | write a Squarespace inventory, tokens and draft content; `--no-draft` stops after inventory and tokens |
+| `ewcms coverage [--inventory <dir>] [--json <file>] [--root <dir>]` | report how much imported live Squarespace content is in the site's content files and `media/` |
 
 A site's `package.json` maps them (`bun run dev`, `bun run build`, `bun run check`). A site
 needs no `vite.config.js`: the CLI uses the preset `ewcms/vite` (`siteConfig({ root })`).
