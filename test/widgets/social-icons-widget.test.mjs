@@ -1,4 +1,4 @@
-import { test } from 'node:test';
+import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import * as sass from 'sass';
@@ -12,6 +12,8 @@ import { WIDGET_TYPES } from '../../src/widgets/index.js';
 import { STACK_TYPES } from '../../src/editor/lib/item-template.js';
 import { widgetFormSchema } from '../../src/editor/forms/schema.js';
 import { SITE_A } from '../fixtures/index.mjs';
+import { cleanup, document, load, loadModule } from '../helpers/dom.mjs';
+import { createStore } from '../../src/editor/store.js';
 
 const base = loadContent(SITE_A);
 const { routes } = buildRoutes(base);
@@ -251,4 +253,246 @@ test('compiled CSS: filled circles use the two theme tokens, including in fixed-
   assert.match(fixed, /background:\s*var\(--color-button\)/);
   assert.match(fixed, /color:\s*var\(--color-button-text\)/);
   assert.match(fixed, /height:\s*100%/);
+});
+
+const shapedContent = (config, extra = {}) => {
+  const content = contentWith(SOCIAL);
+  const about = content.pages.about;
+  const sections = about.sections.map((sec) =>
+    sec.id === 'sec-soc1'
+      ? { ...sec, widgets: [{ ...widget, ...extra, ...(config ? { config } : {}) }] }
+      : sec,
+  );
+  return { ...content, pages: { ...content.pages, about: { ...about, sections } } };
+};
+
+const compiledSocialCss = () =>
+  sass.compile(fileURLToPath(new URL('../../src/widgets/social-icons/style.scss', import.meta.url)))
+    .css;
+
+const cssRules = (css) => {
+  const rules = [];
+  const re = /([^{}]+)\{([^{}]*)\}/g;
+  let m;
+  while ((m = re.exec(css))) {
+    const selectors = m[1]
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (selectors.length) rules.push({ selectors, body: m[2] });
+  }
+  return rules;
+};
+
+const declOf = (body, prop) => {
+  const m = new RegExp(`${prop}\\s*:\\s*([^;]+)`).exec(body);
+  return m ? m[1].trim() : undefined;
+};
+
+const matchedDecl = (el, rules, prop) => {
+  let value;
+  for (const rule of rules) {
+    if (!rule.selectors.some((sel) => el.matches(sel))) continue;
+    const v = declOf(rule.body, prop);
+    if (v !== undefined) value = v;
+  }
+  return value;
+};
+
+const SHAPE_RADIUS = { circle: '50%', rounded: '15%', square: '0' };
+const FIXED = { size: 'rows', layout: { base: { col: 1, span: 120, row: 1, rows: 8 } } };
+
+test('Filled Social icons with no shape and with circle render circles', () => {
+  const rules = cssRules(compiledSocialCss());
+  for (const extra of [{}, FIXED]) {
+    for (const shape of [undefined, 'circle']) {
+      const box = widgetOf(
+        pageDoc(shapedContent(shape ? { style: 'filled', shape } : { style: 'filled' }, extra)),
+      );
+      assert.ok(box.classList.contains('social-icons--filled'));
+      assert.equal(box.getAttribute('data-shape'), 'circle');
+      const links = [...box.querySelectorAll('.social-icons__link')];
+      assert.ok(links.some((el) => el.classList.contains('social-icons__link--text')));
+      for (const link of links) assert.equal(matchedDecl(link, rules, 'border-radius'), '50%');
+    }
+  }
+});
+
+test('Filled Social icons with rounded and square render their distinct shapes', () => {
+  const rules = cssRules(compiledSocialCss());
+  for (const extra of [{}, FIXED]) {
+    for (const shape of ['rounded', 'square']) {
+      const box = widgetOf(pageDoc(shapedContent({ style: 'filled', shape }, extra)));
+      assert.equal(box.getAttribute('data-shape'), shape);
+      const links = [...box.querySelectorAll('.social-icons__link')];
+      assert.ok(links.some((el) => el.classList.contains('social-icons__link--text')));
+      for (const link of links)
+        assert.equal(matchedDecl(link, rules, 'border-radius'), SHAPE_RADIUS[shape]);
+    }
+  }
+});
+
+test('Plain Social icons render no filled background for any stored shape', () => {
+  const rules = cssRules(compiledSocialCss());
+  for (const extra of [{}, FIXED]) {
+    for (const shape of [undefined, 'circle', 'rounded', 'square']) {
+      const box = widgetOf(
+        pageDoc(shapedContent(shape ? { style: 'plain', shape } : { style: 'plain' }, extra)),
+      );
+      assert.ok(!box.classList.contains('social-icons--filled'));
+      for (const link of box.querySelectorAll('.social-icons__link')) {
+        assert.equal(matchedDecl(link, rules, 'background'), undefined);
+        assert.equal(matchedDecl(link, rules, 'border-radius'), undefined);
+      }
+    }
+  }
+});
+
+test('checkContent accepts an unset shape and each of circle, rounded and square; rejects an unknown shape', () => {
+  const file = pageFile ?? 'pages/pag-lyos.json';
+  const page = (shape) => ({
+    version: 1,
+    kind: 'page',
+    id: 'pag-lyos',
+    sections: [
+      {
+        id: 'sec-soc1',
+        widgets: [
+          {
+            ...widget,
+            ...(shape === undefined
+              ? { config: { style: 'filled' } }
+              : { config: { style: 'filled', shape } }),
+          },
+        ],
+      },
+    ],
+  });
+  for (const shape of [undefined, 'circle', 'rounded', 'square'])
+    assert.deepEqual(checkContent(file, page(shape)), [], String(shape));
+  assert.match(
+    checkContent(file, page('pill')).join('; '),
+    /"config\.shape" must be one of circle, rounded, square/,
+  );
+});
+
+test('the widget form has a Shape seg field after Style, defaulting to Circle, with Circle, Rounded and Square', () => {
+  const content = widgetFormSchema({ id: 'wdg-soc1', type: 'social-icons', config: {} }).tabs.find(
+    (t) => t.id === 'content',
+  ).fields;
+  const keys = content.map((f) => f.pointer);
+  const style = keys.findIndex((p) => p?.endsWith('/config/style'));
+  assert.ok(style >= 0);
+  assert.ok(keys[style + 1].endsWith('/config/shape'), keys.join(' '));
+  const shape = content[style + 1];
+  assert.equal(shape.label, 'Shape');
+  assert.equal(shape.type, 'seg');
+  assert.equal(shape.unset, 'circle');
+  assert.deepEqual(shape.options, [
+    ['circle', 'Circle'],
+    ['rounded', 'Rounded'],
+    ['square', 'Square'],
+  ]);
+  assert.deepEqual(shape.when, { pointer: '/config/style', is: 'filled' });
+});
+
+const FORM_FILE = 'pages/pag-home.json';
+const FORM_SECTION = 'sec-soc1';
+let mount;
+let unmount;
+let flushSync;
+let Form;
+let createLive;
+
+before(async () => {
+  globalThis.matchMedia = () => ({
+    matches: true,
+    addEventListener() {},
+    removeEventListener() {},
+  });
+  globalThis.ResizeObserver = class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  };
+  Object.assign(globalThis, { innerWidth: 1440, innerHeight: 900 });
+  globalThis.CSS ??= { escape: (v) => String(v) };
+  ({ Component: Form, mount, unmount, flushSync } = await load('fields/Form.svelte'));
+  ({ createLive } = await loadModule('state/live.svelte.js'));
+});
+after(cleanup);
+
+const labelsOf = (root) =>
+  [...root.querySelectorAll('.field__label')].map((el) => el.textContent.trim());
+
+const fieldByLabel = (root, label) =>
+  [...root.querySelectorAll('.field')].find(
+    (f) => f.querySelector('.field__label')?.textContent.trim() === label,
+  );
+
+const clickSeg = (root, fieldLabel, option) => {
+  const field = fieldByLabel(root, fieldLabel);
+  const radio = [...field.querySelectorAll('[role="radio"]')].find(
+    (b) => b.textContent.trim() === option,
+  );
+  radio.click();
+  flushSync();
+};
+
+test('in the mounted widget form, Shape is hidden when style is unset or Plain, appears when switched to Filled, and hides again when switched to Plain while keeping the stored shape', () => {
+  const widgetOnPage = { id: 'wdg-soc1', type: 'social-icons', config: {} };
+  const store = createStore();
+  store.load({
+    [FORM_FILE]: {
+      version: 1,
+      kind: 'page',
+      id: 'pag-home',
+      sections: [{ id: FORM_SECTION, widgets: [widgetOnPage] }],
+    },
+    'theme.json': { version: 1 },
+    'animations.json': { version: 1, animations: {}, targets: {} },
+  });
+  const live = createLive(store);
+  const schema = widgetFormSchema(
+    widgetOnPage,
+    ['sections', FORM_SECTION, 'widgets', widgetOnPage.id],
+    FORM_FILE,
+  );
+  const target = document.createElement('div');
+  document.body.append(target);
+  const app = mount(Form, {
+    target,
+    props: {
+      schema,
+      live,
+      bridge: { doc: null, editFields: () => [] },
+      sourceIds: [],
+      tab: 'content',
+      transient: true,
+    },
+  });
+  flushSync();
+  try {
+    assert.ok(!labelsOf(target).includes('Shape'), 'unset style hides Shape');
+    clickSeg(target, 'Style', 'Plain');
+    assert.ok(!labelsOf(target).includes('Shape'), 'Plain hides Shape');
+    clickSeg(target, 'Style', 'Filled');
+    assert.ok(labelsOf(target).includes('Shape'), 'Filled shows Shape');
+    const shapeField = fieldByLabel(target, 'Shape');
+    const checked = [...shapeField.querySelectorAll('[role="radio"]')].filter(
+      (b) => b.getAttribute('aria-checked') === 'true',
+    );
+    assert.deepEqual(
+      checked.map((b) => b.textContent.trim()),
+      ['Circle'],
+    );
+    clickSeg(target, 'Shape', 'Rounded');
+    assert.equal(store.current[FORM_FILE].sections[0].widgets[0].config.shape, 'rounded');
+    clickSeg(target, 'Style', 'Plain');
+    assert.ok(!labelsOf(target).includes('Shape'), 'switching to Plain hides Shape');
+    assert.equal(store.current[FORM_FILE].sections[0].widgets[0].config.shape, 'rounded');
+  } finally {
+    unmount(app);
+    target.remove();
+  }
 });
