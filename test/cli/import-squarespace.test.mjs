@@ -588,8 +588,15 @@ test('tokens are collected for every inventory page at both viewports and groupe
   assert.equal(tokens.type.phone[0].count, 2 * paths.size);
   assert.equal(tokens.buttons.desktop[0].count, paths.size);
   assert.equal(tokens.sectionThemes[0].theme, 'light');
-  assert.equal(tokens.sectionThemes[0].count, 2 * paths.size);
-  assert.ok(fs.readFileSync(path.join(out, 'tokens.md'), 'utf8').includes('## Palette variables'));
+  assert.equal(tokens.sectionThemes[0].count, paths.size);
+  assert.equal(tokens.sectionThemes[0].count, tokens.sectionThemes[0].members.length);
+  const tokensMd = fs.readFileSync(path.join(out, 'tokens.md'), 'utf8');
+  assert.ok(tokensMd.includes('## Palette variables'));
+  assert.ok(
+    tokensMd.includes(
+      `| ${tokens.sectionThemes[0].theme} | ${tokens.sectionThemes[0].background} | ${tokens.sectionThemes[0].count} |`,
+    ),
+  );
 });
 
 test('HSL palette values convert to hex; rgb and rgba convert; fully transparent is transparent', () => {
@@ -688,7 +695,9 @@ test('measureTokens reads contained width, nav, header layers, visible logo and 
   assert.equal(tokens.header.desktop.nav.weight, '700');
   assert.equal(tokens.header.desktop.nav.color, '#0a3366');
   assert.equal(tokens.header.phone.nav.family, 'Asap');
+  assert.equal(tokens.header.phone.nav.size, '33.15px');
   assert.equal(tokens.header.phone.nav.weight, '700');
+  assert.equal(tokens.header.phone.nav.color, '#012b58');
   assert.deepEqual(tokens.header.desktop.logo, { width: 235, height: 80 });
   assert.deepEqual(tokens.header.phone.logo, { width: 147, height: 50 });
   assert.equal(
@@ -703,6 +712,8 @@ test('measureTokens reads contained width, nav, header layers, visible logo and 
     (row) => row.theme === 'light' && row.background === '#79a1ce',
   );
   assert.ok(light);
+  assert.equal(light.count, light.members.length);
+  assert.ok(md.includes(`| light | #79a1ce | ${light.count} |`));
   const homeHero = light.members.find((m) => m.page === '/' && m.index === 0);
   const homeContained = light.members.find((m) => m.page === '/' && m.index === 1);
   assert.equal(homeHero.desktopHeight, 400);
@@ -714,6 +725,8 @@ test('measureTokens reads contained width, nav, header layers, visible logo and 
   const footer = tokens.sectionThemes.find(
     (row) => row.theme === 'white' && row.background === '#f3f3f3',
   );
+  assert.equal(footer.count, footer.members.length);
+  assert.ok(md.includes(`| white | #f3f3f3 | ${footer.count} |`));
   assert.ok(footer.members.some((m) => m.page === '/' && m.index === 2 && m.desktopHeight === 120));
   assert.ok(md.includes('## Section theme members'));
   assert.ok(md.includes('background image'));

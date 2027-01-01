@@ -314,9 +314,7 @@ export function measureTokens() {
   const bodyEl = first('p');
   const phoneView = (window.innerWidth || document.documentElement.clientWidth || 0) <= 500;
   const navEl = phoneView
-    ? document.querySelector(
-        '.header-menu-nav-item a, .header-display-mobile .header-nav-item a, .header-display-mobile .header-menu-nav-item a',
-      )
+    ? first('.header-nav-item a') || document.querySelector('.header-menu-nav-item a')
     : document.querySelector('.header-display-desktop .header-nav-item a, .header-nav-item a');
   const fontPack = (el, familyVar, weightVar) => ({
     family: cssVar(familyVar),
@@ -688,6 +686,7 @@ export function aggregateTokens(samples, { source, errors }) {
       if (hit) contentWidth[viewport.name] = hit.measured.contentWidth;
     }
   }
+  for (const row of themes.values()) row.count = row.members.length;
   return {
     version: 1,
     generated: new Date().toISOString(),
