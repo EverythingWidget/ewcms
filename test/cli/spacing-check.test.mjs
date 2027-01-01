@@ -1347,6 +1347,95 @@ test('settling scrolls instantly to the bottom and waits for added content and d
   });
 });
 
+test('attribute churn with fixed geometry settles before the cap', async () => {
+  await withFakeTimers(async () => {
+    const root = site();
+    let churning = true;
+    const fake = vmPlaywright({
+      fakeTimers: true,
+      pages: {
+        'http://example.test/': {
+          html: genericHtml().replace(
+            '<section id="hero"',
+            '<section id="hero" class="sqsrte-scaled-text-container"',
+          ),
+          onReady(current) {
+            const el = current.document.getElementById('hero');
+            const tick = () => {
+              if (!churning || !el) return;
+              el.classList.toggle('scaled');
+              el.setAttribute('style', el.getAttribute('style') === 'x' ? 'y' : 'x');
+              setTimeout(tick, 10);
+            };
+            tick();
+          },
+        },
+        'http://localhost:4173/': { html: buildHtml() },
+      },
+    });
+    const { code, text } = await withLog(() =>
+      runWithTicks(
+        spacingCheck(root, ['--reference', 'http://example.test', '--json', 'churn.json'], {
+          loadPlaywright: async () => fake,
+        }),
+      ),
+    );
+    churning = false;
+    assert.equal(code, 0, text);
+    assert.equal(text.includes('settling timeout'), false);
+    const json = JSON.parse(fs.readFileSync(path.join(root, 'churn.json'), 'utf8'));
+    assert.equal(
+      json.warnings.some((w) => w.warning === 'settling timeout'),
+      false,
+    );
+    assert.ok(json.summary.length);
+  });
+});
+
+test('geometry that keeps changing hits the cap and reports timedOut', async () => {
+  await withFakeTimers(async () => {
+    const root = site();
+    let moving = true;
+    const fake = vmPlaywright({
+      fakeTimers: true,
+      pages: {
+        'http://example.test/': {
+          html: genericHtml(),
+          onReady(current) {
+            const el = current.document.getElementById('hero');
+            let n = 0;
+            const tick = () => {
+              if (!moving || !el) return;
+              n += 1;
+              el.setAttribute('data-box', `0,60,1440,${200 + n}`);
+              applyLayout(current.document, current.window, {
+                width: current.window.innerWidth,
+                height: current.window.innerHeight,
+              });
+              setTimeout(tick, 10);
+            };
+            tick();
+          },
+        },
+        'http://localhost:4173/': { html: buildHtml() },
+      },
+    });
+    const { code, text } = await withLog(() =>
+      runWithTicks(
+        spacingCheck(root, ['--reference', 'http://example.test', '--json', 'geom.json'], {
+          loadPlaywright: async () => fake,
+        }),
+      ),
+    );
+    moving = false;
+    assert.notEqual(code, 2, text);
+    assert.match(text, /warning \/ desktop reference: settling timeout/);
+    const json = JSON.parse(fs.readFileSync(path.join(root, 'geom.json'), 'utf8'));
+    assert.equal(json.warnings[0].warning, 'settling timeout');
+    assert.ok(json.summary.length);
+  });
+});
+
 test('a never-settling page ends at 15 seconds with a warning and is still measured', async () => {
   await withFakeTimers(async () => {
     const root = site();

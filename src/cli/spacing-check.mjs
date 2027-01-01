@@ -5,7 +5,7 @@ import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { enginePath } from './engine.mjs';
 
-/* global document, window, requestAnimationFrame, MutationObserver */
+/* global document, window, requestAnimationFrame */
 
 const HELP = `usage: ewcms spacing-check --reference <url> [--build <url>] [--map <file>] [--json <file>] [--tolerance <px>] [--shots <dir>] [--full-page] [--jpeg-quality <1-100>] [--sections-only] [--header-widths <list>] [--root <dir>]
 
@@ -895,31 +895,41 @@ async function settleDocument() {
   const scrollInstant = (y) => {
     window.scrollTo({ top: y, left: 0, behavior: 'instant' });
   };
-  const waitDomQuiet = async (quietMs, capMs) => {
-    const capAt = Date.now() + capMs;
-    let last = Date.now();
-    const obs = new MutationObserver(() => {
-      last = Date.now();
-    });
-    obs.observe(document.documentElement, {
-      subtree: true,
-      childList: true,
-      attributes: true,
-      characterData: true,
-    });
-    try {
-      while (!timedOut() && Date.now() < capAt) {
-        if (Date.now() - last >= quietMs) return;
-        await sleep(20);
-      }
-    } finally {
-      obs.disconnect();
+  const near = (a, b) => Math.abs(a - b) <= 0.5;
+  const sameLayout = (a, b) => {
+    if (!a || !b || a.length !== b.length) return false;
+    for (let i = 0; i < a.length; i++) if (!near(a[i], b[i])) return false;
+    return true;
+  };
+  const layoutSnapshot = () => {
+    const nums = [pageHeight()];
+    const pushBox = (el) => {
+      const r = el.getBoundingClientRect();
+      nums.push(r.top, r.left, r.right, r.bottom, r.width, r.height);
+    };
+    for (const section of document.querySelectorAll('section')) {
+      pushBox(section);
+      for (const widget of section.children) pushBox(widget);
+    }
+    return nums;
+  };
+  const waitLayoutQuiet = async (quietMs, capMs) => {
+    const capAt = capMs == null ? Infinity : Date.now() + capMs;
+    let last = layoutSnapshot();
+    let lastChange = Date.now();
+    while (!timedOut() && Date.now() < capAt) {
+      await sleep(20);
+      const next = layoutSnapshot();
+      if (!sameLayout(last, next)) {
+        last = next;
+        lastChange = Date.now();
+      } else if (Date.now() - lastChange >= quietMs) return;
     }
   };
   const stepWait = async () => {
     await frames(2);
     await sleep(150);
-    await waitDomQuiet(100, 500);
+    await waitLayoutQuiet(100, 500);
   };
   let scrolledTo = 0;
   const scrollThrough = async (fromY) => {
@@ -987,31 +997,18 @@ async function settleDocument() {
   const quietAll = async () => {
     const quietMs = 300;
     let lastChange = Date.now();
-    let lastHeight = pageHeight();
+    let lastLayout = layoutSnapshot();
     let lastAnims = document.getAnimations ? document.getAnimations().length : 0;
-    const obs = new MutationObserver(() => {
-      lastChange = Date.now();
-    });
-    obs.observe(document.documentElement, {
-      subtree: true,
-      childList: true,
-      attributes: true,
-      characterData: true,
-    });
-    try {
-      while (!timedOut()) {
-        const height = pageHeight();
-        const anims = document.getAnimations ? document.getAnimations().length : 0;
-        if (height !== lastHeight || anims !== lastAnims) {
-          lastHeight = height;
-          lastAnims = anims;
-          lastChange = Date.now();
-        }
-        if (Date.now() - lastChange >= quietMs) return;
-        await sleep(20);
+    while (!timedOut()) {
+      const layout = layoutSnapshot();
+      const anims = document.getAnimations ? document.getAnimations().length : 0;
+      if (!sameLayout(layout, lastLayout) || anims !== lastAnims) {
+        lastLayout = layout;
+        lastAnims = anims;
+        lastChange = Date.now();
       }
-    } finally {
-      obs.disconnect();
+      if (Date.now() - lastChange >= quietMs) return;
+      await sleep(20);
     }
   };
   const work = (async () => {
