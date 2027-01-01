@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { BROWSER_HELP, loadPage, PLAYWRIGHT_HELP, resolvePlaywright } from '../browser.mjs';
+import { applyBoxes } from './measure.mjs';
 
 /* global document, getComputedStyle, window */
 
@@ -497,6 +498,156 @@ export function measureTokens() {
   };
 }
 
+export function measureBoxes() {
+  const visible = (el) => {
+    if (!el || el.nodeType !== 1) return false;
+    if (el.hidden) return false;
+    const r = el.getBoundingClientRect();
+    if (r.width <= 0 || r.height <= 0) return false;
+    const cs = getComputedStyle(el);
+    if (cs.display === 'none' || cs.visibility === 'hidden') return false;
+    return true;
+  };
+  const pageBox = (el) => {
+    const r = el.getBoundingClientRect();
+    const x = r.left + (window.scrollX || window.pageXOffset || 0);
+    const y = r.top + (window.scrollY || window.pageYOffset || 0);
+    return {
+      x: Math.round(x),
+      y: Math.round(y),
+      width: Math.round(r.width),
+      height: Math.round(r.height),
+    };
+  };
+  const blockIdOf = (el) => {
+    const wrap = el.classList?.contains('fe-block') ? el : el.closest?.('.fe-block') || el;
+    const cls = [...(wrap.classList || [])].find(
+      (name) => name.startsWith('fe-block-') && name !== 'fe-block',
+    );
+    if (cls) return cls.slice('fe-block-'.length);
+    const block = el.classList?.contains('sqs-block') ? el : el.querySelector?.('.sqs-block');
+    const id = (block || el).id || '';
+    return id.replace(/^block-/, '');
+  };
+  const blockEl = (section) => {
+    const wraps = [...section.querySelectorAll('.fe-block')].filter(
+      (el) => !el.parentElement?.closest('.fe-block'),
+    );
+    if (wraps.length) return wraps;
+    return [...section.querySelectorAll('.sqs-block')].filter(
+      (el) => !el.parentElement?.closest('.sqs-block'),
+    );
+  };
+  const contentLeftOf = (section, box) => {
+    const wrapper = section.querySelector('.content-wrapper') || section;
+    const content = section.querySelector('.content') || wrapper;
+    const wrapBox = wrapper.getBoundingClientRect();
+    const wrapCs = getComputedStyle(wrapper);
+    const contentBox = content.getBoundingClientRect();
+    const contentCs = getComputedStyle(content);
+    let left = contentBox.left + (parseFloat(contentCs.paddingLeft) || 0);
+    left = Math.max(left, wrapBox.left + (parseFloat(wrapCs.paddingLeft) || 0));
+    const engine = section.querySelector('.fluid-engine');
+    if (engine) {
+      const engineBox = engine.getBoundingClientRect();
+      const engineCs = getComputedStyle(engine);
+      const tracks = [...String(engineCs.gridTemplateColumns || '').matchAll(/-?\d*\.?\d+px/g)].map(
+        (m) => parseFloat(m[0]),
+      );
+      const gap = parseFloat(engineCs.columnGap) || 0;
+      if (tracks.length >= 3) left = Math.max(left, engineBox.left + tracks[0] + gap);
+    }
+    if (!Number.isFinite(left)) return box.x;
+    return Math.round(left + (window.scrollX || window.pageXOffset || 0));
+  };
+  const listPartsOf = (section) => {
+    const list = section.querySelector('.user-items-list');
+    if (!list) return [];
+    const parts = [];
+    for (const child of list.children) {
+      if (!visible(child)) continue;
+      const cls = [...child.classList].join(' ');
+      let role = 'list';
+      if (/title/i.test(cls) || child.querySelector('.list-section-title')) role = 'title';
+      else if (
+        /button/i.test(cls) ||
+        child.querySelector('.list-section-button, .list-section-button-container')
+      )
+        role = 'button';
+      else if (
+        child.matches('ul, .user-items-list-item-container') ||
+        child.querySelector('.user-items-list-item-container, .list-item')
+      )
+        role = 'list';
+      parts.push({ role, id: '', box: pageBox(child) });
+    }
+    return parts;
+  };
+  const galleryBoxOf = (section) => {
+    const wrap =
+      section.querySelector('.gallery-grid-wrapper') ||
+      section.querySelector('.gallery-grid') ||
+      section;
+    return visible(wrap) ? pageBox(wrap) : null;
+  };
+  const measureSection = (section) => {
+    if (!visible(section)) return null;
+    const box = pageBox(section);
+    const cs = getComputedStyle(section);
+    const viewW = window.innerWidth || document.documentElement.clientWidth || 0;
+    const fullWidth = viewW > 0 && box.width >= viewW - 1;
+    const list = section.querySelector('[data-controller^="UserItemsList"], .user-items-list');
+    const gallery =
+      section.classList.contains('gallery-section') ||
+      section.getAttribute('data-sqsp-section') === 'gallery';
+    const blocks = [];
+    if (list) {
+      const parts = listPartsOf(section);
+      const listPart = parts.find((p) => p.role === 'list') || parts[0];
+      blocks.push({
+        id: '',
+        kind: 'list',
+        box: listPart?.box || null,
+        parts,
+      });
+    } else if (gallery) {
+      blocks.push({ id: '', kind: 'gallery', box: galleryBoxOf(section) });
+    } else {
+      for (const el of blockEl(section)) {
+        if (!visible(el)) continue;
+        blocks.push({ id: blockIdOf(el), box: pageBox(el) });
+      }
+    }
+    return {
+      id: section.getAttribute('data-section-id') || '',
+      box,
+      padding: {
+        top: Math.round(parseFloat(cs.paddingTop) || 0),
+        bottom: Math.round(parseFloat(cs.paddingBottom) || 0),
+      },
+      fullWidth,
+      contentLeft: fullWidth ? 0 : contentLeftOf(section, box),
+      blocks,
+    };
+  };
+  const main = document.querySelector('main') || document;
+  const footerRoot = document.querySelector('#footer-sections') || document.querySelector('footer');
+  const sections = [...main.querySelectorAll('section[data-section-id]')]
+    .map(measureSection)
+    .filter(Boolean);
+  const footer = footerRoot
+    ? [...footerRoot.querySelectorAll('section[data-section-id]')]
+        .map(measureSection)
+        .filter(Boolean)
+    : [];
+  return {
+    width: window.innerWidth || document.documentElement.clientWidth || 0,
+    height: window.innerHeight || document.documentElement.clientHeight || 0,
+    sections,
+    footer,
+  };
+}
+
 function pageUrl(base, pagePath) {
   return new URL(pagePath, base).href;
 }
@@ -744,7 +895,8 @@ export async function collectTokens({ source, pages, siteRoot, outDir, loadPlayw
         try {
           await loadPage(page, url);
           const measured = await page.evaluate(measureTokens, { tokens: true });
-          samples.push({ page: pagePath, viewport: viewport.name, url, measured });
+          const boxes = await page.evaluate(measureBoxes);
+          samples.push({ page: pagePath, viewport: viewport.name, url, measured, boxes });
         } catch (err) {
           errors.push({
             page: pagePath,
@@ -761,5 +913,11 @@ export async function collectTokens({ source, pages, siteRoot, outDir, loadPlayw
   const tokens = aggregateTokens(samples, { source, errors });
   fs.writeFileSync(path.join(outDir, 'tokens.json'), `${JSON.stringify(tokens, null, 2)}\n`);
   fs.writeFileSync(path.join(outDir, 'tokens.md'), tokensMarkdown(tokens));
+  const inventoryFile = path.join(outDir, 'inventory.json');
+  if (fs.existsSync(inventoryFile)) {
+    const inventory = JSON.parse(fs.readFileSync(inventoryFile, 'utf8'));
+    applyBoxes(inventory, samples);
+    fs.writeFileSync(inventoryFile, `${JSON.stringify(inventory, null, 2)}\n`);
+  }
   return 0;
 }

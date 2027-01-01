@@ -769,14 +769,7 @@ when the page copies another).
 
 ### Moving a site from Squarespace
 
-1. Start the site (above), then set `content/site.json` (name, https url, description).
-2. Save each Squarespace image into `media/`, keeping one folder per page or topic.
-3. Make one page file per Squarespace page, and a route for each in `content/routes.json`.
-4. Rebuild each page's sections with widgets: text, images, buttons, lists, dividers.
-5. Add old URLs that changed to `redirects` in `content/routes.json`.
-6. Add alt text and credits in `content/images.json`.
-7. Run `ewcms check`, then `ewcms build` and read its warning lines.
-8. Measure both sites as in [Matching a reference site](#matching-a-reference-site).
+Follow [Replicating a Squarespace site](#replicating-a-squarespace-site).
 
 Then rebuild what each Squarespace block did:
 
@@ -1045,6 +1038,25 @@ The script finds its section by the id made from the section's `name`, so renami
 section breaks it without an error: renaming "Reviews" to "Reviews & ratings" builds
 `id="reviews-ratings"`, the script finds no `#reviews`, and `ewcms check` still passes. Keep
 the name, or change the id in the script to match.
+
+## Replicating a Squarespace site
+
+Phases and done checks:
+
+0. Set up: site on the latest ewcms. Done: `ewcms check` passes.
+1. Import: `ewcms import squarespace <url> [--probe <paths>]`. Done: every menu link and sitemap URL is a page or a recorded redirect; `inventory.md` reviewed.
+2. Content gate: `ewcms coverage`. Done: text, images, links, SEO, redirects and menu all found or explained in the site's notes.
+3. Tokens review: `tokens.json` against `theme.json`. Done: fonts, palette, role colours and buttons match the computed live values.
+4. Structure and templates: Lists and templates for repeated designs; see `draft-notes.md`. Done: coverage still passes.
+5. Desktop layout: `ewcms spacing-check --sections-only` and `--shots` per page. Done: no difference above one cell, or recorded.
+6. Phone layout: the same at phone; `layout.phone` on every sibling where order changes. Done: as phase 5.
+7. Final checks: `ewcms check --links`, redirects, header at several widths (`--header-widths`).
+
+After every engine update: `ewcms check`, `ewcms build`, `ewcms check --links`, `ewcms coverage`, `ewcms spacing-check`.
+
+Judgement calls only: code-block price tables → List + row template; section themes → role colours; computed styles beat CSS variables; the sitemap misses menu-only pages; old redirects need a list or `--probe`; `/home/` is an alias of `/`.
+
+The block mapping lives in `src/cli/squarespace/mapping.mjs`.
 
 ## Grid and spacing
 
