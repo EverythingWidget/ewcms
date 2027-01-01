@@ -538,7 +538,8 @@ export function measureBoxes() {
       (el) => !el.parentElement?.closest('.sqs-block'),
     );
   };
-  const contentLeftOf = (section, box) => {
+  const contentSpanOf = (section, box) => {
+    const scrollX = window.scrollX || window.pageXOffset || 0;
     const wrapper = section.querySelector('.content-wrapper') || section;
     const content = section.querySelector('.content') || wrapper;
     const wrapBox = wrapper.getBoundingClientRect();
@@ -546,7 +547,9 @@ export function measureBoxes() {
     const contentBox = content.getBoundingClientRect();
     const contentCs = getComputedStyle(content);
     let left = contentBox.left + (parseFloat(contentCs.paddingLeft) || 0);
+    let right = contentBox.right - (parseFloat(contentCs.paddingRight) || 0);
     left = Math.max(left, wrapBox.left + (parseFloat(wrapCs.paddingLeft) || 0));
+    right = Math.min(right, wrapBox.right - (parseFloat(wrapCs.paddingRight) || 0));
     const engine = section.querySelector('.fluid-engine');
     if (engine) {
       const engineBox = engine.getBoundingClientRect();
@@ -555,10 +558,36 @@ export function measureBoxes() {
         (m) => parseFloat(m[0]),
       );
       const gap = parseFloat(engineCs.columnGap) || 0;
-      if (tracks.length >= 3) left = Math.max(left, engineBox.left + tracks[0] + gap);
+      if (tracks.length >= 3) {
+        left = Math.max(left, engineBox.left + tracks[0] + gap);
+        right = Math.min(right, engineBox.right - tracks[tracks.length - 1] - gap);
+      }
     }
-    if (!Number.isFinite(left)) return box.x;
-    return Math.round(left + (window.scrollX || window.pageXOffset || 0));
+    const bleed =
+      section.querySelector('.user-items-list') ||
+      section.querySelector('.gallery-grid-wrapper') ||
+      section.querySelector('.gallery-grid');
+    if (bleed) {
+      const bleedBox = bleed.getBoundingClientRect();
+      left = bleedBox.left;
+      right = bleedBox.right;
+    } else if (
+      !engine &&
+      !section.querySelector('.content') &&
+      !section.querySelector('.content-wrapper')
+    ) {
+      const blocks = blockEl(section).filter((el) => visible(el));
+      if (blocks.length) {
+        left = Math.min(...blocks.map((el) => el.getBoundingClientRect().left));
+        right = Math.max(...blocks.map((el) => el.getBoundingClientRect().right));
+      }
+    }
+    if (!Number.isFinite(left)) left = box.x;
+    if (!Number.isFinite(right)) right = box.x + box.width;
+    return {
+      left: Math.round(left + scrollX),
+      right: Math.round(right + scrollX),
+    };
   };
   const listPartsOf = (section) => {
     const list = section.querySelector('.user-items-list');
@@ -595,7 +624,8 @@ export function measureBoxes() {
     const box = pageBox(section);
     const cs = getComputedStyle(section);
     const viewW = window.innerWidth || document.documentElement.clientWidth || 0;
-    const fullWidth = viewW > 0 && box.width >= viewW - 1;
+    const span = contentSpanOf(section, box);
+    const fullWidth = viewW > 0 && span.left <= 1 && span.right >= viewW - 1;
     const list = section.querySelector('[data-controller^="UserItemsList"], .user-items-list');
     const gallery =
       section.classList.contains('gallery-section') ||
@@ -626,7 +656,7 @@ export function measureBoxes() {
         bottom: Math.round(parseFloat(cs.paddingBottom) || 0),
       },
       fullWidth,
-      contentLeft: fullWidth ? 0 : contentLeftOf(section, box),
+      contentLeft: span.left,
       blocks,
     };
   };

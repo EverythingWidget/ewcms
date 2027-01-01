@@ -348,7 +348,7 @@ export async function writeDraft({ root, inventoryDir, lang: langOpt, force }) {
     const layout = layoutTheme();
     return cellSize({
       viewport: viewport === 'phone' ? 390 : 1440,
-      fullWidth: Boolean(section?.fullWidth?.[viewport]),
+      fullWidth: Boolean(section?.fullWidth?.desktop),
       containedCols: layout.containedCols,
       maxWidth: layout.maxWidth,
     });
@@ -438,13 +438,10 @@ export async function writeDraft({ root, inventoryDir, lang: langOpt, force }) {
         const role = roles?.[i];
         const desktopBox = boxOf(block, 'desktop', role);
         const phoneBox = boxOf(block, 'phone', role);
+        const blockName = block.id || block.kind || 'unknown';
+        if (!desktopBox) note(ctx.page, ctx.sectionNo, `block ${blockName} has no desktop box`);
+        if (!phoneBox) note(ctx.page, ctx.sectionNo, `block ${blockName} has no phone box`);
         if (!desktopBox && !phoneBox) {
-          if (!block.box?.desktop && !block.box?.phone)
-            note(
-              ctx.page,
-              ctx.sectionNo,
-              `block ${block.id || block.kind || 'unknown'} has no measured box`,
-            );
           items.push({ widget, block, box: null, phoneBox: null, section });
           return;
         }
@@ -800,7 +797,8 @@ export async function writeDraft({ root, inventoryDir, lang: langOpt, force }) {
     }
     if (section.divider?.type) {
       const mapped = dividerShapeOf(section.divider.type);
-      rec.divider = { shape: mapped.shape };
+      rec.divider = { shape: mapped.shape, height: dividerRowsOf(section, 'desktop') };
+      rec.phone = { ...(rec.phone || {}), divider: { height: dividerRowsOf(section, 'phone') } };
       if (mapped.note) note(ctx.page, ctx.sectionNo, mapped.note);
     }
     if (section.fullWidth?.desktop) rec.width = 'full';
