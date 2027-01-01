@@ -926,12 +926,73 @@ async function settleDocument() {
       } else if (Date.now() - lastChange >= quietMs) return;
     }
   };
-  const stepWait = async () => {
+  const scrollY = () => window.scrollY || window.pageYOffset || 0;
+  const anchorTop = () => {
+    const el = document.querySelector('section') || document.body;
+    if (!el || typeof el.getBoundingClientRect !== 'function') return 0;
+    return el.getBoundingClientRect().top + scrollY();
+  };
+  const finiteAnimations = () => {
+    if (!document.getAnimations) return [];
+    return document.getAnimations().filter((anim) => {
+      if (anim.playState === 'paused' || anim.playState === 'finished' || anim.playState === 'idle')
+        return false;
+      const timing = anim.effect && anim.effect.getTiming ? anim.effect.getTiming() : {};
+      if (timing.iterations === Infinity) return false;
+      const timeline = anim.timeline;
+      if (timeline && document.timeline && timeline !== document.timeline) return false;
+      return anim.playState === 'running' || anim.playState === 'pending';
+    });
+  };
+  const animationsReady = async () => {
+    const pending = finiteAnimations();
+    await Promise.all(
+      pending.map((anim) =>
+        anim.finished && typeof anim.finished.then === 'function'
+          ? anim.finished.then(
+              () => {},
+              () => {},
+            )
+          : Promise.resolve(),
+      ),
+    );
+  };
+  const afterScroll = async () => {
     await frames(2);
-    await sleep(150);
+    const minUntil = Date.now() + 150;
+    const maxUntil = Date.now() + 500;
+    let snap = layoutSnapshot();
+    let reacted = false;
+    while (!timedOut() && Date.now() < maxUntil) {
+      const next = layoutSnapshot();
+      if (!sameLayout(snap, next) || finiteAnimations().length) reacted = true;
+      snap = next;
+      if (Date.now() >= minUntil && reacted) break;
+      await sleep(20);
+    }
+    if (timedOut()) return;
+    await animationsReady();
+    if (timedOut()) return;
     await waitLayoutQuiet(100, 500);
   };
   let scrolledTo = 0;
+  let scannedHeight = 0;
+  let scannedAnchor = 0;
+  const markScanned = () => {
+    scannedHeight = pageHeight();
+    scannedAnchor = anchorTop();
+    scrolledTo = Math.max(scrolledTo, scannedHeight);
+  };
+  const grewBelow = () => {
+    if (pageHeight() <= scannedHeight + 1) return false;
+    const shift = Math.max(0, anchorTop() - scannedAnchor);
+    if (pageHeight() > scannedHeight + shift + 1) return true;
+    for (const section of document.querySelectorAll('section')) {
+      const top = section.getBoundingClientRect().top + scrollY();
+      if (top >= scannedHeight - 0.5) return true;
+    }
+    return false;
+  };
   const scrollThrough = async (fromY) => {
     const view = Math.max(1, window.innerHeight || 1);
     let y = fromY;
@@ -941,11 +1002,11 @@ async function settleDocument() {
       if (y > maxY) y = maxY;
       scrollInstant(y);
       scrolledTo = Math.max(scrolledTo, Math.min(height, y + view));
-      await stepWait();
+      await afterScroll();
       if (y >= maxY) {
         scrollInstant(maxY);
-        scrolledTo = Math.max(scrolledTo, pageHeight());
-        await stepWait();
+        await afterScroll();
+        markScanned();
         break;
       }
       y += view;
@@ -991,34 +1052,13 @@ async function settleDocument() {
       }),
     );
   };
-  const animationsReady = async () => {
-    if (!document.getAnimations) return;
-    const pending = document.getAnimations().filter((anim) => {
-      if (anim.playState === 'paused' || anim.playState === 'finished' || anim.playState === 'idle')
-        return false;
-      const timing = anim.effect && anim.effect.getTiming ? anim.effect.getTiming() : {};
-      if (timing.iterations === Infinity) return false;
-      const timeline = anim.timeline;
-      if (timeline && document.timeline && timeline !== document.timeline) return false;
-      return anim.playState === 'running' || anim.playState === 'pending';
-    });
-    await Promise.all(
-      pending.map((anim) =>
-        anim.finished && typeof anim.finished.then === 'function'
-          ? anim.finished.then(
-              () => {},
-              () => {},
-            )
-          : Promise.resolve(),
-      ),
-    );
-  };
   const quietAll = async () => {
     const quietMs = 300;
     let lastChange = Date.now();
     let lastLayout = layoutSnapshot();
     let lastAnims = document.getAnimations ? document.getAnimations().length : 0;
     while (!timedOut()) {
+      if (finiteAnimations().length) await animationsReady();
       const layout = layoutSnapshot();
       const anims = document.getAnimations ? document.getAnimations().length : 0;
       if (!sameLayout(layout, lastLayout) || anims !== lastAnims) {
@@ -1030,11 +1070,10 @@ async function settleDocument() {
       await sleep(20);
     }
   };
-  const work = (async () => {
+  const settleTop = async () => {
     scrollInstant(0);
-    await scrollThrough(0);
+    await afterScroll();
     if (timedOut()) return;
-    scrollInstant(0);
     if (document.fonts && document.fonts.ready) await document.fonts.ready;
     if (timedOut()) return;
     await imagesReady();
@@ -1042,14 +1081,17 @@ async function settleDocument() {
     await animationsReady();
     if (timedOut()) return;
     await quietAll();
+  };
+  const work = (async () => {
+    scrollInstant(0);
+    await scrollThrough(0);
     if (timedOut()) return;
-    if (pageHeight() > scrolledTo + 1) {
+    await settleTop();
+    if (timedOut()) return;
+    if (grewBelow()) {
       await scrollThrough(Math.max(0, scrolledTo - (window.innerHeight || 0)));
-      scrollInstant(0);
-      if (document.fonts && document.fonts.ready) await document.fonts.ready;
-      await imagesReady();
-      await animationsReady();
-      await quietAll();
+      if (timedOut()) return;
+      await settleTop();
     }
   })();
   const timer = sleep(limit).then(() => {

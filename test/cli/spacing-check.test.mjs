@@ -1297,6 +1297,128 @@ async function runWithTicks(promise) {
   return value;
 }
 
+function expandedHtml({ build = false } = {}) {
+  const header = build
+    ? '<header data-header data-box="0,0,1440,80"></header>'
+    : '<header data-box="0,0,1440,80"></header>';
+  const heroOpen = build
+    ? '<section class="sec" id="hero" data-box="0,80,1440,220" data-cell="10px">'
+    : '<section id="hero" data-box="0,80,1440,220" data-cell="10px">';
+  const widget = build
+    ? '<div class="wgt" data-box="20,130,100,40"></div>'
+    : '<div data-box="20,130,100,40"></div>';
+  const footOpen = build
+    ? '<section class="sec" id="sec-foot" data-box="0,320,1440,80" data-cell="10px">'
+    : '<section data-box="0,320,1440,80" data-cell="10px">';
+  const footWidget = build
+    ? '<div class="wgt" data-box="20,330,80,20"></div>'
+    : '<div data-box="20,330,80,20"></div>';
+  const mainOpen = build ? '<main data-router-view>' : '<main>';
+  const footerOpen = build ? '<footer class="site-footer">' : '<footer>';
+  return `<!doctype html><html><body>
+    ${header}
+    ${mainOpen}
+      ${heroOpen}
+        ${widget}
+      </section>
+    </main>
+    ${footerOpen}
+      ${footOpen}
+        ${footWidget}
+      </section>
+    </footer>
+    <div id="spacer" data-box="0,0,10,2500"></div>
+  </body></html>`;
+}
+
+test('settling waits for a delayed expand after returning to the top, including a second scroll pass', async () => {
+  await withFakeTimers(async () => {
+    const root = site();
+    const fake = vmPlaywright({
+      fakeTimers: true,
+      pages: {
+        'http://example.test/': {
+          html: expandedHtml(),
+          onReady(current) {
+            const { document, window } = current;
+            const header = document.querySelector('header');
+            const hero = document.getElementById('hero');
+            const widget = hero.querySelector('div');
+            const footer = document.querySelector('footer section');
+            const footWidget = footer.querySelector('div');
+            const spacer = document.getElementById('spacer');
+            let scanned = false;
+            let topReturns = 0;
+            let expandTimer = null;
+            const layout = () =>
+              applyLayout(document, window, {
+                width: window.innerWidth,
+                height: window.innerHeight,
+              });
+            const shrink = () => {
+              header.setAttribute('data-box', '0,0,1440,60');
+              hero.setAttribute('data-box', '0,60,1440,200');
+              widget.setAttribute('data-box', '20,110,100,40');
+              footer.setAttribute('data-box', '0,300,1440,80');
+              footWidget.setAttribute('data-box', '20,310,80,20');
+              layout();
+            };
+            const expand = () => {
+              header.setAttribute('data-box', '0,0,1440,80');
+              hero.setAttribute('data-box', '0,80,1440,220');
+              widget.setAttribute('data-box', '20,130,100,40');
+              footer.setAttribute('data-box', '0,320,1440,80');
+              footWidget.setAttribute('data-box', '20,330,80,20');
+              layout();
+            };
+            window.__onScroll = (y) => {
+              if (y > 0) {
+                scanned = true;
+                if (expandTimer) {
+                  clearTimeout(expandTimer);
+                  expandTimer = null;
+                }
+                shrink();
+                return;
+              }
+              if (!scanned) return;
+              topReturns += 1;
+              if (expandTimer) clearTimeout(expandTimer);
+              expandTimer = setTimeout(() => {
+                expandTimer = null;
+                if ((window.scrollY || 0) === 0) expand();
+              }, 800);
+              if (topReturns === 1) {
+                setTimeout(() => {
+                  spacer.setAttribute('data-box', '0,0,10,3200');
+                  layout();
+                }, 20);
+              }
+            };
+          },
+        },
+        'http://localhost:4173/': { html: expandedHtml({ build: true }) },
+      },
+    });
+    const { code, text } = await withLog(() =>
+      runWithTicks(
+        spacingCheck(root, ['--reference', 'http://example.test', '--json', 'expand.json'], {
+          loadPlaywright: async () => fake,
+        }),
+      ),
+    );
+    const json = JSON.parse(fs.readFileSync(path.join(root, 'expand.json'), 'utf8'));
+    assert.equal(code, 0, text);
+    assert.equal(
+      json.differences.some((d) => d.item === 'height'),
+      false,
+    );
+    assert.ok(json.summary.length);
+    assert.equal(json.summary[0].top.reference, 50);
+    assert.equal(json.summary[0].top.build, 50);
+  });
+});
+
 test('settling scrolls instantly to the bottom and waits for added content and delayed transitions', async () => {
   await withFakeTimers(async () => {
     const root = site();
