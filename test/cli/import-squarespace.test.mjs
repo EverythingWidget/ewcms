@@ -7,7 +7,10 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import sharp from 'sharp';
 import { importSquarespace } from '../../src/cli/import-squarespace.mjs';
+import { PLAYWRIGHT_HELP } from '../../src/cli/browser.mjs';
+import { toHex } from '../../src/cli/squarespace/tokens.mjs';
 import { tempDir } from '../helpers/temp-dir.mjs';
+import { vmPlaywright } from '../helpers/vm-playwright.mjs';
 
 const FIX = fileURLToPath(new URL('../fixtures/squarespace', import.meta.url));
 const MODULE = fileURLToPath(new URL('../../src/cli/import-squarespace.mjs', import.meta.url));
@@ -118,8 +121,142 @@ after(() => {
 });
 
 async function runImport(args, root = tempDir('sqs-import-')) {
-  const code = await importSquarespace(root, args);
+  const next = args.includes('--no-tokens') ? args : [...args, '--no-tokens'];
+  const code = await importSquarespace(root, next);
   return { code, root, out: path.join(root, 'import', 'squarespace') };
+}
+
+function measuredTokens(overrides = {}) {
+  return {
+    paletteVars: {
+      white: '210, 40%, 64%',
+      black: '0, 0%, 0%',
+      accent: '24, 44%, 52%',
+      lightAccent: '0, 0%, 90%',
+      darkAccent: '0, 0%, 20%',
+    },
+    backgrounds: ['rgb(121, 161, 206)', 'rgba(0, 0, 0, 0)'],
+    textColors: ['rgb(255, 255, 255)', 'rgba(10, 20, 30, 0)'],
+    fonts: {
+      heading: {
+        family: 'Heading',
+        weight: '700',
+        computedFamily: 'Heading',
+        computedWeight: '700',
+      },
+      body: { family: 'Body', weight: '400', computedFamily: 'Body', computedWeight: '400' },
+      nav: { family: 'Nav', weight: '500', computedFamily: 'Nav', computedWeight: '500' },
+    },
+    type: [
+      {
+        tag: 'h1',
+        sqsClass: 'sqsrte-large',
+        family: 'Heading',
+        size: '48px',
+        weight: '700',
+        lineHeight: '1.2',
+        letterSpacing: '0px',
+        textTransform: 'none',
+        color: 'rgb(255, 255, 255)',
+        align: 'left',
+        text: 'Hello',
+      },
+      {
+        tag: 'h1',
+        sqsClass: 'sqsrte-large',
+        family: 'Heading',
+        size: '48px',
+        weight: '700',
+        lineHeight: '1.2',
+        letterSpacing: '0px',
+        textTransform: 'none',
+        color: 'rgb(255, 255, 255)',
+        align: 'left',
+        text: 'Hello again',
+      },
+    ],
+    buttons: [
+      {
+        where: 'page',
+        family: 'Body',
+        size: '16px',
+        weight: '500',
+        textTransform: 'uppercase',
+        color: 'rgb(255, 255, 255)',
+        background: 'rgb(0, 0, 0)',
+        borderRadius: '999px',
+        padding: { top: '10px', right: '20px', bottom: '10px', left: '20px' },
+        border: '0px none rgb(0, 0, 0)',
+        width: 120,
+        height: 40,
+        text: 'Book',
+      },
+    ],
+    sections: [
+      {
+        theme: 'light',
+        background: 'rgb(121, 161, 206)',
+        backgroundImage: false,
+        height: 400,
+      },
+    ],
+    header: {
+      height: 80,
+      background: 'rgb(121, 161, 206)',
+      borderBottom: '0px none rgb(0, 0, 0)',
+      nav: { family: 'Nav', size: '14px', weight: '500', color: 'rgb(0, 0, 0)' },
+      logo: { width: 100, height: 40 },
+    },
+    contentWidth: 1200,
+    ...overrides,
+  };
+}
+
+function fakePlaywright({ failPaths = [], launches }) {
+  const visited = [];
+  const makePage = () => {
+    let url = '';
+    let width = 1280;
+    const page = {
+      async goto(next) {
+        url = next;
+        visited.push({ url, width });
+        const pathName = new URL(next).pathname;
+        if (failPaths.some((p) => pathName === p || pathName === p.replace(/\/$/, '')))
+          return { ok: () => false, status: () => 404 };
+        return { ok: () => true, status: () => 200 };
+      },
+      async setViewportSize(size) {
+        width = size.width;
+      },
+      async close() {},
+      async evaluate(fn, arg) {
+        const src = Function.prototype.toString.call(fn);
+        if (src.includes('scrollTo') || src.includes('__spacingCheckSettleAbort'))
+          return { timedOut: false };
+        if (arg?.tokens) return measuredTokens();
+        return undefined;
+      },
+    };
+    return page;
+  };
+  return {
+    visited,
+    chromium: {
+      async launch() {
+        if (launches) launches.count += 1;
+        return {
+          async newContext() {
+            return { newPage: async () => makePage() };
+          },
+          async newPage() {
+            return makePage();
+          },
+          async close() {},
+        };
+      },
+    },
+  };
 }
 
 function inventory(out) {
@@ -423,4 +560,175 @@ test('help and a missing source write nothing', async () => {
   assert.equal(await importSquarespace(root, ['--help']), 0);
   assert.equal(await importSquarespace(root, ['squarespace']), 2);
   assert.equal(fs.existsSync(path.join(root, 'import')), false);
+});
+
+test('tokens are collected for every inventory page at both viewports and grouped with counts', async () => {
+  const fake = fakePlaywright({});
+  const root = tempDir('sqs-tokens-');
+  const code = await importSquarespace(root, ['squarespace', base, '--no-media'], {
+    loadPlaywright: async () => fake,
+  });
+  assert.equal(code, 0);
+  const out = path.join(root, 'import', 'squarespace');
+  const inv = inventory(out);
+  const tokens = JSON.parse(fs.readFileSync(path.join(out, 'tokens.json'), 'utf8'));
+  const paths = new Set(['/', ...inv.pages.map((p) => p.path)]);
+  for (const pagePath of paths) {
+    const href = new URL(pagePath, base).href;
+    assert.ok(
+      fake.visited.some((v) => v.url === href && v.width === 1440),
+      `${pagePath} desktop`,
+    );
+    assert.ok(
+      fake.visited.some((v) => v.url === href && v.width === 390),
+      `${pagePath} phone`,
+    );
+  }
+  assert.equal(tokens.type.desktop[0].count, 2 * paths.size);
+  assert.equal(tokens.type.phone[0].count, 2 * paths.size);
+  assert.equal(tokens.buttons.desktop[0].count, paths.size);
+  assert.equal(tokens.sectionThemes[0].theme, 'light');
+  assert.equal(tokens.sectionThemes[0].count, paths.size);
+  assert.equal(tokens.sectionThemes[0].count, tokens.sectionThemes[0].members.length);
+  const tokensMd = fs.readFileSync(path.join(out, 'tokens.md'), 'utf8');
+  assert.ok(tokensMd.includes('## Palette variables'));
+  assert.ok(
+    tokensMd.includes(
+      `| ${tokens.sectionThemes[0].theme} | ${tokens.sectionThemes[0].background} | ${tokens.sectionThemes[0].count} |`,
+    ),
+  );
+});
+
+test('HSL palette values convert to hex; rgb and rgba convert; fully transparent is transparent', () => {
+  assert.equal(toHex('0, 0%, 100%'), '#ffffff');
+  assert.equal(toHex('210, 40%, 64%'), '#7ea3c8');
+  assert.equal(toHex('211.76,46.45%,64.12%'), '#79a1ce');
+  assert.equal(toHex('rgb(121, 161, 206)'), '#79a1ce');
+  assert.equal(toHex('rgba(0, 0, 0, 0)'), 'transparent');
+  assert.equal(toHex('rgba(10, 20, 30, 0)'), 'transparent');
+});
+
+test('converted palette and computed colours land in tokens.json', async () => {
+  const fake = fakePlaywright({});
+  const root = tempDir('sqs-hex-');
+  const code = await importSquarespace(root, ['squarespace', base, '--no-media'], {
+    loadPlaywright: async () => fake,
+  });
+  assert.equal(code, 0);
+  const tokens = JSON.parse(
+    fs.readFileSync(path.join(root, 'import', 'squarespace', 'tokens.json'), 'utf8'),
+  );
+  assert.equal(tokens.palette.variables.white, '#7ea3c8');
+  assert.ok(tokens.palette.backgrounds.some((r) => r.color === '#79a1ce'));
+  assert.ok(tokens.palette.backgrounds.some((r) => r.color === 'transparent'));
+  assert.ok(tokens.palette.text.some((r) => r.color === '#ffffff'));
+  assert.ok(tokens.palette.text.some((r) => r.color === 'transparent'));
+});
+
+test('a page that fails to load is listed in errors; other pages are still measured; exit 0', async () => {
+  const fake = fakePlaywright({ failPaths: ['/inner/', '/inner'] });
+  const root = tempDir('sqs-fail-');
+  const code = await importSquarespace(root, ['squarespace', base, '--no-media'], {
+    loadPlaywright: async () => fake,
+  });
+  assert.equal(code, 0);
+  const tokens = JSON.parse(
+    fs.readFileSync(path.join(root, 'import', 'squarespace', 'tokens.json'), 'utf8'),
+  );
+  assert.ok(tokens.errors.some((e) => e.page === '/inner/' && e.viewport === 'desktop'));
+  assert.ok(tokens.errors.some((e) => e.page === '/inner/' && e.viewport === 'phone'));
+  assert.ok(tokens.type.desktop.length);
+  assert.ok(fake.visited.some((v) => v.url === new URL('/', base).href));
+});
+
+test('--no-tokens writes no tokens.json and launches no browser', async () => {
+  const launches = { count: 0 };
+  const fake = fakePlaywright({ launches });
+  const root = tempDir('sqs-notokens-');
+  const code = await importSquarespace(root, ['squarespace', base, '--no-media', '--no-tokens'], {
+    loadPlaywright: async () => fake,
+  });
+  assert.equal(code, 0);
+  const out = path.join(root, 'import', 'squarespace');
+  assert.equal(fs.existsSync(path.join(out, 'tokens.json')), false);
+  assert.equal(fs.existsSync(path.join(out, 'tokens.md')), false);
+  assert.equal(launches.count, 0);
+});
+
+test('missing Playwright exits 2 with the spacing-check help text', async () => {
+  const root = tempDir('sqs-no-pw-');
+  const err = [];
+  const orig = console.error;
+  console.error = (msg) => err.push(String(msg));
+  const code = await importSquarespace(root, ['squarespace', base, '--no-media'], {
+    loadPlaywright: async () => null,
+  });
+  console.error = orig;
+  assert.equal(code, 2);
+  assert.equal(err[0], PLAYWRIGHT_HELP);
+});
+
+test('measureTokens reads contained width, nav, header layers, visible logo and real sections', async () => {
+  const html = readFix('tokens.html');
+  const fake = vmPlaywright({ fallback: { html } });
+  const root = tempDir('sqs-measure-');
+  const code = await importSquarespace(root, ['squarespace', base, '--no-media'], {
+    loadPlaywright: async () => fake,
+  });
+  assert.equal(code, 0);
+  const out = path.join(root, 'import', 'squarespace');
+  const tokens = JSON.parse(fs.readFileSync(path.join(out, 'tokens.json'), 'utf8'));
+  const md = fs.readFileSync(path.join(out, 'tokens.md'), 'utf8');
+  assert.equal(tokens.palette.variables.white, '#79a1ce');
+  assert.equal(tokens.contentWidth.desktop, 1324);
+  assert.equal(tokens.contentWidth.phone, 344);
+  assert.equal(tokens.fonts.nav.family, 'Asap');
+  assert.equal(tokens.fonts.nav.weight, '700');
+  assert.match(tokens.fonts.nav.computedFamily, /Asap/);
+  assert.equal(tokens.fonts.nav.computedWeight, '700');
+  assert.equal(tokens.header.desktop.background, '#f3f3f3');
+  assert.equal(tokens.header.phone.background, '#f3f3f3');
+  assert.match(tokens.header.desktop.borderBottom, /^4px solid /);
+  assert.match(tokens.header.phone.borderBottom, /^4px solid /);
+  assert.equal(tokens.header.desktop.nav.family, 'Asap');
+  assert.equal(tokens.header.desktop.nav.size, '19.456px');
+  assert.equal(tokens.header.desktop.nav.weight, '700');
+  assert.equal(tokens.header.desktop.nav.color, '#0a3366');
+  assert.equal(tokens.header.phone.nav.family, 'Asap');
+  assert.equal(tokens.header.phone.nav.size, '33.15px');
+  assert.equal(tokens.header.phone.nav.weight, '700');
+  assert.equal(tokens.header.phone.nav.color, '#012b58');
+  assert.deepEqual(tokens.header.desktop.logo, { width: 235, height: 80 });
+  assert.deepEqual(tokens.header.phone.logo, { width: 147, height: 50 });
+  assert.equal(
+    tokens.palette.backgrounds.some((row) => row.color === '#010203'),
+    false,
+  );
+  assert.equal(
+    tokens.palette.backgrounds.some((row) => row.color === 'transparent'),
+    false,
+  );
+  const light = tokens.sectionThemes.find(
+    (row) => row.theme === 'light' && row.background === '#79a1ce',
+  );
+  assert.ok(light);
+  assert.equal(light.count, light.members.length);
+  assert.ok(md.includes(`| light | #79a1ce | ${light.count} |`));
+  const homeHero = light.members.find((m) => m.page === '/' && m.index === 0);
+  const homeContained = light.members.find((m) => m.page === '/' && m.index === 1);
+  assert.equal(homeHero.desktopHeight, 400);
+  assert.equal(homeHero.phoneHeight, 300);
+  assert.equal(homeHero.backgroundImage, false);
+  assert.equal(homeContained.desktopHeight, 360);
+  assert.equal(homeContained.phoneHeight, 280);
+  assert.equal(homeContained.backgroundImage, true);
+  const footer = tokens.sectionThemes.find(
+    (row) => row.theme === 'white' && row.background === '#f3f3f3',
+  );
+  assert.equal(footer.count, footer.members.length);
+  assert.ok(md.includes(`| white | #f3f3f3 | ${footer.count} |`));
+  assert.ok(footer.members.some((m) => m.page === '/' && m.index === 2 && m.desktopHeight === 120));
+  assert.ok(md.includes('## Section theme members'));
+  assert.ok(md.includes('background image'));
+  assert.ok(fake.exercised.some((src) => src.includes('header-nav-item')));
 });
