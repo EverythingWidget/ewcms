@@ -5,24 +5,26 @@ import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { enginePath } from './engine.mjs';
 
-/* global document, window */
+/* global document, window, requestAnimationFrame */
 
-const HELP = `usage: ewcms spacing-check --reference <url> [--build <url>] [--map <file>] [--json <file>] [--tolerance <px>] [--shots <dir>] [--full-page] [--jpeg-quality <1-100>]
+const HELP = `usage: ewcms spacing-check --reference <url> [--build <url>] [--map <file>] [--json <file>] [--tolerance <px>] [--shots <dir>] [--full-page] [--jpeg-quality <1-100>] [--sections-only] [--header-widths <list>] [--root <dir>]
 
 Compares a reference site with the build (http://localhost:4173 by default) without changing either.
 Playwright must be available to the engine or installed in the site.
 
---reference <url>   required
---build <url>       default http://localhost:4173
---map <file>        JSON { "referenceSelectors": { "sections", "widgets", "footerSections", "items", "buttons" }, "hide": { "reference": [selectors], "build": [selectors] }, "pages": [{ "reference": "/…", "build": "/…", "sections": [{ "reference": 0, "build": 1, "widgets": [{ "reference": 0, "build": 1 }] }], "footer": [...] }] }
---json <file>       write the report as JSON
---tolerance <px>    default: one cell of the built section, minimum 1px
---shots <dir>       save paired section screenshots
---full-page         with --shots, also save full-page screenshots
---jpeg-quality <n>  pair JPEG quality 1-100 (default 70)
---root <dir>        site folder (content/routes.json)
+--reference <url>      required
+--build <url>          default http://localhost:4173
+--map <file>           JSON { "referenceSelectors": { "sections", "widgets", "footerSections", "items", "buttons" }, "hide": { "reference": [selectors], "build": [selectors] }, "pages": [{ "reference": "/…", "build": "/…", "sections": [{ "reference": 0, "build": 1, "widgets": [{ "reference": 0, "build": 1 }] }], "footer": [...] }] }
+--json <file>          write the report as JSON
+--tolerance <px>       default: one cell of the built section, minimum 1px
+--shots <dir>          save paired section screenshots
+--full-page            with --shots, also save full-page screenshots
+--jpeg-quality <n>     pair JPEG quality 1-100 (default 70)
+--sections-only        keep the section summary and section-level rows
+--header-widths <list> comma-separated header widths in px (default 1440,1280,1024 with --shots)
+--root <dir>           site folder (content/routes.json)
 
-Exit 0: no differences. 1: differences or unmatched items. 2: invalid input, page-load failure, no sections found, or missing browser.`;
+Exit 0: no differences or unmatched items. 1: differences or unmatched items. 2: any recorded failure, invalid input, or missing browser.`;
 
 const PLAYWRIGHT_HELP =
   'Playwright is missing. Add Playwright to the site as a dev dependency (`bun add -d playwright`) and install Chromium (`bunx playwright install chromium`).';
@@ -50,11 +52,13 @@ function pageUrl(base, routePath) {
   return new URL(String(routePath).replace(/^\//, ''), root).href;
 }
 
-function staticRoutes(routes) {
+function staticRoutes(routes, { skip404 }) {
   const keys = Object.keys(routes?.routes ?? routes ?? {});
+  const skipped = keys.filter((p) => p.includes('['));
+  if (skip404 && keys.includes('/404/')) skipped.push('/404/');
   return {
-    pages: keys.filter((p) => !p.includes('[')),
-    skipped: keys.filter((p) => p.includes('[')),
+    pages: keys.filter((p) => !p.includes('[') && !(skip404 && p === '/404/')),
+    skipped,
   };
 }
 
@@ -70,6 +74,8 @@ function parseSpacingCheckArgs(argv) {
       shots: { type: 'string' },
       'full-page': { type: 'boolean' },
       'jpeg-quality': { type: 'string' },
+      'sections-only': { type: 'boolean' },
+      'header-widths': { type: 'string' },
       root: { type: 'string' },
       help: { type: 'boolean', short: 'h' },
     },
@@ -77,6 +83,25 @@ function parseSpacingCheckArgs(argv) {
     allowPositionals: false,
   });
   return values;
+}
+
+function parseHeaderWidths(raw) {
+  if (raw == null) return null;
+  const parts = String(raw).split(',');
+  if (!parts.length || parts.some((p) => p.trim() === ''))
+    throw fail('invalid --header-widths: expected comma-separated positive integers');
+  const widths = [];
+  const seen = new Set();
+  for (const part of parts) {
+    const n = Number(part.trim());
+    if (!Number.isInteger(n) || n <= 0)
+      throw fail('invalid --header-widths: expected comma-separated positive integers');
+    if (!seen.has(n)) {
+      seen.add(n);
+      widths.push(n);
+    }
+  }
+  return widths;
 }
 
 function fail(message, code = 2) {
@@ -200,9 +225,25 @@ export function measureDocument(doc, opts = {}) {
       .map((el) => ({ height: boxOf(el).height, box: boxOf(el) }));
   const itemsIn = (widget, selector) =>
     [...widget.querySelectorAll(selector)].filter(visible).map((el) => boxOf(el));
+  const documentOrder = (a, b) => {
+    if (a === b) return 0;
+    const pos = a.compareDocumentPosition(b);
+    if (pos & 4) return -1;
+    if (pos & 2) return 1;
+    return 0;
+  };
 
   const override = opts.selectors || {};
   const kind = opts.kind || 'build';
+  const buildSelectors = opts.buildSelectors || {
+    sections: '[data-router-view] > section.sec',
+    footerSections: 'footer.site-footer section.sec',
+    widgets: ':scope > .wgt',
+    items: '[data-list-item]',
+    buttons: '.btn, button',
+  };
+  const sqsButtons =
+    opts.sqsButtons || 'a.sqs-block-button-element, a.btn, button.btn, .list-item-content__button';
   let sectionsSel;
   let footerSel;
   let widgetsSel;
@@ -210,19 +251,20 @@ export function measureDocument(doc, opts = {}) {
   let itemsSel;
   let buttonsSel;
   let sqsWidgets = false;
+  let itemsOverride = Boolean(override.items);
 
   if (kind === 'build') {
-    sectionsSel = BUILD_SELECTORS.sections;
-    footerSel = BUILD_SELECTORS.footerSections;
-    widgetsSel = BUILD_SELECTORS.widgets;
+    sectionsSel = buildSelectors.sections;
+    footerSel = buildSelectors.footerSections;
+    widgetsSel = buildSelectors.widgets;
     widgetsDirect = true;
-    itemsSel = BUILD_SELECTORS.items;
-    buttonsSel = BUILD_SELECTORS.buttons;
+    itemsSel = buildSelectors.items;
+    buttonsSel = buildSelectors.buttons;
   } else if (doc.querySelector('section.page-section')) {
     sectionsSel = 'main section.page-section';
     footerSel = 'footer section.page-section';
     itemsSel = '[data-list-item]';
-    buttonsSel = SQS_BUTTONS;
+    buttonsSel = sqsButtons;
     sqsWidgets = true;
   } else {
     sectionsSel = 'main > section';
@@ -242,20 +284,43 @@ export function measureDocument(doc, opts = {}) {
   if (override.items) itemsSel = override.items;
   if (override.buttons) buttonsSel = override.buttons;
 
+  const itemsSelFor = (widget) => {
+    if (itemsOverride || !sqsWidgets) return itemsSel;
+    if (widget.closest('.user-items-list') && widget.closest('[data-sqsp-section="auto-layout"]'))
+      return '.list-item';
+    if (widget.closest('.gallery-grid-wrapper') || widget.closest('section.gallery-section'))
+      return '.gallery-grid-item';
+    return itemsSel;
+  };
+
   const widgetsOf = (section) => {
     let nodes;
     if (sqsWidgets) {
-      nodes = [...section.querySelectorAll('.fe-block, .sqs-block')].filter((el) => {
+      const blocks = [...section.querySelectorAll('.fe-block, .sqs-block')].filter((el) => {
         if (el.classList.contains('sqs-block') && el.closest('.fe-block')) return false;
         return true;
       });
+      const extra = [];
+      if (section.matches('[data-sqsp-section="auto-layout"]')) {
+        for (const list of section.querySelectorAll('.user-items-list')) {
+          for (const child of list.children) {
+            if (child.tagName === 'STYLE' || child.tagName === 'SCRIPT') continue;
+            extra.push(child);
+          }
+        }
+      }
+      if (section.matches('.gallery-section'))
+        extra.push(...section.querySelectorAll('.gallery-grid-wrapper'));
+      const extras = extra.filter(visible);
+      const kept = blocks.filter((el) => !extras.some((wrap) => wrap === el || wrap.contains(el)));
+      nodes = [...new Set([...kept, ...extras])].sort(documentOrder);
     } else if (widgetsDirect) {
       const sel = widgetsSel.replace(/^:scope\s*>\s*/, '');
       nodes = [...section.children].filter((el) => sel === '*' || el.matches(sel));
     } else nodes = [...section.querySelectorAll(widgetsSel)];
     return nodes.filter(visible).map((el) => ({
       box: boxOf(el),
-      items: itemsIn(el, itemsSel),
+      items: itemsIn(el, itemsSelFor(el)),
     }));
   };
 
@@ -480,9 +545,38 @@ function compareSection(ref, build, ctx) {
   }
 }
 
+function padValue(section, key) {
+  if (!section?.widgets?.length) return null;
+  return round(section[key]);
+}
+
+function summaryRow(page, viewport, section, ref, build) {
+  const topRef = padValue(ref, 'top');
+  const topBuild = padValue(build, 'top');
+  const botRef = padValue(ref, 'bottom');
+  const botBuild = padValue(build, 'bottom');
+  return {
+    page,
+    viewport,
+    section,
+    id: build.id || '',
+    top: {
+      reference: topRef,
+      build: topBuild,
+      difference: topRef == null || topBuild == null ? null : round(topBuild - topRef),
+    },
+    bottom: {
+      reference: botRef,
+      build: botBuild,
+      difference: botRef == null || botBuild == null ? null : round(botBuild - botRef),
+    },
+  };
+}
+
 export function compareMeasurements(reference, build, opts = {}) {
   const differences = [];
   const unmatched = [];
+  const summary = [];
   if (!reference?.sections?.length && !reference?.footer?.length)
     throw fail('empty measurement: no sections found on the reference');
   if (!build?.sections?.length && !build?.footer?.length)
@@ -522,6 +616,8 @@ export function compareMeasurements(reference, build, opts = {}) {
         });
         continue;
       }
+      const label = `${kind} ${p.reference}/${p.build}`;
+      summary.push(summaryRow(opts.page, opts.viewport, label, ref, bld));
       compareSection(ref, bld, {
         differences,
         unmatched,
@@ -530,7 +626,7 @@ export function compareMeasurements(reference, build, opts = {}) {
         where: {
           page: opts.page,
           viewport: opts.viewport,
-          section: `${kind} ${p.reference}/${p.build}`,
+          section: label,
         },
       });
     }
@@ -538,7 +634,7 @@ export function compareMeasurements(reference, build, opts = {}) {
 
   run('section', reference.sections || [], build.sections || [], opts.sections);
   run('footer', reference.footer || [], build.footer || [], opts.footer);
-  return { differences, unmatched };
+  return { differences, unmatched, summary };
 }
 
 export function fileSafe(value) {
@@ -580,9 +676,26 @@ function attachShots(report, shots) {
   }
 }
 
+function padText(value) {
+  return value == null ? 'empty' : String(value);
+}
+
 function formatReport(report) {
   const lines = [];
-  for (const s of report.skipped || []) lines.push(`skipped dynamic route: ${s}`);
+  for (const s of report.summary || [])
+    lines.push(
+      `summary ${s.page} ${s.viewport} ${s.section} ${s.id}: top reference ${padText(s.top.reference)}, build ${padText(s.top.build)}, difference ${padText(s.top.difference)}; bottom reference ${padText(s.bottom.reference)}, build ${padText(s.bottom.build)}, difference ${padText(s.bottom.difference)}`,
+    );
+  for (const h of report.headers || [])
+    lines.push(
+      `header ${h.page} ${h.width}: reference ${h.reference.width}x${h.reference.height}, build ${h.build.width}x${h.build.height}, difference ${h.difference}${h.shot ? ` ${h.shot.pair}` : ''}`,
+    );
+  for (const e of report.errors || [])
+    lines.push(`failed ${e.page} ${e.viewport} ${e.side}: ${e.error}`);
+  for (const w of report.warnings || [])
+    lines.push(`warning ${w.page} ${w.viewport} ${w.side}: ${w.warning}`);
+  for (const s of report.skipped || [])
+    lines.push(s === '/404/' ? 'skipped 404 route: /404/' : `skipped dynamic route: ${s}`);
   for (const u of report.unmatched || [])
     lines.push(
       `unmatched ${u.item} on ${u.side}: ${u.page} ${u.viewport} ${u.section}${u.widget != null ? ` widget ${u.widget}` : ''}${u.shot ? ` ${u.shot.pair}` : ''}`,
@@ -591,7 +704,16 @@ function formatReport(report) {
     lines.push(
       `${d.page} ${d.viewport} ${d.section} ${d.item}: reference ${d.reference}, build ${d.build}, difference ${d.difference}${d.shot ? ` ${d.shot.pair}` : ''}`,
     );
-  if (!lines.length) lines.push('no differences');
+  if (
+    !(report.summary || []).length &&
+    !(report.headers || []).length &&
+    !(report.errors || []).length &&
+    !(report.warnings || []).length &&
+    !(report.skipped || []).length &&
+    !(report.unmatched || []).length &&
+    !(report.differences || []).length
+  )
+    lines.push('no differences');
   return lines.join('\n');
 }
 
@@ -599,6 +721,24 @@ function matchedPairs(refList, buildList, mapPairs) {
   return pairByOrder(refList || [], buildList || [], mapPairs).pairs.filter(
     (p) => refList?.[p.reference] && buildList?.[p.build],
   );
+}
+
+function isSectionRow(row) {
+  if (row.item === 'height' || row.item === 'top' || row.item === 'bottom') return true;
+  if (row.item === 'section' || row.item === 'footer') return true;
+  return false;
+}
+
+function applySectionsOnly(report) {
+  return {
+    summary: report.summary,
+    errors: report.errors,
+    warnings: report.warnings,
+    skipped: report.skipped,
+    unmatched: (report.unmatched || []).filter(isSectionRow),
+    differences: (report.differences || []).filter(isSectionRow),
+    headers: [],
+  };
 }
 
 async function hideSelectors(page, selectors) {
@@ -634,6 +774,20 @@ async function headerBox(page) {
   });
 }
 
+async function decodePairImages(page) {
+  return page.evaluate(async () => {
+    const a = document.getElementById('ref');
+    const b = document.getElementById('build');
+    try {
+      await a.decode();
+      await b.decode();
+    } catch {
+      return false;
+    }
+    return Boolean(a.naturalWidth && b.naturalWidth);
+  });
+}
+
 async function writePair(browser, referenceFile, buildFile, pairFile, quality) {
   const page = await browser.newPage();
   try {
@@ -642,11 +796,7 @@ async function writePair(browser, referenceFile, buildFile, pairFile, quality) {
     await page.setContent(
       `<!doctype html><html><body style="margin:0;background:#fff"><div id="pair" style="display:flex;align-items:flex-start"><img id="ref" alt="" src="data:image/png;base64,${refData}"><img id="build" alt="" src="data:image/png;base64,${buildData}"></div></body></html>`,
     );
-    await page.waitForFunction(() => {
-      const a = document.getElementById('ref');
-      const b = document.getElementById('build');
-      return a?.complete && b?.complete && a.naturalWidth && b.naturalWidth;
-    });
+    if (!(await decodePairImages(page))) throw fail('screenshot failure: image decode');
     const width = await page.evaluate(() =>
       Math.max(
         document.getElementById('ref').naturalWidth,
@@ -654,10 +804,16 @@ async function writePair(browser, referenceFile, buildFile, pairFile, quality) {
       ),
     );
     await page.evaluate((w) => {
+      const pair = document.getElementById('pair');
+      pair.style.width = `${w * 2}px`;
+      pair.style.display = 'flex';
       for (const id of ['ref', 'build']) {
         const img = document.getElementById(id);
+        img.style.display = 'block';
         img.style.width = `${w}px`;
         img.style.height = 'auto';
+        img.style.flexShrink = '0';
+        img.style.flexGrow = '0';
       }
     }, width);
     const size = await page.evaluate(() => {
@@ -668,6 +824,13 @@ async function writePair(browser, referenceFile, buildFile, pairFile, quality) {
       width: Math.max(1, size.width),
       height: Math.max(1, size.height),
     });
+    if (!(await decodePairImages(page))) throw fail('screenshot failure: image decode');
+    await page.evaluate(
+      () =>
+        new Promise((resolve) => {
+          requestAnimationFrame(() => requestAnimationFrame(resolve));
+        }),
+    );
     await page.screenshot({
       path: pairFile,
       type: 'jpeg',
@@ -685,7 +848,12 @@ async function measureLoaded(page, kind, selectors) {
       new Function('doc', 'opts', `return (${source})(doc, opts)`)(document, opts),
     {
       source: measureDocument.toString(),
-      opts: { kind, selectors },
+      opts: {
+        kind,
+        selectors,
+        buildSelectors: BUILD_SELECTORS,
+        sqsButtons: SQS_BUTTONS,
+      },
     },
   );
 }
@@ -704,21 +872,375 @@ async function resolvePlaywright(root) {
   return null;
 }
 
+async function settleDocument() {
+  const abort = { stop: false };
+  window.__spacingCheckSettleAbort = abort;
+  const start = Date.now();
+  const limit = 15000;
+  const timedOut = () => abort.stop || Date.now() - start >= limit;
+  const frames = (n) =>
+    new Promise((resolve) => {
+      const step = (left) => {
+        if (left <= 0 || abort.stop) resolve();
+        else requestAnimationFrame(() => step(left - 1));
+      };
+      step(n);
+    });
+  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const pageHeight = () =>
+    Math.max(
+      document.body ? document.body.scrollHeight : 0,
+      document.documentElement ? document.documentElement.scrollHeight : 0,
+    );
+  const scrollInstant = (y) => {
+    window.scrollTo({ top: y, left: 0, behavior: 'instant' });
+  };
+  const near = (a, b) => Math.abs(a - b) <= 0.5;
+  const sameLayout = (a, b) => {
+    if (!a || !b || a.length !== b.length) return false;
+    for (let i = 0; i < a.length; i++) if (!near(a[i], b[i])) return false;
+    return true;
+  };
+  const layoutSnapshot = () => {
+    const nums = [pageHeight()];
+    const pushBox = (el) => {
+      const r = el.getBoundingClientRect();
+      nums.push(r.top, r.left, r.right, r.bottom, r.width, r.height);
+    };
+    for (const section of document.querySelectorAll('section')) {
+      pushBox(section);
+      for (const widget of section.children) pushBox(widget);
+    }
+    return nums;
+  };
+  const waitLayoutQuiet = async (quietMs, capMs) => {
+    const capAt = capMs == null ? Infinity : Date.now() + capMs;
+    let last = layoutSnapshot();
+    let lastChange = Date.now();
+    while (!timedOut() && Date.now() < capAt) {
+      await sleep(20);
+      if (timedOut()) return;
+      const next = layoutSnapshot();
+      if (!sameLayout(last, next)) {
+        last = next;
+        lastChange = Date.now();
+      } else if (Date.now() - lastChange >= quietMs) return;
+    }
+  };
+  const finiteAnimations = () => {
+    if (!document.getAnimations) return [];
+    return document.getAnimations().filter((anim) => {
+      if (anim.playState === 'paused' || anim.playState === 'finished' || anim.playState === 'idle')
+        return false;
+      const timing = anim.effect && anim.effect.getTiming ? anim.effect.getTiming() : {};
+      if (timing.iterations === Infinity) return false;
+      const timeline = anim.timeline;
+      if (timeline && document.timeline && timeline !== document.timeline) return false;
+      return anim.playState === 'running' || anim.playState === 'pending';
+    });
+  };
+  const animationsReady = async () => {
+    const pending = finiteAnimations();
+    await Promise.all(
+      pending.map((anim) =>
+        anim.finished && typeof anim.finished.then === 'function'
+          ? anim.finished.then(
+              () => {},
+              () => {},
+            )
+          : Promise.resolve(),
+      ),
+    );
+  };
+  let settledY = null;
+  const hereY = () => window.scrollY || window.pageYOffset || 0;
+  const markSettled = () => {
+    settledY = hereY();
+  };
+  const afterScroll = async () => {
+    await frames(2);
+    if (timedOut()) return;
+    await sleep(150);
+    if (timedOut()) return;
+    await waitLayoutQuiet(100, 500);
+    if (!timedOut()) markSettled();
+  };
+  const afterScrollIfMoved = async () => {
+    if (settledY != null && near(hereY(), settledY)) return;
+    await afterScroll();
+  };
+  const imageSrc = (img) => img.currentSrc || img.getAttribute('src') || img.src;
+  const imageRendered = (img) => {
+    const rects = typeof img.getClientRects === 'function' ? Array.from(img.getClientRects()) : [];
+    if (!rects.some((r) => r.width > 0 || r.height > 0)) return false;
+    if (window.getComputedStyle(img).visibility === 'hidden') return false;
+    for (let n = img; n && n.nodeType === 1; n = n.parentElement) {
+      if (window.getComputedStyle(n).display === 'none') return false;
+    }
+    return true;
+  };
+  const pendingImageSrcs = () => {
+    const srcs = [];
+    for (const img of document.images) {
+      if (!imageRendered(img)) continue;
+      const src = imageSrc(img);
+      if (!src || img.complete) continue;
+      srcs.push(src);
+    }
+    return srcs;
+  };
+  const waitImages = async (imgs) => {
+    await Promise.all(
+      imgs.map(async (img) => {
+        if (!imageSrc(img)) return;
+        if (!img.complete) {
+          await new Promise((resolve) => {
+            const done = () => resolve();
+            img.addEventListener('load', done, { once: true });
+            img.addEventListener('error', done, { once: true });
+          });
+        }
+        try {
+          if (img.decode) await img.decode();
+        } catch {
+          return;
+        }
+      }),
+    );
+  };
+  const imagesReady = async () => {
+    await waitImages([...document.images].filter(imageRendered));
+  };
+  const inFirstViewport = (el) => {
+    const r = el.getBoundingClientRect();
+    const view = window.innerHeight || 0;
+    return r.bottom > 0 && r.top < view;
+  };
+  const viewportImagesReady = async () => {
+    await waitImages(
+      [...document.images].filter((img) => imageRendered(img) && inFirstViewport(img)),
+    );
+  };
+  const boxNums = (el) => {
+    const r = el.getBoundingClientRect();
+    return [r.top, r.left, r.right, r.bottom, r.width, r.height];
+  };
+  const topBoxes = () => {
+    const items = [];
+    let s = 0;
+    for (const section of document.querySelectorAll('section')) {
+      items.push({ name: 'section ' + s, nums: boxNums(section) });
+      let w = 0;
+      for (const widget of section.children) {
+        items.push({ name: 'section ' + s + ' child ' + w, nums: boxNums(widget) });
+        w += 1;
+      }
+      s += 1;
+    }
+    return items;
+  };
+  const firstViewportBoxes = () =>
+    topBoxes().filter((item) => {
+      const top = item.nums[0];
+      const bottom = item.nums[3];
+      const view = window.innerHeight || 0;
+      return bottom > 0 && top < view;
+    });
+  const sameBoxes = (a, b) => {
+    if (!a || !b || a.length !== b.length) return false;
+    for (let i = 0; i < a.length; i++) {
+      if (a[i].nums.length !== b[i].nums.length) return false;
+      for (let j = 0; j < a[i].nums.length; j++)
+        if (!near(a[i].nums[j], b[i].nums[j])) return false;
+    }
+    return true;
+  };
+  const differingBoxNames = (a, b) => {
+    if (!a || !b) return ['layout'];
+    if (a.length !== b.length) return ['box count'];
+    const names = [];
+    for (let i = 0; i < a.length; i++) {
+      let diff = a[i].nums.length !== b[i].nums.length;
+      if (!diff) {
+        for (let j = 0; j < a[i].nums.length; j++)
+          if (!near(a[i].nums[j], b[i].nums[j])) diff = true;
+      }
+      if (diff) names.push(a[i].name);
+    }
+    return names;
+  };
+  const restoreMatches = (initial, current) => sameBoxes(initial, current);
+  const quietAll = async () => {
+    const quietMs = 300;
+    let lastChange = Date.now();
+    let lastLayout = layoutSnapshot();
+    let lastAnims = document.getAnimations ? document.getAnimations().length : 0;
+    while (!timedOut()) {
+      if (finiteAnimations().length) await animationsReady();
+      if (timedOut()) return;
+      const layout = layoutSnapshot();
+      const anims = document.getAnimations ? document.getAnimations().length : 0;
+      if (!sameLayout(layout, lastLayout) || anims !== lastAnims) {
+        lastLayout = layout;
+        lastAnims = anims;
+        lastChange = Date.now();
+      }
+      if (Date.now() - lastChange >= quietMs) return;
+      await sleep(20);
+    }
+  };
+  const settleBottom = async () => {
+    await imagesReady();
+    if (timedOut()) return;
+    await animationsReady();
+    if (timedOut()) return;
+    await quietAll();
+    if (!timedOut()) markSettled();
+  };
+  const scrollThrough = async (fromY) => {
+    const view = Math.max(1, window.innerHeight || 1);
+    let y = fromY;
+    while (!timedOut()) {
+      const height = pageHeight();
+      const maxY = Math.max(0, height - view);
+      if (y > maxY) y = maxY;
+      if (timedOut()) return;
+      scrollInstant(y);
+      await afterScrollIfMoved();
+      if (timedOut()) return;
+      if (y >= maxY) {
+        if (timedOut()) return;
+        scrollInstant(maxY);
+        await afterScrollIfMoved();
+        if (timedOut()) return;
+        await settleBottom();
+        if (timedOut()) return;
+        if (pageHeight() > height + 1) {
+          y = maxY;
+          continue;
+        }
+        break;
+      }
+      y += view;
+    }
+  };
+  const waitTopRestore = async (initial) => {
+    const quietMs = 300;
+    let lastLayout = layoutSnapshot();
+    let lastChange = Date.now();
+    while (!timedOut()) {
+      if (finiteAnimations().length) await animationsReady();
+      if (timedOut()) return false;
+      const layout = layoutSnapshot();
+      if (!sameLayout(lastLayout, layout)) {
+        lastLayout = layout;
+        lastChange = Date.now();
+      }
+      if (restoreMatches(initial, firstViewportBoxes()) && Date.now() - lastChange >= quietMs)
+        return true;
+      await sleep(20);
+    }
+    return false;
+  };
+  const settleLoadedTop = async () => {
+    await frames(2);
+    if (timedOut()) return;
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    if (timedOut()) return;
+    await viewportImagesReady();
+    if (timedOut()) return;
+    await animationsReady();
+    if (timedOut()) return;
+    await quietAll();
+    if (!timedOut()) markSettled();
+  };
+  let restoreWarning = null;
+  let restoreStarted = false;
+  let restored = false;
+  let topSnap = [];
+  const settleTop = async () => {
+    if (timedOut()) return;
+    scrollInstant(0);
+    await afterScrollIfMoved();
+    if (timedOut()) return;
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    if (timedOut()) return;
+    await imagesReady();
+    if (timedOut()) return;
+    await animationsReady();
+    if (timedOut()) return;
+    restoreStarted = true;
+    restored = await waitTopRestore(topSnap);
+    if (timedOut()) return;
+    if (!restored) {
+      const diffs = differingBoxNames(topSnap, firstViewportBoxes());
+      restoreWarning = diffs.length
+        ? 'top layout restore: ' + diffs.join(' ')
+        : 'top layout restore';
+      await quietAll();
+    }
+  };
+  const work = (async () => {
+    if (timedOut()) return;
+    scrollInstant(0);
+    await settleLoadedTop();
+    if (timedOut()) return;
+    topSnap = firstViewportBoxes();
+    await scrollThrough(0);
+    if (timedOut()) return;
+    await settleTop();
+  })();
+  const timer = sleep(limit).then(() => {
+    abort.stop = true;
+    return 'timeout';
+  });
+  const result = await Promise.race([work.then(() => 'ok'), timer]);
+  abort.stop = true;
+  scrollInstant(0);
+  const timedOutNow = result === 'timeout' || Date.now() - start >= limit;
+  if (restoreStarted && !restored && !restoreWarning) {
+    const diffs = differingBoxNames(topSnap, firstViewportBoxes());
+    restoreWarning = diffs.length ? 'top layout restore: ' + diffs.join(' ') : 'top layout restore';
+  }
+  return {
+    timedOut: timedOutNow,
+    incompleteImages: timedOutNow ? pendingImageSrcs() : [],
+    restoreWarning,
+  };
+}
+
+function settlingWarning(settled) {
+  const srcs = [...new Set((settled?.incompleteImages || []).filter(Boolean))];
+  return srcs.length ? `settling timeout: ${srcs.join(', ')}` : 'settling timeout';
+}
+
+function recordSettledWarnings(report, page, viewport, side, settled) {
+  if (settled?.timedOut) recordWarning(report, page, viewport, side, settlingWarning(settled));
+  if (settled?.restoreWarning)
+    recordWarning(report, page, viewport, side, settled.restoreWarning);
+}
+
 async function loadPage(page, url) {
   const res = await page.goto(url, { waitUntil: 'load', timeout: 30000 });
   if (!res || !res.ok())
     throw fail(`page-load failure: ${url} (${res ? res.status() : 'no response'})`);
-  await page.evaluate(async () => {
-    const step = Math.max(1, window.innerHeight);
-    const height = () =>
-      Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
-    for (let y = 0; y < height(); y += step) {
-      window.scrollTo(0, y);
-      await new Promise((r) => setTimeout(r, 40));
-    }
-    window.scrollTo(0, 0);
-    if (document.fonts?.ready) await document.fonts.ready;
-  });
+  return page.evaluate(settleDocument);
+}
+
+function errorText(err) {
+  return err?.message || String(err);
+}
+
+function recordError(report, page, viewport, side, err) {
+  report.errors.push({ page, viewport, side, error: errorText(err) });
+}
+
+function recordWarning(report, page, viewport, side, warning) {
+  report.warnings.push({ page, viewport, side, warning });
+}
+
+function emptyMeasurement(measured) {
+  return !measured?.sections?.length && !measured?.footer?.length;
 }
 
 export async function spacingCheck(root, argv = [], deps = {}) {
@@ -762,6 +1284,16 @@ export async function spacingCheck(root, argv = [], deps = {}) {
       return 2;
     }
   }
+  let headerWidths = HEADER_WIDTHS;
+  const headerWidthsExplicit = values['header-widths'] != null;
+  if (headerWidthsExplicit) {
+    try {
+      headerWidths = parseHeaderWidths(values['header-widths']);
+    } catch (err) {
+      console.error(`ewcms spacing-check: ${err.message}`);
+      return 2;
+    }
+  }
   let mapping = {};
   if (values.map) {
     try {
@@ -781,7 +1313,7 @@ export async function spacingCheck(root, argv = [], deps = {}) {
     }
     routes = { routes: {} };
   }
-  const { pages: staticPages, skipped } = staticRoutes(routes);
+  const { pages: staticPages, skipped } = staticRoutes(routes, { skip404: !mapping.pages });
   const pages = mapping.pages
     ? mapping.pages.map((p) => ({ reference: p.reference, build: p.build, map: p }))
     : staticPages.map((p) => ({ reference: p, build: p }));
@@ -794,11 +1326,22 @@ export async function spacingCheck(root, argv = [], deps = {}) {
   }
 
   const buildBase = values.build || 'http://localhost:4173';
-  const report = { skipped, differences: [], unmatched: [] };
+  const report = {
+    summary: [],
+    errors: [],
+    warnings: [],
+    skipped,
+    unmatched: [],
+    differences: [],
+    headers: [],
+  };
   const shotsDir = values.shots ? path.resolve(siteRoot, values.shots) : null;
   const shotRows = [];
   const hide = mapping.hide || {};
+  const checkHeaders = Boolean(shotsDir || headerWidthsExplicit);
+  const sectionsOnly = Boolean(values['sections-only']);
   let browser;
+  let started = false;
   try {
     const launch = { headless: true };
     if (process.env.CHROME) launch.executablePath = process.env.CHROME;
@@ -808,6 +1351,7 @@ export async function spacingCheck(root, argv = [], deps = {}) {
       console.error(`ewcms spacing-check: ${BROWSER_HELP} (${err.message})`);
       return 2;
     }
+    started = true;
     if (shotsDir) fs.mkdirSync(shotsDir, { recursive: true });
     const context = await browser.newContext({ reducedMotion: 'reduce' });
     for (const viewport of VIEWPORTS) {
@@ -816,27 +1360,25 @@ export async function spacingCheck(root, argv = [], deps = {}) {
       for (const entry of pages) {
         const refUrl = pageUrl(values.reference, entry.reference);
         const buildUrl = pageUrl(buildBase, entry.build);
+        let reference;
+        let build;
         try {
-          await loadPage(page, refUrl);
+          const settled = await loadPage(page, refUrl);
+          recordSettledWarnings(report, entry.build, viewport.name, 'reference', settled);
+          reference = await measureLoaded(page, 'reference', mapping.referenceSelectors);
+          if (emptyMeasurement(reference)) throw fail(`no sections found: ${refUrl}`);
         } catch (err) {
-          console.error(`ewcms spacing-check: ${err.message}`);
-          return 2;
+          recordError(report, entry.build, viewport.name, 'reference', err);
+          continue;
         }
-        const reference = await measureLoaded(page, 'reference', mapping.referenceSelectors);
         try {
-          await loadPage(page, buildUrl);
+          const settled = await loadPage(page, buildUrl);
+          recordSettledWarnings(report, entry.build, viewport.name, 'build', settled);
+          build = await measureLoaded(page, 'build');
+          if (emptyMeasurement(build)) throw fail(`no sections found: ${buildUrl}`);
         } catch (err) {
-          console.error(`ewcms spacing-check: ${err.message}`);
-          return 2;
-        }
-        const build = await measureLoaded(page, 'build');
-        if (!reference.sections.length && !reference.footer.length) {
-          console.error(`ewcms spacing-check: no sections found: ${refUrl}`);
-          return 2;
-        }
-        if (!build.sections.length && !build.footer.length) {
-          console.error(`ewcms spacing-check: no sections found: ${buildUrl}`);
-          return 2;
+          recordError(report, entry.build, viewport.name, 'build', err);
+          continue;
         }
         let compared;
         try {
@@ -848,132 +1390,146 @@ export async function spacingCheck(root, argv = [], deps = {}) {
             footer: entry.map?.footer,
           });
         } catch (err) {
-          console.error(`ewcms spacing-check: ${err.message}`);
-          return 2;
+          recordError(report, entry.build, viewport.name, 'build', err);
+          continue;
         }
+        report.summary.push(...compared.summary);
         report.differences.push(...compared.differences);
         report.unmatched.push(...compared.unmatched);
         if (shotsDir) {
-          const jobs = [];
-          for (const kind of ['sections', 'footer']) {
-            const pairs = matchedPairs(
-              reference[kind],
-              build[kind],
-              kind === 'sections' ? entry.map?.sections : entry.map?.footer,
-            );
-            for (const p of pairs) {
-              const built = build[kind][p.build];
-              const stem = shotStem({
-                viewport: viewport.name,
+          try {
+            const jobs = [];
+            for (const kind of ['sections', 'footer']) {
+              const pairs = matchedPairs(
+                reference[kind],
+                build[kind],
+                kind === 'sections' ? entry.map?.sections : entry.map?.footer,
+              );
+              for (const p of pairs) {
+                const built = build[kind][p.build];
+                const stem = shotStem({
+                  viewport: viewport.name,
+                  page: entry.build,
+                  n: p.build,
+                  section: built.id,
+                  footer: kind === 'footer',
+                });
+                jobs.push({
+                  kind,
+                  pair: p,
+                  paths: shotPaths(shotsDir, stem),
+                  section: `${kind === 'footer' ? 'footer' : 'section'} ${p.reference}/${p.build}`,
+                });
+              }
+            }
+            await hideSelectors(page, hide.build);
+            for (const job of jobs)
+              await cropPng(page, build[job.kind][job.pair.build].box, job.paths.build);
+            if (values['full-page']) {
+              const full = shotPaths(shotsDir, `${viewport.name}-${pageSlug(entry.build)}-full`);
+              await page.screenshot({ path: full.build, fullPage: true, type: 'png' });
+            }
+            const settled = await loadPage(page, refUrl);
+            recordSettledWarnings(report, entry.build, viewport.name, 'reference', settled);
+            await hideSelectors(page, hide.reference);
+            for (const job of jobs)
+              await cropPng(page, reference[job.kind][job.pair.reference].box, job.paths.reference);
+            if (values['full-page']) {
+              const full = shotPaths(shotsDir, `${viewport.name}-${pageSlug(entry.build)}-full`);
+              await page.screenshot({ path: full.reference, fullPage: true, type: 'png' });
+              await writePair(browser, full.reference, full.build, full.pair, jpegQuality);
+            }
+            for (const job of jobs) {
+              await writePair(
+                browser,
+                job.paths.reference,
+                job.paths.build,
+                job.paths.pair,
+                jpegQuality,
+              );
+              shotRows.push({
                 page: entry.build,
-                n: p.build,
-                section: built.id,
-                footer: kind === 'footer',
-              });
-              jobs.push({
-                kind,
-                pair: p,
-                paths: shotPaths(shotsDir, stem),
-                section: `${kind === 'footer' ? 'footer' : 'section'} ${p.reference}/${p.build}`,
+                viewport: viewport.name,
+                section: job.section,
+                shot: job.paths,
               });
             }
-          }
-          await hideSelectors(page, hide.build);
-          for (const job of jobs)
-            await cropPng(page, build[job.kind][job.pair.build].box, job.paths.build);
-          if (values['full-page']) {
-            const full = shotPaths(shotsDir, `${viewport.name}-${pageSlug(entry.build)}-full`);
-            await page.screenshot({ path: full.build, fullPage: true, type: 'png' });
-          }
-          try {
-            await loadPage(page, refUrl);
           } catch (err) {
-            console.error(`ewcms spacing-check: ${err.message}`);
-            return 2;
-          }
-          await hideSelectors(page, hide.reference);
-          for (const job of jobs)
-            await cropPng(page, reference[job.kind][job.pair.reference].box, job.paths.reference);
-          if (values['full-page']) {
-            const full = shotPaths(shotsDir, `${viewport.name}-${pageSlug(entry.build)}-full`);
-            await page.screenshot({ path: full.reference, fullPage: true, type: 'png' });
-            await writePair(browser, full.reference, full.build, full.pair, jpegQuality);
-          }
-          for (const job of jobs) {
-            await writePair(
-              browser,
-              job.paths.reference,
-              job.paths.build,
-              job.paths.pair,
-              jpegQuality,
-            );
-            shotRows.push({
-              page: entry.build,
-              viewport: viewport.name,
-              section: job.section,
-              shot: job.paths,
-            });
+            recordError(report, entry.build, viewport.name, 'build', err);
           }
         }
       }
       await page.close();
     }
-    if (shotsDir) {
+    if (checkHeaders) {
       const home = pages.find((p) => p.build === '/' || p.build === '') || {
         reference: '/',
         build: '/',
       };
       const page = await context.newPage();
-      for (const width of HEADER_WIDTHS) {
+      for (const width of headerWidths) {
         await page.setViewportSize({ width, height: HEADER_HEIGHT });
-        const paths = shotPaths(shotsDir, `header-${width}`);
+        const paths = shotsDir ? shotPaths(shotsDir, `header-${width}`) : null;
+        let refHeader;
+        let buildHeader;
         try {
-          await loadPage(page, pageUrl(values.reference, home.reference));
+          const settled = await loadPage(page, pageUrl(values.reference, home.reference));
+          recordSettledWarnings(report, home.build, String(width), 'reference', settled);
+          if (shotsDir) await hideSelectors(page, hide.reference);
+          refHeader = await headerBox(page);
+          if (!refHeader)
+            throw fail(`no header found: ${pageUrl(values.reference, home.reference)}`);
+          if (shotsDir) await cropPng(page, refHeader, paths.reference);
         } catch (err) {
-          console.error(`ewcms spacing-check: ${err.message}`);
-          return 2;
+          recordError(report, home.build, String(width), 'reference', err);
+          continue;
         }
-        await hideSelectors(page, hide.reference);
-        const refHeader = await headerBox(page);
-        if (!refHeader) {
-          console.error(
-            `ewcms spacing-check: no header found: ${pageUrl(values.reference, home.reference)}`,
-          );
-          return 2;
-        }
-        await cropPng(page, refHeader, paths.reference);
         try {
-          await loadPage(page, pageUrl(buildBase, home.build));
+          const settled = await loadPage(page, pageUrl(buildBase, home.build));
+          recordSettledWarnings(report, home.build, String(width), 'build', settled);
+          if (shotsDir) await hideSelectors(page, hide.build);
+          buildHeader = await headerBox(page);
+          if (!buildHeader) throw fail(`no header found: ${pageUrl(buildBase, home.build)}`);
+          if (shotsDir) await cropPng(page, buildHeader, paths.build);
         } catch (err) {
-          console.error(`ewcms spacing-check: ${err.message}`);
-          return 2;
+          recordError(report, home.build, String(width), 'build', err);
+          continue;
         }
-        await hideSelectors(page, hide.build);
-        const buildHeader = await headerBox(page);
-        if (!buildHeader) {
-          console.error(`ewcms spacing-check: no header found: ${pageUrl(buildBase, home.build)}`);
-          return 2;
+        const row = {
+          page: home.build,
+          width,
+          reference: { width: refHeader.width, height: refHeader.height },
+          build: { width: buildHeader.width, height: buildHeader.height },
+          difference: round(buildHeader.height - refHeader.height),
+        };
+        if (shotsDir) {
+          try {
+            await writePair(browser, paths.reference, paths.build, paths.pair, jpegQuality);
+            row.shot = paths;
+          } catch (err) {
+            recordError(report, home.build, String(width), 'build', err);
+          }
         }
-        await cropPng(page, buildHeader, paths.build);
-        await writePair(browser, paths.reference, paths.build, paths.pair, jpegQuality);
+        report.headers.push(row);
       }
       await page.close();
     }
   } catch (err) {
-    if (err.exitCode === 2) {
+    if (!started) {
       console.error(`ewcms spacing-check: ${err.message}`);
       return 2;
     }
-    console.error(`ewcms spacing-check: ${err.message}`);
-    return 2;
+    recordError(report, '', '', 'build', err);
   } finally {
     if (browser) await browser.close();
   }
 
   attachShots(report, shotRows);
-  const text = formatReport(report);
+  const output = sectionsOnly ? applySectionsOnly(report) : report;
+  const text = formatReport(output);
   console.log(text);
   if (values.json)
-    fs.writeFileSync(path.resolve(siteRoot, values.json), JSON.stringify(report, null, 2));
-  return report.differences.length || report.unmatched.length ? 1 : 0;
+    fs.writeFileSync(path.resolve(siteRoot, values.json), JSON.stringify(output, null, 2));
+  if (output.errors.length) return 2;
+  return output.differences.length || output.unmatched.length ? 1 : 0;
 }

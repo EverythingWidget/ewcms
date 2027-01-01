@@ -241,7 +241,7 @@ colors, Button modes and CSS variables: [COLORS.md](COLORS.md).
 
 Beside the menu: `logo` (an image path inside `media/`, shown instead of the site name), `cta` (a button of its own in the header: `show`, one link `page`, `item` or
 `href`, and optional `style` `primary`, `secondary` or `tertiary`), `socialIcons` (`true`: the `site.json` `social` links as small icons after the CTA
-on desktop; left out, none), `menuArea` (where
+on desktop; left out, none), `phoneToggle` in `content/header.json` (`mode`: `"icon"` (default) or `"text"`; `icon`: `"hamburger"` (default, three lines), `"lines"` (two horizontal lines that form an X when open), `"plus"` or `"chevron"`; `style`: `"minimal"` (default), `"square"` or `"circle"`; `icon` and `style` apply only to icon mode; example: `"phoneToggle": { "mode": "icon", "icon": "lines" }`), `menuArea` (where
 the menu sits), and `logoArea`, `ctaArea`, `socialArea` (where the logo, CTA and social icons sit, same shape as `menuArea`).
 The header's look, `logoSize` (in `theme.json` `header`: `"small"` 22px, `"medium"` 30px, `"large"` 40px, or a pixel
 number like 48, for the logo image or the site name; left out, the theme's size, 22px unless its `tokens.scss` changes
@@ -1088,7 +1088,13 @@ Read the actual value with `getComputedStyle(section).getPropertyValue('--cell')
 4. Fix each difference with the closest existing value from [Grid and spacing](#grid-and-spacing) or another existing setting. Run the checks and build as described at the top of this guide.
 5. Measure again at both viewports, because a setting can affect both. Repeat until every difference is fixed or recorded in the site's own notes.
 
-`ewcms spacing-check --reference <url> [--build <url>] [--map <file>] [--json <file>]` compares the reference with the build (`http://localhost:4173` by default) without changing either. Its mapping file pairs pages and sections when their URLs or structure differ; see `ewcms spacing-check --help`. Playwright must be available to the engine or installed in the site.
+`ewcms spacing-check --reference <url> [--build <url>] [--map <file>] [--json <file>] [--tolerance <px>] [--root <dir>] [--shots <dir>] [--full-page] [--jpeg-quality <1-100>] [--sections-only] [--header-widths <list>]` compares the reference with the build (`http://localhost:4173` by default) without changing either. Its mapping file pairs pages and sections when their URLs or structure differ; see `ewcms spacing-check --help`. Playwright must be available to the engine or installed in the site.
+
+`--tolerance` defaults to one cell of the built section, minimum 1px. `--root` is the site folder (`content/routes.json`). `--jpeg-quality` is 1-100 (default 70). `--full-page` and `--jpeg-quality` need `--shots`. `--shots` saves paired section screenshots and header shots. `--header-widths` is a comma-separated list of positive integer px widths; it replaces the default `1440,1280,1024`. With `--shots`, header shots and measurements use those widths. Without `--shots`, an explicit `--header-widths` records header measurements only; without either, headers are not checked. `--sections-only` keeps the section summary plus section-level `height`, `top` and `bottom` differences and unmatched sections or footer sections.
+
+Mapping `hide`: `{ "reference": [selectors], "build": [selectors] }` sets matching elements to `visibility:hidden` for screenshots only; measurements happen before and are unaffected.
+
+Without `--map`, the exact `/404/` key in `content/routes.json` `routes` is skipped. A failure on one page and viewport is reported and the run continues.
 
 Record fixes in the site's own dated notes: page, viewport, section, reference value, previous value, new value and the setting changed. Record remaining differences and why they remain; report engine gaps instead of working around them.
 
