@@ -492,6 +492,245 @@ test('a logo whose width differs between fit and collapsed states stays stable a
   assert.equal(env.headerEl.hasAttribute('data-menu-fit'), false);
 });
 
+const SOCIAL_LINKS = [
+  { label: 'Instagram', url: 'https://instagram.com/a' },
+  { label: 'Facebook', url: 'https://facebook.com/a' },
+  { label: 'YouTube', url: 'https://youtube.com/a' },
+];
+
+function splitSelectors(text) {
+  const out = [];
+  let depth = 0;
+  let start = 0;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (ch === '(' || ch === '[') depth++;
+    else if (ch === ')' || ch === ']') depth--;
+    else if (ch === ',' && depth === 0) {
+      const part = text.slice(start, i).trim();
+      if (part) out.push(part);
+      start = i + 1;
+    }
+  }
+  const tail = text.slice(start).trim();
+  if (tail) out.push(tail);
+  return out;
+}
+
+function chromeRules(css, phone) {
+  const clean = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  const rules = [];
+  const take = (block) => {
+    let i = 0;
+    while (i < block.length) {
+      while (i < block.length && /\s/.test(block[i])) i++;
+      if (i >= block.length) break;
+      if (block[i] === '@') {
+        const brace = block.indexOf('{', i);
+        if (brace === -1) break;
+        let depth = 1;
+        let j = brace + 1;
+        while (j < block.length && depth > 0) {
+          if (block[j] === '{') depth++;
+          else if (block[j] === '}') depth--;
+          j++;
+        }
+        const query = block.slice(i, brace);
+        const inner = block.slice(brace + 1, j - 1);
+        const max = /max-width:\s*760px/.test(query);
+        const min = /min-width:\s*761px/.test(query);
+        if ((!max && !min) || (phone ? max : min)) take(inner);
+        i = j;
+        continue;
+      }
+      const brace = block.indexOf('{', i);
+      if (brace === -1) break;
+      const close = block.indexOf('}', brace + 1);
+      if (close === -1) break;
+      const declarations = {};
+      for (const part of block.slice(brace + 1, close).split(';')) {
+        const colon = part.indexOf(':');
+        if (colon === -1) continue;
+        const prop = part.slice(0, colon).trim();
+        const value = part.slice(colon + 1).trim();
+        if (prop && value) declarations[prop] = value;
+      }
+      for (const selector of splitSelectors(block.slice(i, brace).trim()))
+        rules.push({ selector, declarations });
+      i = close + 1;
+    }
+  };
+  take(clean);
+  return rules;
+}
+
+function specificityOf(selector) {
+  const attrs = (selector.match(/\[[^\]]*\]/g) || []).length;
+  const stripped = selector.replace(/\[[^\]]*\]/g, '').replace(/:(not|is|has)\(/g, '(');
+  const classes = (stripped.match(/\.[a-z_-][\w-]*/gi) || []).length + attrs;
+  const ids = (stripped.match(/#[a-z_-][\w-]*/gi) || []).length;
+  const tags = (stripped.replace(/[#.][a-z_-][\w-]*/gi, ' ').match(/\b[a-z][\w-]*/gi) || []).length;
+  return ids * 100 + classes * 10 + tags;
+}
+
+function matchedStyle(el, rules) {
+  const winners = {};
+  rules.forEach((rule, order) => {
+    try {
+      if (!el.matches(rule.selector)) return;
+    } catch {
+      return;
+    }
+    const spec = specificityOf(rule.selector);
+    for (const [prop, value] of Object.entries(rule.declarations)) {
+      const prev = winners[prop];
+      if (!prev || spec > prev.spec || (spec === prev.spec && order >= prev.order))
+        winners[prop] = { value, spec, order };
+    }
+  });
+  return Object.fromEntries(Object.entries(winners).map(([k, v]) => [k, v.value]));
+}
+
+function matchingSelectors(el, rules) {
+  return rules.filter((rule) => {
+    try {
+      return el.matches(rule.selector);
+    } catch {
+      return false;
+    }
+  });
+}
+
+function renderSocialHeader({
+  htmlClass = 'js',
+  fit = false,
+  collapsed = false,
+  socialArea,
+  rows,
+} = {}) {
+  const ctx = {
+    site: { name: 'Demo', social: SOCIAL_LINKS },
+    header: {
+      version: 1,
+      menu: [{ id: 'mn-a', label: 'Treatments', href: '/treatments/' }],
+      cta: { show: true, label: 'Book', href: '/book/' },
+      socialIcons: true,
+      ...(socialArea ? { socialArea } : {}),
+      ...(rows ? { rows } : {}),
+    },
+    routes: [],
+    strings: { header: { main: 'Main', menu: 'Menu', close: 'Close', phone: 'Menu' } },
+  };
+  const { document } = parseHTML(
+    `<!doctype html><html class="${htmlClass}"><body>${header(ctx)}${phoneMenu(ctx)}</body></html>`,
+  );
+  const headerEl = document.querySelector('[data-header]');
+  if (fit) headerEl.setAttribute('data-menu-fit', '');
+  if (collapsed) headerEl.setAttribute('data-menu-collapsed', '');
+  return {
+    document,
+    headerEl,
+    social: document.querySelector('[data-header-item="social"]'),
+  };
+}
+
+const placedSocialArea = { row: 5, rows: 3 };
+const stretchSel = (sel) =>
+  /data-placed/.test(sel) && /social/.test(sel) && !/nav__social|social-icon/.test(sel);
+
+test('placed header social fills its socialArea above 760px when the menu is expanded', () => {
+  const css = chromeCss();
+  const rules = chromeRules(css, false);
+  for (const state of [
+    { htmlClass: 'js', fit: true },
+    { htmlClass: 'no-js' },
+    { htmlClass: 'js menu-pending' },
+  ]) {
+    const { social } = renderSocialHeader({ ...state, socialArea: placedSocialArea });
+    assert.equal(social.hasAttribute('data-placed'), true);
+    assert.match(social.getAttribute('style') || '', /--rs:3/);
+    const style = matchedStyle(social, rules);
+    assert.equal(style.height, '100%');
+    assert.equal(style['align-self'], 'stretch');
+    assert.notEqual(style.display, 'none');
+    const link = social.querySelector('.nav__social');
+    const icon = social.querySelector('.social-icon');
+    assert.equal(matchedStyle(link, rules).height, '100%');
+    assert.equal(matchedStyle(icon, rules).height, '100%');
+  }
+});
+
+test('placed header social keeps socialArea rows when the menu collapses above 760px', () => {
+  const css = chromeCss();
+  const rules = chromeRules(css, false);
+  const stretchHeight = '100%';
+  for (const state of [
+    { htmlClass: 'js', collapsed: true },
+    { htmlClass: 'js' },
+  ]) {
+    const env = renderSocialHeader({ ...state, socialArea: placedSocialArea });
+    const { social } = env;
+    assert.equal(social.hasAttribute('data-placed'), true);
+    assert.match(social.getAttribute('style') || '', /--rs:3/);
+    const style = matchedStyle(social, rules);
+    assert.notEqual(style.display, 'none');
+    assert.equal(style['align-self'], 'center');
+    assert.equal(style.height, 'calc(var(--rs) * var(--grid-row))');
+    const stretched = matchingSelectors(social, rules).filter(
+      (rule) => stretchSel(rule.selector) && rule.declarations.height === stretchHeight,
+    );
+    assert.equal(stretched.length, 0);
+    const link = social.querySelector('.nav__social');
+    const icon = social.querySelector('.social-icon');
+    assert.equal(matchedStyle(link, rules).height, '100%');
+    assert.equal(matchedStyle(icon, rules).height, '100%');
+    env.headerEl.setAttribute('data-menu-fit', '');
+    env.headerEl.removeAttribute('data-menu-collapsed');
+    env.document.documentElement.className = 'js';
+    const restored = matchedStyle(social, rules);
+    assert.equal(restored.height, '100%');
+    assert.equal(restored['align-self'], 'stretch');
+  }
+});
+
+test('placed socialArea without rows uses the remaining header rows', () => {
+  const defaults = renderSocialHeader({ socialArea: { row: 5 } });
+  assert.match(defaults.social.getAttribute('style') || '', /--rs:4/);
+  const tall = renderSocialHeader({ socialArea: { row: 5 }, rows: 10 });
+  assert.match(tall.social.getAttribute('style') || '', /--rs:6/);
+  const fromStart = renderSocialHeader({ socialArea: { col: 97 } });
+  assert.match(fromStart.social.getAttribute('style') || '', /--rs:8/);
+});
+
+test('unplaced header social keeps .nav__social size; phone hides header social and shows .mmenu__foot icons', () => {
+  const css = chromeCss();
+  const above = chromeRules(css, false);
+  const phone = chromeRules(css, true);
+  for (const state of [
+    { htmlClass: 'js', fit: true },
+    { htmlClass: 'js', collapsed: true },
+  ]) {
+    const placed = renderSocialHeader({ ...state, socialArea: placedSocialArea });
+    const unplaced = renderSocialHeader(state);
+    assert.equal(unplaced.social.hasAttribute('data-placed'), false);
+    assert.doesNotMatch(unplaced.social.getAttribute('style') || '', /--rs:/);
+    const icon = unplaced.social.querySelector('.nav__social');
+    const mark = unplaced.social.querySelector('.social-icon');
+    assert.equal(matchedStyle(icon, above).height, '36px');
+    assert.equal(matchedStyle(mark, above).width, '16px');
+    assert.equal(matchedStyle(mark, above).height, '16px');
+    assert.notEqual(matchedStyle(placed.social, above).display, 'none');
+    assert.notEqual(matchedStyle(unplaced.social, above).display, 'none');
+  }
+  for (const socialArea of [placedSocialArea, undefined]) {
+    const env = renderSocialHeader({ htmlClass: 'js', collapsed: true, socialArea });
+    assert.equal(matchedStyle(env.social, phone).display, 'none');
+    const foot = [...env.document.querySelectorAll('.mmenu__foot .nav__social')];
+    assert.equal(foot.length, 3);
+    assert.notEqual(matchedStyle(env.document.querySelector('.mmenu__foot'), phone).display, 'none');
+  }
+});
+
 test('mobile submenu button toggles aria-expanded and .mmenu__sub visibility', async () => {
   const { document, window } = setupMenuDom();
   const { initMenu } = await import('../../src/client/modules/menu.js');
