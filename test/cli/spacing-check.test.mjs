@@ -1,10 +1,14 @@
-import { test } from 'node:test';
+import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import vm from 'node:vm';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseHTML } from 'linkedom';
+import { parse } from 'espree';
+import * as eslintScope from 'eslint-scope';
+import globals from 'globals';
 import { tempDir } from '../helpers/temp-dir.mjs';
 import {
   compareMeasurements,
@@ -101,7 +105,17 @@ test('a thin visible line is included in the section top and bottom; hidden widg
       },
     ],
   );
-  const measured = measureDocument(doc, { kind: 'build' });
+  const measured = measureDocument(doc, {
+    kind: 'build',
+    buildSelectors: {
+      sections: '[data-router-view] > section.sec',
+      footerSections: 'footer.site-footer section.sec',
+      widgets: ':scope > .wgt',
+      items: '[data-list-item]',
+      buttons: '.btn, button',
+    },
+    sqsButtons: 'a.sqs-block-button-element, a.btn, button.btn, .list-item-content__button',
+  });
   assert.equal(measured.sections.length, 1);
   assert.equal(measured.sections[0].top, 40);
   assert.equal(measured.sections[0].bottom, 19);
@@ -397,15 +411,18 @@ function fakePlaywright({ reference, build, shots }) {
       async evaluate(fn, arg) {
         if (arg?.source) return arg.opts?.kind === 'reference' ? reference : build;
         const src = Function.prototype.toString.call(fn);
-        if (src.includes('scrollTo')) return;
+        if (src.includes('scrollTo') || src.includes('__spacingCheckSettleAbort'))
+          return { timedOut: false };
         if (src.includes('visibility')) {
           shots?.hidden.push(arg);
           return;
         }
         if (src.includes('data-header')) return { x: 0, y: 0, width: 400, height: 60 };
+        if (src.includes('.decode')) return true;
         if (src.includes('naturalWidth')) return 400;
         if (src.includes('scrollWidth')) return { width: 800, height: 100 };
-        if (src.includes('style.width')) return;
+        if (src.includes('style.width') || src.includes('flexShrink')) return;
+        if (src.includes('requestAnimationFrame')) return;
         return undefined;
       },
       async screenshot(opts = {}) {
@@ -586,4 +603,1063 @@ test('--shots requests one crop per matched section per viewport plus the three 
   });
   assert.equal(plain, 0);
   assert.equal(none.calls.length, 0);
+});
+
+const BUILD_SELECTORS = {
+  sections: '[data-router-view] > section.sec',
+  footerSections: 'footer.site-footer section.sec',
+  widgets: ':scope > .wgt',
+  items: '[data-list-item]',
+  buttons: '.btn, button',
+};
+const SQS_BUTTONS = 'a.sqs-block-button-element, a.btn, button.btn, .list-item-content__button';
+const MEASURE_DEFAULTS = { buildSelectors: BUILD_SELECTORS, sqsButtons: SQS_BUTTONS };
+
+function pngWithSize(width, height) {
+  const buf = Buffer.from(PNG);
+  buf.writeUInt32BE(width, 16);
+  buf.writeUInt32BE(height, 20);
+  return buf;
+}
+
+function pngSize(buf) {
+  return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
+}
+
+function parseBox(el) {
+  const raw = el.getAttribute?.('data-box');
+  if (!raw) return { left: 0, top: 0, width: 0, height: 0, right: 0, bottom: 0 };
+  const [left, top, width, height] = raw.split(',').map(Number);
+  return { left, top, width, height, right: left + width, bottom: top + height };
+}
+
+function applyLayout(document, window, viewport) {
+  const styles = new Map();
+  for (const el of document.querySelectorAll('*')) {
+    const b = parseBox(el);
+    el.getBoundingClientRect = () => ({
+      x: b.left,
+      y: b.top,
+      left: b.left,
+      top: b.top,
+      right: b.right,
+      bottom: b.bottom,
+      width: b.width,
+      height: b.height,
+      toJSON() {
+        return this;
+      },
+    });
+    styles.set(el, {
+      display: el.getAttribute('data-display') || (el.hidden ? 'none' : 'block'),
+      visibility: el.getAttribute('data-visibility') || 'visible',
+      opacity: el.getAttribute('data-opacity') || '1',
+      cell: el.getAttribute('data-cell') || '10px',
+    });
+  }
+  window.getComputedStyle = (el) => {
+    const spec = styles.get(el) || {};
+    return {
+      display: spec.display || 'block',
+      visibility: spec.visibility || 'visible',
+      opacity: spec.opacity || '1',
+      getPropertyValue: (name) => (name === '--cell' ? spec.cell || '10px' : ''),
+    };
+  };
+  const height = Math.max(
+    viewport.height,
+    ...[...document.querySelectorAll('[data-box]')].map((el) => parseBox(el).bottom),
+    1,
+  );
+  Object.defineProperty(document.body, 'scrollHeight', { configurable: true, get: () => height });
+  Object.defineProperty(document.documentElement, 'scrollHeight', {
+    configurable: true,
+    get: () => height,
+  });
+  window.innerWidth = viewport.width;
+  window.innerHeight = viewport.height;
+  window.scrollX = 0;
+  window.scrollY = 0;
+  window.pageXOffset = 0;
+  window.pageYOffset = 0;
+  window.scrollTo = (xOrOpts, y) => {
+    const top = typeof xOrOpts === 'object' ? xOrOpts.top : y;
+    window.scrollY = top || 0;
+    window.pageYOffset = window.scrollY;
+    window.__scrolls = window.__scrolls || [];
+    window.__scrolls.push(typeof xOrOpts === 'object' ? { ...xOrOpts } : { top: y, left: xOrOpts });
+    window.__onScroll?.(window.scrollY);
+  };
+  window.requestAnimationFrame = (cb) => setTimeout(() => cb(Date.now()), 16);
+  window.MutationObserver = window.MutationObserver || globalThis.MutationObserver;
+  document.fonts = { ready: Promise.resolve() };
+  document.getAnimations = () => window.__animations || [];
+  document.timeline = {};
+  Object.defineProperty(document, 'images', {
+    configurable: true,
+    get: () => [...document.querySelectorAll('img')],
+  });
+  for (const img of document.querySelectorAll('img')) {
+    img.complete = img.getAttribute('data-complete') !== 'false';
+    img.decode = async () => {
+      if (img.getAttribute('data-decode') === 'fail') throw new Error('decode failed');
+    };
+    const src = img.getAttribute('src') || '';
+    if (src.startsWith('data:image/png;base64,')) {
+      const buf = Buffer.from(src.slice('data:image/png;base64,'.length), 'base64');
+      const size = pngSize(buf);
+      Object.defineProperty(img, 'naturalWidth', { configurable: true, get: () => size.width });
+      Object.defineProperty(img, 'naturalHeight', { configurable: true, get: () => size.height });
+    }
+  }
+  const pair = document.getElementById('pair');
+  if (pair) {
+    Object.defineProperty(pair, 'scrollWidth', {
+      configurable: true,
+      get: () => {
+        const w = parseFloat(pair.style.width) || 0;
+        return w || 0;
+      },
+    });
+    Object.defineProperty(pair, 'scrollHeight', {
+      configurable: true,
+      get: () => {
+        const imgs = [...pair.querySelectorAll('img')];
+        return Math.max(1, ...imgs.map((img) => img.naturalHeight || 1));
+      },
+    });
+  }
+}
+
+const BROWSER_CALLS = new Set([
+  'evaluate',
+  'waitForFunction',
+  '$eval',
+  '$$eval',
+  'evaluateHandle',
+  'addInitScript',
+]);
+
+const PERMITTED = new Set([
+  ...Object.keys(globals.browser),
+  ...Object.keys(globals.es2024 || globals.es2021 || {}),
+  'document',
+  'window',
+  'undefined',
+  'NaN',
+  'Infinity',
+  'arguments',
+]);
+
+function walk(node, fn) {
+  if (!node || typeof node !== 'object') return;
+  fn(node);
+  for (const value of Object.values(node)) {
+    if (Array.isArray(value)) value.forEach((child) => walk(child, fn));
+    else if (value && typeof value === 'object' && value.type) walk(value, fn);
+  }
+}
+
+function functionSource(node, text) {
+  return text.slice(node.range[0], node.range[1]);
+}
+
+function findNamedFunction(ast, name) {
+  let found = null;
+  walk(ast, (node) => {
+    if (node.type === 'FunctionDeclaration' && node.id?.name === name) found = node;
+  });
+  return found;
+}
+
+function recognizableFunction(arg, ast, text) {
+  if (!arg) return null;
+  if (arg.type === 'FunctionExpression' || arg.type === 'ArrowFunctionExpression')
+    return functionSource(arg, text);
+  if (arg.type === 'Identifier') {
+    const decl = findNamedFunction(ast, arg.name);
+    return decl ? functionSource(decl, text) : null;
+  }
+  return null;
+}
+
+function freeIdentifiers(fnSource) {
+  const ast = parse(`(${fnSource})`, {
+    ecmaVersion: 'latest',
+    sourceType: 'script',
+    range: true,
+  });
+  const scopeManager = eslintScope.analyze(ast, { ecmaVersion: 2022, sourceType: 'script' });
+  return [...new Set(scopeManager.globalScope.through.map((r) => r.identifier.name))];
+}
+
+function tokens(src) {
+  return [...String(src).matchAll(/['"`]([^'"`]+)['"`]/g)]
+    .map((m) => m[1])
+    .filter((t) => t.length >= 3);
+}
+
+function wasExercised(callSrc, exercised) {
+  const toks = tokens(callSrc);
+  if (toks.length)
+    return exercised.some((src) =>
+      toks.every((t) => src.includes(t) || src.includes(t.replace(/'/g, '"'))),
+    );
+  const ids = [...String(callSrc).matchAll(/\b([A-Za-z_][A-Za-z0-9_]{6,})\b/g)].map((m) => m[1]);
+  return ids.length ? exercised.some((src) => ids.every((id) => src.includes(id))) : false;
+}
+
+function assertSelfContained(fnSource) {
+  const free = freeIdentifiers(fnSource).filter((name) => !PERMITTED.has(name));
+  if (free.length) throw new Error(`dependent identifiers: ${free.join(', ')}`);
+}
+
+function browserCallsIn(file) {
+  const text = fs.readFileSync(file, 'utf8');
+  const ast = parse(text, { ecmaVersion: 'latest', sourceType: 'module', range: true, loc: true });
+  const calls = [];
+  walk(ast, (node) => {
+    if (node.type !== 'CallExpression' || node.callee.type !== 'MemberExpression') return;
+    const name = node.callee.property.name || node.callee.property.value;
+    if (!BROWSER_CALLS.has(name)) return;
+    const source = recognizableFunction(node.arguments[0], ast, text);
+    calls.push({ name, source, loc: node.loc });
+  });
+  return { text, calls };
+}
+
+function vmPlaywright(spec) {
+  const exercised = [];
+  const visited = [];
+  const shots = spec.shots || { calls: [], hidden: [] };
+  const makePage = () => {
+    let current = null;
+    let viewport = { width: 1280, height: 720 };
+    const page = {
+      async goto(url) {
+        visited.push(url);
+        const entry = spec.pages[url] || spec.fallback;
+        if (!entry) return { ok: () => false, status: () => 404 };
+        if (entry.status && entry.status !== 200)
+          return { ok: () => false, status: () => entry.status };
+        const parsed = parseHTML(entry.html);
+        current = {
+          document: parsed.document,
+          window: parsed.window,
+          html: entry.html,
+          hooks: entry,
+          fakeTimers: Boolean(spec.fakeTimers),
+        };
+        applyLayout(current.document, current.window, viewport);
+        entry.onReady?.(current);
+        return { ok: () => true, status: () => 200 };
+      },
+      async setViewportSize(size) {
+        viewport = { ...size };
+        if (current) applyLayout(current.document, current.window, viewport);
+      },
+      async close() {},
+      async setContent(html) {
+        const parsed = parseHTML(html);
+        current = {
+          document: parsed.document,
+          window: parsed.window,
+          html,
+          hooks: {},
+          fakeTimers: Boolean(spec.fakeTimers),
+        };
+        applyLayout(current.document, current.window, viewport);
+        spec.onPair?.(current);
+      },
+      async waitForFunction(fn, arg) {
+        return runInBrowser(fn, arg, current, exercised);
+      },
+      async evaluate(fn, arg) {
+        if (spec.failEvaluate?.(fn, arg, current))
+          throw new Error(spec.failEvaluate(fn, arg, current));
+        return runInBrowser(fn, arg, current, exercised);
+      },
+      async screenshot(opts = {}) {
+        shots.calls.push({ ...opts, viewport: { ...viewport } });
+        if (spec.failScreenshot?.(opts, viewport, current))
+          throw new Error(spec.failScreenshot(opts, viewport, current));
+        if (opts.path) {
+          const width = Math.round(
+            viewport.width === 390 ? 390 : opts.clip?.width || viewport.width,
+          );
+          const height = Math.round(opts.clip?.height || viewport.height);
+          fs.writeFileSync(
+            opts.path,
+            opts.type === 'jpeg' ? Buffer.from('jpeg') : pngWithSize(width, height),
+          );
+        }
+      },
+    };
+    return page;
+  };
+  return {
+    exercised,
+    visited,
+    shots,
+    chromium: {
+      async launch() {
+        if (spec.failLaunch) throw new Error('launch failed');
+        return {
+          async newContext() {
+            return { newPage: async () => makePage() };
+          },
+          async newPage() {
+            return makePage();
+          },
+          async close() {},
+        };
+      },
+    },
+  };
+}
+
+async function runInBrowser(fn, arg, current, exercised) {
+  const source = Function.prototype.toString.call(fn);
+  exercised.push(source);
+  assertSelfContained(source);
+  const cloned = arg === undefined ? undefined : structuredClone(arg);
+  const { document, window } = current;
+  let now = 0;
+  const schedule = current.fakeTimers
+    ? setTimeout
+    : (fn, ms, ...args) => {
+        const delay = Number(ms) || 0;
+        if (delay >= 10000) return setTimeout(fn, delay, ...args);
+        now += delay;
+        return setTimeout(fn, 0, ...args);
+      };
+  const clock = current.fakeTimers ? Date : { now: () => now };
+  window.requestAnimationFrame = (cb) => schedule(() => cb(clock.now()), 16);
+  const sandbox = {
+    document,
+    window,
+    MutationObserver: window.MutationObserver,
+    requestAnimationFrame: (cb) => window.requestAnimationFrame(cb),
+    setTimeout: schedule,
+    clearTimeout,
+    Date: clock,
+    console,
+  };
+  const context = vm.createContext(sandbox);
+  const rebuilt = vm.runInContext(`(${source})`, context);
+  return cloned === undefined ? rebuilt() : rebuilt(cloned);
+}
+
+function buildHtml({ extra = '', opacity } = {}) {
+  return `<!doctype html><html><body>
+    <header data-header data-box="0,0,1440,60"></header>
+    <main data-router-view>
+      <section class="sec" id="hero" data-box="0,60,1440,200" data-cell="10px">
+        <div class="wgt" data-box="20,100,100,40"${opacity != null ? ` data-opacity="${opacity}"` : ''}></div>
+      </section>
+      ${extra}
+    </main>
+    <footer class="site-footer">
+      <section class="sec" id="sec-foot" data-box="0,260,1440,80" data-cell="10px">
+        <div class="wgt" data-box="20,270,80,20"></div>
+      </section>
+    </footer>
+  </body></html>`;
+}
+
+function genericHtml() {
+  return `<!doctype html><html><body>
+    <header data-box="0,0,1440,60"></header>
+    <main>
+      <section id="hero" data-box="0,60,1440,200" data-cell="10px">
+        <div data-box="20,100,100,40"></div>
+      </section>
+    </main>
+    <footer>
+      <section data-box="0,260,1440,80" data-cell="10px">
+        <div data-box="20,270,80,20"></div>
+      </section>
+    </footer>
+  </body></html>`;
+}
+
+function sqsHtml() {
+  return `<!doctype html><html><body>
+    <header data-box="0,0,1440,60"></header>
+    <main>
+      <section class="page-section" id="hero" data-box="0,60,1440,200" data-cell="10px">
+        <div class="fe-block" data-box="20,100,100,40"></div>
+      </section>
+    </main>
+    <footer>
+      <section class="page-section" data-box="0,260,1440,80" data-cell="10px">
+        <div class="sqs-block" data-box="20,270,80,20"></div>
+      </section>
+    </footer>
+  </body></html>`;
+}
+
+function sitePages(referenceHtml) {
+  return {
+    'http://example.test/': { html: referenceHtml },
+    'http://localhost:4173/': { html: buildHtml() },
+  };
+}
+
+function routesSite(routes) {
+  const root = tempDir('spacing-check-');
+  fs.mkdirSync(path.join(root, 'content'));
+  fs.writeFileSync(
+    path.join(root, 'content', 'routes.json'),
+    JSON.stringify({ version: 1, routes }),
+  );
+  return root;
+}
+
+test('guard: fake browser runs self-contained callbacks for Squarespace, generic, shots, hide and headers', async () => {
+  const root = site();
+  fs.writeFileSync(
+    path.join(root, 'map.json'),
+    JSON.stringify({ hide: { reference: ['.cookie'], build: ['#banner'] } }),
+  );
+  const shotsDir = path.join(root, 'shots');
+  for (const referenceHtml of [sqsHtml(), genericHtml()]) {
+    const fake = vmPlaywright({
+      pages: {
+        ...sitePages(referenceHtml),
+        'http://example.test/': {
+          html: referenceHtml.replace(
+            '</body>',
+            '<div class="cookie" data-box="0,0,10,10"></div></body>',
+          ),
+        },
+        'http://localhost:4173/': {
+          html: buildHtml().replace(
+            '</body>',
+            '<div id="banner" data-box="0,0,10,10"></div></body>',
+          ),
+        },
+      },
+    });
+    const { code, text } = await withLog(() =>
+      spacingCheck(
+        root,
+        [
+          '--reference',
+          'http://example.test',
+          '--map',
+          'map.json',
+          '--shots',
+          shotsDir,
+          '--full-page',
+          '--header-widths',
+          '1100,900',
+          '--json',
+          'guard.json',
+        ],
+        { loadPlaywright: async () => fake },
+      ),
+    );
+    assert.equal(code, 0, text);
+    const json = JSON.parse(fs.readFileSync(path.join(root, 'guard.json'), 'utf8'));
+    assert.equal(json.summary[0].top.reference, 40);
+    assert.equal(json.summary[0].top.build, 40);
+    assert.equal(json.summary[0].bottom.build, 120);
+    assert.equal(json.headers.length, 2);
+    assert.equal(json.headers[0].width, 1100);
+    const pair = fake.shots.calls.find((c) => String(c.path).includes('desktop-home-0-hero-pair'));
+    assert.ok(pair);
+  }
+
+  const { calls } = browserCallsIn(MODULE);
+  assert.ok(calls.length);
+  const fake = vmPlaywright({
+    pages: {
+      'http://example.test/': {
+        html: genericHtml().replace(
+          '</body>',
+          '<div class="cookie" data-box="0,0,10,10"></div></body>',
+        ),
+      },
+      'http://localhost:4173/': {
+        html: buildHtml().replace('</body>', '<div id="banner" data-box="0,0,10,10"></div></body>'),
+      },
+    },
+  });
+  await spacingCheck(
+    root,
+    [
+      '--reference',
+      'http://example.test',
+      '--map',
+      'map.json',
+      '--shots',
+      shotsDir,
+      '--full-page',
+      '--header-widths',
+      '1440',
+    ],
+    { loadPlaywright: async () => fake },
+  );
+  const exercised = fake.exercised;
+  for (const call of calls) {
+    assert.ok(call.source, `unrecognizable ${call.name} at ${call.loc.start.line}`);
+    assert.ok(
+      wasExercised(call.source, exercised),
+      `not exercised: ${call.name} line ${call.loc.start.line}`,
+    );
+    assertSelfContained(call.source);
+  }
+  const { measureDocument } = await import('../../src/cli/spacing-check.mjs');
+  assertSelfContained(measureDocument.toString());
+  assert.throws(
+    () => assertSelfContained('function bad() { return hidden; }'),
+    /dependent identifiers/,
+  );
+});
+
+test('without --map, /404/ is skipped and never visited', async () => {
+  const root = routesSite({ '/': 'pag-home', '/404/': 'pag-404' });
+  const fake = vmPlaywright({
+    pages: {
+      ...sitePages(genericHtml()),
+      'http://example.test/404/': { html: genericHtml() },
+      'http://localhost:4173/404/': { html: buildHtml() },
+    },
+  });
+  const { code, text } = await withLog(() =>
+    spacingCheck(root, ['--reference', 'http://example.test', '--json', 'skip.json'], {
+      loadPlaywright: async () => fake,
+    }),
+  );
+  assert.equal(code, 0, text);
+  assert.match(text, /skipped 404 route: \/404\//);
+  assert.equal(
+    fake.visited.some((url) => url.includes('/404/')),
+    false,
+  );
+  const json = JSON.parse(fs.readFileSync(path.join(root, 'skip.json'), 'utf8'));
+  assert.ok(json.skipped.includes('/404/'));
+});
+
+test('a 404 records one error and later pages, phone and headers still run', async () => {
+  const root = routesSite({ '/': 'pag-home', '/about/': 'pag-about', '/contact/': 'pag-contact' });
+  const fake = vmPlaywright({
+    pages: {
+      'http://example.test/': { html: genericHtml() },
+      'http://localhost:4173/': { html: buildHtml() },
+      'http://example.test/about/': { html: genericHtml(), status: 404 },
+      'http://localhost:4173/about/': { html: buildHtml() },
+      'http://example.test/contact/': { html: genericHtml() },
+      'http://localhost:4173/contact/': { html: buildHtml() },
+    },
+  });
+  const { code, text } = await withLog(() =>
+    spacingCheck(
+      root,
+      ['--reference', 'http://example.test', '--header-widths', '1100', '--json', 'err.json'],
+      { loadPlaywright: async () => fake },
+    ),
+  );
+  assert.equal(code, 2);
+  assert.match(text, /failed \/about\/ desktop reference:/);
+  assert.ok(fake.visited.some((url) => url.includes('/contact/')));
+  const json = JSON.parse(fs.readFileSync(path.join(root, 'err.json'), 'utf8'));
+  assert.ok(json.errors.length >= 1);
+  assert.equal(json.errors[0].page, '/about/');
+  assert.equal(json.errors[0].viewport, 'desktop');
+  assert.equal(json.errors[0].side, 'reference');
+  assert.ok(json.summary.some((s) => s.page === '/contact/' && s.viewport === 'phone'));
+  assert.equal(json.headers[0].width, 1100);
+});
+
+test('a missing-sections page records one error and continues', async () => {
+  const root = routesSite({ '/': 'pag-home', '/about/': 'pag-about' });
+  const fake = vmPlaywright({
+    pages: {
+      'http://example.test/': {
+        html: '<html><body><header data-header data-box="0,0,10,10"></header></body></html>',
+      },
+      'http://localhost:4173/': { html: buildHtml() },
+      'http://example.test/about/': { html: genericHtml() },
+      'http://localhost:4173/about/': { html: buildHtml() },
+    },
+  });
+  const { code } = await withLog(() =>
+    spacingCheck(root, ['--reference', 'http://example.test', '--json', 'miss.json'], {
+      loadPlaywright: async () => fake,
+    }),
+  );
+  assert.equal(code, 2);
+  const json = JSON.parse(fs.readFileSync(path.join(root, 'miss.json'), 'utf8'));
+  assert.equal(json.errors.length, 2);
+  assert.ok(json.summary.some((s) => s.page === '/about/'));
+});
+
+test('a screenshot failure keeps measurements and continues', async () => {
+  const root = routesSite({ '/': 'pag-home', '/about/': 'pag-about' });
+  const shotsDir = path.join(root, 'shots');
+  const fake = vmPlaywright({
+    pages: {
+      'http://example.test/': { html: genericHtml() },
+      'http://localhost:4173/': { html: buildHtml() },
+      'http://example.test/about/': { html: genericHtml() },
+      'http://localhost:4173/about/': { html: buildHtml() },
+    },
+    failScreenshot: (opts, viewport) =>
+      viewport.width === 1440 && String(opts.path || '').includes('desktop-home')
+        ? 'shot failed'
+        : '',
+  });
+  const { code, text } = await withLog(() =>
+    spacingCheck(
+      root,
+      ['--reference', 'http://example.test', '--shots', shotsDir, '--json', 'shot.json'],
+      { loadPlaywright: async () => fake },
+    ),
+  );
+  assert.equal(code, 2);
+  assert.match(text, /failed \/ desktop/);
+  const json = JSON.parse(fs.readFileSync(path.join(root, 'shot.json'), 'utf8'));
+  assert.ok(json.summary.some((s) => s.page === '/' && s.viewport === 'desktop'));
+  assert.ok(json.summary.some((s) => s.page === '/about/' && s.viewport === 'phone'));
+  assert.ok(json.headers.length);
+});
+
+test('a header failure is isolated per width', async () => {
+  const root = site();
+  const fake = vmPlaywright({
+    pages: sitePages(genericHtml()),
+    failEvaluate: (fn, _arg, current) => {
+      const src = Function.prototype.toString.call(fn);
+      if (src.includes('data-header') && current?.window.innerWidth === 1280) return 'no header';
+      return '';
+    },
+  });
+  const { code } = await withLog(() =>
+    spacingCheck(
+      root,
+      [
+        '--reference',
+        'http://example.test',
+        '--header-widths',
+        '1440,1280,1024',
+        '--json',
+        'head.json',
+      ],
+      { loadPlaywright: async () => fake },
+    ),
+  );
+  assert.equal(code, 2);
+  const json = JSON.parse(fs.readFileSync(path.join(root, 'head.json'), 'utf8'));
+  assert.equal(json.errors.length, 1);
+  assert.equal(json.errors[0].viewport, '1280');
+  assert.deepEqual(
+    json.headers.map((h) => h.width),
+    [1440, 1024],
+  );
+});
+
+async function withFakeTimers(fn) {
+  mock.timers.enable({ apis: ['setTimeout', 'setInterval', 'Date'] });
+  try {
+    return await fn();
+  } finally {
+    mock.timers.reset();
+  }
+}
+
+async function runWithTicks(promise) {
+  let done = false;
+  let value;
+  let error;
+  promise.then(
+    (v) => {
+      done = true;
+      value = v;
+    },
+    (e) => {
+      done = true;
+      error = e;
+    },
+  );
+  for (let i = 0; i < 2000 && !done; i++) {
+    await Promise.resolve();
+    await Promise.resolve();
+    mock.timers.tick(25);
+  }
+  if (!done) throw new Error('fake timers did not finish the run');
+  if (error) throw error;
+  return value;
+}
+
+test('settling scrolls instantly to the bottom and waits for added content and delayed transitions', async () => {
+  await withFakeTimers(async () => {
+    const root = site();
+    let added = false;
+    const html = genericHtml().replace('<body>', '<body><div data-box="0,0,10,2500"></div>');
+    const fake = vmPlaywright({
+      fakeTimers: true,
+      pages: {
+        'http://example.test/': {
+          html,
+          onReady(current) {
+            current.window.__onScroll = (y) => {
+              if (y > 0 && !added) {
+                added = true;
+                const extra = current.document.createElement('div');
+                extra.setAttribute('data-box', '20,1800,40,40');
+                current.document.body.append(extra);
+                applyLayout(current.document, current.window, {
+                  width: current.window.innerWidth,
+                  height: current.window.innerHeight,
+                });
+              }
+            };
+            current.window.__animations = [
+              {
+                playState: 'running',
+                effect: { getTiming: () => ({ iterations: 1 }) },
+                timeline: current.document.timeline,
+                finished: new Promise((resolve) => setTimeout(resolve, 200)),
+              },
+              {
+                playState: 'running',
+                effect: { getTiming: () => ({ iterations: Infinity }) },
+                timeline: current.document.timeline,
+                finished: new Promise(() => {}),
+              },
+            ];
+          },
+        },
+        'http://localhost:4173/': { html: buildHtml() },
+      },
+    });
+    const { code } = await withLog(() =>
+      runWithTicks(
+        spacingCheck(root, ['--reference', 'http://example.test', '--json', 'settle.json'], {
+          loadPlaywright: async () => fake,
+        }),
+      ),
+    );
+    assert.equal(code, 0);
+    assert.equal(added, true);
+  });
+});
+
+test('a never-settling page ends at 15 seconds with a warning and is still measured', async () => {
+  await withFakeTimers(async () => {
+    const root = site();
+    const fake = vmPlaywright({
+      fakeTimers: true,
+      pages: {
+        'http://example.test/': {
+          html: genericHtml(),
+          onReady(current) {
+            current.window.__animations = [
+              {
+                playState: 'running',
+                effect: { getTiming: () => ({ iterations: 1 }) },
+                timeline: current.document.timeline,
+                finished: new Promise(() => {}),
+              },
+            ];
+          },
+        },
+        'http://localhost:4173/': { html: buildHtml() },
+      },
+    });
+    const { code, text } = await withLog(() =>
+      runWithTicks(
+        spacingCheck(root, ['--reference', 'http://example.test', '--json', 'timeout.json'], {
+          loadPlaywright: async () => fake,
+        }),
+      ),
+    );
+    assert.equal(code, 0, text);
+    assert.match(text, /warning \/ desktop reference: settling timeout/);
+    const json = JSON.parse(fs.readFileSync(path.join(root, 'timeout.json'), 'utf8'));
+    assert.equal(json.warnings[0].warning, 'settling timeout');
+    assert.ok(json.summary.length);
+  });
+});
+
+test('Squarespace auto-layout list and gallery fixtures give the right top, bottom and items', () => {
+  const doc = stubDom(
+    `<main>
+      <section class="page-section" data-sqsp-section="auto-layout">
+        <div class="user-items-list">
+          <div class="list-title" id="title"></div>
+          <div class="list-body" id="list">
+            <div class="list-item" id="i0"></div>
+            <div class="list-item" id="i1"></div>
+          </div>
+          <a class="list-item-content__button" id="btn"></a>
+          <style></style>
+        </div>
+      </section>
+      <section class="page-section gallery-section">
+        <div class="gallery-grid-wrapper" id="gal">
+          <div class="gallery-grid-item" id="g0"></div>
+          <div class="gallery-grid-item" id="g1"></div>
+        </div>
+      </section>
+    </main>`,
+    [
+      {
+        sel: 'section[data-sqsp-section="auto-layout"]',
+        box: box(0, 0, 400, 200),
+        cell: '10px',
+        children: [
+          { sel: '#title', box: box(20, 30, 100, 20) },
+          {
+            sel: '#list',
+            box: box(20, 60, 200, 80),
+            children: [
+              { sel: '#i0', box: box(20, 60, 80, 30) },
+              { sel: '#i1', box: box(120, 60, 80, 30) },
+            ],
+          },
+          { sel: '#btn', box: box(20, 150, 60, 20) },
+        ],
+      },
+      {
+        sel: 'section.gallery-section',
+        box: box(0, 220, 400, 180),
+        cell: '10px',
+        children: [
+          {
+            sel: '#gal',
+            box: box(10, 250, 380, 120),
+            children: [
+              { sel: '#g0', box: box(10, 250, 80, 80) },
+              { sel: '#g1', box: box(110, 250, 80, 80) },
+            ],
+          },
+        ],
+      },
+    ],
+  );
+  const measured = measureDocument(doc, { kind: 'reference', ...MEASURE_DEFAULTS });
+  assert.equal(measured.sections[0].widgets.length, 3);
+  assert.equal(measured.sections[0].top, 30);
+  assert.equal(measured.sections[0].bottom, 30);
+  assert.equal(measured.sections[0].widgets[1].items.length, 2);
+  assert.equal(measured.sections[1].widgets.length, 1);
+  assert.equal(measured.sections[1].top, 30);
+  assert.equal(measured.sections[1].widgets[0].items.length, 2);
+
+  const overridden = measureDocument(doc, {
+    kind: 'reference',
+    ...MEASURE_DEFAULTS,
+    selectors: { widgets: '.fe-block', items: '.list-item' },
+  });
+  assert.equal(overridden.sections[0].widgets.length, 0);
+});
+
+test('opacity-0 content is still measured', () => {
+  const doc = stubDom(
+    `<main data-router-view>
+      <section class="sec">
+        <div class="wgt" id="fade"></div>
+      </section>
+    </main>`,
+    [
+      {
+        sel: 'section.sec',
+        box: box(0, 0, 400, 200),
+        cell: '10px',
+        children: [{ sel: '#fade', box: box(20, 40, 100, 30) }],
+      },
+    ],
+  );
+  doc.querySelector('#fade').style.opacity = '0';
+  const measured = measureDocument(doc, { kind: 'build', ...MEASURE_DEFAULTS });
+  assert.equal(measured.sections[0].widgets.length, 1);
+  assert.equal(measured.sections[0].top, 40);
+});
+
+test('pair composition waits for decode, sizes two 390 px images to 780 px, and skips a failed decode', async () => {
+  const root = site();
+  const shotsDir = path.join(root, 'shots');
+  let decoded = 0;
+  const fake = vmPlaywright({
+    pages: sitePages(genericHtml()),
+    onPair(current) {
+      for (const img of current.document.querySelectorAll('img')) {
+        const orig = img.decode;
+        img.decode = async () => {
+          decoded += 1;
+          return orig();
+        };
+      }
+    },
+  });
+  const origShot = fake.chromium.launch;
+  fake.chromium.launch = async () => {
+    const browser = await origShot();
+    const wrap = (page) => {
+      const shot = page.screenshot.bind(page);
+      page.screenshot = async (opts) => {
+        if (String(opts.path || '').includes('-pair.jpg')) assert.ok(decoded >= 2);
+        return shot(opts);
+      };
+      return page;
+    };
+    const newPage = browser.newPage.bind(browser);
+    browser.newPage = async () => wrap(await newPage());
+    return browser;
+  };
+  await spacingCheck(root, ['--reference', 'http://example.test', '--shots', shotsDir], {
+    loadPlaywright: async () => fake,
+  });
+  const pairShot = fake.shots.calls.find((c) =>
+    String(c.path).endsWith('phone-home-0-hero-pair.jpg'),
+  );
+  assert.equal(pairShot.clip.width, 780);
+
+  const failRoot = site();
+  const failShots = path.join(failRoot, 'shots');
+  const failing = vmPlaywright({
+    pages: sitePages(genericHtml()),
+    onPair(current) {
+      for (const img of current.document.querySelectorAll('img'))
+        img.setAttribute('data-decode', 'fail');
+      applyLayout(current.document, current.window, { width: 1280, height: 720 });
+    },
+  });
+  const { code } = await withLog(() =>
+    spacingCheck(
+      failRoot,
+      ['--reference', 'http://example.test', '--shots', failShots, '--json', 'pair.json'],
+      { loadPlaywright: async () => failing },
+    ),
+  );
+  assert.equal(code, 2);
+  assert.equal(fs.existsSync(path.join(failShots, 'desktop-home-0-hero-pair.jpg')), false);
+});
+
+test('summary lists every matched section and footer before other rows; --sections-only keeps section rows', async () => {
+  const root = site();
+  const sides = {
+    reference: {
+      sections: [measuredSection({ id: 'hero', height: 100 })],
+      footer: [measuredSection({ id: 'sec-foot', height: 80 })],
+    },
+    build: {
+      sections: [measuredSection({ id: 'hero', height: 100 })],
+      footer: [measuredSection({ id: 'sec-foot', height: 80 })],
+    },
+  };
+  sides.build.sections[0].widgets = [widget(box(0, 10, 20, 20)), widget(box(40, 10, 20, 20))];
+  const { code, text } = await withLog(() =>
+    spacingCheck(root, ['--reference', 'http://example.test', '--json', 'sum.json'], {
+      loadPlaywright: async () => fakePlaywright(sides),
+    }),
+  );
+  assert.equal(code, 1);
+  const json = JSON.parse(fs.readFileSync(path.join(root, 'sum.json'), 'utf8'));
+  assert.equal(json.summary.length, 4);
+  assert.ok(json.summary.every((s) => s.id));
+  assert.ok(
+    text.indexOf('summary ') < text.indexOf('unmatched') ||
+      text.indexOf('summary ') < text.indexOf('widget'),
+  );
+  const only = await withLog(() =>
+    spacingCheck(
+      root,
+      ['--reference', 'http://example.test', '--sections-only', '--json', 'only.json'],
+      { loadPlaywright: async () => fakePlaywright(sides) },
+    ),
+  );
+  assert.equal(only.code, 0);
+  const filtered = JSON.parse(fs.readFileSync(path.join(root, 'only.json'), 'utf8'));
+  assert.equal(filtered.summary.length, 4);
+  assert.equal(
+    filtered.unmatched.some((u) => String(u.item).startsWith('widget')),
+    false,
+  );
+  assert.equal(
+    filtered.differences.some((d) => String(d.item).includes('widget')),
+    false,
+  );
+  assert.deepEqual(filtered.headers, []);
+});
+
+test('default header widths stay 1440, 1280, 1024; --header-widths uses the given list', async () => {
+  const root = site();
+  const shotsDir = path.join(root, 'shots');
+  const withShots = vmPlaywright({ pages: sitePages(genericHtml()) });
+  await spacingCheck(root, ['--reference', 'http://example.test', '--shots', shotsDir], {
+    loadPlaywright: async () => withShots,
+  });
+  const headerShots = withShots.shots.calls
+    .map((c) => path.basename(c.path || ''))
+    .filter((n) => n.startsWith('header-') && n.endsWith('-ref.png'));
+  assert.deepEqual(headerShots, [
+    'header-1440-ref.png',
+    'header-1280-ref.png',
+    'header-1024-ref.png',
+  ]);
+
+  const custom = vmPlaywright({ pages: sitePages(genericHtml()) });
+  await spacingCheck(
+    root,
+    ['--reference', 'http://example.test', '--header-widths', '1100,900', '--json', 'hw.json'],
+    { loadPlaywright: async () => custom },
+  );
+  const json = JSON.parse(fs.readFileSync(path.join(root, 'hw.json'), 'utf8'));
+  assert.deepEqual(
+    json.headers.map((h) => h.width),
+    [1100, 900],
+  );
+  assert.equal(
+    custom.shots.calls.some((c) => String(c.path || '').includes('header-')),
+    false,
+  );
+
+  const customShots = vmPlaywright({ pages: sitePages(genericHtml()) });
+  await spacingCheck(
+    root,
+    ['--reference', 'http://example.test', '--shots', shotsDir, '--header-widths', '1100,900,1100'],
+    { loadPlaywright: async () => customShots },
+  );
+  const customHeader = customShots.shots.calls
+    .map((c) => path.basename(c.path || ''))
+    .filter((n) => n.startsWith('header-') && n.endsWith('-ref.png'));
+  assert.deepEqual(customHeader, ['header-1100-ref.png', 'header-900-ref.png']);
+});
+
+test('invalid --header-widths lists exit 2', async () => {
+  const root = site();
+  for (const list of ['', '0', '-1', '10.5', 'abc', '1100,']) {
+    const code = await spacingCheck(root, [
+      '--reference',
+      'http://example.test',
+      '--header-widths',
+      list,
+    ]);
+    assert.equal(code, 2, list);
+  }
+});
+
+test('--help and docs/agents.md list every spacing-check option', async () => {
+  const { text } = await withLog(() => spacingCheck(site(), ['--help']));
+  const docs = fs.readFileSync(new URL('../../docs/agents.md', import.meta.url), 'utf8');
+  for (const flag of [
+    '--reference',
+    '--build',
+    '--map',
+    '--json',
+    '--tolerance',
+    '--shots',
+    '--full-page',
+    '--jpeg-quality',
+    '--sections-only',
+    '--header-widths',
+    '--root',
+  ]) {
+    assert.match(text, new RegExp(flag));
+    assert.match(docs, new RegExp(flag));
+  }
 });
