@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { BROWSER_HELP, loadPage, PLAYWRIGHT_HELP, resolvePlaywright } from '../browser.mjs';
 
-/* global document, getComputedStyle */
+/* global document, getComputedStyle, window */
 
 const VIEWPORTS = [
   { name: 'desktop', width: 1440, height: 900 },
@@ -250,6 +250,25 @@ export function tokensMarkdown(tokens) {
     ['theme', 'background', 'count'],
     tokens.sectionThemes.map((r) => [r.theme, r.background, r.count]),
   );
+  out += '\n## Section theme members\n\n';
+  const memberRows = [];
+  for (const group of tokens.sectionThemes) {
+    for (const member of group.members || []) {
+      memberRows.push([
+        group.theme,
+        group.background,
+        member.page,
+        member.index,
+        member.desktopHeight,
+        member.phoneHeight,
+        member.backgroundImage,
+      ]);
+    }
+  }
+  out += table(
+    ['theme', 'background', 'page', 'index', 'desktop height', 'phone height', 'background image'],
+    memberRows,
+  );
   return out;
 }
 
@@ -293,7 +312,12 @@ export function measureTokens() {
   };
   const headingEl = first('h1, h2, h3, h4');
   const bodyEl = first('p');
-  const navEl = first('header nav a, header .header-nav-item a, header a');
+  const phoneView = (window.innerWidth || document.documentElement.clientWidth || 0) <= 500;
+  const navEl = phoneView
+    ? document.querySelector(
+        '.header-menu-nav-item a, .header-display-mobile .header-nav-item a, .header-display-mobile .header-menu-nav-item a',
+      )
+    : document.querySelector('.header-display-desktop .header-nav-item a, .header-nav-item a');
   const fontPack = (el, familyVar, weightVar) => ({
     family: cssVar(familyVar),
     weight: cssVar(weightVar),
@@ -355,9 +379,38 @@ export function measureTokens() {
   const textColors = [];
   const sections = [];
   const sectionEls = document.querySelectorAll(
-    'main section, #footer-sections section, footer section, section[data-section-id]',
+    'main section[data-section-id], main section.page-section, #footer-sections section[data-section-id], #footer-sections section.page-section, footer section[data-section-id], footer section.page-section',
   );
   const seen = new Set();
+  const tracksOf = (value) =>
+    [...String(value || '').matchAll(/-?\d*\.?\d+px/g)].map((m) => parseFloat(m[0]));
+  const innerContent = (section) => {
+    const wrapper = section.querySelector('.content-wrapper') || section;
+    const content = section.querySelector('.content') || wrapper;
+    const wrapBox = wrapper.getBoundingClientRect();
+    const wrapCs = getComputedStyle(wrapper);
+    const contentBox = content.getBoundingClientRect();
+    const contentCs = getComputedStyle(content);
+    let left = contentBox.left + (parseFloat(contentCs.paddingLeft) || 0);
+    let right = contentBox.right - (parseFloat(contentCs.paddingRight) || 0);
+    left = Math.max(left, wrapBox.left + (parseFloat(wrapCs.paddingLeft) || 0));
+    right = Math.min(right, wrapBox.right - (parseFloat(wrapCs.paddingRight) || 0));
+    const wrapWidth = Math.round(wrapBox.width);
+    const engine = section.querySelector('.fluid-engine');
+    if (engine && Math.round(right - left) >= wrapWidth) {
+      const engineBox = engine.getBoundingClientRect();
+      const engineCs = getComputedStyle(engine);
+      const tracks = tracksOf(engineCs.gridTemplateColumns);
+      const gap = parseFloat(engineCs.columnGap) || 0;
+      if (tracks.length >= 3) {
+        left = Math.max(left, engineBox.left + tracks[0] + gap);
+        right = Math.min(right, engineBox.right - tracks[tracks.length - 1] - gap);
+      }
+    }
+    const width = Math.round(right - left);
+    return { width, contained: width > 0 && wrapWidth > 0 && width < wrapWidth };
+  };
+  let index = 0;
   for (const section of sectionEls) {
     if (seen.has(section) || !visible(section)) continue;
     seen.add(section);
@@ -368,27 +421,40 @@ export function measureTokens() {
       getComputedStyle(bgEl).backgroundImage !== 'none' ||
       Boolean(bgEl.querySelector('img, [data-src], [data-image]'));
     sections.push({
+      index,
       theme: section.getAttribute('data-section-theme') || '',
       background: bg,
       backgroundImage: bgImage,
       height: Math.round(section.getBoundingClientRect().height),
     });
+    index += 1;
     for (const el of section.querySelectorAll('h1, h2, h3, h4, p, li, a, span')) {
       if (visible(el) && textOf(el)) textColors.push(getComputedStyle(el).color);
     }
   }
   const header = document.querySelector('header');
-  if (header && visible(header)) backgrounds.push(getComputedStyle(header).backgroundColor);
+  const headerBgEl = first('.header-background-solid') || first('.header-background') || header;
+  if (headerBgEl && visible(headerBgEl))
+    backgrounds.push(getComputedStyle(headerBgEl).backgroundColor);
   const headerBox = header ? header.getBoundingClientRect() : null;
-  const headerCs = header ? getComputedStyle(header) : null;
+  const headerBgCs = headerBgEl ? getComputedStyle(headerBgEl) : null;
+  const headerBorderEl = header ? header.querySelector('.header-border') || header : null;
+  const headerBorderCs = headerBorderEl ? getComputedStyle(headerBorderEl) : null;
   const navCs = navEl ? getComputedStyle(navEl) : null;
-  const logo = header
-    ? header.querySelector('.header-title-logo img, .header-title img, img')
-    : null;
+  const logo = header ? first('.header-title-logo img, .header-title img, img', header) : null;
   const logoBox = logo ? logo.getBoundingClientRect() : null;
-  const wrapper =
-    document.querySelector('main .content-wrapper') ||
-    document.querySelector('section .content-wrapper');
+  let contentWidth = null;
+  let fallbackWidth = null;
+  for (const section of sectionEls) {
+    if (!visible(section)) continue;
+    const inner = innerContent(section);
+    if (fallbackWidth == null && inner.width) fallbackWidth = inner.width;
+    if (inner.contained) {
+      contentWidth = inner.width;
+      break;
+    }
+  }
+  if (contentWidth == null) contentWidth = fallbackWidth;
   return {
     paletteVars: {
       white: cssVar('--white-hsl'),
@@ -404,12 +470,8 @@ export function measureTokens() {
       body: fontPack(bodyEl, '--body-font-font-family', '--body-font-font-weight'),
       nav: fontPack(
         navEl,
-        cssVar('--header-nav-font-font-family')
-          ? '--header-nav-font-font-family'
-          : '--meta-font-font-family',
-        cssVar('--header-nav-font-font-weight')
-          ? '--header-nav-font-font-weight'
-          : '--meta-font-font-weight',
+        '--site-navigation-font-font-family',
+        '--site-navigation-font-font-weight',
       ),
     },
     type,
@@ -418,8 +480,8 @@ export function measureTokens() {
     header: header
       ? {
           height: headerBox ? Math.round(headerBox.height) : 0,
-          background: headerCs.backgroundColor,
-          borderBottom: `${headerCs.borderBottomWidth} ${headerCs.borderBottomStyle} ${headerCs.borderBottomColor}`,
+          background: headerBgCs.backgroundColor,
+          borderBottom: `${headerBorderCs.borderBottomWidth} ${headerBorderCs.borderBottomStyle} ${headerBorderCs.borderBottomColor}`,
           nav: navCs
             ? {
                 family: navCs.fontFamily,
@@ -433,7 +495,7 @@ export function measureTokens() {
             : null,
         }
       : null,
-    contentWidth: wrapper ? Math.round(wrapper.getBoundingClientRect().width) : null,
+    contentWidth,
   };
 }
 
@@ -495,8 +557,13 @@ export function aggregateTokens(samples, { source, errors }) {
         logo: m.header.logo,
       };
     }
-    if (sample.page === '/' && contentWidth[sample.viewport] == null && m.contentWidth != null)
-      contentWidth[sample.viewport] = m.contentWidth;
+    if (m.contentWidth != null) {
+      const viewW = sample.viewport === 'phone' ? 390 : 1440;
+      const prev = contentWidth[sample.viewport];
+      if (prev == null) contentWidth[sample.viewport] = m.contentWidth;
+      else if (prev >= viewW && m.contentWidth < viewW)
+        contentWidth[sample.viewport] = m.contentWidth;
+    }
     for (const color of m.backgrounds || []) {
       const hex = toHex(color);
       bump(backgrounds, hex, { color: hex });
@@ -571,15 +638,31 @@ export function aggregateTokens(samples, { source, errors }) {
       });
       if (!groupedRow.example && row.text) groupedRow.example = row.text;
     }
-    for (const row of m.sections || []) {
+    for (const [fallbackIndex, row] of (m.sections || []).entries()) {
       const background = toHex(row.background);
       const key = `${row.theme}|${background}`;
-      bump(themes, key, {
+      const groupedRow = bump(themes, key, {
         theme: row.theme || '',
         background,
-        backgroundImage: Boolean(row.backgroundImage),
-        height: row.height,
+        members: [],
       });
+      const index = row.index ?? fallbackIndex;
+      let member = groupedRow.members.find(
+        (item) => item.page === sample.page && item.index === index,
+      );
+      if (!member) {
+        member = {
+          page: sample.page,
+          index,
+          desktopHeight: null,
+          phoneHeight: null,
+          backgroundImage: Boolean(row.backgroundImage),
+        };
+        groupedRow.members.push(member);
+      }
+      if (sample.viewport === 'phone') member.phoneHeight = row.height;
+      else member.desktopHeight = row.height;
+      if (row.backgroundImage) member.backgroundImage = true;
     }
   }
   for (const viewport of VIEWPORTS) {
@@ -597,9 +680,11 @@ export function aggregateTokens(samples, { source, errors }) {
       }
     }
     if (contentWidth[viewport.name] == null) {
-      const hit = samples.find(
+      const hits = samples.filter(
         (s) => s.viewport === viewport.name && s.measured?.contentWidth != null,
       );
+      const contained = hits.find((s) => s.measured.contentWidth < viewport.width);
+      const hit = contained || hits[0];
       if (hit) contentWidth[viewport.name] = hit.measured.contentWidth;
     }
   }

@@ -10,6 +10,7 @@ import { importSquarespace } from '../../src/cli/import-squarespace.mjs';
 import { PLAYWRIGHT_HELP } from '../../src/cli/browser.mjs';
 import { toHex } from '../../src/cli/squarespace/tokens.mjs';
 import { tempDir } from '../helpers/temp-dir.mjs';
+import { vmPlaywright } from '../helpers/vm-playwright.mjs';
 
 const FIX = fileURLToPath(new URL('../fixtures/squarespace', import.meta.url));
 const MODULE = fileURLToPath(new URL('../../src/cli/import-squarespace.mjs', import.meta.url));
@@ -593,8 +594,8 @@ test('tokens are collected for every inventory page at both viewports and groupe
 
 test('HSL palette values convert to hex; rgb and rgba convert; fully transparent is transparent', () => {
   assert.equal(toHex('0, 0%, 100%'), '#ffffff');
-  assert.equal(toHex('210, 40%, 64%'), toHex(toHex('210, 40%, 64%')));
-  assert.match(toHex('210, 40%, 64%'), /^#[0-9a-f]{6}$/);
+  assert.equal(toHex('210, 40%, 64%'), '#7ea3c8');
+  assert.equal(toHex('211.76,46.45%,64.12%'), '#79a1ce');
   assert.equal(toHex('rgb(121, 161, 206)'), '#79a1ce');
   assert.equal(toHex('rgba(0, 0, 0, 0)'), 'transparent');
   assert.equal(toHex('rgba(10, 20, 30, 0)'), 'transparent');
@@ -610,7 +611,7 @@ test('converted palette and computed colours land in tokens.json', async () => {
   const tokens = JSON.parse(
     fs.readFileSync(path.join(root, 'import', 'squarespace', 'tokens.json'), 'utf8'),
   );
-  assert.equal(tokens.palette.variables.white, toHex('210, 40%, 64%'));
+  assert.equal(tokens.palette.variables.white, '#7ea3c8');
   assert.ok(tokens.palette.backgrounds.some((r) => r.color === '#79a1ce'));
   assert.ok(tokens.palette.backgrounds.some((r) => r.color === 'transparent'));
   assert.ok(tokens.palette.text.some((r) => r.color === '#ffffff'));
@@ -658,4 +659,63 @@ test('missing Playwright exits 2 with the spacing-check help text', async () => 
   console.error = orig;
   assert.equal(code, 2);
   assert.equal(err[0], PLAYWRIGHT_HELP);
+});
+
+test('measureTokens reads contained width, nav, header layers, visible logo and real sections', async () => {
+  const html = readFix('tokens.html');
+  const fake = vmPlaywright({ fallback: { html } });
+  const root = tempDir('sqs-measure-');
+  const code = await importSquarespace(root, ['squarespace', base, '--no-media'], {
+    loadPlaywright: async () => fake,
+  });
+  assert.equal(code, 0);
+  const out = path.join(root, 'import', 'squarespace');
+  const tokens = JSON.parse(fs.readFileSync(path.join(out, 'tokens.json'), 'utf8'));
+  const md = fs.readFileSync(path.join(out, 'tokens.md'), 'utf8');
+  assert.equal(tokens.palette.variables.white, '#79a1ce');
+  assert.equal(tokens.contentWidth.desktop, 1324);
+  assert.equal(tokens.contentWidth.phone, 344);
+  assert.equal(tokens.fonts.nav.family, 'Asap');
+  assert.equal(tokens.fonts.nav.weight, '700');
+  assert.match(tokens.fonts.nav.computedFamily, /Asap/);
+  assert.equal(tokens.fonts.nav.computedWeight, '700');
+  assert.equal(tokens.header.desktop.background, '#f3f3f3');
+  assert.equal(tokens.header.phone.background, '#f3f3f3');
+  assert.match(tokens.header.desktop.borderBottom, /^4px solid /);
+  assert.match(tokens.header.phone.borderBottom, /^4px solid /);
+  assert.equal(tokens.header.desktop.nav.family, 'Asap');
+  assert.equal(tokens.header.desktop.nav.size, '19.456px');
+  assert.equal(tokens.header.desktop.nav.weight, '700');
+  assert.equal(tokens.header.desktop.nav.color, '#0a3366');
+  assert.equal(tokens.header.phone.nav.family, 'Asap');
+  assert.equal(tokens.header.phone.nav.weight, '700');
+  assert.deepEqual(tokens.header.desktop.logo, { width: 235, height: 80 });
+  assert.deepEqual(tokens.header.phone.logo, { width: 147, height: 50 });
+  assert.equal(
+    tokens.palette.backgrounds.some((row) => row.color === '#010203'),
+    false,
+  );
+  assert.equal(
+    tokens.palette.backgrounds.some((row) => row.color === 'transparent'),
+    false,
+  );
+  const light = tokens.sectionThemes.find(
+    (row) => row.theme === 'light' && row.background === '#79a1ce',
+  );
+  assert.ok(light);
+  const homeHero = light.members.find((m) => m.page === '/' && m.index === 0);
+  const homeContained = light.members.find((m) => m.page === '/' && m.index === 1);
+  assert.equal(homeHero.desktopHeight, 400);
+  assert.equal(homeHero.phoneHeight, 300);
+  assert.equal(homeHero.backgroundImage, false);
+  assert.equal(homeContained.desktopHeight, 360);
+  assert.equal(homeContained.phoneHeight, 280);
+  assert.equal(homeContained.backgroundImage, true);
+  const footer = tokens.sectionThemes.find(
+    (row) => row.theme === 'white' && row.background === '#f3f3f3',
+  );
+  assert.ok(footer.members.some((m) => m.page === '/' && m.index === 2 && m.desktopHeight === 120));
+  assert.ok(md.includes('## Section theme members'));
+  assert.ok(md.includes('background image'));
+  assert.ok(fake.exercised.some((src) => src.includes('header-nav-item')));
 });

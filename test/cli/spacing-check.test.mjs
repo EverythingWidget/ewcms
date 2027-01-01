@@ -2,7 +2,6 @@ import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import vm from 'node:vm';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseHTML } from 'linkedom';
@@ -10,6 +9,7 @@ import { parse } from 'espree';
 import * as eslintScope from 'eslint-scope';
 import globals from 'globals';
 import { tempDir } from '../helpers/temp-dir.mjs';
+import { applyLayout, vmPlaywright } from '../helpers/vm-playwright.mjs';
 import {
   compareMeasurements,
   fileSafe,
@@ -615,126 +615,6 @@ const BUILD_SELECTORS = {
 const SQS_BUTTONS = 'a.sqs-block-button-element, a.btn, button.btn, .list-item-content__button';
 const MEASURE_DEFAULTS = { buildSelectors: BUILD_SELECTORS, sqsButtons: SQS_BUTTONS };
 
-function pngWithSize(width, height) {
-  const buf = Buffer.from(PNG);
-  buf.writeUInt32BE(width, 16);
-  buf.writeUInt32BE(height, 20);
-  return buf;
-}
-
-function pngSize(buf) {
-  return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
-}
-
-function parseBox(el) {
-  const raw = el.getAttribute?.('data-box');
-  if (!raw) return { left: 0, top: 0, width: 0, height: 0, right: 0, bottom: 0 };
-  const [left, top, width, height] = raw.split(',').map(Number);
-  return { left, top, width, height, right: left + width, bottom: top + height };
-}
-
-function applyLayout(document, window, viewport) {
-  const styles = new Map();
-  for (const el of document.querySelectorAll('*')) {
-    const b = parseBox(el);
-    el.getBoundingClientRect = () => ({
-      x: b.left,
-      y: b.top,
-      left: b.left,
-      top: b.top,
-      right: b.right,
-      bottom: b.bottom,
-      width: b.width,
-      height: b.height,
-      toJSON() {
-        return this;
-      },
-    });
-    el.getClientRects = () => {
-      const r = el.getBoundingClientRect();
-      return r.width > 0 || r.height > 0 ? [r] : [];
-    };
-    styles.set(el, {
-      display: el.getAttribute('data-display') || (el.hidden ? 'none' : 'block'),
-      visibility: el.getAttribute('data-visibility') || 'visible',
-      opacity: el.getAttribute('data-opacity') || '1',
-      cell: el.getAttribute('data-cell') || '10px',
-    });
-  }
-  window.getComputedStyle = (el) => {
-    const spec = styles.get(el) || {};
-    return {
-      display: spec.display || 'block',
-      visibility: spec.visibility || 'visible',
-      opacity: spec.opacity || '1',
-      getPropertyValue: (name) => (name === '--cell' ? spec.cell || '10px' : ''),
-    };
-  };
-  const height = Math.max(
-    viewport.height,
-    ...[...document.querySelectorAll('[data-box]')].map((el) => parseBox(el).bottom),
-    1,
-  );
-  Object.defineProperty(document.body, 'scrollHeight', { configurable: true, get: () => height });
-  Object.defineProperty(document.documentElement, 'scrollHeight', {
-    configurable: true,
-    get: () => height,
-  });
-  window.innerWidth = viewport.width;
-  window.innerHeight = viewport.height;
-  window.scrollX = 0;
-  window.scrollY = 0;
-  window.pageXOffset = 0;
-  window.pageYOffset = 0;
-  window.scrollTo = (xOrOpts, y) => {
-    const top = typeof xOrOpts === 'object' ? xOrOpts.top : y;
-    window.scrollY = top || 0;
-    window.pageYOffset = window.scrollY;
-    window.__scrolls = window.__scrolls || [];
-    window.__scrolls.push(typeof xOrOpts === 'object' ? { ...xOrOpts } : { top: y, left: xOrOpts });
-    window.__onScroll?.(window.scrollY);
-  };
-  window.requestAnimationFrame = (cb) => setTimeout(() => cb(Date.now()), 16);
-  window.MutationObserver = window.MutationObserver || globalThis.MutationObserver;
-  document.fonts = { ready: Promise.resolve() };
-  document.getAnimations = () => window.__animations || [];
-  document.timeline = {};
-  Object.defineProperty(document, 'images', {
-    configurable: true,
-    get: () => [...document.querySelectorAll('img')],
-  });
-  for (const img of document.querySelectorAll('img')) {
-    img.complete = img.getAttribute('data-complete') !== 'false';
-    img.decode = async () => {
-      if (img.getAttribute('data-decode') === 'fail') throw new Error('decode failed');
-    };
-    const src = img.getAttribute('src') || '';
-    if (src.startsWith('data:image/png;base64,')) {
-      const buf = Buffer.from(src.slice('data:image/png;base64,'.length), 'base64');
-      const size = pngSize(buf);
-      Object.defineProperty(img, 'naturalWidth', { configurable: true, get: () => size.width });
-      Object.defineProperty(img, 'naturalHeight', { configurable: true, get: () => size.height });
-    }
-  }
-  const pair = document.getElementById('pair');
-  if (pair) {
-    Object.defineProperty(pair, 'scrollWidth', {
-      configurable: true,
-      get: () => {
-        const w = parseFloat(pair.style.width) || 0;
-        return w || 0;
-      },
-    });
-    Object.defineProperty(pair, 'scrollHeight', {
-      configurable: true,
-      get: () => {
-        const imgs = [...pair.querySelectorAll('img')];
-        return Math.max(1, ...imgs.map((img) => img.naturalHeight || 1));
-      },
-    });
-  }
-}
-
 const BROWSER_CALLS = new Set([
   'evaluate',
   'waitForFunction',
@@ -830,130 +710,6 @@ function browserCallsIn(file) {
     calls.push({ name, source, loc: node.loc });
   });
   return { text, calls };
-}
-
-function vmPlaywright(spec) {
-  const exercised = [];
-  const visited = [];
-  const shots = spec.shots || { calls: [], hidden: [] };
-  const makePage = () => {
-    let current = null;
-    let viewport = { width: 1280, height: 720 };
-    const page = {
-      async goto(url) {
-        visited.push(url);
-        const entry = spec.pages[url] || spec.fallback;
-        if (!entry) return { ok: () => false, status: () => 404 };
-        if (entry.status && entry.status !== 200)
-          return { ok: () => false, status: () => entry.status };
-        const parsed = parseHTML(entry.html);
-        parsed.window.__onScroll = undefined;
-        parsed.window.__animations = undefined;
-        current = {
-          document: parsed.document,
-          window: parsed.window,
-          html: entry.html,
-          hooks: entry,
-          fakeTimers: Boolean(spec.fakeTimers),
-        };
-        applyLayout(current.document, current.window, viewport);
-        entry.onReady?.(current);
-        return { ok: () => true, status: () => 200 };
-      },
-      async setViewportSize(size) {
-        viewport = { ...size };
-        if (current) applyLayout(current.document, current.window, viewport);
-      },
-      async close() {},
-      async setContent(html) {
-        const parsed = parseHTML(html);
-        current = {
-          document: parsed.document,
-          window: parsed.window,
-          html,
-          hooks: {},
-          fakeTimers: Boolean(spec.fakeTimers),
-        };
-        applyLayout(current.document, current.window, viewport);
-        spec.onPair?.(current);
-      },
-      async waitForFunction(fn, arg) {
-        return runInBrowser(fn, arg, current, exercised);
-      },
-      async evaluate(fn, arg) {
-        if (spec.failEvaluate?.(fn, arg, current))
-          throw new Error(spec.failEvaluate(fn, arg, current));
-        return runInBrowser(fn, arg, current, exercised);
-      },
-      async screenshot(opts = {}) {
-        shots.calls.push({ ...opts, viewport: { ...viewport } });
-        if (spec.failScreenshot?.(opts, viewport, current))
-          throw new Error(spec.failScreenshot(opts, viewport, current));
-        if (opts.path) {
-          const width = Math.round(
-            viewport.width === 390 ? 390 : opts.clip?.width || viewport.width,
-          );
-          const height = Math.round(opts.clip?.height || viewport.height);
-          fs.writeFileSync(
-            opts.path,
-            opts.type === 'jpeg' ? Buffer.from('jpeg') : pngWithSize(width, height),
-          );
-        }
-      },
-    };
-    return page;
-  };
-  return {
-    exercised,
-    visited,
-    shots,
-    chromium: {
-      async launch() {
-        if (spec.failLaunch) throw new Error('launch failed');
-        return {
-          async newContext() {
-            return { newPage: async () => makePage() };
-          },
-          async newPage() {
-            return makePage();
-          },
-          async close() {},
-        };
-      },
-    },
-  };
-}
-
-async function runInBrowser(fn, arg, current, exercised) {
-  const source = Function.prototype.toString.call(fn);
-  exercised.push(source);
-  assertSelfContained(source);
-  const cloned = arg === undefined ? undefined : structuredClone(arg);
-  const { document, window } = current;
-  let now = 0;
-  const schedule = current.fakeTimers
-    ? setTimeout
-    : (fn, ms, ...args) => {
-        const delay = Number(ms) || 0;
-        if (delay >= 10000) return setTimeout(fn, delay, ...args);
-        now += delay;
-        return setTimeout(fn, 0, ...args);
-      };
-  const clock = current.fakeTimers ? Date : { now: () => now };
-  window.requestAnimationFrame = (cb) => schedule(() => cb(clock.now()), 16);
-  const sandbox = {
-    document,
-    window,
-    MutationObserver: window.MutationObserver,
-    requestAnimationFrame: (cb) => window.requestAnimationFrame(cb),
-    setTimeout: schedule,
-    clearTimeout,
-    Date: clock,
-    console,
-  };
-  const context = vm.createContext(sandbox);
-  const rebuilt = vm.runInContext(`(${source})`, context);
-  return cloned === undefined ? rebuilt() : rebuilt(cloned);
 }
 
 function buildHtml({ extra = '', opacity } = {}) {
@@ -1077,6 +833,10 @@ test('guard: fake browser runs self-contained callbacks for Squarespace, generic
     assert.ok(pair);
   }
 
+  const browserModule = fileURLToPath(new URL('../../src/cli/browser.mjs', import.meta.url));
+  const tokensModule = fileURLToPath(
+    new URL('../../src/cli/squarespace/tokens.mjs', import.meta.url),
+  );
   const { calls } = browserCallsIn(MODULE);
   assert.ok(calls.length);
   const fake = vmPlaywright({
@@ -1116,8 +876,24 @@ test('guard: fake browser runs self-contained callbacks for Squarespace, generic
     );
     assertSelfContained(call.source);
   }
+  for (const file of [browserModule, tokensModule]) {
+    const scanned = browserCallsIn(file);
+    assert.ok(scanned.calls.length, file);
+    for (const call of scanned.calls) {
+      assert.ok(call.source, `unrecognizable ${call.name} at ${call.loc.start.line} in ${file}`);
+      if (file === browserModule) {
+        assert.ok(
+          wasExercised(call.source, exercised),
+          `not exercised: ${call.name} line ${call.loc.start.line} in ${file}`,
+        );
+      }
+      assertSelfContained(call.source);
+    }
+  }
   const { measureDocument } = await import('../../src/cli/spacing-check.mjs');
+  const { measureTokens } = await import('../../src/cli/squarespace/tokens.mjs');
   assertSelfContained(measureDocument.toString());
+  assertSelfContained(measureTokens.toString());
   assert.throws(
     () => assertSelfContained('function bad() { return hidden; }'),
     /dependent identifiers/,
