@@ -22,11 +22,19 @@ const n = (v) => Math.round(v * 100) / 100;
 export function dividerOf(s) {
   const d = s?.divider;
   if (!isObject(d) || !DIVIDER_SHAPES.includes(d.shape)) return null;
+  const heightPhone = s?.phone?.divider?.height;
   return {
     shape: d.shape,
     height: whole(d.height) ? d.height : DIVIDER_DEFAULTS.height,
     repeats: whole(d.repeats) ? d.repeats : DIVIDER_DEFAULTS.repeats,
+    ...(whole(heightPhone) ? { heightPhone } : {}),
   };
+}
+
+export function dividerHeightPhoneOf(section) {
+  const d = dividerOf(section);
+  if (!d) return DIVIDER_DEFAULTS.height;
+  return d.heightPhone ?? d.height;
 }
 
 export const phoneRepeatsOf = (repeats) => Math.max(1, Math.round(repeats / 2));
@@ -42,6 +50,17 @@ export function dividerProblems(d) {
   else if (!DIVIDER_SHAPES.includes(d.shape)) bad('shape', `one of ${DIVIDER_SHAPES.join(', ')}`);
   for (const key of ['height', 'repeats'])
     if (d[key] !== undefined && !whole(d[key])) bad(key, 'a whole number from 1, or left out');
+  return out;
+}
+
+export function phoneDividerProblems(s) {
+  const d = s?.phone?.divider;
+  if (d === undefined) return [];
+  if (!isObject(d)) return ['"phone.divider" must be an object { height }'];
+  const out = unknownKeyProblems(d, ['height'], 'phone.divider key');
+  if (d.height !== undefined && !whole(d.height))
+    out.push('"phone.divider.height" must be a whole number from 1');
+  if (!dividerOf(s)) out.push('"phone.divider" requires a divider');
   return out;
 }
 
@@ -102,12 +121,16 @@ export function dividerVars(own, under, layer = null) {
   let out = '';
   if (own) {
     out += `;--divider-h:${own.height}`;
+    if (own.heightPhone) out += `;--divider-h-phone:${own.heightPhone}`;
     if (own.shape !== 'corners') {
       const m = masksOf(own);
       out += `;--divider-mask:${m.mask};--divider-mask-phone:${m.phoneMask}`;
     }
   }
-  if (under) out += `;--under-divider-h:${under.height}`;
+  if (under) {
+    out += `;--under-divider-h:${under.height}`;
+    if (under.heightPhone) out += `;--under-divider-h-phone:${under.heightPhone}`;
+  }
   if (layer !== null && (own || under)) out += `;--divider-z:${layer}`;
   return out;
 }

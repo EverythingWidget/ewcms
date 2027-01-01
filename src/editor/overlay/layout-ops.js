@@ -1,6 +1,6 @@
 import { DEFAULTS } from '../../render/theme/defaults.js';
 import { tidyBackground } from '../../render/layout/background.js';
-import { DIVIDER_DEFAULTS, DIVIDER_SHAPES } from '../../render/layout/divider.js';
+import { DIVIDER_DEFAULTS, DIVIDER_SHAPES, dividerOf } from '../../render/layout/divider.js';
 import {
   showOnOf,
   MAX_MIN_ROWS,
@@ -316,18 +316,62 @@ export function setSectionBackground(store, file, at, patch, key) {
   });
 }
 
-export function setSectionDivider(store, file, at, patch, key) {
+function dividerTarget(store, file, at) {
   const host = fromHost(store, file, at);
-  const was = host
-    ? store.get(host.file, `${host.ptr}/divider`)
-    : store.get(file, `/sections/${at}/divider`);
+  return host
+    ? { file: host.file, base: host.ptr, section: host.section }
+    : { file, base: `/sections/${at}`, section: store.get(file, `/sections/${at}`) };
+}
+
+function phoneWithoutDivider(section) {
+  const phone = section?.phone;
+  if (!phone || typeof phone !== 'object' || phone.divider === undefined) return phone;
+  const next = { ...phone };
+  delete next.divider;
+  return Object.keys(next).length ? next : undefined;
+}
+
+export function setSectionDivider(store, file, at, patch, key) {
+  const target = dividerTarget(store, file, at);
+  const was = store.get(target.file, `${target.base}/divider`);
   const next = { ...(was && typeof was === 'object' ? was : {}), ...patch };
   for (const k of Object.keys(next)) if (next[k] === undefined) delete next[k];
-  if (!DIVIDER_SHAPES.includes(next.shape))
-    return store.set(host ? host.file : file, host ? `${host.ptr}/divider` : `/sections/${at}/divider`, undefined, { source: 'panel', key });
+  if (!DIVIDER_SHAPES.includes(next.shape)) {
+    const phone = phoneWithoutDivider(target.section);
+    const dropPhone = target.section?.phone?.divider !== undefined;
+    const clear = () => {
+      store.set(target.file, `${target.base}/divider`, undefined, { source: 'panel', key });
+      if (dropPhone) store.set(target.file, `${target.base}/phone`, phone, { source: 'panel', key });
+    };
+    if (dropPhone) store.batch(clear, { source: 'panel' });
+    else clear();
+    return true;
+  }
   if (next.shape === 'corners') delete next.repeats;
   for (const [k, v] of Object.entries(DIVIDER_DEFAULTS)) if (next[k] === v) delete next[k];
-  return store.set(host ? host.file : file, host ? `${host.ptr}/divider` : `/sections/${at}/divider`, next, { source: 'panel', key });
+  return store.set(target.file, `${target.base}/divider`, next, { source: 'panel', key });
+}
+
+export function setPhoneDividerHeight(store, file, at, height, key) {
+  const target = dividerTarget(store, file, at);
+  if (!dividerOf(target.section) && height !== undefined) return false;
+  const phone = {
+    ...(target.section?.phone && typeof target.section.phone === 'object' ? target.section.phone : {}),
+  };
+  if (height === undefined) {
+    if (phone.divider === undefined) return false;
+    delete phone.divider;
+  } else {
+    const n = Math.round(Number(height));
+    if (!Number.isFinite(n)) return false;
+    phone.divider = { height: Math.max(1, n) };
+  }
+  return store.set(
+    target.file,
+    `${target.base}/phone`,
+    Object.keys(phone).length ? phone : undefined,
+    { source: 'panel', key },
+  );
 }
 
 export function toggleSection(store, file, at) {

@@ -51,7 +51,7 @@ import { linkProblem } from '../hrefs.js';
 import { checkMotion } from '../layout/motion.js';
 import { checkBackdrop } from '../backdrop.js';
 import { backgroundOf, backgroundProblems } from '../layout/background.js';
-import { dividerProblems } from '../layout/divider.js';
+import { dividerProblems, phoneDividerProblems } from '../layout/divider.js';
 import { propertyTypeOf } from '../layout/bindings.js';
 import { isPropertySegment, isSegments, isWhole, NAME } from '../layout/segments.js';
 import { FORMAT_TYPES, storedAs } from '../content/property-types.js';
@@ -415,7 +415,7 @@ function checkSection(s, at) {
   else if (s.rows !== undefined && s.height !== 'custom')
     bad('rows', 'left out unless the height is custom');
   if (s.phone !== undefined) {
-    const { rows, height, spaceBelow, ...rest } = isObject(s.phone) ? s.phone : { x: 1 };
+    const { rows, height, spaceBelow, divider, ...rest } = isObject(s.phone) ? s.phone : { x: 1 };
     const minRows = rows?.min;
     const phone = HEIGHTS.includes(height) ? height : s.height;
     if (
@@ -434,6 +434,8 @@ function checkSection(s, at) {
       bad('phone.rows.min', `a whole number of rows from 1 to ${MAX_MIN_ROWS}`);
     if (isObject(s.phone) && spaceBelow !== undefined && spaceRows(spaceBelow) === null)
       bad('phone.spaceBelow', 'a whole number of rows from 0 to 999 (the space under the section)');
+    if (isObject(s.phone) && divider !== undefined)
+      out.push(...phoneDividerProblems(s).map((p) => `${where}: ${p}`));
   }
   if (s.width !== undefined && !WIDTHS.includes(s.width)) bad('width', WIDTHS.join(' or '));
   if (s.spaceBelow !== undefined && spaceRows(s.spaceBelow) === null)

@@ -270,22 +270,24 @@
 }
 
 .sec--divider {
-  padding-bottom: calc((var(--space-below, 0) + var(--divider-h, 0)) * var(--cell));
+  --divider-h-now: var(--divider-h, 0);
+
+  padding-bottom: calc((var(--space-below, 0) + var(--divider-h-now)) * var(--cell));
 }
 
 .sec--divider:not(.sec--divider-corners) {
   -webkit-mask-image: linear-gradient(#000 0 0), var(--divider-mask);
   -webkit-mask-size:
-    100% calc(100% - var(--divider-h, 0) * var(--cell)),
-    100% calc(var(--divider-h, 0) * var(--cell));
+    100% calc(100% - var(--divider-h-now) * var(--cell)),
+    100% calc(var(--divider-h-now) * var(--cell));
   -webkit-mask-position:
     top,
     bottom;
   -webkit-mask-repeat: no-repeat;
   mask-image: linear-gradient(#000 0 0), var(--divider-mask);
   mask-size:
-    100% calc(100% - var(--divider-h, 0) * var(--cell)),
-    100% calc(var(--divider-h, 0) * var(--cell));
+    100% calc(100% - var(--divider-h-now) * var(--cell)),
+    100% calc(var(--divider-h-now) * var(--cell));
   mask-position:
     top,
     bottom;
@@ -293,8 +295,8 @@
 }
 
 .sec--divider-corners {
-  border-bottom-left-radius: calc(var(--divider-h, 0) * var(--cell));
-  border-bottom-right-radius: calc(var(--divider-h, 0) * var(--cell));
+  border-bottom-left-radius: calc(var(--divider-h-now) * var(--cell));
+  border-bottom-right-radius: calc(var(--divider-h-now) * var(--cell));
 
   > .sec__bg {
     border-radius: inherit;
@@ -304,12 +306,14 @@
 .sec--divider.sec--h-third,
 .sec--divider.sec--h-half,
 .sec--divider.sec--h-full {
-  min-height: calc(var(--sec-h) + var(--divider-h, 0) * var(--cell));
+  min-height: calc(var(--sec-h) + var(--divider-h-now) * var(--cell));
 }
 
 .sec--under-divider {
-  margin-top: calc(-1 * var(--under-divider-h, 0) * var(--cell));
-  padding-top: calc((var(--section-space, 0) + var(--under-divider-h, 0)) * var(--cell));
+  --under-divider-h-now: var(--under-divider-h, 0);
+
+  margin-top: calc(-1 * var(--under-divider-h-now) * var(--cell));
+  padding-top: calc((var(--section-space, 0) + var(--under-divider-h-now)) * var(--cell));
 }
 
 .site-footer--under-divider {
@@ -318,8 +322,10 @@
 
 @media (width <= $bp-sm) {
   .sec--divider {
+    --divider-h-now: var(--divider-h-phone, var(--divider-h, 0));
+
     padding-bottom: calc(
-      (var(--space-below-phone, var(--space-below, 0)) + var(--divider-h, 0)) * var(--cell)
+      (var(--space-below-phone, var(--space-below, 0)) + var(--divider-h-now)) * var(--cell)
     );
   }
 
@@ -329,20 +335,22 @@
   }
 
   .sec--divider.sec--mh-third {
-    min-height: calc(33.333svh + var(--divider-h, 0) * var(--cell));
+    min-height: calc(33.333svh + var(--divider-h-now) * var(--cell));
   }
 
   .sec--divider.sec--mh-half {
-    min-height: calc(50svh + var(--divider-h, 0) * var(--cell));
+    min-height: calc(50svh + var(--divider-h-now) * var(--cell));
   }
 
   .sec--divider.sec--mh-full {
-    min-height: calc(100svh + var(--divider-h, 0) * var(--cell));
+    min-height: calc(100svh + var(--divider-h-now) * var(--cell));
   }
 
   .sec--under-divider {
+    --under-divider-h-now: var(--under-divider-h-phone, var(--under-divider-h, 0));
+
     padding-top: calc(
-      (var(--section-space-phone, var(--section-space, 0)) + var(--under-divider-h, 0)) * var(--cell)
+      (var(--section-space-phone, var(--section-space, 0)) + var(--under-divider-h-now)) * var(--cell)
     );
   }
 }
