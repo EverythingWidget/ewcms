@@ -2,7 +2,7 @@ const COLS = 120;
 const MCOLS = 60;
 const CONTAINED = 115;
 
-export function padOf(vw) {
+function padOf(vw) {
   return Math.min(40, Math.max(16, vw * 0.026));
 }
 
