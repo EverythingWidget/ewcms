@@ -121,7 +121,11 @@ after(() => {
 });
 
 async function runImport(args, root = tempDir('sqs-import-')) {
-  const next = args.includes('--no-tokens') ? args : [...args, '--no-tokens'];
+  const next = [
+    ...args,
+    ...(args.includes('--no-tokens') ? [] : ['--no-tokens']),
+    ...(args.includes('--no-draft') ? [] : ['--no-draft']),
+  ];
   const code = await importSquarespace(root, next);
   return { code, root, out: path.join(root, 'import', 'squarespace') };
 }
@@ -487,7 +491,7 @@ test('refusing --out leaves files untouched; re-import into previous output work
   const err = [];
   const orig = console.error;
   console.error = (msg) => err.push(String(msg));
-  const refused = await importSquarespace(root, ['squarespace', base, '--out', blocked]);
+  const refused = await importSquarespace(root, ['squarespace', base, '--out', blocked, '--no-draft']);
   console.error = orig;
   assert.equal(refused, 2);
   assert.equal(fs.readFileSync(path.join(blocked, 'keep.txt'), 'utf8'), 'keep');
@@ -496,12 +500,13 @@ test('refusing --out leaves files untouched; re-import into previous output work
   fs.mkdirSync(path.join(root, 'media'));
   fs.writeFileSync(path.join(root, 'media', 'keep.txt'), 'site');
   console.error = () => {};
-  const rootOut = await importSquarespace(root, ['squarespace', base, '--out', root]);
+  const rootOut = await importSquarespace(root, ['squarespace', base, '--out', root, '--no-draft']);
   const mediaOut = await importSquarespace(root, [
     'squarespace',
     base,
     '--out',
     path.join(root, 'media'),
+    '--no-draft',
   ]);
   console.error = orig;
   assert.equal(rootOut, 2);
@@ -565,7 +570,7 @@ test('help and a missing source write nothing', async () => {
 test('tokens are collected for every inventory page at both viewports and grouped with counts', async () => {
   const fake = fakePlaywright({});
   const root = tempDir('sqs-tokens-');
-  const code = await importSquarespace(root, ['squarespace', base, '--no-media'], {
+  const code = await importSquarespace(root, ['squarespace', base, '--no-media', '--no-draft'], {
     loadPlaywright: async () => fake,
   });
   assert.equal(code, 0);
@@ -611,7 +616,7 @@ test('HSL palette values convert to hex; rgb and rgba convert; fully transparent
 test('converted palette and computed colours land in tokens.json', async () => {
   const fake = fakePlaywright({});
   const root = tempDir('sqs-hex-');
-  const code = await importSquarespace(root, ['squarespace', base, '--no-media'], {
+  const code = await importSquarespace(root, ['squarespace', base, '--no-media', '--no-draft'], {
     loadPlaywright: async () => fake,
   });
   assert.equal(code, 0);
@@ -628,7 +633,7 @@ test('converted palette and computed colours land in tokens.json', async () => {
 test('a page that fails to load is listed in errors; other pages are still measured; exit 0', async () => {
   const fake = fakePlaywright({ failPaths: ['/inner/', '/inner'] });
   const root = tempDir('sqs-fail-');
-  const code = await importSquarespace(root, ['squarespace', base, '--no-media'], {
+  const code = await importSquarespace(root, ['squarespace', base, '--no-media', '--no-draft'], {
     loadPlaywright: async () => fake,
   });
   assert.equal(code, 0);
@@ -645,7 +650,7 @@ test('--no-tokens writes no tokens.json and launches no browser', async () => {
   const launches = { count: 0 };
   const fake = fakePlaywright({ launches });
   const root = tempDir('sqs-notokens-');
-  const code = await importSquarespace(root, ['squarespace', base, '--no-media', '--no-tokens'], {
+  const code = await importSquarespace(root, ['squarespace', base, '--no-media', '--no-tokens', '--no-draft'], {
     loadPlaywright: async () => fake,
   });
   assert.equal(code, 0);
@@ -660,7 +665,7 @@ test('missing Playwright exits 2 with the spacing-check help text', async () => 
   const err = [];
   const orig = console.error;
   console.error = (msg) => err.push(String(msg));
-  const code = await importSquarespace(root, ['squarespace', base, '--no-media'], {
+  const code = await importSquarespace(root, ['squarespace', base, '--no-media', '--no-draft'], {
     loadPlaywright: async () => null,
   });
   console.error = orig;
@@ -672,7 +677,7 @@ test('measureTokens reads contained width, nav, header layers, visible logo and 
   const html = readFix('tokens.html');
   const fake = vmPlaywright({ fallback: { html } });
   const root = tempDir('sqs-measure-');
-  const code = await importSquarespace(root, ['squarespace', base, '--no-media'], {
+  const code = await importSquarespace(root, ['squarespace', base, '--no-media', '--no-draft'], {
     loadPlaywright: async () => fake,
   });
   assert.equal(code, 0);

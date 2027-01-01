@@ -284,8 +284,7 @@ export function normalizeLink(href, pageUrl, baseUrl) {
   if (isFilePath(url.pathname) || url.pathname.startsWith('/s/'))
     return `${url.pathname}${url.search}${url.hash}`;
   const path = normalizePath(url.pathname);
-  const pagePath = normalizePath(new URL(pageUrl).pathname);
-  if (url.hash && path === pagePath) return `${path}${url.hash}`;
+  if (url.hash) return `${path}${url.hash}`;
   return path;
 }
 
@@ -550,7 +549,10 @@ function parseImageBlock(block, pageUrl, baseUrl) {
 }
 
 function parseButtonBlock(block, pageUrl, baseUrl) {
-  const buttons = queryAll(block, 'a, button').map((el) => {
+  const desktop = queryAll(block, '.sqs-button-block-container-system_desktop');
+  const mobile = queryAll(block, '.sqs-button-block-container-system_mobile');
+  const roots = desktop.length ? desktop : mobile.length ? mobile : [block];
+  const buttons = roots.flatMap((root) => queryAll(root, 'a, button')).map((el) => {
     const cls = classList(el).find((c) => c.startsWith('sqs-button-element--'));
     const sizeCls = classList(el).find((c) => c.startsWith('sqs-block-button-element--'));
     return {

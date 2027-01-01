@@ -2,12 +2,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { crawlSite } from './squarespace/crawl.mjs';
+import { writeDraft } from './squarespace/draft.mjs';
 import { inventoryMarkdown } from './squarespace/inventory-md.mjs';
 import { downloadMedia } from './squarespace/media.mjs';
 import { pageSlug } from './squarespace/parse.mjs';
 
 const USAGE =
-  'usage: ewcms import squarespace <url> [--out <dir>] [--probe <paths>] [--max-pages <n>] [--no-media] [--no-tokens]';
+  'usage: ewcms import squarespace <url> [--out <dir>] [--probe <paths>] [--max-pages <n>] [--no-media] [--no-tokens] [--no-draft] [--from <dir>] [--lang <code>] [--force]';
 const MARKER = '.squarespace-import';
 
 function fail(message) {
@@ -50,6 +51,10 @@ function parseImportArgs(argv) {
       'max-pages': { type: 'string' },
       'no-media': { type: 'boolean' },
       'no-tokens': { type: 'boolean' },
+      'no-draft': { type: 'boolean' },
+      from: { type: 'string' },
+      lang: { type: 'string' },
+      force: { type: 'boolean' },
       root: { type: 'string' },
       help: { type: 'boolean', short: 'h' },
     },
@@ -68,46 +73,12 @@ function writeRaw(outDir, raw) {
   }
 }
 
-export async function importSquarespace(root, argv = [], deps = {}) {
-  let parsed;
-  try {
-    parsed = parseImportArgs(argv);
-  } catch {
-    return fail(USAGE);
-  }
-  const { values, positionals } = parsed;
-  if (values.help) {
-    console.log(USAGE);
-    return 0;
-  }
-  if (positionals[0] !== 'squarespace' || !positionals[1]) return fail(USAGE);
-  let startUrl;
-  try {
-    startUrl = new URL(positionals[1]).href;
-  } catch {
-    return fail(USAGE);
-  }
-  let maxPages = 200;
-  if (values['max-pages'] != null) {
-    maxPages = Number(values['max-pages']);
-    if (!Number.isInteger(maxPages) || maxPages < 1) return fail(USAGE);
-  }
-  const probe = values.probe
-    ? values.probe
-        .split(',')
-        .map((p) => p.trim())
-        .filter(Boolean)
-    : [];
-  const siteRoot = values.root ? path.resolve(values.root) : root;
-  const outDir = path.resolve(siteRoot, values.out || path.join('import', 'squarespace'));
-  if (forbiddenOut(siteRoot, outDir) || !outDirAllowed(outDir))
-    return fail(`refusing --out ${outDir}`);
-
+async function writeInventory({ startUrl, probe, maxPages, outDir, noMedia }) {
   let crawled;
   try {
     crawled = await crawlSite({ startUrl, probe, maxPages });
   } catch (err) {
-    return fail(err.message);
+    return { code: fail(err.message) };
   }
 
   fs.mkdirSync(outDir, { recursive: true });
@@ -117,7 +88,7 @@ export async function importSquarespace(root, argv = [], deps = {}) {
     baseUrl: crawled.baseUrl,
     imageSources: crawled.imageSources,
     downloads: crawled.downloads,
-    noMedia: Boolean(values['no-media']),
+    noMedia,
   });
 
   const inventory = {
@@ -139,16 +110,79 @@ export async function importSquarespace(root, argv = [], deps = {}) {
   fs.writeFileSync(path.join(outDir, 'inventory.json'), `${JSON.stringify(inventory, null, 2)}\n`);
   fs.writeFileSync(path.join(outDir, 'inventory.md'), inventoryMarkdown(inventory));
   writeRaw(outDir, crawled.raw);
-  if (!values['no-tokens']) {
-    const { collectTokens } = await import('./squarespace/tokens.mjs');
-    const tokenCode = await collectTokens({
-      source: crawled.baseUrl,
-      pages: inventory.pages,
-      siteRoot,
-      outDir,
-      loadPlaywright: deps.loadPlaywright,
-    });
-    if (tokenCode) return tokenCode;
+  return { code: 0, inventory };
+}
+
+export async function importSquarespace(root, argv = [], deps = {}) {
+  let parsed;
+  try {
+    parsed = parseImportArgs(argv);
+  } catch {
+    return fail(USAGE);
   }
-  return 0;
+  const { values, positionals } = parsed;
+  if (values.help) {
+    console.log(USAGE);
+    return 0;
+  }
+  if (positionals[0] !== 'squarespace') return fail(USAGE);
+  const fromDir = values.from ? path.resolve(values.from) : '';
+  if (!fromDir && !positionals[1]) return fail(USAGE);
+  let startUrl;
+  if (!fromDir) {
+    try {
+      startUrl = new URL(positionals[1]).href;
+    } catch {
+      return fail(USAGE);
+    }
+  }
+  let maxPages = 200;
+  if (values['max-pages'] != null) {
+    maxPages = Number(values['max-pages']);
+    if (!Number.isInteger(maxPages) || maxPages < 1) return fail(USAGE);
+  }
+  const probe = values.probe
+    ? values.probe
+        .split(',')
+        .map((p) => p.trim())
+        .filter(Boolean)
+    : [];
+  const siteRoot = values.root ? path.resolve(values.root) : root;
+  const outDir = fromDir || path.resolve(siteRoot, values.out || path.join('import', 'squarespace'));
+  if (!fromDir && (forbiddenOut(siteRoot, outDir) || !outDirAllowed(outDir)))
+    return fail(`refusing --out ${outDir}`);
+
+  let inventory;
+  if (fromDir) {
+    if (!fs.existsSync(path.join(fromDir, 'inventory.json')))
+      return fail(`no inventory in ${fromDir}`);
+  } else {
+    const written = await writeInventory({
+      startUrl,
+      probe,
+      maxPages,
+      outDir,
+      noMedia: Boolean(values['no-media']),
+    });
+    if (written.code) return written.code;
+    inventory = written.inventory;
+    if (!values['no-tokens']) {
+      const { collectTokens } = await import('./squarespace/tokens.mjs');
+      const tokenCode = await collectTokens({
+        source: inventory.source,
+        pages: inventory.pages,
+        siteRoot,
+        outDir,
+        loadPlaywright: deps.loadPlaywright,
+      });
+      if (tokenCode) return tokenCode;
+    }
+  }
+  if (values['no-draft']) return 0;
+  return writeDraft({
+    root: siteRoot,
+    inventoryDir: outDir,
+    lang: values.lang,
+    force: Boolean(values.force),
+  });
 }
