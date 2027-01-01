@@ -7,16 +7,19 @@ import { enginePath } from './engine.mjs';
 
 /* global document, window */
 
-const HELP = `usage: ewcms spacing-check --reference <url> [--build <url>] [--map <file>] [--json <file>] [--tolerance <px>]
+const HELP = `usage: ewcms spacing-check --reference <url> [--build <url>] [--map <file>] [--json <file>] [--tolerance <px>] [--shots <dir>] [--full-page] [--jpeg-quality <1-100>]
 
 Compares a reference site with the build (http://localhost:4173 by default) without changing either.
 Playwright must be available to the engine or installed in the site.
 
 --reference <url>   required
 --build <url>       default http://localhost:4173
---map <file>        JSON { "referenceSelectors": { "sections", "widgets", "footerSections", "items", "buttons" }, "pages": [{ "reference": "/…", "build": "/…", "sections": [{ "reference": 0, "build": 1, "widgets": [{ "reference": 0, "build": 1 }] }], "footer": [...] }] }
+--map <file>        JSON { "referenceSelectors": { "sections", "widgets", "footerSections", "items", "buttons" }, "hide": { "reference": [selectors], "build": [selectors] }, "pages": [{ "reference": "/…", "build": "/…", "sections": [{ "reference": 0, "build": 1, "widgets": [{ "reference": 0, "build": 1 }] }], "footer": [...] }] }
 --json <file>       write the report as JSON
 --tolerance <px>    default: one cell of the built section, minimum 1px
+--shots <dir>       save paired section screenshots
+--full-page         with --shots, also save full-page screenshots
+--jpeg-quality <n>  pair JPEG quality 1-100 (default 70)
 --root <dir>        site folder (content/routes.json)
 
 Exit 0: no differences. 1: differences or unmatched items. 2: invalid input, page-load failure, no sections found, or missing browser.`;
@@ -30,6 +33,8 @@ const VIEWPORTS = [
   { name: 'desktop', width: 1440, height: 900 },
   { name: 'phone', width: 390, height: 844 },
 ];
+const HEADER_WIDTHS = [1440, 1280, 1024];
+const HEADER_HEIGHT = 900;
 
 const SQS_BUTTONS = 'a.sqs-block-button-element, a.btn, button.btn, .list-item-content__button';
 const BUILD_SELECTORS = {
@@ -62,6 +67,9 @@ function parseSpacingCheckArgs(argv) {
       map: { type: 'string' },
       json: { type: 'string' },
       tolerance: { type: 'string' },
+      shots: { type: 'string' },
+      'full-page': { type: 'boolean' },
+      'jpeg-quality': { type: 'string' },
       root: { type: 'string' },
       help: { type: 'boolean', short: 'h' },
     },
@@ -134,6 +142,16 @@ export function readMapping(file) {
       }
     }
   }
+  if (data.hide != null) {
+    if (typeof data.hide !== 'object' || Array.isArray(data.hide))
+      throw fail('invalid mapping: hide must be an object');
+    for (const key of Object.keys(data.hide)) {
+      if (!['reference', 'build'].includes(key))
+        throw fail(`invalid mapping: unknown hide key "${key}"`);
+      if (!Array.isArray(data.hide[key]) || data.hide[key].some((s) => typeof s !== 'string'))
+        throw fail(`invalid mapping: hide.${key} must be an array of strings`);
+    }
+  }
   return data;
 }
 
@@ -159,6 +177,13 @@ export function measureDocument(doc, opts = {}) {
       height: r.height,
     };
   };
+  const pageBoxOf = (el) => {
+    const r = el.getBoundingClientRect();
+    const sx = view.scrollX || view.pageXOffset || 0;
+    const sy = view.scrollY || view.pageYOffset || 0;
+    return { x: r.left + sx, y: r.top + sy, width: r.width, height: r.height };
+  };
+  const sectionId = (el) => el.id || el.getAttribute('data-sec') || '';
   const visible = (el) => {
     if (hidden(el)) return false;
     const b = boxOf(el);
@@ -247,6 +272,8 @@ export function measureDocument(doc, opts = {}) {
         cell: cellOf(section),
         widgets,
         buttons: buttonsIn(section, buttonsSel),
+        id: sectionId(section),
+        box: pageBoxOf(section),
       };
     });
 
@@ -514,19 +541,153 @@ export function compareMeasurements(reference, build, opts = {}) {
   return { differences, unmatched };
 }
 
+export function fileSafe(value) {
+  const safe = String(value ?? '')
+    .replace(/[^A-Za-z0-9._-]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  return safe || 'section';
+}
+
+export function pageSlug(route) {
+  const trimmed = String(route ?? '')
+    .replace(/^\/+|\/+$/g, '')
+    .replace(/\//g, '-');
+  return trimmed ? fileSafe(trimmed) : 'home';
+}
+
+export function shotStem({ viewport, page, n, section, footer = false }) {
+  const pageName = footer ? 'footer' : pageSlug(page);
+  return `${viewport}-${pageName}-${n}-${fileSafe(section)}`;
+}
+
+function shotPaths(dir, stem) {
+  return {
+    reference: path.join(dir, `${stem}-ref.png`),
+    build: path.join(dir, `${stem}-build.png`),
+    pair: path.join(dir, `${stem}-pair.jpg`),
+  };
+}
+
+function rowShotKey(row) {
+  return `${row.page}\0${row.viewport}\0${row.section}`;
+}
+
+function attachShots(report, shots) {
+  const map = new Map(shots.map((s) => [rowShotKey(s), s.shot]));
+  for (const row of [...(report.differences || []), ...(report.unmatched || [])]) {
+    const shot = map.get(rowShotKey(row));
+    if (shot) row.shot = shot;
+  }
+}
+
 function formatReport(report) {
   const lines = [];
   for (const s of report.skipped || []) lines.push(`skipped dynamic route: ${s}`);
   for (const u of report.unmatched || [])
     lines.push(
-      `unmatched ${u.item} on ${u.side}: ${u.page} ${u.viewport} ${u.section}${u.widget != null ? ` widget ${u.widget}` : ''}`,
+      `unmatched ${u.item} on ${u.side}: ${u.page} ${u.viewport} ${u.section}${u.widget != null ? ` widget ${u.widget}` : ''}${u.shot ? ` ${u.shot.pair}` : ''}`,
     );
   for (const d of report.differences || [])
     lines.push(
-      `${d.page} ${d.viewport} ${d.section} ${d.item}: reference ${d.reference}, build ${d.build}, difference ${d.difference}`,
+      `${d.page} ${d.viewport} ${d.section} ${d.item}: reference ${d.reference}, build ${d.build}, difference ${d.difference}${d.shot ? ` ${d.shot.pair}` : ''}`,
     );
   if (!lines.length) lines.push('no differences');
   return lines.join('\n');
+}
+
+function matchedPairs(refList, buildList, mapPairs) {
+  return pairByOrder(refList || [], buildList || [], mapPairs).pairs.filter(
+    (p) => refList?.[p.reference] && buildList?.[p.build],
+  );
+}
+
+async function hideSelectors(page, selectors) {
+  if (!selectors?.length) return;
+  await page.evaluate((sels) => {
+    for (const sel of sels) {
+      for (const el of document.querySelectorAll(sel)) el.style.visibility = 'hidden';
+    }
+  }, selectors);
+}
+
+function clipOf(box) {
+  return {
+    x: Math.max(0, box?.x ?? 0),
+    y: Math.max(0, box?.y ?? 0),
+    width: Math.max(1, box?.width ?? 1),
+    height: Math.max(1, box?.height ?? 1),
+  };
+}
+
+async function cropPng(page, box, file) {
+  await page.screenshot({ path: file, fullPage: true, clip: clipOf(box), type: 'png' });
+}
+
+async function headerBox(page) {
+  return page.evaluate(() => {
+    const el = document.querySelector('header[data-header], header');
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    const sx = window.scrollX || window.pageXOffset || 0;
+    const sy = window.scrollY || window.pageYOffset || 0;
+    return { x: r.left + sx, y: r.top + sy, width: r.width, height: r.height };
+  });
+}
+
+async function writePair(browser, referenceFile, buildFile, pairFile, quality) {
+  const page = await browser.newPage();
+  try {
+    const refData = fs.readFileSync(referenceFile).toString('base64');
+    const buildData = fs.readFileSync(buildFile).toString('base64');
+    await page.setContent(
+      `<!doctype html><html><body style="margin:0;background:#fff"><div id="pair" style="display:flex;align-items:flex-start"><img id="ref" alt="" src="data:image/png;base64,${refData}"><img id="build" alt="" src="data:image/png;base64,${buildData}"></div></body></html>`,
+    );
+    await page.waitForFunction(() => {
+      const a = document.getElementById('ref');
+      const b = document.getElementById('build');
+      return a?.complete && b?.complete && a.naturalWidth && b.naturalWidth;
+    });
+    const width = await page.evaluate(() =>
+      Math.max(
+        document.getElementById('ref').naturalWidth,
+        document.getElementById('build').naturalWidth,
+      ),
+    );
+    await page.evaluate((w) => {
+      for (const id of ['ref', 'build']) {
+        const img = document.getElementById(id);
+        img.style.width = `${w}px`;
+        img.style.height = 'auto';
+      }
+    }, width);
+    const size = await page.evaluate(() => {
+      const el = document.getElementById('pair');
+      return { width: Math.ceil(el.scrollWidth), height: Math.ceil(el.scrollHeight) };
+    });
+    await page.setViewportSize({
+      width: Math.max(1, size.width),
+      height: Math.max(1, size.height),
+    });
+    await page.screenshot({
+      path: pairFile,
+      type: 'jpeg',
+      quality,
+      clip: { x: 0, y: 0, width: Math.max(1, size.width), height: Math.max(1, size.height) },
+    });
+  } finally {
+    await page.close();
+  }
+}
+
+async function measureLoaded(page, kind, selectors) {
+  return page.evaluate(
+    ({ source, opts }) =>
+      new Function('doc', 'opts', `return (${source})(doc, opts)`)(document, opts),
+    {
+      source: measureDocument.toString(),
+      opts: { kind, selectors },
+    },
+  );
 }
 
 async function resolvePlaywright(root) {
@@ -585,6 +746,22 @@ export async function spacingCheck(root, argv = [], deps = {}) {
       return 2;
     }
   }
+  if (argv.includes('--shots') && (values.shots == null || values.shots === '')) {
+    console.error('ewcms spacing-check: --shots needs a dir');
+    return 2;
+  }
+  if (values['full-page'] && !values.shots) {
+    console.error('ewcms spacing-check: --full-page needs --shots');
+    return 2;
+  }
+  let jpegQuality = 70;
+  if (values['jpeg-quality'] != null) {
+    jpegQuality = Number(values['jpeg-quality']);
+    if (!Number.isInteger(jpegQuality) || jpegQuality < 1 || jpegQuality > 100) {
+      console.error('ewcms spacing-check: --jpeg-quality must be an integer from 1 to 100');
+      return 2;
+    }
+  }
   let mapping = {};
   if (values.map) {
     try {
@@ -618,6 +795,9 @@ export async function spacingCheck(root, argv = [], deps = {}) {
 
   const buildBase = values.build || 'http://localhost:4173';
   const report = { skipped, differences: [], unmatched: [] };
+  const shotsDir = values.shots ? path.resolve(siteRoot, values.shots) : null;
+  const shotRows = [];
+  const hide = mapping.hide || {};
   let browser;
   try {
     const launch = { headless: true };
@@ -628,6 +808,7 @@ export async function spacingCheck(root, argv = [], deps = {}) {
       console.error(`ewcms spacing-check: ${BROWSER_HELP} (${err.message})`);
       return 2;
     }
+    if (shotsDir) fs.mkdirSync(shotsDir, { recursive: true });
     const context = await browser.newContext({ reducedMotion: 'reduce' });
     for (const viewport of VIEWPORTS) {
       const page = await context.newPage();
@@ -641,25 +822,14 @@ export async function spacingCheck(root, argv = [], deps = {}) {
           console.error(`ewcms spacing-check: ${err.message}`);
           return 2;
         }
-        const reference = await page.evaluate(
-          ({ source, opts }) =>
-            new Function('doc', 'opts', `return (${source})(doc, opts)`)(document, opts),
-          {
-            source: measureDocument.toString(),
-            opts: { kind: 'reference', selectors: mapping.referenceSelectors },
-          },
-        );
+        const reference = await measureLoaded(page, 'reference', mapping.referenceSelectors);
         try {
           await loadPage(page, buildUrl);
         } catch (err) {
           console.error(`ewcms spacing-check: ${err.message}`);
           return 2;
         }
-        const build = await page.evaluate(
-          ({ source, opts }) =>
-            new Function('doc', 'opts', `return (${source})(doc, opts)`)(document, opts),
-          { source: measureDocument.toString(), opts: { kind: 'build' } },
-        );
+        const build = await measureLoaded(page, 'build');
         if (!reference.sections.length && !reference.footer.length) {
           console.error(`ewcms spacing-check: no sections found: ${refUrl}`);
           return 2;
@@ -683,6 +853,109 @@ export async function spacingCheck(root, argv = [], deps = {}) {
         }
         report.differences.push(...compared.differences);
         report.unmatched.push(...compared.unmatched);
+        if (shotsDir) {
+          const jobs = [];
+          for (const kind of ['sections', 'footer']) {
+            const pairs = matchedPairs(
+              reference[kind],
+              build[kind],
+              kind === 'sections' ? entry.map?.sections : entry.map?.footer,
+            );
+            for (const p of pairs) {
+              const built = build[kind][p.build];
+              const stem = shotStem({
+                viewport: viewport.name,
+                page: entry.build,
+                n: p.build,
+                section: built.id,
+                footer: kind === 'footer',
+              });
+              jobs.push({
+                kind,
+                pair: p,
+                paths: shotPaths(shotsDir, stem),
+                section: `${kind === 'footer' ? 'footer' : 'section'} ${p.reference}/${p.build}`,
+              });
+            }
+          }
+          await hideSelectors(page, hide.build);
+          for (const job of jobs)
+            await cropPng(page, build[job.kind][job.pair.build].box, job.paths.build);
+          if (values['full-page']) {
+            const full = shotPaths(shotsDir, `${viewport.name}-${pageSlug(entry.build)}-full`);
+            await page.screenshot({ path: full.build, fullPage: true, type: 'png' });
+          }
+          try {
+            await loadPage(page, refUrl);
+          } catch (err) {
+            console.error(`ewcms spacing-check: ${err.message}`);
+            return 2;
+          }
+          await hideSelectors(page, hide.reference);
+          for (const job of jobs)
+            await cropPng(page, reference[job.kind][job.pair.reference].box, job.paths.reference);
+          if (values['full-page']) {
+            const full = shotPaths(shotsDir, `${viewport.name}-${pageSlug(entry.build)}-full`);
+            await page.screenshot({ path: full.reference, fullPage: true, type: 'png' });
+            await writePair(browser, full.reference, full.build, full.pair, jpegQuality);
+          }
+          for (const job of jobs) {
+            await writePair(
+              browser,
+              job.paths.reference,
+              job.paths.build,
+              job.paths.pair,
+              jpegQuality,
+            );
+            shotRows.push({
+              page: entry.build,
+              viewport: viewport.name,
+              section: job.section,
+              shot: job.paths,
+            });
+          }
+        }
+      }
+      await page.close();
+    }
+    if (shotsDir) {
+      const home = pages.find((p) => p.build === '/' || p.build === '') || {
+        reference: '/',
+        build: '/',
+      };
+      const page = await context.newPage();
+      for (const width of HEADER_WIDTHS) {
+        await page.setViewportSize({ width, height: HEADER_HEIGHT });
+        const paths = shotPaths(shotsDir, `header-${width}`);
+        try {
+          await loadPage(page, pageUrl(values.reference, home.reference));
+        } catch (err) {
+          console.error(`ewcms spacing-check: ${err.message}`);
+          return 2;
+        }
+        await hideSelectors(page, hide.reference);
+        const refHeader = await headerBox(page);
+        if (!refHeader) {
+          console.error(
+            `ewcms spacing-check: no header found: ${pageUrl(values.reference, home.reference)}`,
+          );
+          return 2;
+        }
+        await cropPng(page, refHeader, paths.reference);
+        try {
+          await loadPage(page, pageUrl(buildBase, home.build));
+        } catch (err) {
+          console.error(`ewcms spacing-check: ${err.message}`);
+          return 2;
+        }
+        await hideSelectors(page, hide.build);
+        const buildHeader = await headerBox(page);
+        if (!buildHeader) {
+          console.error(`ewcms spacing-check: no header found: ${pageUrl(buildBase, home.build)}`);
+          return 2;
+        }
+        await cropPng(page, buildHeader, paths.build);
+        await writePair(browser, paths.reference, paths.build, paths.pair, jpegQuality);
       }
       await page.close();
     }
@@ -697,6 +970,7 @@ export async function spacingCheck(root, argv = [], deps = {}) {
     if (browser) await browser.close();
   }
 
+  attachShots(report, shotRows);
   const text = formatReport(report);
   console.log(text);
   if (values.json)

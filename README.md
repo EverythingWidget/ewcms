@@ -44,7 +44,7 @@ machine needs read access to the private `EverythingWidget/ewcms`. Contact form 
 | `ewcms check [--links] [--no-lint]`          | content, sources, bindings, motion and the site's JS/SCSS; `--links`: `dist/`'s links |
 | `ewcms images`                               | `media/` → `public/media/*.webp` sizes + `.generated/media.json`             |
 | `ewcms publish-media`                        | `media/` images → Cloudflare R2 (`.env.local` R2_* keys)                     |
-| `ewcms spacing-check --reference <url> [--build <url>] [--map <file>] [--json <file>] [--tolerance <px>]` | compare a reference site with the build (`http://localhost:4173` by default) without changing either |
+| `ewcms spacing-check --reference <url> [--build <url>] [--map <file>] [--json <file>] [--tolerance <px>] [--shots <dir>] [--full-page] [--jpeg-quality <1-100>]` | compare a reference site with the build (`http://localhost:4173` by default) without changing either |
 
 A site's `package.json` maps them (`bun run dev`, `bun run build`, `bun run check`). A site
 needs no `vite.config.js`: the CLI uses the preset `ewcms/vite` (`siteConfig({ root })`).

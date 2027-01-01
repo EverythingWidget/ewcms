@@ -8,8 +8,11 @@ import { parseHTML } from 'linkedom';
 import { tempDir } from '../helpers/temp-dir.mjs';
 import {
   compareMeasurements,
+  fileSafe,
   measureDocument,
+  pageSlug,
   readMapping,
+  shotStem,
   spacingCheck,
 } from '../../src/cli/spacing-check.mjs';
 
@@ -364,4 +367,223 @@ test('importing the module does not load Playwright', () => {
     { encoding: 'utf8' },
   );
   assert.equal(r.status, 0, r.stderr || r.stdout);
+});
+
+const PNG = Buffer.from(
+  '89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000a49444154789c63000100000500010d0a2db40000000049454e44ae426082',
+  'hex',
+);
+
+function measuredSection({ id, height = 100, pageBox = { x: 0, y: 80, width: 400, height: 100 } }) {
+  return {
+    ...section({ height, top: 10, bottom: 10, widgets: [widget(box(0, 10, 20, 20))] }),
+    id,
+    box: pageBox,
+  };
+}
+
+function fakePlaywright({ reference, build, shots }) {
+  const makePage = () => {
+    let url = '';
+    const page = {
+      async goto(next) {
+        url = next;
+        return { ok: () => true, status: () => 200 };
+      },
+      async setViewportSize() {},
+      async close() {},
+      async setContent() {},
+      async waitForFunction() {},
+      async evaluate(fn, arg) {
+        if (arg?.source) return arg.opts?.kind === 'reference' ? reference : build;
+        const src = Function.prototype.toString.call(fn);
+        if (src.includes('scrollTo')) return;
+        if (src.includes('visibility')) {
+          shots?.hidden.push(arg);
+          return;
+        }
+        if (src.includes('data-header')) return { x: 0, y: 0, width: 400, height: 60 };
+        if (src.includes('naturalWidth')) return 400;
+        if (src.includes('scrollWidth')) return { width: 800, height: 100 };
+        if (src.includes('style.width')) return;
+        return undefined;
+      },
+      async screenshot(opts = {}) {
+        shots?.calls.push({ url, ...opts });
+        if (opts.path)
+          fs.writeFileSync(opts.path, opts.type === 'jpeg' ? Buffer.from('jpeg') : PNG);
+      },
+    };
+    return page;
+  };
+  return {
+    chromium: {
+      async launch() {
+        return {
+          async newContext() {
+            return { newPage: async () => makePage() };
+          },
+          async newPage() {
+            return makePage();
+          },
+          async close() {},
+        };
+      },
+    },
+  };
+}
+
+function matchingSides({ id = 'hero', height = 100 } = {}) {
+  const measured = {
+    sections: [measuredSection({ id, height })],
+    footer: [],
+  };
+  return { reference: measured, build: { ...measured, sections: [...measured.sections] } };
+}
+
+async function withLog(fn) {
+  const lines = [];
+  const orig = console.log;
+  console.log = (...args) => lines.push(args.join(' '));
+  try {
+    const code = await fn();
+    return { code, text: lines.join('\n') };
+  } finally {
+    console.log = orig;
+  }
+}
+
+test('--shots needs a dir', async () => {
+  const root = site();
+  const code = await spacingCheck(root, ['--reference', 'http://example.test', '--shots']);
+  assert.equal(code, 2);
+});
+
+test('--jpeg-quality outside 1-100 exits 2', async () => {
+  const root = site();
+  assert.equal(
+    await spacingCheck(root, ['--reference', 'http://example.test', '--jpeg-quality', '0']),
+    2,
+  );
+  assert.equal(
+    await spacingCheck(root, ['--reference', 'http://example.test', '--jpeg-quality', '101']),
+    2,
+  );
+});
+
+test('--full-page without --shots exits 2', async () => {
+  const root = site();
+  const code = await spacingCheck(root, ['--reference', 'http://example.test', '--full-page']);
+  assert.equal(code, 2);
+});
+
+test('file names: route / and /over-ons/ with section ids', () => {
+  assert.equal(pageSlug('/'), 'home');
+  assert.equal(pageSlug('/over-ons/'), 'over-ons');
+  assert.equal(
+    shotStem({ viewport: 'desktop', page: '/', n: 0, section: 'hero' }),
+    'desktop-home-0-hero',
+  );
+  assert.equal(
+    shotStem({ viewport: 'phone', page: '/over-ons/', n: 1, section: 'about' }),
+    'phone-over-ons-1-about',
+  );
+  assert.equal(
+    shotStem({ viewport: 'desktop', page: '/', n: 0, section: 'sec-foot', footer: true }),
+    'desktop-footer-0-sec-foot',
+  );
+  assert.equal(fileSafe('hero/main?'), 'hero-main');
+  assert.equal(
+    shotStem({ viewport: 'desktop', page: '/over ons/', n: 0, section: 'a b' }),
+    'desktop-over-ons-0-a-b',
+  );
+});
+
+test('mapping hide is read and validated; absent is fine', () => {
+  const root = site();
+  const file = path.join(root, 'map.json');
+  fs.writeFileSync(file, JSON.stringify({ pages: [{ reference: '/', build: '/' }] }));
+  assert.equal(readMapping(file).hide, undefined);
+  fs.writeFileSync(file, JSON.stringify({ hide: { reference: ['.cookie'], build: ['#banner'] } }));
+  assert.deepEqual(readMapping(file).hide, { reference: ['.cookie'], build: ['#banner'] });
+  fs.writeFileSync(file, JSON.stringify({ hide: { reference: '.cookie' } }));
+  assert.throws(() => readMapping(file), /hide\.reference must be an array of strings/);
+  fs.writeFileSync(file, JSON.stringify({ hide: { build: [1] } }));
+  assert.throws(() => readMapping(file), /hide\.build must be an array of strings/);
+});
+
+test('a row with a shot prints its pair path; JSON has shot; without --shots output is unchanged', async () => {
+  const root = site();
+  const sides = {
+    reference: {
+      sections: [measuredSection({ id: 'hero', height: 100 })],
+      footer: [],
+    },
+    build: {
+      sections: [measuredSection({ id: 'hero', height: 140 })],
+      footer: [],
+    },
+  };
+  const shotsDir = path.join(root, 'shots');
+  const fake = fakePlaywright({ ...sides, shots: { calls: [], hidden: [] } });
+  const withShots = await withLog(() =>
+    spacingCheck(
+      root,
+      ['--reference', 'http://example.test', '--shots', shotsDir, '--json', 'report.json'],
+      { loadPlaywright: async () => fake },
+    ),
+  );
+  const pair = path.join(shotsDir, 'desktop-home-0-hero-pair.jpg');
+  assert.equal(withShots.code, 1);
+  assert.match(withShots.text, new RegExp(pair.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  const json = JSON.parse(fs.readFileSync(path.join(root, 'report.json'), 'utf8'));
+  const row = json.differences.find((d) => d.item === 'height');
+  assert.deepEqual(row.shot, {
+    reference: path.join(shotsDir, 'desktop-home-0-hero-ref.png'),
+    build: path.join(shotsDir, 'desktop-home-0-hero-build.png'),
+    pair,
+  });
+
+  const without = await withLog(() =>
+    spacingCheck(root, ['--reference', 'http://example.test', '--json', 'plain.json'], {
+      loadPlaywright: async () => fakePlaywright(sides),
+    }),
+  );
+  assert.equal(without.code, 1);
+  assert.equal(without.text.includes('-pair.jpg'), false);
+  const plain = JSON.parse(fs.readFileSync(path.join(root, 'plain.json'), 'utf8'));
+  assert.equal(plain.differences.find((d) => d.item === 'height').shot, undefined);
+});
+
+test('--shots requests one crop per matched section per viewport plus the three header widths, and none without --shots', async () => {
+  const root = site();
+  const sides = matchingSides();
+  const shots = { calls: [], hidden: [] };
+  const shotsDir = path.join(root, 'shots');
+  const code = await spacingCheck(
+    root,
+    ['--reference', 'http://example.test', '--shots', shotsDir],
+    { loadPlaywright: async () => fakePlaywright({ ...sides, shots }) },
+  );
+  assert.equal(code, 0);
+  const crops = shots.calls.filter((c) => c.clip && String(c.path).endsWith('.png'));
+  const sectionCrops = crops.filter((c) => !path.basename(c.path).startsWith('header-'));
+  const headerCrops = crops.filter((c) => path.basename(c.path).startsWith('header-'));
+  assert.equal(sectionCrops.length, 4);
+  assert.equal(headerCrops.length, 6);
+  assert.deepEqual(headerCrops.map((c) => path.basename(c.path)).sort(), [
+    'header-1024-build.png',
+    'header-1024-ref.png',
+    'header-1280-build.png',
+    'header-1280-ref.png',
+    'header-1440-build.png',
+    'header-1440-ref.png',
+  ]);
+
+  const none = { calls: [], hidden: [] };
+  const plain = await spacingCheck(root, ['--reference', 'http://example.test'], {
+    loadPlaywright: async () => fakePlaywright({ ...sides, shots: none }),
+  });
+  assert.equal(plain, 0);
+  assert.equal(none.calls.length, 0);
 });
