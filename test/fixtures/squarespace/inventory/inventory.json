@@ -1,0 +1,436 @@
+{
+  "version": 1,
+  "generated": "2027-01-01T00:00:00.000Z",
+  "source": "https://studio.example",
+  "site": {
+    "siteTitle": "Studio Site",
+    "siteDescription": "A small studio.",
+    "language": "nl-NL",
+    "location": { "addressTitle": "Dam, Amsterdam" },
+    "socialAccounts": [{ "profileUrl": "https://www.instagram.com/studio", "serviceName": "instagram" }],
+    "logoImageUrl": "https://studio.example/img/hero.png",
+    "businessHours": null
+  },
+  "sitemap": ["https://studio.example/"],
+  "header": {
+    "layout": "",
+    "style": "",
+    "logo": "https://studio.example/img/hero.png",
+    "menu": [
+      { "label": "Home", "href": "/" },
+      {
+        "label": "More",
+        "folder": true,
+        "children": [{ "label": "Contact", "href": "/contact/" }]
+      }
+    ],
+    "social": [{ "href": "https://www.instagram.com/studio", "label": "instagram" }],
+    "showSocial": true,
+    "cta": { "label": "Book", "href": "/contact/", "newTab": false },
+    "phoneLayout": "",
+    "phoneMenuIcon": "twoLines",
+    "border": null,
+    "dropShadow": null
+  },
+  "footer": [
+    {
+      "id": "foot1",
+      "type": "fluid-engine",
+      "theme": "white",
+      "height": "",
+      "contentWidth": "",
+      "background": null,
+      "divider": null,
+      "animation": "",
+      "grid": { "desktop": { "columns": 24, "rows": 4 }, "phone": { "columns": 8, "rows": 4 } },
+      "blocks": [
+        {
+          "kind": "text",
+          "id": "foottext",
+          "lines": [{ "tag": "p", "text": "Studio footer", "runs": [{ "t": "Studio footer" }] }]
+        }
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "path": "/",
+      "inSitemap": true,
+      "linkedFrom": [],
+      "seo": {
+        "title": "Home | Studio Site",
+        "description": "Welcome home.",
+        "ogTitle": "",
+        "ogDescription": "",
+        "ogImage": "",
+        "canonical": "",
+        "robots": ""
+      },
+      "sections": [
+        {
+          "id": "sec-home",
+          "type": "fluid-engine",
+          "theme": "bright",
+          "height": "",
+          "contentWidth": "",
+          "background": {
+            "image": "https://studio.example/img/hero.png",
+            "filename": "hero.png",
+            "overlayOpacity": 0.4
+          },
+          "divider": { "type": "wavy", "height": 10, "width": 20 },
+          "animation": "",
+          "grid": { "desktop": { "columns": 24, "rows": 20 }, "phone": { "columns": 8, "rows": 20 } },
+          "blocks": [
+            {
+              "kind": "text",
+              "id": "text1",
+              "grid": {
+                "desktop": { "col": 14, "span": 11, "row": 2, "rows": 4 },
+                "phone": { "col": 3, "span": 6, "row": 2, "rows": 4 }
+              },
+              "lines": [
+                {
+                  "tag": "h1",
+                  "text": "Welcome",
+                  "runs": [{ "t": "Welcome" }],
+                  "align": "center"
+                },
+                { "tag": "h2", "text": "Heading", "runs": [{ "t": "Heading" }] },
+                { "tag": "h3", "text": "Sub", "runs": [{ "t": "Sub" }] },
+                {
+                  "tag": "p",
+                  "text": "Large line",
+                  "runs": [{ "t": "Large line" }],
+                  "sqsSize": "large"
+                },
+                {
+                  "tag": "p",
+                  "text": "Small line",
+                  "runs": [{ "t": "Small line" }],
+                  "sqsSize": "small"
+                },
+                {
+                  "tag": "p",
+                  "text": "Bold italic",
+                  "runs": [
+                    { "t": "Bold", "bold": true },
+                    { "t": " italic", "italic": true },
+                    { "br": true },
+                    { "t": "Next", "strike": true, "underline": true }
+                  ]
+                },
+                {
+                  "tag": "blockquote",
+                  "text": "Quoted",
+                  "runs": [{ "t": "Quoted" }]
+                },
+                {
+                  "tag": "li",
+                  "text": "Bullet",
+                  "runs": [{ "t": "Bullet" }],
+                  "list": "ul"
+                },
+                {
+                  "tag": "li",
+                  "text": "Number",
+                  "runs": [{ "t": "Number" }],
+                  "list": "ol"
+                },
+                {
+                  "tag": "p",
+                  "text": "See contact",
+                  "runs": [
+                    { "t": "See " },
+                    { "t": "contact", "href": "/contact/" },
+                    { "t": " jump", "href": "/contact/#form" },
+                    { "t": " old", "href": "/gone/" },
+                    { "t": " mail", "href": "mailto:hi@studio.example" },
+                    { "t": " pdf", "href": "/s/brochure.pdf" }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "image",
+              "id": "img1",
+              "source": "https://studio.example/img/hero.png",
+              "alt": "Hero photo",
+              "dimensions": "",
+              "focalPoint": "",
+              "link": "/contact/",
+              "caption": ""
+            },
+            {
+              "kind": "image",
+              "id": "img2",
+              "source": "https://studio.example/img/photo.png",
+              "alt": "Second photo",
+              "dimensions": "",
+              "focalPoint": "",
+              "link": "",
+              "caption": "Caption"
+            },
+            {
+              "kind": "button",
+              "id": "btn1",
+              "buttons": [
+                {
+                  "label": "Contact",
+                  "href": "/contact/",
+                  "newTab": false,
+                  "variant": "secondary",
+                  "size": ""
+                }
+              ]
+            },
+            {
+              "kind": "code",
+              "id": "price1",
+              "html": "<table></table>",
+              "text": "Cut 20",
+              "hasScript": false,
+              "priceTable": true,
+              "table": [
+                { "cells": ["Name", "Price"] },
+                { "cells": ["Cut", "€20"] }
+              ]
+            },
+            {
+              "kind": "text",
+              "id": "head2",
+              "lines": [{ "tag": "h2", "text": "Color", "runs": [{ "t": "Color" }] }]
+            },
+            {
+              "kind": "code",
+              "id": "price2",
+              "html": "<table></table>",
+              "text": "Tint 30",
+              "hasScript": false,
+              "priceTable": true,
+              "table": [
+                { "cells": ["Name", "Price"] },
+                { "cells": ["Tint", "€30"] }
+              ]
+            },
+            {
+              "kind": "code",
+              "id": "iframe1",
+              "html": "<iframe src=\"https://reviews.example/studio\" title=\"Reviews\"></iframe>",
+              "text": "",
+              "hasScript": true,
+              "table": []
+            },
+            {
+              "kind": "code",
+              "id": "script1",
+              "html": "<script src=\"https://widgets.example/w.js\"></script>",
+              "text": "",
+              "hasScript": true,
+              "table": []
+            },
+            {
+              "kind": "code",
+              "id": "code1",
+              "html": "<p>Steps</p>",
+              "text": "Steps",
+              "hasScript": false,
+              "table": []
+            },
+            {
+              "kind": "code",
+              "id": "table1",
+              "html": "<table></table>",
+              "text": "Hours",
+              "hasScript": false,
+              "table": [
+                { "cells": ["Day", "Hours"] },
+                { "cells": ["Monday", "9-17"] }
+              ]
+            },
+            {
+              "kind": "map",
+              "id": "map1",
+              "map": { "mapLat": 1, "mapLng": 2, "location": "Studio", "address": "" }
+            },
+            {
+              "kind": "social-links",
+              "id": "soc1",
+              "links": [{ "href": "https://www.instagram.com/studio", "label": "instagram" }]
+            },
+            {
+              "kind": "video",
+              "id": "vid1",
+              "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+            },
+            {
+              "kind": "video",
+              "id": "vid2",
+              "url": "https://example.com/video.mp4"
+            },
+            {
+              "kind": "accordion",
+              "id": "acc1",
+              "items": [
+                {
+                  "title": "Question",
+                  "lines": [{ "tag": "p", "text": "Answer", "runs": [{ "t": "Answer" }] }]
+                }
+              ]
+            },
+            { "kind": "line", "id": "line1" },
+            { "kind": "spacer", "id": "spc1" },
+            { "kind": "form", "id": "frm1", "fields": ["Name", "Email"] },
+            { "kind": "mystery", "id": "unk1", "text": "Unknown thing" }
+          ]
+        },
+        {
+          "id": "sec-list",
+          "type": "list",
+          "theme": "light",
+          "height": "",
+          "contentWidth": "",
+          "background": null,
+          "divider": { "type": "circles", "height": 8, "width": 8 },
+          "animation": "",
+          "grid": { "desktop": { "columns": 24, "rows": 8 }, "phone": { "columns": 8, "rows": 8 } },
+          "blocks": [
+            {
+              "kind": "list",
+              "layout": "carousel",
+              "title": [{ "tag": "h2", "text": "Work", "runs": [{ "t": "Work" }] }],
+              "button": { "label": "All work", "href": "/contact/", "newTab": false },
+              "items": [
+                {
+                  "title": "Project",
+                  "lines": [{ "tag": "p", "text": "A project", "runs": [{ "t": "A project" }] }],
+                  "image": {
+                    "source": "https://studio.example/img/photo.png",
+                    "alt": "Project",
+                    "dimensions": ""
+                  },
+                  "button": { "label": "Open", "href": "/contact/", "newTab": false }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sec-gal",
+          "type": "gallery",
+          "theme": "black",
+          "height": "",
+          "contentWidth": "",
+          "background": null,
+          "divider": null,
+          "animation": "",
+          "grid": { "desktop": { "columns": 24, "rows": 6 }, "phone": { "columns": 8, "rows": 6 } },
+          "blocks": [
+            {
+              "kind": "gallery",
+              "images": [
+                {
+                  "source": "https://studio.example/img/photo.png",
+                  "alt": "Gallery photo",
+                  "dimensions": ""
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "/contact/",
+      "inSitemap": true,
+      "linkedFrom": ["/"],
+      "seo": {
+        "title": "Contact — Studio Site",
+        "description": "Write us.",
+        "ogTitle": "",
+        "ogDescription": "",
+        "ogImage": "",
+        "canonical": "",
+        "robots": ""
+      },
+      "sections": [
+        {
+          "id": "sec-contact",
+          "type": "fluid-engine",
+          "theme": "white-bold",
+          "height": "",
+          "contentWidth": "",
+          "background": null,
+          "divider": null,
+          "animation": "",
+          "grid": { "desktop": { "columns": 24, "rows": 4 }, "phone": { "columns": 8, "rows": 4 } },
+          "blocks": [
+            {
+              "kind": "text",
+              "id": "ctext",
+              "lines": [{ "tag": "h1", "text": "Contact", "runs": [{ "t": "Contact" }] }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "/404/",
+      "system": "404",
+      "inSitemap": false,
+      "linkedFrom": [],
+      "seo": { "title": "Missing", "description": "" },
+      "sections": []
+    },
+    {
+      "path": "/blog/tag/news/",
+      "system": "tag",
+      "inSitemap": false,
+      "linkedFrom": [],
+      "seo": { "title": "News", "description": "" },
+      "sections": []
+    }
+  ],
+  "redirects": [
+    { "from": "/gone/", "status": 302, "to": "/contact/" },
+    { "from": "/old/", "status": 301, "to": "/contact/" },
+    { "from": "/missing/", "status": 302, "to": "/nowhere/" }
+  ],
+  "aliases": [{ "from": "/home/", "to": "/" }],
+  "skipped": [],
+  "embeds": {
+    "thirdParty": [{ "what": "Google Tag Manager", "src": "", "id": "GTM-TEST" }],
+    "trackingIds": ["GTM-TEST"]
+  },
+  "images": [
+    {
+      "source": "https://studio.example/img/hero.png",
+      "originalName": "hero.png",
+      "alt": "Hero photo",
+      "usedOn": ["/"],
+      "file": "hero.png",
+      "bytes": 96,
+      "sha1": "a",
+      "width": 2,
+      "height": 2
+    },
+    {
+      "source": "https://studio.example/img/photo.png",
+      "originalName": "photo.png",
+      "alt": "Second photo",
+      "usedOn": ["/"],
+      "file": "photo.png",
+      "bytes": 96,
+      "sha1": "b",
+      "width": 2,
+      "height": 2
+    }
+  ],
+  "files": [
+    {
+      "source": "https://studio.example/s/brochure.pdf",
+      "file": "brochure.pdf",
+      "usedOn": ["/"]
+    }
+  ]
+}
