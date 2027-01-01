@@ -1,0 +1,13 @@
+{
+  "website": {
+    "siteTitle": "Studio Site",
+    "siteDescription": "",
+    "language": "en-US",
+    "location": { "mapLat": 1, "mapLng": 2, "addressTitle": "Studio" },
+    "socialAccounts": [{ "profileUrl": "https://www.instagram.com/studio", "serviceName": "instagram" }],
+    "logoImageUrl": "/img/logo.png"
+  },
+  "websiteSettings": {
+    "businessHours": { "monday": { "text": "9:00 - 17:00" } }
+  }
+}
