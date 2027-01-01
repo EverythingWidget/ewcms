@@ -19,7 +19,7 @@ import {
 const REDIRECT = new Set([301, 302, 303, 307, 308]);
 const BASE_REDIRECT = new Set([301, 302, 307, 308]);
 
-export async function fetchManual(url, headers = {}) {
+async function fetchManual(url, headers = {}) {
   const res = await fetch(url, { redirect: 'manual', headers });
   const buf = Buffer.from(await res.arrayBuffer());
   return {
