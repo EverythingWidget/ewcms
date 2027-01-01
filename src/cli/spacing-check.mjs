@@ -979,8 +979,7 @@ async function settleDocument() {
     }
     return srcs;
   };
-  const imagesReady = async () => {
-    const imgs = [...document.images].filter(imageRendered);
+  const waitImages = async (imgs) => {
     await Promise.all(
       imgs.map(async (img) => {
         if (!imageSrc(img)) return;
@@ -999,6 +998,19 @@ async function settleDocument() {
       }),
     );
   };
+  const imagesReady = async () => {
+    await waitImages([...document.images].filter(imageRendered));
+  };
+  const inFirstViewport = (el) => {
+    const r = el.getBoundingClientRect();
+    const view = window.innerHeight || 0;
+    return r.bottom > 0 && r.top < view;
+  };
+  const viewportImagesReady = async () => {
+    await waitImages(
+      [...document.images].filter((img) => imageRendered(img) && inFirstViewport(img)),
+    );
+  };
   const boxNums = (el) => {
     const r = el.getBoundingClientRect();
     return [r.top, r.left, r.right, r.bottom, r.width, r.height];
@@ -1007,21 +1019,29 @@ async function settleDocument() {
     const items = [];
     let s = 0;
     for (const section of document.querySelectorAll('section')) {
-      items.push({ name: 'section ' + s, nums: boxNums(section), el: section });
+      items.push({ name: 'section ' + s, nums: boxNums(section) });
       let w = 0;
       for (const widget of section.children) {
-        items.push({ name: 'section ' + s + ' child ' + w, nums: boxNums(widget), el: widget });
+        items.push({ name: 'section ' + s + ' child ' + w, nums: boxNums(widget) });
         w += 1;
       }
       s += 1;
     }
     return items;
   };
+  const firstViewportBoxes = () =>
+    topBoxes().filter((item) => {
+      const top = item.nums[0];
+      const bottom = item.nums[3];
+      const view = window.innerHeight || 0;
+      return bottom > 0 && top < view;
+    });
   const sameBoxes = (a, b) => {
     if (!a || !b || a.length !== b.length) return false;
     for (let i = 0; i < a.length; i++) {
       if (a[i].nums.length !== b[i].nums.length) return false;
-      for (let j = 0; j < a[i].nums.length; j++) if (!near(a[i].nums[j], b[i].nums[j])) return false;
+      for (let j = 0; j < a[i].nums.length; j++)
+        if (!near(a[i].nums[j], b[i].nums[j])) return false;
     }
     return true;
   };
@@ -1039,46 +1059,7 @@ async function settleDocument() {
     }
     return names;
   };
-  const pendingAboveFoldSrcs = () => {
-    const view = window.innerHeight || 0;
-    const srcs = [];
-    for (const img of document.images) {
-      if (!imageRendered(img)) continue;
-      const src = imageSrc(img);
-      if (!src || img.complete) continue;
-      const r = img.getBoundingClientRect();
-      if (r.bottom > 0 && r.top < view) srcs.push(src);
-    }
-    return srcs;
-  };
-  const lazyMediaLoaded = (srcs) => {
-    if (!srcs.length) return false;
-    for (const img of document.images) {
-      const src = imageSrc(img);
-      if (src && srcs.includes(src) && img.complete) return true;
-    }
-    return false;
-  };
-  const boxHoldsLazyMedia = (el, srcs) => {
-    if (!el || !srcs.length) return false;
-    const imgs =
-      el.tagName === 'IMG' ? [el] : [...(el.querySelectorAll ? el.querySelectorAll('img') : [])];
-    return imgs.some((img) => srcs.includes(imageSrc(img)));
-  };
-  const restoreMatches = (initial, current, pendingSrcs) => {
-    if (sameBoxes(initial, current)) return true;
-    if (!lazyMediaLoaded(pendingSrcs) || initial.length !== current.length) return false;
-    for (let i = 0; i < initial.length; i++) {
-      let diff = initial[i].nums.length !== current[i].nums.length;
-      if (!diff) {
-        for (let j = 0; j < initial[i].nums.length; j++)
-          if (!near(initial[i].nums[j], current[i].nums[j])) diff = true;
-      }
-      if (diff && !boxHoldsLazyMedia(current[i].el, pendingSrcs) && !boxHoldsLazyMedia(initial[i].el, pendingSrcs))
-        return false;
-    }
-    return true;
-  };
+  const restoreMatches = (initial, current) => sameBoxes(initial, current);
   const quietAll = async () => {
     const quietMs = 300;
     let lastChange = Date.now();
@@ -1132,29 +1113,38 @@ async function settleDocument() {
       y += view;
     }
   };
-  const waitTopRestore = async (initial, pendingSrcs) => {
+  const waitTopRestore = async (initial) => {
     const quietMs = 300;
-    let last = topBoxes();
+    let last = firstViewportBoxes();
     let lastChange = Date.now();
     while (!timedOut()) {
       if (finiteAnimations().length) await animationsReady();
       if (timedOut()) return false;
-      const next = topBoxes();
+      const next = firstViewportBoxes();
       if (!sameBoxes(last, next)) {
         last = next;
         lastChange = Date.now();
       }
-      if (restoreMatches(initial, next, pendingSrcs) && Date.now() - lastChange >= quietMs)
-        return true;
+      if (restoreMatches(initial, next) && Date.now() - lastChange >= quietMs) return true;
       await sleep(20);
     }
     return false;
+  };
+  const settleLoadedTop = async () => {
+    await frames(2);
+    if (timedOut()) return;
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    if (timedOut()) return;
+    await viewportImagesReady();
+    if (timedOut()) return;
+    await animationsReady();
+    if (timedOut()) return;
+    await quietAll();
   };
   let restoreWarning = null;
   let restoreStarted = false;
   let restored = false;
   let topSnap = [];
-  let pendingTopSrcs = [];
   const settleTop = async () => {
     if (timedOut()) return;
     scrollInstant(0);
@@ -1167,10 +1157,10 @@ async function settleDocument() {
     await animationsReady();
     if (timedOut()) return;
     restoreStarted = true;
-    restored = await waitTopRestore(topSnap, pendingTopSrcs);
+    restored = await waitTopRestore(topSnap);
     if (timedOut()) return;
     if (!restored) {
-      const diffs = differingBoxNames(topSnap, topBoxes());
+      const diffs = differingBoxNames(topSnap, firstViewportBoxes());
       restoreWarning = diffs.length
         ? 'top layout restore: ' + diffs.join(' ')
         : 'top layout restore';
@@ -1180,8 +1170,9 @@ async function settleDocument() {
   const work = (async () => {
     if (timedOut()) return;
     scrollInstant(0);
-    pendingTopSrcs = pendingAboveFoldSrcs();
-    topSnap = topBoxes();
+    await settleLoadedTop();
+    if (timedOut()) return;
+    topSnap = firstViewportBoxes();
     await scrollThrough(0);
     if (timedOut()) return;
     await settleTop();
@@ -1195,7 +1186,7 @@ async function settleDocument() {
   scrollInstant(0);
   const timedOutNow = result === 'timeout' || Date.now() - start >= limit;
   if (restoreStarted && !restored && !restoreWarning) {
-    const diffs = differingBoxNames(topSnap, topBoxes());
+    const diffs = differingBoxNames(topSnap, firstViewportBoxes());
     restoreWarning = diffs.length ? 'top layout restore: ' + diffs.join(' ') : 'top layout restore';
   }
   return {

@@ -1595,6 +1595,118 @@ test('first section padding that changes on scroll is measured restored without 
   });
 });
 
+function belowFoldHtml({ build = false } = {}) {
+  const header = build
+    ? '<header data-header data-box="0,0,1440,60"></header>'
+    : '<header data-box="0,0,1440,60"></header>';
+  const mainOpen = build ? '<main data-router-view>' : '<main>';
+  const heroOpen = build
+    ? '<section class="sec" id="hero" data-box="0,60,1440,200" data-cell="10px">'
+    : '<section id="hero" data-box="0,60,1440,200" data-cell="10px">';
+  const belowOpen = build
+    ? '<section class="sec" id="below" data-box="0,1000,1440,160" data-cell="10px">'
+    : '<section id="below" data-box="0,1000,1440,160" data-cell="10px">';
+  const widget = (box) =>
+    build ? `<div class="wgt" data-box="${box}"></div>` : `<div data-box="${box}"></div>`;
+  const footerOpen = build ? '<footer class="site-footer">' : '<footer>';
+  const footOpen = build
+    ? '<section class="sec" id="foot" data-box="0,1200,1440,80" data-cell="10px">'
+    : '<section id="foot" data-box="0,1200,1440,80" data-cell="10px">';
+  return `<!doctype html><html><body>
+    ${header}
+    ${mainOpen}
+      ${heroOpen}
+        ${widget('20,100,100,40')}
+      </section>
+      ${belowOpen}
+        ${widget('20,1020,100,40')}
+      </section>
+    </main>
+    ${footerOpen}
+      ${footOpen}
+        ${widget('20,1210,80,20')}
+      </section>
+    </footer>
+    <img id="lazy" src="http://example.test/below-lazy.jpg" loading="lazy" data-complete="false" data-box="20,1450,200,80">
+  </body></html>`;
+}
+
+function shiftBelowFold(current, state) {
+  const { document, window } = current;
+  const below = document.getElementById('below');
+  const belowWidget = below.querySelector('div');
+  const footer = document.getElementById('foot');
+  const footWidget = footer.querySelector('div');
+  const lazy = document.getElementById('lazy');
+  let shifted = false;
+  window.__onScroll = (y) => {
+    if (y <= 0 || shifted) return;
+    shifted = true;
+    state.shifted = true;
+    state.footerTop = 1200.6;
+    state.lazyHeight = 140;
+    below.setAttribute('data-box', '0,1000.6,1440,160');
+    belowWidget.setAttribute('data-box', '20,1020.6,100,40');
+    footer.setAttribute('data-box', '0,1200.6,1440,80');
+    footWidget.setAttribute('data-box', '20,1210.6,80,20');
+    lazy.setAttribute('data-complete', 'true');
+    lazy.setAttribute('data-box', '20,1450.6,200,140');
+    applyLayout(document, window, {
+      width: window.innerWidth,
+      height: window.innerHeight,
+    });
+    lazy.complete = true;
+    lazy.dispatchEvent(new window.Event('load'));
+  };
+}
+
+test('layout below the fold that changes permanently after the baseline still settles', async () => {
+  await withFakeTimers(async () => {
+    const root = site();
+    const state = { shifted: false, footerTop: 1200, lazyHeight: 80 };
+    const fake = vmPlaywright({
+      fakeTimers: true,
+      pages: {
+        'http://example.test/': {
+          html: belowFoldHtml(),
+          onReady(current) {
+            shiftBelowFold(current, state);
+          },
+        },
+        'http://localhost:4173/': {
+          html: belowFoldHtml({ build: true }),
+          onReady(current) {
+            shiftBelowFold(current, state);
+          },
+        },
+      },
+    });
+    const { code, text } = await withLog(() =>
+      runWithTicks(
+        spacingCheck(root, ['--reference', 'http://example.test', '--json', 'below-fold.json'], {
+          loadPlaywright: async () => fake,
+        }),
+      ),
+    );
+    const json = JSON.parse(fs.readFileSync(path.join(root, 'below-fold.json'), 'utf8'));
+    assert.equal(code, 0, text);
+    assert.equal(state.shifted, true);
+    assert.equal(state.footerTop, 1200.6);
+    assert.equal(state.lazyHeight, 140);
+    assert.equal(text.includes('settling timeout'), false);
+    assert.equal(text.includes('top layout restore'), false);
+    assert.equal(
+      json.warnings.some(
+        (w) =>
+          String(w.warning).includes('settling timeout') ||
+          String(w.warning).includes('top layout restore'),
+      ),
+      false,
+    );
+    assert.ok(json.summary.length);
+  });
+});
+
 test('content appended at the bottom causes a further scroll', async () => {
   await withFakeTimers(async () => {
     const root = site();
@@ -1824,7 +1936,9 @@ test('a display:none lazy image is skipped; a visible image that never loads hit
     );
     assert.equal(hidden.code, 0, hidden.text);
     assert.equal(hidden.text.includes('settling timeout'), false);
-    const hiddenJson = JSON.parse(fs.readFileSync(path.join(hiddenRoot, 'hidden-img.json'), 'utf8'));
+    const hiddenJson = JSON.parse(
+      fs.readFileSync(path.join(hiddenRoot, 'hidden-img.json'), 'utf8'),
+    );
     assert.equal(
       hiddenJson.warnings.some((w) => String(w.warning).includes('settling timeout')),
       false,
@@ -1841,9 +1955,13 @@ test('a display:none lazy image is skipped; a visible image that never loads hit
     });
     const stuck = await withLog(() =>
       runWithTicks(
-        spacingCheck(stuckRoot, ['--reference', 'http://example.test', '--json', 'stuck-img.json'], {
-          loadPlaywright: async () => stuckFake,
-        }),
+        spacingCheck(
+          stuckRoot,
+          ['--reference', 'http://example.test', '--json', 'stuck-img.json'],
+          {
+            loadPlaywright: async () => stuckFake,
+          },
+        ),
       ),
     );
     assert.equal(stuck.code, 0, stuck.text);
