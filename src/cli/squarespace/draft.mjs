@@ -400,9 +400,22 @@ export async function writeDraft({ root, inventoryDir, lang: langOpt, force }) {
         });
         priceItems.push(item);
       }
-      ctx.priceLists.push({ group, layout, seed });
       note(ctx.page, ctx.sectionNo, `price table group "${group}"`);
-      return [];
+      return [
+        widget(
+          'list',
+          seed,
+          {
+            source: { mode: 'all', from: 'prices' },
+            config: {
+              template: 'preset:row',
+              columns: '1',
+              showOnly: { property: 'group', value: group },
+            },
+          },
+          layout,
+        ),
+      ];
     }
     if (mapped.to === 'embed') {
       const code = iframeOf(block.html) || (block.iframe ? `<iframe src="${block.iframe}"></iframe>` : '');
@@ -591,7 +604,6 @@ export async function writeDraft({ root, inventoryDir, lang: langOpt, force }) {
       if (mapped.note) note(ctx.page, ctx.sectionNo, mapped.note);
     }
     let heading = '';
-    const priceLists = [];
     (section.blocks || []).forEach((block, index) => {
       if (block.kind === 'text') {
         const h = headingText(block.lines);
@@ -603,27 +615,9 @@ export async function writeDraft({ root, inventoryDir, lang: langOpt, force }) {
           section,
           index,
           heading,
-          priceLists,
         }),
       );
     });
-    for (const list of priceLists) {
-      rec.widgets.push(
-        widget(
-          'list',
-          list.seed,
-          {
-            source: { mode: 'all', from: 'prices' },
-            config: {
-              template: 'preset:row',
-              columns: '1',
-              showOnly: { property: 'group', value: list.group },
-            },
-          },
-          list.layout,
-        ),
-      );
-    }
     return rec;
   };
 
