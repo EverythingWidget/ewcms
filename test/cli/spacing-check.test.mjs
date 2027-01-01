@@ -650,6 +650,10 @@ function applyLayout(document, window, viewport) {
         return this;
       },
     });
+    el.getClientRects = () => {
+      const r = el.getBoundingClientRect();
+      return r.width > 0 || r.height > 0 ? [r] : [];
+    };
     styles.set(el, {
       display: el.getAttribute('data-display') || (el.hidden ? 'none' : 'block'),
       visibility: el.getAttribute('data-visibility') || 'visible',
@@ -1433,6 +1437,71 @@ test('geometry that keeps changing hits the cap and reports timedOut', async () 
     const json = JSON.parse(fs.readFileSync(path.join(root, 'geom.json'), 'utf8'));
     assert.equal(json.warnings[0].warning, 'settling timeout');
     assert.ok(json.summary.length);
+  });
+});
+
+test('a display:none lazy image is skipped; a visible image that never loads hits the cap', async () => {
+  await withFakeTimers(async () => {
+    const hiddenSrc = 'http://example.test/hidden-lazy.jpg';
+    const visibleSrc = 'http://example.test/visible.jpg';
+    const stuckSrc = 'http://example.test/never-loads.jpg';
+    const hiddenPage = genericHtml().replace(
+      '</body>',
+      `<div data-display="none"><img src="${hiddenSrc}" loading="lazy" data-complete="false" data-box="0,400,200,100"></div>
+       <img src="${visibleSrc}" data-box="20,100,80,40"></body>`,
+    );
+    const stuckPage = genericHtml().replace(
+      '</body>',
+      `<img src="${stuckSrc}" data-complete="false" data-box="20,100,80,40"></body>`,
+    );
+
+    const hiddenRoot = site();
+    const hiddenFake = vmPlaywright({
+      fakeTimers: true,
+      pages: {
+        'http://example.test/': { html: hiddenPage },
+        'http://localhost:4173/': { html: buildHtml() },
+      },
+    });
+    const hidden = await withLog(() =>
+      runWithTicks(
+        spacingCheck(
+          hiddenRoot,
+          ['--reference', 'http://example.test', '--json', 'hidden-img.json'],
+          { loadPlaywright: async () => hiddenFake },
+        ),
+      ),
+    );
+    assert.equal(hidden.code, 0, hidden.text);
+    assert.equal(hidden.text.includes('settling timeout'), false);
+    const hiddenJson = JSON.parse(fs.readFileSync(path.join(hiddenRoot, 'hidden-img.json'), 'utf8'));
+    assert.equal(
+      hiddenJson.warnings.some((w) => String(w.warning).includes('settling timeout')),
+      false,
+    );
+    assert.ok(hiddenJson.summary.length);
+
+    const stuckRoot = site();
+    const stuckFake = vmPlaywright({
+      fakeTimers: true,
+      pages: {
+        'http://example.test/': { html: stuckPage },
+        'http://localhost:4173/': { html: buildHtml() },
+      },
+    });
+    const stuck = await withLog(() =>
+      runWithTicks(
+        spacingCheck(stuckRoot, ['--reference', 'http://example.test', '--json', 'stuck-img.json'], {
+          loadPlaywright: async () => stuckFake,
+        }),
+      ),
+    );
+    assert.equal(stuck.code, 0, stuck.text);
+    assert.match(stuck.text, /warning \/ desktop reference: settling timeout: /);
+    assert.match(stuck.text, new RegExp(stuckSrc.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+    const stuckJson = JSON.parse(fs.readFileSync(path.join(stuckRoot, 'stuck-img.json'), 'utf8'));
+    assert.equal(stuckJson.warnings[0].warning, `settling timeout: ${stuckSrc}`);
+    assert.ok(stuckJson.summary.length);
   });
 });
 

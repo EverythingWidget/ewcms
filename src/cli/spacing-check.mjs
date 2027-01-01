@@ -951,12 +951,31 @@ async function settleDocument() {
       y += view;
     }
   };
+  const imageSrc = (img) => img.currentSrc || img.getAttribute('src') || img.src;
+  const imageRendered = (img) => {
+    const rects = typeof img.getClientRects === 'function' ? Array.from(img.getClientRects()) : [];
+    if (!rects.some((r) => r.width > 0 || r.height > 0)) return false;
+    if (window.getComputedStyle(img).visibility === 'hidden') return false;
+    for (let n = img; n && n.nodeType === 1; n = n.parentElement) {
+      if (window.getComputedStyle(n).display === 'none') return false;
+    }
+    return true;
+  };
+  const pendingImageSrcs = () => {
+    const srcs = [];
+    for (const img of document.images) {
+      if (!imageRendered(img)) continue;
+      const src = imageSrc(img);
+      if (!src || img.complete) continue;
+      srcs.push(src);
+    }
+    return srcs;
+  };
   const imagesReady = async () => {
-    const imgs = [...document.images];
+    const imgs = [...document.images].filter(imageRendered);
     await Promise.all(
       imgs.map(async (img) => {
-        const started = Boolean(img.currentSrc || img.getAttribute('src') || img.src);
-        if (!started) return;
+        if (!imageSrc(img)) return;
         if (!img.complete) {
           await new Promise((resolve) => {
             const done = () => resolve();
@@ -1040,7 +1059,13 @@ async function settleDocument() {
   const result = await Promise.race([work.then(() => 'ok'), timer]);
   abort.stop = true;
   scrollInstant(0);
-  return { timedOut: result === 'timeout' || Date.now() - start >= limit };
+  const timedOutNow = result === 'timeout' || Date.now() - start >= limit;
+  return { timedOut: timedOutNow, incompleteImages: timedOutNow ? pendingImageSrcs() : [] };
+}
+
+function settlingWarning(settled) {
+  const srcs = [...new Set((settled?.incompleteImages || []).filter(Boolean))];
+  return srcs.length ? `settling timeout: ${srcs.join(', ')}` : 'settling timeout';
 }
 
 async function loadPage(page, url) {
@@ -1188,7 +1213,7 @@ export async function spacingCheck(root, argv = [], deps = {}) {
         try {
           const settled = await loadPage(page, refUrl);
           if (settled?.timedOut)
-            recordWarning(report, entry.build, viewport.name, 'reference', 'settling timeout');
+            recordWarning(report, entry.build, viewport.name, 'reference', settlingWarning(settled));
           reference = await measureLoaded(page, 'reference', mapping.referenceSelectors);
           if (emptyMeasurement(reference)) throw fail(`no sections found: ${refUrl}`);
         } catch (err) {
@@ -1198,7 +1223,7 @@ export async function spacingCheck(root, argv = [], deps = {}) {
         try {
           const settled = await loadPage(page, buildUrl);
           if (settled?.timedOut)
-            recordWarning(report, entry.build, viewport.name, 'build', 'settling timeout');
+            recordWarning(report, entry.build, viewport.name, 'build', settlingWarning(settled));
           build = await measureLoaded(page, 'build');
           if (emptyMeasurement(build)) throw fail(`no sections found: ${buildUrl}`);
         } catch (err) {
@@ -1256,7 +1281,13 @@ export async function spacingCheck(root, argv = [], deps = {}) {
             }
             const settled = await loadPage(page, refUrl);
             if (settled?.timedOut)
-              recordWarning(report, entry.build, viewport.name, 'reference', 'settling timeout');
+              recordWarning(
+                report,
+                entry.build,
+                viewport.name,
+                'reference',
+                settlingWarning(settled),
+              );
             await hideSelectors(page, hide.reference);
             for (const job of jobs)
               await cropPng(page, reference[job.kind][job.pair.reference].box, job.paths.reference);
@@ -1301,7 +1332,7 @@ export async function spacingCheck(root, argv = [], deps = {}) {
         try {
           const settled = await loadPage(page, pageUrl(values.reference, home.reference));
           if (settled?.timedOut)
-            recordWarning(report, home.build, String(width), 'reference', 'settling timeout');
+            recordWarning(report, home.build, String(width), 'reference', settlingWarning(settled));
           if (shotsDir) await hideSelectors(page, hide.reference);
           refHeader = await headerBox(page);
           if (!refHeader)
@@ -1314,7 +1345,7 @@ export async function spacingCheck(root, argv = [], deps = {}) {
         try {
           const settled = await loadPage(page, pageUrl(buildBase, home.build));
           if (settled?.timedOut)
-            recordWarning(report, home.build, String(width), 'build', 'settling timeout');
+            recordWarning(report, home.build, String(width), 'build', settlingWarning(settled));
           if (shotsDir) await hideSelectors(page, hide.build);
           buildHeader = await headerBox(page);
           if (!buildHeader) throw fail(`no header found: ${pageUrl(buildBase, home.build)}`);
