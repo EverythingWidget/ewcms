@@ -919,18 +919,13 @@ async function settleDocument() {
     let lastChange = Date.now();
     while (!timedOut() && Date.now() < capAt) {
       await sleep(20);
+      if (timedOut()) return;
       const next = layoutSnapshot();
       if (!sameLayout(last, next)) {
         last = next;
         lastChange = Date.now();
       } else if (Date.now() - lastChange >= quietMs) return;
     }
-  };
-  const scrollY = () => window.scrollY || window.pageYOffset || 0;
-  const anchorTop = () => {
-    const el = document.querySelector('section') || document.body;
-    if (!el || typeof el.getBoundingClientRect !== 'function') return 0;
-    return el.getBoundingClientRect().top + scrollY();
   };
   const finiteAnimations = () => {
     if (!document.getAnimations) return [];
@@ -959,58 +954,10 @@ async function settleDocument() {
   };
   const afterScroll = async () => {
     await frames(2);
-    const minUntil = Date.now() + 150;
-    const maxUntil = Date.now() + 500;
-    let snap = layoutSnapshot();
-    let reacted = false;
-    while (!timedOut() && Date.now() < maxUntil) {
-      const next = layoutSnapshot();
-      if (!sameLayout(snap, next) || finiteAnimations().length) reacted = true;
-      snap = next;
-      if (Date.now() >= minUntil && reacted) break;
-      await sleep(20);
-    }
     if (timedOut()) return;
-    await animationsReady();
+    await sleep(150);
     if (timedOut()) return;
     await waitLayoutQuiet(100, 500);
-  };
-  let scrolledTo = 0;
-  let scannedHeight = 0;
-  let scannedAnchor = 0;
-  const markScanned = () => {
-    scannedHeight = pageHeight();
-    scannedAnchor = anchorTop();
-    scrolledTo = Math.max(scrolledTo, scannedHeight);
-  };
-  const grewBelow = () => {
-    if (pageHeight() <= scannedHeight + 1) return false;
-    const shift = Math.max(0, anchorTop() - scannedAnchor);
-    if (pageHeight() > scannedHeight + shift + 1) return true;
-    for (const section of document.querySelectorAll('section')) {
-      const top = section.getBoundingClientRect().top + scrollY();
-      if (top >= scannedHeight - 0.5) return true;
-    }
-    return false;
-  };
-  const scrollThrough = async (fromY) => {
-    const view = Math.max(1, window.innerHeight || 1);
-    let y = fromY;
-    while (!timedOut()) {
-      const height = pageHeight();
-      const maxY = Math.max(0, height - view);
-      if (y > maxY) y = maxY;
-      scrollInstant(y);
-      scrolledTo = Math.max(scrolledTo, Math.min(height, y + view));
-      await afterScroll();
-      if (y >= maxY) {
-        scrollInstant(maxY);
-        await afterScroll();
-        markScanned();
-        break;
-      }
-      y += view;
-    }
   };
   const imageSrc = (img) => img.currentSrc || img.getAttribute('src') || img.src;
   const imageRendered = (img) => {
@@ -1052,6 +999,86 @@ async function settleDocument() {
       }),
     );
   };
+  const boxNums = (el) => {
+    const r = el.getBoundingClientRect();
+    return [r.top, r.left, r.right, r.bottom, r.width, r.height];
+  };
+  const topBoxes = () => {
+    const items = [];
+    let s = 0;
+    for (const section of document.querySelectorAll('section')) {
+      items.push({ name: 'section ' + s, nums: boxNums(section), el: section });
+      let w = 0;
+      for (const widget of section.children) {
+        items.push({ name: 'section ' + s + ' child ' + w, nums: boxNums(widget), el: widget });
+        w += 1;
+      }
+      s += 1;
+    }
+    return items;
+  };
+  const sameBoxes = (a, b) => {
+    if (!a || !b || a.length !== b.length) return false;
+    for (let i = 0; i < a.length; i++) {
+      if (a[i].nums.length !== b[i].nums.length) return false;
+      for (let j = 0; j < a[i].nums.length; j++) if (!near(a[i].nums[j], b[i].nums[j])) return false;
+    }
+    return true;
+  };
+  const differingBoxNames = (a, b) => {
+    if (!a || !b) return ['layout'];
+    if (a.length !== b.length) return ['box count'];
+    const names = [];
+    for (let i = 0; i < a.length; i++) {
+      let diff = a[i].nums.length !== b[i].nums.length;
+      if (!diff) {
+        for (let j = 0; j < a[i].nums.length; j++)
+          if (!near(a[i].nums[j], b[i].nums[j])) diff = true;
+      }
+      if (diff) names.push(a[i].name);
+    }
+    return names;
+  };
+  const pendingAboveFoldSrcs = () => {
+    const view = window.innerHeight || 0;
+    const srcs = [];
+    for (const img of document.images) {
+      if (!imageRendered(img)) continue;
+      const src = imageSrc(img);
+      if (!src || img.complete) continue;
+      const r = img.getBoundingClientRect();
+      if (r.bottom > 0 && r.top < view) srcs.push(src);
+    }
+    return srcs;
+  };
+  const lazyMediaLoaded = (srcs) => {
+    if (!srcs.length) return false;
+    for (const img of document.images) {
+      const src = imageSrc(img);
+      if (src && srcs.includes(src) && img.complete) return true;
+    }
+    return false;
+  };
+  const boxHoldsLazyMedia = (el, srcs) => {
+    if (!el || !srcs.length) return false;
+    const imgs =
+      el.tagName === 'IMG' ? [el] : [...(el.querySelectorAll ? el.querySelectorAll('img') : [])];
+    return imgs.some((img) => srcs.includes(imageSrc(img)));
+  };
+  const restoreMatches = (initial, current, pendingSrcs) => {
+    if (sameBoxes(initial, current)) return true;
+    if (!lazyMediaLoaded(pendingSrcs) || initial.length !== current.length) return false;
+    for (let i = 0; i < initial.length; i++) {
+      let diff = initial[i].nums.length !== current[i].nums.length;
+      if (!diff) {
+        for (let j = 0; j < initial[i].nums.length; j++)
+          if (!near(initial[i].nums[j], current[i].nums[j])) diff = true;
+      }
+      if (diff && !boxHoldsLazyMedia(current[i].el, pendingSrcs) && !boxHoldsLazyMedia(initial[i].el, pendingSrcs))
+        return false;
+    }
+    return true;
+  };
   const quietAll = async () => {
     const quietMs = 300;
     let lastChange = Date.now();
@@ -1059,6 +1086,7 @@ async function settleDocument() {
     let lastAnims = document.getAnimations ? document.getAnimations().length : 0;
     while (!timedOut()) {
       if (finiteAnimations().length) await animationsReady();
+      if (timedOut()) return;
       const layout = layoutSnapshot();
       const anims = document.getAnimations ? document.getAnimations().length : 0;
       if (!sameLayout(layout, lastLayout) || anims !== lastAnims) {
@@ -1070,7 +1098,65 @@ async function settleDocument() {
       await sleep(20);
     }
   };
+  const settleBottom = async () => {
+    await imagesReady();
+    if (timedOut()) return;
+    await animationsReady();
+    if (timedOut()) return;
+    await quietAll();
+  };
+  const scrollThrough = async (fromY) => {
+    const view = Math.max(1, window.innerHeight || 1);
+    let y = fromY;
+    while (!timedOut()) {
+      const height = pageHeight();
+      const maxY = Math.max(0, height - view);
+      if (y > maxY) y = maxY;
+      if (timedOut()) return;
+      scrollInstant(y);
+      await afterScroll();
+      if (timedOut()) return;
+      if (y >= maxY) {
+        if (timedOut()) return;
+        scrollInstant(maxY);
+        await afterScroll();
+        if (timedOut()) return;
+        await settleBottom();
+        if (timedOut()) return;
+        if (pageHeight() > height + 1) {
+          y = maxY;
+          continue;
+        }
+        break;
+      }
+      y += view;
+    }
+  };
+  const waitTopRestore = async (initial, pendingSrcs) => {
+    const quietMs = 300;
+    let last = topBoxes();
+    let lastChange = Date.now();
+    while (!timedOut()) {
+      if (finiteAnimations().length) await animationsReady();
+      if (timedOut()) return false;
+      const next = topBoxes();
+      if (!sameBoxes(last, next)) {
+        last = next;
+        lastChange = Date.now();
+      }
+      if (restoreMatches(initial, next, pendingSrcs) && Date.now() - lastChange >= quietMs)
+        return true;
+      await sleep(20);
+    }
+    return false;
+  };
+  let restoreWarning = null;
+  let restoreStarted = false;
+  let restored = false;
+  let topSnap = [];
+  let pendingTopSrcs = [];
   const settleTop = async () => {
+    if (timedOut()) return;
     scrollInstant(0);
     await afterScroll();
     if (timedOut()) return;
@@ -1080,19 +1166,25 @@ async function settleDocument() {
     if (timedOut()) return;
     await animationsReady();
     if (timedOut()) return;
-    await quietAll();
+    restoreStarted = true;
+    restored = await waitTopRestore(topSnap, pendingTopSrcs);
+    if (timedOut()) return;
+    if (!restored) {
+      const diffs = differingBoxNames(topSnap, topBoxes());
+      restoreWarning = diffs.length
+        ? 'top layout restore: ' + diffs.join(' ')
+        : 'top layout restore';
+      await quietAll();
+    }
   };
   const work = (async () => {
+    if (timedOut()) return;
     scrollInstant(0);
+    pendingTopSrcs = pendingAboveFoldSrcs();
+    topSnap = topBoxes();
     await scrollThrough(0);
     if (timedOut()) return;
     await settleTop();
-    if (timedOut()) return;
-    if (grewBelow()) {
-      await scrollThrough(Math.max(0, scrolledTo - (window.innerHeight || 0)));
-      if (timedOut()) return;
-      await settleTop();
-    }
   })();
   const timer = sleep(limit).then(() => {
     abort.stop = true;
@@ -1102,12 +1194,26 @@ async function settleDocument() {
   abort.stop = true;
   scrollInstant(0);
   const timedOutNow = result === 'timeout' || Date.now() - start >= limit;
-  return { timedOut: timedOutNow, incompleteImages: timedOutNow ? pendingImageSrcs() : [] };
+  if (restoreStarted && !restored && !restoreWarning) {
+    const diffs = differingBoxNames(topSnap, topBoxes());
+    restoreWarning = diffs.length ? 'top layout restore: ' + diffs.join(' ') : 'top layout restore';
+  }
+  return {
+    timedOut: timedOutNow,
+    incompleteImages: timedOutNow ? pendingImageSrcs() : [],
+    restoreWarning,
+  };
 }
 
 function settlingWarning(settled) {
   const srcs = [...new Set((settled?.incompleteImages || []).filter(Boolean))];
   return srcs.length ? `settling timeout: ${srcs.join(', ')}` : 'settling timeout';
+}
+
+function recordSettledWarnings(report, page, viewport, side, settled) {
+  if (settled?.timedOut) recordWarning(report, page, viewport, side, settlingWarning(settled));
+  if (settled?.restoreWarning)
+    recordWarning(report, page, viewport, side, settled.restoreWarning);
 }
 
 async function loadPage(page, url) {
@@ -1254,8 +1360,7 @@ export async function spacingCheck(root, argv = [], deps = {}) {
         let build;
         try {
           const settled = await loadPage(page, refUrl);
-          if (settled?.timedOut)
-            recordWarning(report, entry.build, viewport.name, 'reference', settlingWarning(settled));
+          recordSettledWarnings(report, entry.build, viewport.name, 'reference', settled);
           reference = await measureLoaded(page, 'reference', mapping.referenceSelectors);
           if (emptyMeasurement(reference)) throw fail(`no sections found: ${refUrl}`);
         } catch (err) {
@@ -1264,8 +1369,7 @@ export async function spacingCheck(root, argv = [], deps = {}) {
         }
         try {
           const settled = await loadPage(page, buildUrl);
-          if (settled?.timedOut)
-            recordWarning(report, entry.build, viewport.name, 'build', settlingWarning(settled));
+          recordSettledWarnings(report, entry.build, viewport.name, 'build', settled);
           build = await measureLoaded(page, 'build');
           if (emptyMeasurement(build)) throw fail(`no sections found: ${buildUrl}`);
         } catch (err) {
@@ -1322,14 +1426,7 @@ export async function spacingCheck(root, argv = [], deps = {}) {
               await page.screenshot({ path: full.build, fullPage: true, type: 'png' });
             }
             const settled = await loadPage(page, refUrl);
-            if (settled?.timedOut)
-              recordWarning(
-                report,
-                entry.build,
-                viewport.name,
-                'reference',
-                settlingWarning(settled),
-              );
+            recordSettledWarnings(report, entry.build, viewport.name, 'reference', settled);
             await hideSelectors(page, hide.reference);
             for (const job of jobs)
               await cropPng(page, reference[job.kind][job.pair.reference].box, job.paths.reference);
@@ -1373,8 +1470,7 @@ export async function spacingCheck(root, argv = [], deps = {}) {
         let buildHeader;
         try {
           const settled = await loadPage(page, pageUrl(values.reference, home.reference));
-          if (settled?.timedOut)
-            recordWarning(report, home.build, String(width), 'reference', settlingWarning(settled));
+          recordSettledWarnings(report, home.build, String(width), 'reference', settled);
           if (shotsDir) await hideSelectors(page, hide.reference);
           refHeader = await headerBox(page);
           if (!refHeader)
@@ -1386,8 +1482,7 @@ export async function spacingCheck(root, argv = [], deps = {}) {
         }
         try {
           const settled = await loadPage(page, pageUrl(buildBase, home.build));
-          if (settled?.timedOut)
-            recordWarning(report, home.build, String(width), 'build', settlingWarning(settled));
+          recordSettledWarnings(report, home.build, String(width), 'build', settled);
           if (shotsDir) await hideSelectors(page, hide.build);
           buildHeader = await headerBox(page);
           if (!buildHeader) throw fail(`no header found: ${pageUrl(buildBase, home.build)}`);

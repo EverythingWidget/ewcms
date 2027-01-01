@@ -847,6 +847,8 @@ function vmPlaywright(spec) {
         if (entry.status && entry.status !== 200)
           return { ok: () => false, status: () => entry.status };
         const parsed = parseHTML(entry.html);
+        parsed.window.__onScroll = undefined;
+        parsed.window.__animations = undefined;
         current = {
           document: parsed.document,
           window: parsed.window,
@@ -1416,6 +1418,232 @@ test('settling waits for a delayed expand after returning to the top, including 
     assert.ok(json.summary.length);
     assert.equal(json.summary[0].top.reference, 50);
     assert.equal(json.summary[0].top.build, 50);
+  });
+});
+
+function trackTopPasses(window) {
+  const state = { leftTop: false, secondPass: false, scrolls: [] };
+  const previous = window.__onScroll;
+  window.__onScroll = (y) => {
+    state.scrolls.push(y);
+    if (y > 0) {
+      if (state.leftTop) state.secondPass = true;
+    } else if (state.scrolls.some((n) => n > 0)) {
+      state.leftTop = true;
+    }
+    previous?.(y);
+  };
+  return state;
+}
+
+test('a header that shrinks on scroll and re-expands after the return is measured expanded without a second pass', async () => {
+  await withFakeTimers(async () => {
+    const root = site();
+    const passes = { reference: null };
+    const fake = vmPlaywright({
+      fakeTimers: true,
+      pages: {
+        'http://example.test/': {
+          html: expandedHtml(),
+          onReady(current) {
+            const { document, window } = current;
+            const header = document.querySelector('header');
+            const hero = document.getElementById('hero');
+            const widget = hero.querySelector('div');
+            const footer = document.querySelector('footer section');
+            const footWidget = footer.querySelector('div');
+            let scanned = false;
+            let expandTimer = null;
+            const layout = () =>
+              applyLayout(document, window, {
+                width: window.innerWidth,
+                height: window.innerHeight,
+              });
+            const shrink = () => {
+              header.setAttribute('data-box', '0,0,1440,60');
+              hero.setAttribute('data-box', '0,60,1440,200');
+              widget.setAttribute('data-box', '20,110,100,40');
+              footer.setAttribute('data-box', '0,300,1440,80');
+              footWidget.setAttribute('data-box', '20,310,80,20');
+              layout();
+            };
+            const expand = () => {
+              header.setAttribute('data-box', '0,0,1440,80');
+              hero.setAttribute('data-box', '0,80,1440,220');
+              widget.setAttribute('data-box', '20,130,100,40');
+              footer.setAttribute('data-box', '0,320,1440,80');
+              footWidget.setAttribute('data-box', '20,330,80,20');
+              layout();
+            };
+            window.__onScroll = (y) => {
+              if (y > 0) {
+                scanned = true;
+                if (expandTimer) {
+                  clearTimeout(expandTimer);
+                  expandTimer = null;
+                }
+                shrink();
+                return;
+              }
+              if (!scanned) return;
+              if (expandTimer) clearTimeout(expandTimer);
+              expandTimer = setTimeout(() => {
+                expandTimer = null;
+                if ((window.scrollY || 0) === 0) expand();
+              }, 800);
+            };
+            passes.reference = trackTopPasses(window);
+          },
+        },
+        'http://localhost:4173/': { html: expandedHtml({ build: true }) },
+      },
+    });
+    const { code, text } = await withLog(() =>
+      runWithTicks(
+        spacingCheck(root, ['--reference', 'http://example.test', '--json', 'header-expand.json'], {
+          loadPlaywright: async () => fake,
+        }),
+      ),
+    );
+    const json = JSON.parse(fs.readFileSync(path.join(root, 'header-expand.json'), 'utf8'));
+    assert.equal(code, 0, text);
+    assert.equal(
+      json.differences.some((d) => d.item === 'height'),
+      false,
+    );
+    assert.equal(json.summary[0].top.reference, 50);
+    assert.equal(json.summary[0].top.build, 50);
+    assert.equal(passes.reference.secondPass, false);
+  });
+});
+
+test('first section padding that changes on scroll is measured restored without a second pass', async () => {
+  await withFakeTimers(async () => {
+    const root = site();
+    const passes = { reference: null };
+    const fake = vmPlaywright({
+      fakeTimers: true,
+      pages: {
+        'http://example.test/': {
+          html: expandedHtml(),
+          onReady(current) {
+            const { document, window } = current;
+            const hero = document.getElementById('hero');
+            const widget = hero.querySelector('div');
+            const footer = document.querySelector('footer section');
+            const footWidget = footer.querySelector('div');
+            let scanned = false;
+            let restoreTimer = null;
+            const layout = () =>
+              applyLayout(document, window, {
+                width: window.innerWidth,
+                height: window.innerHeight,
+              });
+            const growPad = () => {
+              hero.setAttribute('data-box', '0,80,1440,280');
+              widget.setAttribute('data-box', '20,180,100,40');
+              footer.setAttribute('data-box', '0,380,1440,80');
+              footWidget.setAttribute('data-box', '20,390,80,20');
+              layout();
+            };
+            const restorePad = () => {
+              hero.setAttribute('data-box', '0,80,1440,220');
+              widget.setAttribute('data-box', '20,130,100,40');
+              footer.setAttribute('data-box', '0,320,1440,80');
+              footWidget.setAttribute('data-box', '20,330,80,20');
+              layout();
+            };
+            window.__onScroll = (y) => {
+              if (y > 0) {
+                scanned = true;
+                if (restoreTimer) {
+                  clearTimeout(restoreTimer);
+                  restoreTimer = null;
+                }
+                growPad();
+                return;
+              }
+              if (!scanned) return;
+              if (restoreTimer) clearTimeout(restoreTimer);
+              restoreTimer = setTimeout(() => {
+                restoreTimer = null;
+                if ((window.scrollY || 0) === 0) restorePad();
+              }, 800);
+            };
+            passes.reference = trackTopPasses(window);
+          },
+        },
+        'http://localhost:4173/': { html: expandedHtml({ build: true }) },
+      },
+    });
+    const { code, text } = await withLog(() =>
+      runWithTicks(
+        spacingCheck(root, ['--reference', 'http://example.test', '--json', 'pad-restore.json'], {
+          loadPlaywright: async () => fake,
+        }),
+      ),
+    );
+    const json = JSON.parse(fs.readFileSync(path.join(root, 'pad-restore.json'), 'utf8'));
+    assert.equal(code, 0, text);
+    assert.equal(
+      json.differences.some((d) => d.item === 'height' || d.item === 'top'),
+      false,
+    );
+    assert.equal(json.summary[0].top.reference, 50);
+    assert.equal(json.summary[0].top.build, 50);
+    assert.equal(passes.reference.secondPass, false);
+  });
+});
+
+test('content appended at the bottom causes a further scroll', async () => {
+  await withFakeTimers(async () => {
+    const root = site();
+    const state = { appended: false, further: false, maxY: 0 };
+    const html = genericHtml().replace(
+      '<body>',
+      '<body><div id="spacer" data-box="0,0,10,2500"></div>',
+    );
+    const fake = vmPlaywright({
+      fakeTimers: true,
+      pages: {
+        'http://example.test/': {
+          html,
+          onReady(current) {
+            current.window.__onScroll = (y) => {
+              const view = current.window.innerHeight || 1;
+              const height = Math.max(
+                current.document.body.scrollHeight,
+                current.document.documentElement.scrollHeight,
+              );
+              if (!state.appended && y + view >= height - 1) {
+                state.appended = true;
+                state.maxY = y;
+                const extra = current.document.createElement('div');
+                extra.setAttribute('data-box', '0,2500,10,800');
+                current.document.body.append(extra);
+                applyLayout(current.document, current.window, {
+                  width: current.window.innerWidth,
+                  height: current.window.innerHeight,
+                });
+                return;
+              }
+              if (state.appended && y > state.maxY + 1) state.further = true;
+            };
+          },
+        },
+        'http://localhost:4173/': { html: buildHtml() },
+      },
+    });
+    const { code, text } = await withLog(() =>
+      runWithTicks(
+        spacingCheck(root, ['--reference', 'http://example.test', '--json', 'append.json'], {
+          loadPlaywright: async () => fake,
+        }),
+      ),
+    );
+    assert.equal(code, 0, text);
+    assert.equal(state.appended, true);
+    assert.equal(state.further, true);
   });
 });
 
