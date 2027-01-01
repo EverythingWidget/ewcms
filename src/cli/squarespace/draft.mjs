@@ -25,6 +25,7 @@ import {
   codeKind,
   dividerShapeOf,
   dropTitleSuffix,
+  fontFamilyOf,
   headingText,
   iframeOf,
   isVideoUrl,
@@ -181,8 +182,8 @@ function locationAddress(location) {
   if (!location) return '';
   if (typeof location === 'string') return location;
   return (
-    location.addressTitle ||
     [location.addressLine1, location.addressLine2, location.addressCountry].filter(Boolean).join(', ') ||
+    location.addressTitle ||
     location.address ||
     ''
   );
@@ -705,7 +706,7 @@ export async function writeDraft({ root, inventoryDir, lang: langOpt, force }) {
   }
   if (inventory.header?.showSocial) header.socialIcons = true;
   const icon = String(inventory.header?.phoneMenuIcon || '');
-  if (icon === 'doubleLine' || icon === 'twoLines' || icon === 'double-line' || icon === 'two-lines')
+  if (/^(doubleLine|twoLines|double-line|two-lines|doubleLineHamburger|hamburger)/i.test(icon))
     header.phoneToggle = { icon: 'lines' };
 
   const routes = { version: 1, routes: { '/404/': notFoundId }, redirects };
@@ -733,18 +734,18 @@ export async function writeDraft({ root, inventoryDir, lang: langOpt, force }) {
     const seen = new Set();
     for (const viewport of ['desktop', 'phone']) {
       for (const row of tokens.type?.[viewport] || []) {
-        if (row.family === family) seen.add(weightOf(row.weight));
+        if (fontFamilyOf(row.family) === family) seen.add(weightOf(row.weight));
       }
     }
     const font = tokens.fonts || {};
     for (const role of ['heading', 'body', 'nav']) {
-      if (font[role]?.family === family || font[role]?.computedFamily === family)
+      if (fontFamilyOf(font[role]?.family) === family || fontFamilyOf(font[role]?.computedFamily) === family)
         seen.add(weightOf(font[role].computedWeight || font[role].weight));
     }
     return [...seen].sort((a, b) => a - b);
   };
   for (const role of ['heading', 'body']) {
-    const family = tokens.fonts?.[role]?.computedFamily || tokens.fonts?.[role]?.family;
+    const family = fontFamilyOf(tokens.fonts?.[role]?.computedFamily || tokens.fonts?.[role]?.family);
     const canonical = normalizeGoogleFont(family) || family;
     if (!canonical || googleFontError(canonical)) {
       if (family) note('theme', '', `font "${family}" is not a Google Fonts family`);
@@ -759,10 +760,18 @@ export async function writeDraft({ root, inventoryDir, lang: langOpt, force }) {
     families,
     fonts: {
       ...(theme.typography?.fonts || {}),
-      display: families.find((f) => f.family === (normalizeGoogleFont(tokens.fonts?.heading?.family) || tokens.fonts?.heading?.family))
-        ?.family,
-      body: families.find((f) => f.family === (normalizeGoogleFont(tokens.fonts?.body?.family) || tokens.fonts?.body?.family))
-        ?.family,
+      display: families.find(
+        (f) =>
+          f.family ===
+          (normalizeGoogleFont(fontFamilyOf(tokens.fonts?.heading?.computedFamily || tokens.fonts?.heading?.family)) ||
+            fontFamilyOf(tokens.fonts?.heading?.computedFamily || tokens.fonts?.heading?.family)),
+      )?.family,
+      body: families.find(
+        (f) =>
+          f.family ===
+          (normalizeGoogleFont(fontFamilyOf(tokens.fonts?.body?.computedFamily || tokens.fonts?.body?.family)) ||
+            fontFamilyOf(tokens.fonts?.body?.computedFamily || tokens.fonts?.body?.family)),
+      )?.family,
     },
   };
   if (!theme.typography.fonts.display) delete theme.typography.fonts.display;

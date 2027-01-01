@@ -197,6 +197,14 @@ export function weightOf(value) {
   return Math.min(700, Math.max(300, rounded));
 }
 
+export function fontFamilyOf(value) {
+  return String(value ?? '')
+    .split(',')[0]
+    .trim()
+    .replace(/^['"]+|['"]+$/g, '')
+    .trim();
+}
+
 export function lightnessOf(hex) {
   const m = /^#([0-9a-f]{6})$/i.exec(String(hex || ''));
   if (!m) return 0;

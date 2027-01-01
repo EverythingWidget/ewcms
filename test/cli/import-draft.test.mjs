@@ -70,6 +70,22 @@ test('drafting the fixture inventory into default-site gives 0 check problems', 
   assert.equal(fs.existsSync(path.join(root, 'content', 'nl', 'pages')), true);
   assert.equal(fs.existsSync(path.join(root, 'media', 'hero.png')), true);
   assert.equal(fs.existsSync(path.join(root, 'files', 'brochure.pdf')), true);
+  const theme = read(root, 'content/theme.json');
+  assert.deepEqual(theme.palette, ['#f2efe9', '#cfc8b8', '#c45c26', '#212121', '#101010']);
+  assert.deepEqual(
+    theme.typography.families.map((f) => f.family),
+    ['Playfair Display', 'Lato'],
+  );
+  assert.equal(theme.typography.fonts.display, 'Playfair Display');
+  assert.equal(theme.typography.fonts.body, 'Lato');
+  const header = read(root, 'content/header.json');
+  assert.equal(header.logo, 'hero.png');
+  assert.equal(header.cta.show, true);
+  assert.equal(header.socialIcons, true);
+  assert.equal(header.phoneToggle.icon, 'lines');
+  assert.equal(read(root, 'content/nl/header.json').cta.label, 'Book');
+  assert.equal(read(root, 'content/site.json').url, 'https://studio.example');
+  assert.equal(read(root, 'content/nl/site.json').name, 'Studio Site');
 });
 
 test('importing twice gives byte-equal content', async () => {
