@@ -1083,7 +1083,7 @@ Read the actual value with `getComputedStyle(section).getPropertyValue('--cell')
 
 1. Read this guide in the engine version the site has installed. Update only as described under "Releasing" in the engine's README.
 2. Serve the reference and, after `ewcms build`, the built site with `ewcms preview`. Compare both at the same desktop viewport (1440×900) and phone viewport (390×844). Use reduced motion and scroll through each page so fonts, images and content load.
-3. Before the page is done, run `ewcms spacing-check` (below). Also compare text, button padding and the header, and look at side-by-side screenshots, especially at dividers and reordered phone content.
+3. Before the page is done, run `ewcms spacing-check` (below). Also compare text, button padding and the header. Run `ewcms spacing-check --shots <dir>` for paired section screenshots, especially at dividers and reordered phone content.
 4. Fix each difference with the closest existing value from [Grid and spacing](#grid-and-spacing) or another existing setting. Run the checks and build as described at the top of this guide.
 5. Measure again at both viewports, because a setting can affect both. Repeat until every difference is fixed or recorded in the site's own notes.
 
