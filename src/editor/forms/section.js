@@ -3,7 +3,7 @@ import sectionSchema from './section.form.schema.json';
 import { THEME } from '../../render/content/files.js';
 import { siteRoleColorsOf } from '../../render/theme/colors.js';
 import { backgroundFields, SHADE_RANGE, TILE_RANGE } from '../lib/section-style.js';
-import { setPhoneHeight } from '../overlay/layout-ops.js';
+import { setPhoneDividerHeight, setPhoneHeight } from '../overlay/layout-ops.js';
 import {
   heightOf,
   MAX_MIN_ROWS,
@@ -16,7 +16,7 @@ import {
   nameProblems,
 } from '../../render/layout/index.js';
 import { PLACES } from '../../render/layout/place.js';
-import { dividerOf } from '../../render/layout/divider.js';
+import { dividerHeightPhoneOf, dividerOf } from '../../render/layout/divider.js';
 import { shownSection } from '../lib/item-section.js';
 
 const SECTION = readFormSchema(sectionSchema);
@@ -193,7 +193,24 @@ export function sectionFormSchema(live, { file, at, id, title, phone = false, se
             edit: file + '#' + base + '/divider',
             value: divider ? divider.shape : false,
           };
-        if (f.pointer === '/divider/height') return { ...f, file, ptr, value: divider.height };
+        if (f.pointer === '/divider/height') {
+          if (!phone) return { ...f, file, ptr, value: divider.height };
+          const pointer = '/phone/divider/height';
+          return {
+            ...f,
+            pointer,
+            file,
+            ptr: base + pointer,
+            label: 'Phone height (rows)',
+            value: dividerHeightPhoneOf(section),
+            reset: {
+              on: section.phone?.divider?.height !== undefined,
+              run: () => setPhoneDividerHeight(live.store, file, at, undefined),
+              title: 'Reset phone divider height (follow the desktop)',
+              label: 'Reset phone divider height',
+            },
+          };
+        }
         if (f.pointer === '/divider/repeats') return { ...f, file, ptr, value: divider.repeats };
         return { ...f, file, ptr };
       });

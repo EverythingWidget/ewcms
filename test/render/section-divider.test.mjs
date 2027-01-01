@@ -1,10 +1,17 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import * as sass from 'sass';
 import { renderSections } from '../../src/render/layout/index.js';
 import { dividerPath, phoneRepeatsOf } from '../../src/render/layout/divider.js';
 import { checkContent } from '../../src/render/check/validate.js';
+import { FOOTER } from '../../src/render/content/files.js';
 import { createStore } from '../../src/editor/store.js';
-import { setSectionDivider } from '../../src/editor/overlay/layout-ops.js';
+import { setPhoneDividerHeight, setSectionDivider } from '../../src/editor/overlay/layout-ops.js';
+import { writeFormField } from '../../src/editor/forms/write/index.js';
+import { setItemEdit } from '../../src/editor/lib/item-section.js';
+import { ui as editorUi } from '../../src/editor/svelte/state/ui.svelte.js';
 import { cleanup, document, load } from '../helpers/dom.mjs';
 
 const F = 'pages/pag-t001.json';
@@ -278,14 +285,21 @@ let flushSync;
 let SectionPopup;
 let createLive;
 let setForm;
+let ui;
 const popupStub = { place: () => ({ left: 0, top: 0 }), drag: () => {} };
 before(async () => {
   ({ Component: SectionPopup, mount, unmount, flushSync } = await load('sections/SectionPopup.svelte'));
   const { loadModule } = await import('../helpers/dom.mjs');
   ({ createLive } = await loadModule('state/live.svelte.js'));
-  ({ setForm } = await loadModule('state/ui.svelte.js'));
+  ({ setForm, ui } = await loadModule('state/ui.svelte.js'));
 });
-after(cleanup);
+after(() => {
+  ui.viewport = 'desktop';
+  ui.editFrom = '';
+  editorUi.editFrom = '';
+  setItemEdit({ path: '/' });
+  cleanup();
+});
 
 const activePanel = (target) => target.querySelector('[role="tabpanel"]:not([aria-hidden="true"])') || target;
 const labelsOf = (target) =>
@@ -416,4 +430,298 @@ test('the Style tab ends at the background and has no divider fields', () => {
   assert.ok(!labelsOf(dialog).includes('Height (rows)'));
   unmount(app);
   target.remove();
+});
+
+test('checkContent accepts no phone divider and phone.divider.height 1, 3 and 8', () => {
+  assert.deepEqual(checkContent(F, page([sec('sec-aaaa', { divider: { shape: 'wave' } })])), []);
+  for (const height of [1, 3, 8])
+    assert.deepEqual(
+      checkContent(
+        F,
+        page([sec('sec-aaaa', { divider: { shape: 'wave' }, phone: { divider: { height } } })]),
+      ),
+      [],
+    );
+});
+
+test('checkContent rejects phone.divider.height 0, -1, 1.5, a string, unknown keys, a non-object phone.divider, and phone.divider without a divider', () => {
+  const problems = (section) => checkContent(F, page([sec('sec-aaaa', section)])).join('\n');
+  for (const height of [0, -1, 1.5, '2'])
+    assert.match(
+      problems({ divider: { shape: 'wave' }, phone: { divider: { height } } }),
+      /"phone\.divider\.height" must be a whole number from 1/,
+    );
+  assert.match(
+    problems({ divider: { shape: 'wave' }, phone: { divider: { height: 2, shape: 'wave' } } }),
+    /"shape" is not a phone\.divider key/,
+  );
+  assert.match(
+    problems({ divider: { shape: 'wave' }, phone: { divider: 2 } }),
+    /"phone\.divider" must be an object/,
+  );
+  assert.match(problems({ phone: { divider: { height: 2 } } }), /"phone\.divider" requires a divider/);
+});
+
+test('without a phone override, the rendered section and the following section emit only the existing divider variables', () => {
+  const out = sectionsOf(
+    renderSections(ctx, {}, F, [
+      sec('sec-aaaa', { divider: { shape: 'wave', height: 5 } }),
+      sec('sec-bbbb'),
+    ]),
+  );
+  assert.match(out[0], /--divider-h:5;/);
+  assert.doesNotMatch(out[0], /--divider-h-phone/);
+  assert.match(out[1], /--under-divider-h:5;/);
+  assert.doesNotMatch(out[1], /--under-divider-h-phone/);
+});
+
+test('with desktop height 5 and phone height 2, the section and the next visible section emit phone divider variables, including the first footer section', () => {
+  const sections = [
+    sec('sec-aaaa', {
+      divider: { shape: 'wave', height: 5 },
+      phone: { divider: { height: 2 } },
+    }),
+    sec('sec-bbbb', { enabled: false }),
+    sec('sec-cccc'),
+  ];
+  const out = sectionsOf(renderSections(ctx, {}, F, sections));
+  assert.match(out[0], /--divider-h:5;/);
+  assert.match(out[0], /--divider-h-phone:2;/);
+  assert.match(out[1], /--under-divider-h:5;/);
+  assert.match(out[1], /--under-divider-h-phone:2;/);
+  const footer = sectionsOf(
+    renderSections(ctx, {}, FOOTER, [sec('sec-foot')], {
+      above: sections[0],
+    }),
+  );
+  assert.match(footer[0], /--under-divider-h:5;/);
+  assert.match(footer[0], /--under-divider-h-phone:2;/);
+});
+
+test('compiled CSS: phone bottom padding, masked and corners divider shapes, third/half/full min-heights, and the next section top padding and negative top margin use the phone values with fallbacks; desktop uses the desktop values', () => {
+  const styles = path.join(fileURLToPath(new URL('../..', import.meta.url)), 'src/client/styles');
+  const css = sass.compile(path.join(styles, '_layout.scss'), { loadPaths: [styles] }).css;
+  const phoneAt = css.lastIndexOf('@media (width <= 760px)');
+  assert.ok(phoneAt > 0);
+  const desktop = css.slice(0, phoneAt);
+  const phone = css.slice(phoneAt);
+  assert.match(desktop, /--divider-h-now:\s*var\(--divider-h,\s*0\)/);
+  assert.match(desktop, /--under-divider-h-now:\s*var\(--under-divider-h,\s*0\)/);
+  assert.match(desktop, /padding-bottom:\s*calc\(\(var\(--space-below,\s*0\) \+ var\(--divider-h-now\)\)/);
+  assert.match(desktop, /mask-size:[^}]*var\(--divider-h-now\)/);
+  assert.match(desktop, /-webkit-mask-size:[^}]*var\(--divider-h-now\)/);
+  assert.match(desktop, /border-bottom-left-radius:\s*calc\(var\(--divider-h-now\)/);
+  assert.match(desktop, /min-height:\s*calc\(var\(--sec-h\) \+ var\(--divider-h-now\)/);
+  assert.match(desktop, /margin-top:\s*calc\(-1 \* var\(--under-divider-h-now\)/);
+  assert.match(desktop, /padding-top:\s*calc\(\(var\(--section-space,\s*0\) \+ var\(--under-divider-h-now\)\)/);
+  assert.doesNotMatch(desktop, /--divider-h-phone/);
+  assert.match(phone, /--divider-h-now:\s*var\(--divider-h-phone,\s*var\(--divider-h,\s*0\)\)/);
+  assert.match(phone, /--under-divider-h-now:\s*var\(--under-divider-h-phone,\s*var\(--under-divider-h,\s*0\)\)/);
+  assert.match(
+    phone,
+    /padding-bottom:\s*calc\(\s*\(var\(--space-below-phone,\s*var\(--space-below,\s*0\)\) \+ var\(--divider-h-now\)\)/,
+  );
+  assert.match(phone, /min-height:\s*calc\(33\.333svh \+ var\(--divider-h-now\)/);
+  assert.match(phone, /min-height:\s*calc\(50svh \+ var\(--divider-h-now\)/);
+  assert.match(phone, /min-height:\s*calc\(100svh \+ var\(--divider-h-now\)/);
+  assert.match(
+    phone,
+    /padding-top:\s*calc\(\s*\(var\(--section-space-phone,\s*var\(--section-space,\s*0\)\) \+ var\(--under-divider-h-now\)\)/,
+  );
+});
+
+const numberByLabel = (dialog, label) => {
+  const field = [...dialog.querySelectorAll('.field')].find((f) =>
+    f.querySelector('.field__label')?.textContent.trim().startsWith(label),
+  );
+  return field?.querySelector('input[type="number"]');
+};
+
+function openDivider(section, { viewport = 'desktop' } = {}) {
+  const store = createStore();
+  store.load({ [F]: page([sec('sec-aaaa', section)]) });
+  const live = createLive(store);
+  ui.viewport = viewport;
+  setForm('sec-aaaa/divider');
+  const target = document.createElement('div');
+  document.body.append(target);
+  const app = mount(SectionPopup, {
+    target,
+    props: { live, bridge: null, file: F, id: 'sec-aaaa', popup: popupStub, onclose: () => {} },
+  });
+  flushSync();
+  return {
+    store,
+    live,
+    dialog: document.body.querySelector('[role="dialog"]'),
+    done() {
+      unmount(app);
+      target.remove();
+      ui.viewport = 'desktop';
+    },
+  };
+}
+
+test('Divider tab, Desktop: Height (rows) writes only divider.height', () => {
+  const { store, dialog, done } = openDivider({ divider: { shape: 'wave', height: 5 } });
+  try {
+    assert.ok(labelsOf(dialog).includes('Height (rows)'));
+    const input = numberByLabel(dialog, 'Height (rows)');
+    assert.equal(input.value, '5');
+    input.value = '4';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    flushSync();
+    assert.equal(store.get(F, '/sections/0/divider/height'), 4);
+    assert.equal(store.get(F, '/sections/0/phone'), undefined);
+  } finally {
+    done();
+  }
+});
+
+test('Divider tab, Phone: Phone height (rows) initially shows the desktop value, writes only phone.divider.height, stores 3 as an explicit value, and reset removes only the phone height', () => {
+  const { store, dialog, done } = openDivider(
+    { divider: { shape: 'wave', height: 5 } },
+    { viewport: 'phone' },
+  );
+  try {
+    assert.ok(labelsOf(dialog).includes('Phone height (rows)'));
+    const input = numberByLabel(dialog, 'Phone height (rows)');
+    assert.equal(input.value, '5');
+    assert.equal(dialog.querySelector('button[aria-label="Reset phone divider height"]'), null);
+    input.value = '3';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    flushSync();
+    assert.equal(store.get(F, '/sections/0/divider/height'), 5);
+    assert.equal(store.get(F, '/sections/0/phone/divider/height'), 3);
+    const reset = dialog.querySelector('button[aria-label="Reset phone divider height"]');
+    assert.ok(reset);
+    assert.equal(reset.getAttribute('title'), 'Reset phone divider height (follow the desktop)');
+    reset.dispatchEvent(new Event('click', { bubbles: true }));
+    flushSync();
+    assert.equal(store.get(F, '/sections/0/phone/divider/height'), undefined);
+    assert.equal(store.get(F, '/sections/0/divider/height'), 5);
+    assert.equal(numberByLabel(dialog, 'Phone height (rows)').value, '5');
+  } finally {
+    done();
+  }
+});
+
+test('changing shape keeps the phone height; removing the divider removes its phone height, preserves other phone settings, removes an empty phone object, and one undo restores both', () => {
+  const store = createStore();
+  store.load({
+    [F]: page([
+      sec('sec-aaaa', {
+        divider: { shape: 'wave', height: 5 },
+        phone: { spaceBelow: 1, divider: { height: 2 } },
+      }),
+    ]),
+  });
+  setSectionDivider(store, F, 0, { shape: 'slant' });
+  assert.equal(store.get(F, '/sections/0/divider/shape'), 'slant');
+  assert.equal(store.get(F, '/sections/0/phone/divider/height'), 2);
+  setSectionDivider(store, F, 0, { shape: undefined });
+  assert.equal(store.get(F, '/sections/0/divider'), undefined);
+  assert.equal(store.get(F, '/sections/0/phone/divider'), undefined);
+  assert.equal(store.get(F, '/sections/0/phone/spaceBelow'), 1);
+  store.undo();
+  assert.equal(store.get(F, '/sections/0/divider/shape'), 'slant');
+  assert.equal(store.get(F, '/sections/0/phone/divider/height'), 2);
+
+  store.load({
+    [F]: page([
+      sec('sec-aaaa', {
+        divider: { shape: 'wave' },
+        phone: { divider: { height: 2 } },
+      }),
+    ]),
+  });
+  setSectionDivider(store, F, 0, { shape: undefined });
+  assert.equal(store.get(F, '/sections/0/phone'), undefined);
+});
+
+test('editing and resetting the phone divider height of a source-bound section changes the same source section as its desktop divider', () => {
+  const PAGE = 'pages/pag-peop.json';
+  const SOURCE = 'sources/people.json';
+  const store = createStore();
+  store.load({
+    'site.json': { version: 1, lang: 'en' },
+    'routes.json': {
+      version: 1,
+      routes: { '/': 'pag-home', '/people/[person]/': { page: 'pag-peop', source: 'people' } },
+    },
+    'pages/pag-home.json': { version: 1, kind: 'page', id: 'pag-home', sections: [] },
+    [PAGE]: {
+      version: 1,
+      kind: 'page',
+      id: 'pag-peop',
+      main: 'wdg-main',
+      sections: [
+        {
+          id: 'sec-main',
+          widgets: [
+            {
+              id: 'wdg-main',
+              type: 'text',
+              title: 'Main',
+              source: {
+                mode: 'url',
+                where: { op: 'and', rules: [{ param: 'person', property: 'id' }] },
+              },
+            },
+          ],
+        },
+        { id: 'sec-from', from: { property: 'article' } },
+      ],
+    },
+    [SOURCE]: {
+      version: 1,
+      items: [
+        {
+          id: 'itm-ada1',
+          name: 'Ada',
+          article: {
+            id: 'sec-art',
+            widgets: [],
+            divider: { shape: 'wave', height: 5 },
+          },
+        },
+      ],
+    },
+    'sources/people.schema.json': {
+      version: 1,
+      title: 'name',
+      properties: [
+        { key: 'name', type: 'text', label: 'Name' },
+        { key: 'article', type: 'section', label: 'Article' },
+      ],
+    },
+  });
+  const live = createLive(store);
+  const route = live.routes.find((r) => r.album?.id === 'itm-ada1');
+  assert.ok(route?.path);
+  setItemEdit({ path: route.path });
+  editorUi.editFrom = 'article';
+  ui.editFrom = 'article';
+  setSectionDivider(store, PAGE, 1, { height: 4 });
+  assert.equal(store.get(SOURCE, '/items/0/article/divider/height'), 4);
+  assert.equal(store.get(PAGE, '/sections/0/divider'), undefined);
+  writeFormField(
+    live,
+    {
+      file: PAGE,
+      ptr: '/sections/1/phone/divider/height',
+      pointer: '/phone/divider/height',
+      write: 'divider',
+    },
+    2,
+  );
+  assert.equal(store.get(SOURCE, '/items/0/article/phone/divider/height'), 2);
+  assert.equal(store.get(SOURCE, '/items/0/article/divider/height'), 4);
+  assert.equal(store.get(PAGE, '/sections/0/phone'), undefined);
+  setPhoneDividerHeight(store, PAGE, 1, undefined);
+  assert.equal(store.get(SOURCE, '/items/0/article/phone'), undefined);
+  assert.equal(store.get(SOURCE, '/items/0/article/divider/height'), 4);
+  editorUi.editFrom = '';
+  ui.editFrom = '';
+  setItemEdit({ path: '/' });
 });

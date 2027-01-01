@@ -1,6 +1,7 @@
 import { heightOf, phoneHeightOf, rowsOf } from '../../../render/layout/index.js';
 import { DIVIDER_SHAPES } from '../../../render/layout/divider.js';
 import {
+  setPhoneDividerHeight,
   setPhoneHeight,
   setSection,
   setSectionBackground,
@@ -75,5 +76,7 @@ export function writeDivider(live, f, value) {
     return setSectionDivider(live.store, f.file, at, { shape: DIVIDER_SHAPES[0] });
   const n = key === 'height' || key === 'repeats' ? Math.round(Number(value)) : value;
   const stored = (key === 'height' || key === 'repeats') && Number.isFinite(n) ? Math.max(1, n) : n;
+  if (f.pointer === '/phone/divider/height')
+    return setPhoneDividerHeight(live.store, f.file, at, stored, f.key);
   setSectionDivider(live.store, f.file, at, { [key]: stored }, f.key);
 }
