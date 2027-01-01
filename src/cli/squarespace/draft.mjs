@@ -20,6 +20,7 @@ import { checkContentOf } from '../../node/check-content.mjs';
 import { enginePath } from '../../node/engine.mjs';
 import { isSiteFolder } from '../scaffold.mjs';
 import { itemSlug, makeId, sourceName } from './ids.mjs';
+import { cellSize, colOf, columnsOf, keepInside, rowOf, spanOf } from './grid.mjs';
 import {
   MAPPING,
   codeKind,
@@ -338,6 +339,202 @@ export async function writeDraft({ root, inventoryDir, lang: langOpt, force }) {
   const priceTaken = new Set();
   const priceCols = new Set(['group', 'name', 'price']);
 
+  const layoutTheme = () => {
+    const theme = readJson(path.join(root, 'content', THEME), { version: 1 });
+    return theme.layout || {};
+  };
+
+  const cellFor = (section, viewport) => {
+    const layout = layoutTheme();
+    return cellSize({
+      viewport: viewport === 'phone' ? 390 : 1440,
+      fullWidth: Boolean(section?.fullWidth?.desktop),
+      containedCols: layout.containedCols,
+      maxWidth: layout.maxWidth,
+    });
+  };
+
+  const boxOf = (block, viewport, role) => {
+    if (role) return block?.parts?.[role]?.[viewport] || null;
+    return block?.box?.[viewport] || null;
+  };
+
+  const areaFromBox = (box, section, viewport, keep) => {
+    const cell = cellFor(section, viewport);
+    const columns = columnsOf(viewport === 'phone' ? 390 : 1440);
+    const sectionBox = section?.box?.[viewport];
+    const paddingTop = section?.padding?.[viewport]?.top || 0;
+    if (!box || !sectionBox || !(cell > 0)) return null;
+    const row = rowOf(box.y, sectionBox.y, paddingTop, cell);
+    if (keep?.col && keep?.span) {
+      const kept = keepInside(keep.col, keep.span, columns);
+      return { ...kept, row };
+    }
+    const contentLeft =
+      section.contentLeft?.[viewport] ?? (section.fullWidth?.[viewport] ? 0 : sectionBox.x);
+    const col = colOf(box.x, contentLeft, cell);
+    const span = spanOf(box.width, cell, columns, col);
+    return { ...keepInside(col, span, columns), row };
+  };
+
+  const rowsOfBox = (box, section, viewport, ceil) => {
+    const cell = cellFor(section, viewport);
+    if (!box || !(cell > 0)) return 1;
+    const n = box.height / cell;
+    return Math.max(1, ceil ? Math.ceil(n) : Math.round(n));
+  };
+
+  const dividerRowsOf = (section, viewport) => {
+    if (!section?.divider) return 0;
+    const cell = cellFor(section, viewport);
+    const vw = viewport === 'phone' ? 390 : 1440;
+    const vh = viewport === 'phone' ? 844 : 900;
+    const h = section.divider.height;
+    let px = null;
+    if (h && typeof h === 'object') {
+      const value = Number(h.value);
+      if (Number.isFinite(value)) {
+        if (h.unit === 'vw') px = (value / 100) * vw;
+        else if (h.unit === 'vh') px = (value / 100) * vh;
+        else px = value;
+      }
+    } else if (Number.isFinite(Number(h)) && Number(h) >= 1) {
+      return Math.max(1, Math.round(Number(h)));
+    }
+    if (px != null && cell > 0) return Math.max(1, Math.round(px / cell));
+    return 3;
+  };
+
+  const occupyRows = (widget, box, section, viewport) => {
+    const placed = viewport === 'phone' ? widget.layout?.phone : widget.layout?.base;
+    if (placed?.rows) return placed.rows;
+    return rowsOfBox(box, section, viewport, false);
+  };
+
+  const overlapsOf = (items, viewport) => {
+    const hits = [];
+    for (let i = 0; i < items.length; i++) {
+      for (let j = i + 1; j < items.length; j++) {
+        const a = items[i];
+        const b = items[j];
+        const ap = viewport === 'phone' ? a.widget.layout?.phone : a.widget.layout?.base;
+        const bp = viewport === 'phone' ? b.widget.layout?.phone : b.widget.layout?.base;
+        if (!ap || !bp) continue;
+        const aRows = occupyRows(a.widget, a.box, a.section, viewport);
+        const bRows = occupyRows(b.widget, b.box, b.section, viewport);
+        const rowHit = ap.row < bp.row + bRows && bp.row < ap.row + aRows;
+        const colHit = ap.col < bp.col + bp.span && bp.col < ap.col + ap.span;
+        if (rowHit && colHit) hits.push([a.widget.id, b.widget.id]);
+      }
+    }
+    return hits;
+  };
+
+  const applyMeasured = (rec, section, groups, ctx) => {
+    const items = [];
+    for (const group of groups) {
+      const { block, widgets, roles } = group;
+      widgets.forEach((widget, i) => {
+        const role = roles?.[i];
+        const desktopBox = boxOf(block, 'desktop', role);
+        const phoneBox = boxOf(block, 'phone', role);
+        const blockName = block.id || block.kind || 'unknown';
+        if (!desktopBox) note(ctx.page, ctx.sectionNo, `block ${blockName} has no desktop box`);
+        if (!phoneBox) note(ctx.page, ctx.sectionNo, `block ${blockName} has no phone box`);
+        if (!desktopBox && !phoneBox) {
+          items.push({ widget, block, box: null, phoneBox: null, section });
+          return;
+        }
+        if (!widget.layout) widget.layout = {};
+        if (desktopBox) {
+          const area = areaFromBox(desktopBox, section, 'desktop', widget.layout.base);
+          if (area) widget.layout.base = { ...(widget.layout.base || {}), ...area };
+        }
+        if (widget.type === 'button' || widget.type === 'image') {
+          widget.size = 'rows';
+          if (!widget.layout.base) widget.layout.base = { col: 1, span: 120, row: 1 };
+          if (desktopBox)
+            widget.layout.base.rows = rowsOfBox(
+              desktopBox,
+              section,
+              'desktop',
+              widget.type === 'button',
+            );
+        }
+        items.push({ widget, block, box: desktopBox, phoneBox, section });
+      });
+    }
+    const anyPhone = items.some((item) => item.phoneBox);
+    const desktopOrder = items
+      .map((item, i) => ({ item, i }))
+      .sort((a, b) => {
+        const ay = a.item.box?.y ?? a.i;
+        const by = b.item.box?.y ?? b.i;
+        const ax = a.item.box?.x ?? 0;
+        const bx = b.item.box?.x ?? 0;
+        return ay - by || ax - bx || a.i - b.i;
+      })
+      .map((row) => row.item.widget.id);
+    const phoneOrder = items
+      .map((item, i) => ({ item, i }))
+      .sort((a, b) => {
+        const ay = a.item.phoneBox?.y ?? a.i;
+        const by = b.item.phoneBox?.y ?? b.i;
+        const ax = a.item.phoneBox?.x ?? 0;
+        const bx = b.item.phoneBox?.x ?? 0;
+        return ay - by || ax - bx || a.i - b.i;
+      })
+      .map((row) => row.item.widget.id);
+    const orderDiffers = desktopOrder.join() !== phoneOrder.join();
+    if (anyPhone || orderDiffers) {
+      for (const item of items) {
+        if (!item.phoneBox) continue;
+        if (!item.widget.layout) item.widget.layout = {};
+        const area = areaFromBox(item.phoneBox, section, 'phone', item.widget.layout.phone);
+        if (!area) continue;
+        item.widget.layout.phone = { ...(item.widget.layout.phone || {}), ...area };
+        if (item.widget.type === 'button' || item.widget.type === 'image') {
+          item.widget.layout.phone.rows = rowsOfBox(
+            item.phoneBox,
+            section,
+            'phone',
+            item.widget.type === 'button',
+          );
+        }
+      }
+    }
+    const desktopBoxes = items.filter((item) => item.box);
+    if (desktopBoxes.length && section.box?.desktop) {
+      const lastBottom = Math.max(...desktopBoxes.map((item) => item.box.y + item.box.height));
+      const sectionBottom = section.box.desktop.y + section.box.desktop.height;
+      const cell = cellFor(section, 'desktop');
+      const raw = cell > 0 ? Math.round((sectionBottom - lastBottom) / cell) : 0;
+      const dividerRows = dividerRowsOf(section, 'desktop');
+      rec.spaceBelow = Math.max(0, section.divider ? raw - dividerRows : raw);
+    }
+    const phoneBoxes = items.filter((item) => item.phoneBox);
+    if (phoneBoxes.length && section.box?.phone) {
+      const lastBottom = Math.max(...phoneBoxes.map((item) => item.phoneBox.y + item.phoneBox.height));
+      const sectionBottom = section.box.phone.y + section.box.phone.height;
+      const cell = cellFor(section, 'phone');
+      const raw = cell > 0 ? Math.round((sectionBottom - lastBottom) / cell) : 0;
+      const dividerRows = dividerRowsOf(section, 'phone');
+      const phoneBelow = Math.max(0, section.divider ? raw - dividerRows : raw);
+      if (phoneBelow !== rec.spaceBelow) {
+        rec.phone = { ...(rec.phone || {}), spaceBelow: phoneBelow };
+      }
+    }
+    for (const viewport of ['desktop', 'phone']) {
+      const hits = overlapsOf(items, viewport);
+      if (hits.length)
+        note(
+          ctx.page,
+          ctx.sectionNo,
+          `measured rows overlap on ${viewport}: ${hits.map((pair) => pair.join(' and ')).join(', ')}`,
+        );
+    }
+  };
+
   const applyBlock = (block, ctx) => {
     const layout = layoutOf(block, ctx.section);
     const seed = block.id || `${ctx.pageSlug}${ctx.index}`;
@@ -600,24 +797,34 @@ export async function writeDraft({ root, inventoryDir, lang: langOpt, force }) {
     }
     if (section.divider?.type) {
       const mapped = dividerShapeOf(section.divider.type);
-      rec.divider = { shape: mapped.shape };
+      rec.divider = { shape: mapped.shape, height: dividerRowsOf(section, 'desktop') };
+      rec.phone = { ...(rec.phone || {}), divider: { height: dividerRowsOf(section, 'phone') } };
       if (mapped.note) note(ctx.page, ctx.sectionNo, mapped.note);
     }
+    if (section.fullWidth?.desktop) rec.width = 'full';
     let heading = '';
+    const groups = [];
     (section.blocks || []).forEach((block, index) => {
       if (block.kind === 'text') {
         const h = headingText(block.lines);
         if (h) heading = h;
       }
-      rec.widgets.push(
-        ...applyBlock(block, {
-          ...ctx,
-          section,
-          index,
-          heading,
-        }),
-      );
+      const widgets = applyBlock(block, {
+        ...ctx,
+        section,
+        index,
+        heading,
+      });
+      const roles =
+        block.kind === 'list'
+          ? widgets.map((widget) =>
+              widget.type === 'list' ? 'list' : widget.type === 'button' ? 'button' : 'title',
+            )
+          : widgets.map(() => '');
+      groups.push({ block, widgets, roles });
+      rec.widgets.push(...widgets);
     });
+    applyMeasured(rec, section, groups, ctx);
     return rec;
   };
 
