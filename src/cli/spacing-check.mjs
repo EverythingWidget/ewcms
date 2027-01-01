@@ -952,12 +952,22 @@ async function settleDocument() {
       ),
     );
   };
+  let settledY = null;
+  const hereY = () => window.scrollY || window.pageYOffset || 0;
+  const markSettled = () => {
+    settledY = hereY();
+  };
   const afterScroll = async () => {
     await frames(2);
     if (timedOut()) return;
     await sleep(150);
     if (timedOut()) return;
     await waitLayoutQuiet(100, 500);
+    if (!timedOut()) markSettled();
+  };
+  const afterScrollIfMoved = async () => {
+    if (settledY != null && near(hereY(), settledY)) return;
+    await afterScroll();
   };
   const imageSrc = (img) => img.currentSrc || img.getAttribute('src') || img.src;
   const imageRendered = (img) => {
@@ -1085,6 +1095,7 @@ async function settleDocument() {
     await animationsReady();
     if (timedOut()) return;
     await quietAll();
+    if (!timedOut()) markSettled();
   };
   const scrollThrough = async (fromY) => {
     const view = Math.max(1, window.innerHeight || 1);
@@ -1095,12 +1106,12 @@ async function settleDocument() {
       if (y > maxY) y = maxY;
       if (timedOut()) return;
       scrollInstant(y);
-      await afterScroll();
+      await afterScrollIfMoved();
       if (timedOut()) return;
       if (y >= maxY) {
         if (timedOut()) return;
         scrollInstant(maxY);
-        await afterScroll();
+        await afterScrollIfMoved();
         if (timedOut()) return;
         await settleBottom();
         if (timedOut()) return;
@@ -1115,17 +1126,18 @@ async function settleDocument() {
   };
   const waitTopRestore = async (initial) => {
     const quietMs = 300;
-    let last = firstViewportBoxes();
+    let lastLayout = layoutSnapshot();
     let lastChange = Date.now();
     while (!timedOut()) {
       if (finiteAnimations().length) await animationsReady();
       if (timedOut()) return false;
-      const next = firstViewportBoxes();
-      if (!sameBoxes(last, next)) {
-        last = next;
+      const layout = layoutSnapshot();
+      if (!sameLayout(lastLayout, layout)) {
+        lastLayout = layout;
         lastChange = Date.now();
       }
-      if (restoreMatches(initial, next) && Date.now() - lastChange >= quietMs) return true;
+      if (restoreMatches(initial, firstViewportBoxes()) && Date.now() - lastChange >= quietMs)
+        return true;
       await sleep(20);
     }
     return false;
@@ -1140,6 +1152,7 @@ async function settleDocument() {
     await animationsReady();
     if (timedOut()) return;
     await quietAll();
+    if (!timedOut()) markSettled();
   };
   let restoreWarning = null;
   let restoreStarted = false;
@@ -1148,7 +1161,7 @@ async function settleDocument() {
   const settleTop = async () => {
     if (timedOut()) return;
     scrollInstant(0);
-    await afterScroll();
+    await afterScrollIfMoved();
     if (timedOut()) return;
     if (document.fonts && document.fonts.ready) await document.fonts.ready;
     if (timedOut()) return;

@@ -1707,6 +1707,85 @@ test('layout below the fold that changes permanently after the baseline still se
   });
 });
 
+test('settling waits for below-the-fold layout that is still moving after the return to the top', async () => {
+  await withFakeTimers(async () => {
+    const root = site();
+    const state = { moving: false, stopped: false, height: 160 };
+    const withoutLazy = (html) => html.replace(/<img id="lazy"[^>]*>/, '');
+    const settledBuild = withoutLazy(belowFoldHtml({ build: true }))
+      .replace('id="below" data-box="0,1000,1440,160"', 'id="below" data-box="0,1000,1440,320"')
+      .replace('id="foot" data-box="0,1200,1440,80"', 'id="foot" data-box="0,1360,1440,80"')
+      .replace('data-box="20,1210,80,20"', 'data-box="20,1370,80,20"');
+    const fake = vmPlaywright({
+      fakeTimers: true,
+      pages: {
+        'http://example.test/': {
+          html: withoutLazy(belowFoldHtml()),
+          onReady(current) {
+            const { document, window } = current;
+            const below = document.getElementById('below');
+            const footer = document.getElementById('foot');
+            const footWidget = footer.querySelector('div');
+            state.moving = false;
+            state.stopped = false;
+            state.height = 160;
+            let scanned = false;
+            let ticks = 0;
+            const layout = () =>
+              applyLayout(document, window, {
+                width: window.innerWidth,
+                height: window.innerHeight,
+              });
+            const grow = () => {
+              if (!state.moving) return;
+              ticks += 1;
+              state.height = 160 + ticks * 4;
+              below.setAttribute('data-box', `0,1000,1440,${state.height}`);
+              footer.setAttribute('data-box', `0,${1000 + state.height + 40},1440,80`);
+              footWidget.setAttribute('data-box', `20,${1000 + state.height + 50},80,20`);
+              layout();
+              if (ticks >= 40) {
+                state.moving = false;
+                state.stopped = true;
+                return;
+              }
+              setTimeout(grow, 40);
+            };
+            window.__onScroll = (y) => {
+              if (y > 0) {
+                scanned = true;
+                return;
+              }
+              if (!scanned || state.moving || state.stopped) return;
+              state.moving = true;
+              setTimeout(grow, 40);
+            };
+          },
+        },
+        'http://localhost:4173/': { html: settledBuild },
+      },
+    });
+    const { code, text } = await withLog(() =>
+      runWithTicks(
+        spacingCheck(root, ['--reference', 'http://example.test', '--json', 'below-moving.json'], {
+          loadPlaywright: async () => fake,
+        }),
+      ),
+    );
+    const json = JSON.parse(fs.readFileSync(path.join(root, 'below-moving.json'), 'utf8'));
+    assert.equal(code, 0, text);
+    assert.equal(state.stopped, true);
+    assert.equal(state.height, 320);
+    assert.equal(text.includes('settling timeout'), false);
+    assert.equal(text.includes('top layout restore'), false);
+    assert.equal(
+      json.differences.some((d) => d.item === 'height'),
+      false,
+    );
+    assert.ok(json.summary.some((s) => s.section === 'section 1/1'));
+  });
+});
+
 test('content appended at the bottom causes a further scroll', async () => {
   await withFakeTimers(async () => {
     const root = site();
