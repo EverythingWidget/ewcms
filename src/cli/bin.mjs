@@ -112,7 +112,7 @@ async function main() {
   }
 
   const USAGE = `ewcms ${ENGINE_VERSION}
-usage: ewcms <dev | build | preview | check | images | publish-media | spacing-check | import> [options]`;
+usage: ewcms <dev | build | preview | check | images | publish-media | spacing-check | import | coverage> [options]`;
 
   try {
     switch (command) {
@@ -144,6 +144,11 @@ usage: ewcms <dev | build | preview | check | images | publish-media | spacing-c
       case 'import': {
         const { importSquarespace } = await import('./import-squarespace.mjs');
         process.exitCode = await importSquarespace(root, args);
+        break;
+      }
+      case 'coverage': {
+        const { coverage } = await import('./coverage.mjs');
+        process.exitCode = await coverage(root, args);
         break;
       }
       case '--version':
