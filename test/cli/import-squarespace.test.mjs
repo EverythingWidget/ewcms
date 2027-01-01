@@ -228,7 +228,37 @@ test('text runs keep bold, italic, links, br and list kind; sqsSize and align ar
   assert.ok(line.runs.some((r) => r.italic && r.t.includes('italic')));
   assert.ok(line.runs.some((r) => r.href === '/inner/' && r.newTab));
   assert.ok(line.runs.some((r) => r.br));
+  assert.ok(line.runs.some((r) => r.t?.includes('😀')));
   assert.ok(text.lines.some((l) => l.list === 'ul' && l.text === 'One'));
+  assert.ok(text.lines.some((l) => l.runs.some((r) => r.href === '/s/brochure.pdf?download=1')));
+});
+
+test('section grid uses the fluid-engine class when it differs from the section id', async () => {
+  const { out } = await runImport(['squarespace', base, '--no-media']);
+  const inv = inventory(out);
+  const grid = inv.pages.find((p) => p.path === '/').sections[0].grid;
+  assert.equal(grid.desktop.columns, 24);
+  assert.equal(grid.desktop.rows, 14);
+  assert.equal(grid.phone.columns, 8);
+  assert.equal(grid.phone.rows, 29);
+});
+
+test('list titles and descriptions keep each paragraph and its formatting', async () => {
+  const { out } = await runImport(['squarespace', base, '--no-media']);
+  const inv = inventory(out);
+  const list = inv.pages
+    .find((p) => p.path === '/')
+    .sections.flatMap((s) => s.blocks)
+    .find((b) => b.kind === 'list');
+  assert.equal(list.title.length, 2);
+  assert.equal(list.title[0].text, 'Services');
+  assert.ok(list.title[0].runs.some((r) => r.bold && r.t.includes('Services')));
+  assert.equal(list.title[1].text, 'Book now');
+  assert.deepEqual(
+    list.items[0].lines.map((l) => l.text),
+    ['HydroPeptide', 'Diepe hydratatie', 'Vanaf € 95'],
+  );
+  assert.ok(list.items[0].lines[0].runs.some((r) => r.bold && r.t.includes('HydroPeptide')));
 });
 
 test('grid areas give 1-based content columns; desktop and phone follow the media query', async () => {
@@ -253,6 +283,7 @@ test('list, gallery, code with table, map, video and accordion blocks keep their
   assert.equal(code.priceTable, true);
   const map = home.sections.flatMap((s) => s.blocks).find((b) => b.kind === 'map');
   assert.equal(map.map.mapLat, 52.3);
+  assert.equal(map.map.location, 'Studio');
   const video = home.sections.flatMap((s) => s.blocks).find((b) => b.kind === 'video');
   assert.equal(video.url, 'https://video.example/v');
   const accordion = home.sections.flatMap((s) => s.blocks).find((b) => b.kind === 'accordion');
@@ -260,6 +291,23 @@ test('list, gallery, code with table, map, video and accordion blocks keep their
   const gallery = inv.pages.find((p) => p.path === '/gallery/').sections[0].blocks[0];
   assert.equal(gallery.kind, 'gallery');
   assert.equal(gallery.images.length, 2);
+});
+
+test('map data-context on a descendant fills lat, lng, location and address', async () => {
+  const { parsePage } = await import('../../src/cli/squarespace/parse.mjs');
+  const html = `<!doctype html><html><body><main>
+    <section data-section-id="mapsec" data-sqsp-section="fluid-engine">
+      <div class="sqs-block map-block" data-sqsp-block="map">
+        <div class="sqs-block-map" data-context="{&quot;location&quot;:{&quot;mapLat&quot;:52.3261598,&quot;mapLng&quot;:4.8786187,&quot;addressTitle&quot;:&quot;UNIC Derma&quot;,&quot;addressLine1&quot;:&quot;114 Kastelenstraat&quot;,&quot;addressLine2&quot;:&quot;Amsterdam, NH, 1082 EJ&quot;}}"></div>
+      </div>
+    </section>
+  </main></body></html>`;
+  const { page } = parsePage(html, 'https://example.test/', 'https://example.test/');
+  const map = page.sections[0].blocks.find((b) => b.kind === 'map');
+  assert.equal(map.map.mapLat, 52.3261598);
+  assert.equal(map.map.mapLng, 4.8786187);
+  assert.equal(map.map.location, 'UNIC Derma');
+  assert.equal(map.map.address, '114 Kastelenstraat, Amsterdam, NH, 1082 EJ');
 });
 
 test('image Accept header saves content-type extension; identical bytes stored once; clash gets -2', async () => {
@@ -285,6 +333,73 @@ test('inventory.md lists every page, redirect and image in inventory.json', asyn
   for (const page of inv.pages) assert.ok(md.includes(page.path), page.path);
   for (const row of inv.redirects) assert.ok(md.includes(row.from), row.from);
   for (const img of inv.images) assert.ok(md.includes(img.source), img.source);
+  assert.ok(md.includes('| /inner/ |'));
+  assert.ok(md.includes('Inner \\| page'));
+  assert.ok(md.includes('- description: Inner SEO'));
+  assert.ok(md.includes('- ogTitle: Inner OG'));
+  assert.ok(md.includes('- ogDescription: Inner OG desc'));
+  assert.ok(md.includes('- canonical: /inner/'));
+  assert.ok(md.includes('- robots: index'));
+});
+
+test('refusing --out leaves files untouched; re-import into previous output works', async () => {
+  const root = tempDir('sqs-out-');
+  const blocked = path.join(root, 'taken');
+  fs.mkdirSync(blocked);
+  fs.writeFileSync(path.join(blocked, 'keep.txt'), 'keep');
+  const err = [];
+  const orig = console.error;
+  console.error = (msg) => err.push(String(msg));
+  const refused = await importSquarespace(root, ['squarespace', base, '--out', blocked]);
+  console.error = orig;
+  assert.equal(refused, 2);
+  assert.equal(fs.readFileSync(path.join(blocked, 'keep.txt'), 'utf8'), 'keep');
+  assert.equal(fs.existsSync(path.join(blocked, 'inventory.json')), false);
+
+  fs.mkdirSync(path.join(root, 'media'));
+  fs.writeFileSync(path.join(root, 'media', 'keep.txt'), 'site');
+  console.error = () => {};
+  const rootOut = await importSquarespace(root, ['squarespace', base, '--out', root]);
+  const mediaOut = await importSquarespace(root, [
+    'squarespace',
+    base,
+    '--out',
+    path.join(root, 'media'),
+  ]);
+  console.error = orig;
+  assert.equal(rootOut, 2);
+  assert.equal(mediaOut, 2);
+  assert.equal(fs.readFileSync(path.join(root, 'media', 'keep.txt'), 'utf8'), 'site');
+  assert.equal(fs.existsSync(path.join(root, 'inventory.json')), false);
+
+  const first = await runImport(['squarespace', base], root);
+  assert.equal(first.code, 0);
+  const second = await runImport(['squarespace', base], root);
+  assert.equal(second.code, 0);
+  assert.ok(fs.existsSync(path.join(first.out, 'inventory.json')));
+});
+
+test('two media runs give the same inventory except generated', async () => {
+  const { out } = await runImport(['squarespace', base]);
+  const first = inventory(out);
+  const again = await runImport(['squarespace', base], path.dirname(path.dirname(out)));
+  assert.equal(again.code, 0);
+  const second = inventory(out);
+  const strip = (inv) => {
+    const copy = { ...inv };
+    delete copy.generated;
+    return copy;
+  };
+  assert.deepEqual(strip(second), strip(first));
+  assert.equal(
+    second.images.some((img) => img.duplicateOf && img.source.includes('/img/photo.png?format=')),
+    false,
+  );
+  const photo = second.images.find(
+    (img) => img.source.includes('/img/photo.png') && !img.source.includes('/other/'),
+  );
+  const copy = second.images.find((img) => img.source.includes('/img/photo-copy.png'));
+  assert.equal(copy.duplicateOf, photo.file);
 });
 
 test('importing src/cli/import-squarespace.mjs does not load Playwright', () => {

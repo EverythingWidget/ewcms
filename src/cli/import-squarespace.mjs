@@ -7,10 +7,37 @@ import { downloadMedia } from './squarespace/media.mjs';
 import { pageSlug } from './squarespace/parse.mjs';
 
 const USAGE = 'usage: ewcms import squarespace <url> [options]';
+const MARKER = '.squarespace-import';
 
 function fail(message) {
   console.error(message);
   return 2;
+}
+
+function samePath(a, b) {
+  return path.resolve(a) === path.resolve(b);
+}
+
+function insideDir(parent, child) {
+  const rel = path.relative(path.resolve(parent), path.resolve(child));
+  return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel));
+}
+
+function forbiddenOut(siteRoot, outDir) {
+  if (samePath(outDir, siteRoot)) return true;
+  return ['content', 'media', 'files'].some((name) => insideDir(path.join(siteRoot, name), outDir));
+}
+
+function previousOutput(outDir) {
+  return fs.existsSync(path.join(outDir, MARKER));
+}
+
+function outDirAllowed(outDir) {
+  if (!fs.existsSync(outDir)) return true;
+  const st = fs.statSync(outDir);
+  if (!st.isDirectory()) return false;
+  if (previousOutput(outDir)) return true;
+  return fs.readdirSync(outDir).length === 0;
 }
 
 function parseImportArgs(argv) {
@@ -71,6 +98,8 @@ export async function importSquarespace(root, argv = []) {
     : [];
   const siteRoot = values.root ? path.resolve(values.root) : root;
   const outDir = path.resolve(siteRoot, values.out || path.join('import', 'squarespace'));
+  if (forbiddenOut(siteRoot, outDir) || !outDirAllowed(outDir))
+    return fail(`refusing --out ${outDir}`);
 
   let crawled;
   try {
@@ -80,6 +109,7 @@ export async function importSquarespace(root, argv = []) {
   }
 
   fs.mkdirSync(outDir, { recursive: true });
+  fs.writeFileSync(path.join(outDir, MARKER), '1\n');
   const media = await downloadMedia({
     outDir,
     baseUrl: crawled.baseUrl,

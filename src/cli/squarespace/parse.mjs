@@ -14,115 +14,75 @@ const VOID = new Set([
   'track',
   'wbr',
 ]);
-const RAW = new Set(['script', 'style', 'textarea']);
 const FILE_EXT =
   /\.(jpe?g|png|gif|webp|svg|ico|pdf|xml|zip|rar|7z|gz|tgz|mp[34]|mov|avi|webm|css|js|json|txt|docx?|xlsx?|pptx?|woff2?|ttf|eot)$/i;
+const NAMED_ENTITIES = {
+  amp: '&',
+  lt: '<',
+  gt: '>',
+  quot: '"',
+  apos: "'",
+  nbsp: ' ',
+};
 
-export function decodeEntities(text) {
-  return String(text ?? '')
-    .replace(/&nbsp;/gi, ' ')
-    .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
-    .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCharCode(parseInt(n, 16)))
-    .replace(/&quot;/g, '"')
-    .replace(/&apos;/g, "'")
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&amp;/g, '&');
-}
-
-function parseAttrs(raw) {
-  const attrs = {};
-  const re = /([^\s=/>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
-  let m;
-  while ((m = re.exec(raw))) {
-    attrs[m[1].toLowerCase()] = decodeEntities(m[2] ?? m[3] ?? m[4] ?? '');
-  }
-  return attrs;
+function decodeEntities(text) {
+  return String(text ?? '').replace(/&(#x[0-9a-f]+|#\d+|[a-z][a-z0-9]+);/gi, (all, body) => {
+    if (body[0] === '#') {
+      const hex = body[1] === 'x' || body[1] === 'X';
+      const n = hex ? parseInt(body.slice(2), 16) : Number(body.slice(1));
+      if (!Number.isInteger(n) || n < 0 || n > 0x10ffff) return all;
+      if (n === 0xa0) return ' ';
+      try {
+        return String.fromCodePoint(n);
+      } catch {
+        return all;
+      }
+    }
+    return NAMED_ENTITIES[body.toLowerCase()] ?? all;
+  });
 }
 
 export function parseHtml(html) {
   const root = { type: 'root', tag: '', attrs: {}, children: [], parent: null };
   const stack = [root];
-  const src = String(html ?? '');
-  let i = 0;
   const pushText = (text) => {
     if (!text) return;
-    stack[stack.length - 1].children.push({ type: 'text', text, parent: stack[stack.length - 1] });
+    const parent = stack[stack.length - 1];
+    const last = parent.children[parent.children.length - 1];
+    if (last?.type === 'text') last.text += text;
+    else parent.children.push({ type: 'text', text, parent });
   };
-  while (i < src.length) {
-    if (src.startsWith('<!--', i)) {
-      const end = src.indexOf('-->', i + 4);
-      i = end < 0 ? src.length : end + 3;
-      continue;
-    }
-    if (src[i] !== '<') {
-      const next = src.indexOf('<', i);
-      const chunk = src.slice(i, next < 0 ? src.length : next);
-      pushText(chunk);
-      i = next < 0 ? src.length : next;
-      continue;
-    }
-    if (src.startsWith('<!', i) || src.startsWith('<?', i)) {
-      const end = src.indexOf('>', i);
-      i = end < 0 ? src.length : end + 1;
-      continue;
-    }
-    const close = src[i + 1] === '/';
-    const start = i + (close ? 2 : 1);
-    const nameMatch = /^[A-Za-z][A-Za-z0-9:-]*/.exec(src.slice(start));
-    if (!nameMatch) {
-      pushText('<');
-      i += 1;
-      continue;
-    }
-    const tag = nameMatch[0].toLowerCase();
-    let j = start + nameMatch[0].length;
-    let quote = '';
-    while (j < src.length) {
-      const c = src[j];
-      if (quote) {
-        if (c === quote) quote = '';
-      } else if (c === '"' || c === "'") quote = c;
-      else if (c === '>') break;
-      j += 1;
-    }
-    const raw = src.slice(start + nameMatch[0].length, j);
-    i = j < src.length ? j + 1 : src.length;
-    if (close) {
-      for (let s = stack.length - 1; s > 0; s--) {
-        if (stack[s].tag === tag) {
-          stack.length = s;
-          break;
-        }
-      }
-      continue;
-    }
-    const self = /\/\s*$/.test(raw) || VOID.has(tag);
-    const node = {
-      type: 'element',
-      tag,
-      attrs: parseAttrs(raw.replace(/\/\s*$/, '')),
-      children: [],
-      parent: stack[stack.length - 1],
-    };
-    stack[stack.length - 1].children.push(node);
-    if (self) continue;
-    stack.push(node);
-    if (RAW.has(tag)) {
-      const endTag = `</${tag}`;
-      const end = src.toLowerCase().indexOf(endTag, i);
-      const text = src.slice(i, end < 0 ? src.length : end);
-      if (text) node.children.push({ type: 'text', text, parent: node });
-      if (end < 0) {
-        i = src.length;
-        stack.pop();
-      } else {
-        const gt = src.indexOf('>', end);
-        i = gt < 0 ? src.length : gt + 1;
-        stack.pop();
-      }
-    }
-  }
+  new globalThis.HTMLRewriter()
+    .on('*', {
+      element(el) {
+        const attrs = {};
+        for (const [name, value] of el.attributes)
+          attrs[name.toLowerCase()] = decodeEntities(value);
+        const node = {
+          type: 'element',
+          tag: el.tagName.toLowerCase(),
+          attrs,
+          children: [],
+          parent: stack[stack.length - 1],
+        };
+        stack[stack.length - 1].children.push(node);
+        if (!el.canHaveContent) return;
+        stack.push(node);
+        el.onEndTag(() => {
+          const i = stack.lastIndexOf(node);
+          if (i > 0) stack.length = i;
+        });
+      },
+      text(chunk) {
+        pushText(chunk.text);
+      },
+    })
+    .onDocument({
+      text(chunk) {
+        if (stack.length === 1) pushText(chunk.text);
+      },
+    })
+    .transform(String(html ?? ''));
   return root;
 }
 
@@ -321,6 +281,8 @@ export function normalizeLink(href, pageUrl, baseUrl) {
   const url = resolveUrl(href, pageUrl);
   if (!url) return href || '';
   if (!sameHost(url.href, baseUrl)) return url.href;
+  if (isFilePath(url.pathname) || url.pathname.startsWith('/s/'))
+    return `${url.pathname}${url.search}${url.hash}`;
   const path = normalizePath(url.pathname);
   const pagePath = normalizePath(new URL(pageUrl).pathname);
   if (url.hash && path === pagePath) return `${path}${url.hash}`;
@@ -553,7 +515,9 @@ export function parseLines(container, pageUrl, baseUrl) {
     const nextList = node.tag === 'ul' || node.tag === 'ol' ? node.tag : list;
     for (const child of node.children) visit(child, nextList);
   };
-  if (container) visit(container, '');
+  if (container?.type === 'root') {
+    for (const child of container.children) visit(child, '');
+  } else if (container) visit(container, '');
   if (!lines.length && container) {
     const text = textOf(container).replace(/\s+/g, ' ').trim();
     if (text) lines.push({ tag: 'p', text, runs: [{ t: text }] });
@@ -638,17 +602,33 @@ function parseCodeBlock(block) {
   return rec;
 }
 
+function mapDataOf(block) {
+  const own = parseJsonAttr(block, 'data-map-options') || parseJsonAttr(block, 'data-block-json');
+  if (own) return own;
+  for (const node of queryAll(block, '[data-context]')) {
+    const ctx = parseJsonAttr(node, 'data-context');
+    if (ctx) return ctx;
+  }
+  return {};
+}
+
 function parseMapBlock(block) {
-  const data =
-    parseJsonAttr(block, 'data-map-options') || parseJsonAttr(block, 'data-block-json') || {};
-  const loc = data.location || data;
+  const data = mapDataOf(block);
+  const loc = data.location && typeof data.location === 'object' ? data.location : data;
+  const location =
+    typeof data.location === 'string'
+      ? data.location
+      : (loc.addressTitle ?? (typeof loc.location === 'string' ? loc.location : '') ?? '');
+  const address =
+    data.address ??
+    ([loc.addressLine1, loc.addressLine2].filter(Boolean).join(', ') || loc.address || '');
   return {
     kind: 'map',
     map: {
       mapLat: data.mapLat ?? loc.mapLat ?? null,
       mapLng: data.mapLng ?? loc.mapLng ?? null,
-      location: data.location ?? loc.addressTitle ?? loc.location ?? '',
-      address: data.address ?? loc.addressLine1 ?? loc.address ?? '',
+      location,
+      address,
     },
   };
 }
@@ -836,12 +816,22 @@ function dividerOf(section) {
   };
 }
 
+function fluidGridId(section, sectionId) {
+  for (const node of elements(section)) {
+    const cls = classList(node).find(
+      (c) => c.startsWith('fe-') && c !== 'fe-block' && !c.startsWith('fe-block-'),
+    );
+    if (cls) return cls.slice(3);
+  }
+  return sectionId;
+}
+
 function parseSection(section, pageUrl, baseUrl, html) {
   const id = attr(section, 'data-section-id');
   const type =
     attr(section, 'data-sqsp-section') || (hasClass(section, 'gallery-section') ? 'gallery' : '');
   const styles = parseJsonAttr(section, 'data-current-styles') || {};
-  const grid = parseGrid(html, id);
+  const grid = parseGrid(html, fluidGridId(section, id));
   let blocks;
   if (queryOne(section, '[data-controller^="UserItemsList"]')) {
     blocks = [parseListSection(section, pageUrl, baseUrl)];

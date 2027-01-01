@@ -2,12 +2,29 @@ function line(text) {
   return `${text}\n`;
 }
 
+function mdCell(value) {
+  return String(value ?? '').replace(/\|/g, '\\|');
+}
+
 function pagesTable(pages) {
   let out = '| path | inSitemap | system | title |\n| --- | --- | --- | --- |\n';
   for (const page of pages) {
-    out += `| ${page.path} | ${page.inSitemap} | ${page.system || ''} | ${page.seo?.title || ''} |\n`;
+    out += `| ${mdCell(page.path)} | ${mdCell(page.inSitemap)} | ${mdCell(page.system || '')} | ${mdCell(page.seo?.title || '')} |\n`;
   }
   return out;
+}
+
+function seoOutline(seo) {
+  const fields = [
+    'title',
+    'description',
+    'ogTitle',
+    'ogDescription',
+    'ogImage',
+    'canonical',
+    'robots',
+  ];
+  return fields.map((key) => `- ${key}: ${seo?.[key] || ''}\n`).join('');
 }
 
 function blockOutline(block, indent) {
@@ -92,6 +109,8 @@ export function inventoryMarkdown(inventory) {
   out += line('');
   for (const page of inventory.pages || []) {
     out += line(`### ${page.path}`);
+    out += line('');
+    out += seoOutline(page.seo);
     out += line('');
     for (const section of page.sections || []) out += sectionOutline(section, 0);
     out += line('');

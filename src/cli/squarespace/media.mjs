@@ -161,15 +161,17 @@ export async function downloadMedia({ outDir, baseUrl, imageSources, downloads, 
     if (shaOwner.has(sha1) || mediaSha.has(sha1)) {
       const file = shaOwner.get(sha1) || mediaSha.get(sha1);
       const size = await sizeOf(buf);
-      images.push({
+      const row = {
         ...rec,
         file,
         bytes: buf.length,
         sha1,
         width: size.width,
         height: size.height,
-        duplicateOf: file,
-      });
+      };
+      if (shaOwner.has(sha1)) row.duplicateOf = file;
+      else shaOwner.set(sha1, file);
+      images.push(row);
       continue;
     }
     const ext = extFrom(contentType, rec.originalName);
