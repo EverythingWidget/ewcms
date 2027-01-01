@@ -145,9 +145,6 @@
     }
 
     > [data-header-item='social'][data-placed] {
-      align-self: stretch;
-      height: 100%;
-
       .nav__social {
         height: 100%;
         min-width: 0;
@@ -733,6 +730,19 @@
 
   .header[data-menu-fit] .menu-toggle {
     display: none;
+  }
+
+  html:not(.js) .header .header__grid > [data-header-item='social'][data-placed],
+  html.menu-pending .header .header__grid > [data-header-item='social'][data-placed],
+  .header[data-menu-fit] .header__grid > [data-header-item='social'][data-placed] {
+    align-self: stretch;
+    height: 100%;
+  }
+
+  html.js:not(.menu-pending) .header:not([data-menu-fit]) .header__grid > [data-header-item='social'][data-placed],
+  .header[data-menu-collapsed] .header__grid > [data-header-item='social'][data-placed] {
+    align-self: center;
+    height: calc(var(--rs) * var(--grid-row));
   }
 
   .mmenu__cta,

@@ -22,6 +22,7 @@ import { t } from '../content/strings.js';
 import { isObject } from '../is.js';
 import { withRoleColors } from '../theme/colors.js';
 import { HEADER_AREAS, areaOf, areaStyle, ctaStyleOf } from './header-menu.js';
+import { headerRowsOf } from './header-rows.js';
 import { logoSizeStyle } from './logo-size.js';
 import { headerSubmenuStyleOf, headerSurfaceAttrs } from '../theme/header-look.js';
 import { networkOf, socialIcon } from '../social-icons.js';
@@ -314,6 +315,16 @@ const areaAttrs = (header, id) => {
   return `${style ? ` style="${style}"` : ''}${area ? ' data-placed' : ''}`;
 };
 
+const socialRowsOf = (header, area) =>
+  area.rows ?? headerRowsOf(header).rows - (area.row ?? 1) + 1;
+
+const socialAttrs = (header) => {
+  const area = areaOf(header, HEADER_AREAS.social);
+  if (!area) return '';
+  const style = [areaStyle(area), `--rs:${socialRowsOf(header, area)}`].filter(Boolean).join(';');
+  return ` style="${style}" data-placed`;
+};
+
 export function header(ctx) {
   const items = menuItems(ctx);
   const h = ctx.header;
@@ -350,7 +361,7 @@ export function header(ctx) {
   const cta = ctaOf(ctx) ? ctaMark({ ...ctx, ctaItem: true }, 'btn glass nav__cta') : '';
   const social = socialMarks(ctx);
   const socialItem = social
-    ? `<div class="header__social" data-header-item="social"${areaAttrs(h, 'social')}>${social}\n    </div>`
+    ? `<div class="header__social" data-header-item="social"${socialAttrs(h)}>${social}\n    </div>`
     : '';
   const logo = logoMark({ ...ctx, headerItem: true });
   const ctaItem = cta.replace(' data-header-item="cta"', `${areaAttrs(h, 'cta')} data-header-item="cta"`);
